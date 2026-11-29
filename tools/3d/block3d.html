@@ -1928,7 +1928,15 @@ if(curbs.length){const m=new THREE.Mesh(mergeGeometries(curbs),curbM);m.castShad
 /* bridges over the void: asphalt deck with white edge rails */
 {const dk=[],rl=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isR(x,y)||land(x,y))continue;let g=new THREE.BoxGeometry(1.02,.25,1.02);g.translate(x+.5,-.125,y+.5);dk.push(g);
   const hor=isR(x-1,y)||isR(x+1,y);for(const s2 of [0,1]){g=hor?new THREE.BoxGeometry(1.02,.1,.08):new THREE.BoxGeometry(.08,.1,1.02);g.translate(hor?x+.5:x+.04+s2*.92,.05,hor?y+.04+s2*.92:y+.5);rl.push(g);}}
- if(dk.length){const m=new THREE.Mesh(mergeGeometries(dk),asph);m.castShadow=true;m.receiveShadow=true;sc.add(m);const m2=new THREE.Mesh(mergeGeometries(rl),curbM);m2.castShadow=true;sc.add(m2);}}
+ if(dk.length){const m=new THREE.Mesh(mergeGeometries(dk),asph);m.castShadow=true;m.receiveShadow=true;sc.add(m);const m2=new THREE.Mesh(mergeGeometries(rl),curbM);m2.castShadow=true;sc.add(m2);}
+ /* 대교: 섬과 섬 사이 6칸 넘는 바다 위 다리는 사장교 — 다리 1/4·3/4 자리에 양옆 주탑(가로보 둘), 주탑 꼭대기에서 상판 가장자리로 부채꼴 케이블 */
+ {const vb=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&isR(x,y)&&!land(x,y),TW=[],CB=[],up=new THREE.Vector3(0,1,0),q_=new THREE.Quaternion(),ln=(a,b,t)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();const g=new THREE.BoxGeometry(t,L,t);q_.setFromUnitVectors(up,d.normalize());g.applyQuaternion(q_);g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);CB.push(g);};
+  for(const hor of [true,false])for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!vb(x,y))continue;const [px,py]=hor?[x-1,y]:[x,y-1];if(vb(px,py))continue;const along=hor?(vb(x+1,y)):(vb(x,y+1));if(!along)continue;let L=0;while(hor?vb(x+L,y):vb(x,y+L))L++;if(L<6)continue;
+   const H=1.5+Math.min(L,30)*.035,P=(u,s2,h)=>hor?new THREE.Vector3(x+u,h,y+s2):new THREE.Vector3(x+s2,h,y+u),m=Math.min(6,Math.floor(L*.25));
+   for(const tu of [Math.round(L*.27)+.5,L-Math.round(L*.27)-.5]){for(const s2 of [.03,.97]){const g=new THREE.BoxGeometry(.1,H,.1);const c=P(tu,s2,H/2-.12);g.translate(c.x,c.y,c.z);TW.push(g);}
+    for(const hb of [H-.15,H*.55]){const g=hor?new THREE.BoxGeometry(.1,.08,1.04):new THREE.BoxGeometry(1.04,.08,.1);const c=P(tu,.5,hb);g.translate(c.x,c.y,c.z);TW.push(g);}
+    for(let k=1;k<=m;k++)for(const sg of [1,-1])for(const s2 of [.03,.97]){const u=tu+sg*k;if(u<0||u>L)continue;ln(P(tu,s2,H-.2-k*.06),P(u,s2,.06),.018);}}}
+  if(TW.length){const m=new THREE.Mesh(mergeGeometries(TW),M('#eef1f4',{roughness:.5}));m.castShadow=true;m.receiveShadow=true;sc.add(m);}if(CB.length){const m=new THREE.Mesh(mergeGeometries(CB),M('#dfe4ea',{roughness:.4,metalness:.3}));m.castShadow=true;sc.add(m);}}}
 
 /* river bridges: white rails where a road tile meets open river */
 {const RR=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isR(x,y)||!riv(x,y))continue;const op=(xx,yy)=>riv(xx,yy)&&!isR(xx,yy);

@@ -352,7 +352,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="ce04bf0d39";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="3404357cb2";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -2280,7 +2280,15 @@ if(curbs.length){const m=new THREE.Mesh(mergeGeometries(curbs),curbM);m.castShad
 /* bridges over the void: asphalt deck with white edge rails */
 {const dk=[],rl=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isR(x,y)||land(x,y))continue;let g=new THREE.BoxGeometry(1.02,.25,1.02);g.translate(x+.5,-.125,y+.5);dk.push(g);
   const hor=isR(x-1,y)||isR(x+1,y);for(const s2 of [0,1]){g=hor?new THREE.BoxGeometry(1.02,.1,.08):new THREE.BoxGeometry(.08,.1,1.02);g.translate(hor?x+.5:x+.04+s2*.92,.05,hor?y+.04+s2*.92:y+.5);rl.push(g);}}
- if(dk.length){const m=new THREE.Mesh(mergeGeometries(dk),asph);m.castShadow=true;m.receiveShadow=true;sc.add(m);const m2=new THREE.Mesh(mergeGeometries(rl),curbM);m2.castShadow=true;sc.add(m2);}}
+ if(dk.length){const m=new THREE.Mesh(mergeGeometries(dk),asph);m.castShadow=true;m.receiveShadow=true;sc.add(m);const m2=new THREE.Mesh(mergeGeometries(rl),curbM);m2.castShadow=true;sc.add(m2);}
+ /* 대교: 섬과 섬 사이 6칸 넘는 바다 위 다리는 사장교 — 다리 1/4·3/4 자리에 양옆 주탑(가로보 둘), 주탑 꼭대기에서 상판 가장자리로 부채꼴 케이블 */
+ {const vb=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&isR(x,y)&&!land(x,y),TW=[],CB=[],up=new THREE.Vector3(0,1,0),q_=new THREE.Quaternion(),ln=(a,b,t)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length();const g=new THREE.BoxGeometry(t,L,t);q_.setFromUnitVectors(up,d.normalize());g.applyQuaternion(q_);g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);CB.push(g);};
+  for(const hor of [true,false])for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!vb(x,y))continue;const [px,py]=hor?[x-1,y]:[x,y-1];if(vb(px,py))continue;const along=hor?(vb(x+1,y)):(vb(x,y+1));if(!along)continue;let L=0;while(hor?vb(x+L,y):vb(x,y+L))L++;if(L<6)continue;
+   const H=1.5+Math.min(L,30)*.035,P=(u,s2,h)=>hor?new THREE.Vector3(x+u,h,y+s2):new THREE.Vector3(x+s2,h,y+u),m=Math.min(6,Math.floor(L*.25));
+   for(const tu of [Math.round(L*.27)+.5,L-Math.round(L*.27)-.5]){for(const s2 of [.03,.97]){const g=new THREE.BoxGeometry(.1,H,.1);const c=P(tu,s2,H/2-.12);g.translate(c.x,c.y,c.z);TW.push(g);}
+    for(const hb of [H-.15,H*.55]){const g=hor?new THREE.BoxGeometry(.1,.08,1.04):new THREE.BoxGeometry(1.04,.08,.1);const c=P(tu,.5,hb);g.translate(c.x,c.y,c.z);TW.push(g);}
+    for(let k=1;k<=m;k++)for(const sg of [1,-1])for(const s2 of [.03,.97]){const u=tu+sg*k;if(u<0||u>L)continue;ln(P(tu,s2,H-.2-k*.06),P(u,s2,.06),.018);}}}
+  if(TW.length){const m=new THREE.Mesh(mergeGeometries(TW),M('#eef1f4',{roughness:.5}));m.castShadow=true;m.receiveShadow=true;sc.add(m);}if(CB.length){const m=new THREE.Mesh(mergeGeometries(CB),M('#dfe4ea',{roughness:.4,metalness:.3}));m.castShadow=true;sc.add(m);}}}
 
 /* river bridges: white rails where a road tile meets open river */
 {const RR=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isR(x,y)||!riv(x,y))continue;const op=(xx,yy)=>riv(xx,yy)&&!isR(xx,yy);
@@ -2598,11 +2606,13 @@ return {sc,hT,LH,land,riv,BIGP,PLACED:window.PLACED,bounds:[bx0,bx1,bz0,bz1],wat
    Builds the same fields the saved maps carry (kind, terr, LVL, ocean, deco, lmkA, lvl …) plus pv/sl/prop, so the renderer needs nothing new.
    Layout rules: blocks between roads keep a walkway every few frontage tiles and a paved path through the middle, terraces never step more
    than one level where people walk, and every terrace edge inside a town gets a slope or stairs now and then. */
-const GTYPES=[['city','도시'],['metro','대도시'],['ind','공업'],['farm','농촌'],['forest','숲속마을']],GSHAPES=[['round','둥근'],['oval','타원'],['long','길쭉한'],['peninsula','반도'],['bay','만'],['twin','쌍둥이'],['crescent','초승달'],['triple','세 섬'],['chain','열도'],['archi','군도'],['atoll','환초'],['sea','바다섬']];
+const GTYPES=[['city','도시'],['metro','대도시'],['port','항구도시'],['resort','휴양섬'],['ind','공업'],['farm','농촌'],['forest','숲속마을']],GSHAPES=[['round','둥근'],['oval','타원'],['long','길쭉한'],['peninsula','반도'],['bay','만'],['twin','쌍둥이'],['crescent','초승달'],['triple','세 섬'],['chain','열도'],['archi','군도'],['atoll','환초'],['sea','바다섬']];
 /* 예전 모양(하트·별·글자 등)은 목록에서 뺐지만, 그 모양으로 만든 저장 섬이 그대로 다시 만들어지도록 모양 사전에는 남겨 둔다 */
 const MULTI=new Set(['archi','triple','chain','butterfly','sea']);
 const genIsland=(type,shape,num,NS=128,ver=1)=>{
- /* ver 2(새로 만드는 섬): 실제 섬처럼 해안선을 비틀고(도메인 워프 + 잔 굴곡), 큰 시설 자리를 길 격자보다 먼저 잡는다. ver 1은 예전 저장 섬을 똑같이 다시 만들기 위해 그대로 둔다 */const V2=ver>=2;
+ /* ver 2: 실제 섬처럼 해안선을 비틀고(도메인 워프 + 잔 굴곡), 큰 시설 자리를 길 격자보다 먼저 잡는다.
+    ver 3(새로 만드는 섬): 섬을 화면 끝까지 키우고, 도시는 다핵·비정형(동네마다 다른 블록, 꺾이고 끊기는 골목, 땅을 따라 굽는 간선), 바닷가는 덜 빽빽하게, 떨어진 섬은 대교로 잇는다. 항구도시·휴양섬은 도시 규칙 + 바닷가 시설.
+    ver 1·2는 예전 저장 섬을 똑같이 다시 만들기 위해 그대로 둔다 */const V2=ver>=2,V3=ver>=3,T0=type;if(V3&&(type==='port'||type==='resort'))type='city';
  const N=NS,HN=NS+1,Sc=NS/128,K={EMPTY:0,ROAD:1,RES:2,COM:3,IND:4,POWER:5,WATER:6,POLICE:7,FIRE:8,PARK:9,LMK:10},TWA=1,NN=N*N;
  let sd=((num*2654435761)^0x9e3779b9)>>>0||7;const R=()=>{sd^=sd<<13;sd>>>=0;sd^=sd>>>17;sd^=sd<<5;sd>>>=0;return sd/4294967296;};
  const PT=new Float32Array(65536);for(let i=0;i<65536;i++)PT[i]=R();
@@ -2646,7 +2656,8 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   let m=9;for(const [bx,by,br] of blobs)m=Math.min(m,Math.hypot(x-bx,y-by)/br);return m;};
  const ocean=new Uint8Array(NN).fill(1);
 
- if(V2){/* 실제 해안선: 좌표를 저주파 잡음으로 비틀어(곶·만) 모양을 무너뜨리고, 고주파 잡음으로 잔 굴곡 */for(let y=4;y<N-4;y++)for(let x=4;x<N-4;x++){const wx=(fbm(x/26/Sc+51,y/26/Sc+13,4)-.5)*22*Sc,wy=(fbm(x/26/Sc+7,y/26/Sc+77,4)-.5)*22*Sc,d=sh(x+wx,y+wy)+(fbm(x/16/Sc,y/16/Sc,4)-.5)*.42+(fbm(x/6/Sc+3,y/6/Sc+9,3)-.5)*.2;if(d<1)ocean[id(x,y)]=0;}}
+ if(V3){/* v3: 모양을 1.2배로 키워 화면(섬 판) 끝 가까이까지 — 판 가장자리 10칸 안에서는 부드럽게 바다로 */const SC3=1.2;for(let y=4;y<N-4;y++)for(let x=4;x<N-4;x++){const wx=(fbm(x/26/Sc+51,y/26/Sc+13,4)-.5)*24*Sc,wy=(fbm(x/26/Sc+7,y/26/Sc+77,4)-.5)*24*Sc,ex=Math.min(x,y,N-1-x,N-1-y)-4,d=sh(cx+(x+wx-cx)/SC3,cy+(y+wy-cy)/SC3)+(fbm(x/16/Sc,y/16/Sc,4)-.5)*.42+(fbm(x/6/Sc+3,y/6/Sc+9,3)-.5)*.2+Math.max(0,(10-ex)/10)*.9;if(d<1)ocean[id(x,y)]=0;}}
+ else if(V2){/* 실제 해안선: 좌표를 저주파 잡음으로 비틀어(곶·만) 모양을 무너뜨리고, 고주파 잡음으로 잔 굴곡 */for(let y=4;y<N-4;y++)for(let x=4;x<N-4;x++){const wx=(fbm(x/26/Sc+51,y/26/Sc+13,4)-.5)*22*Sc,wy=(fbm(x/26/Sc+7,y/26/Sc+77,4)-.5)*22*Sc,d=sh(x+wx,y+wy)+(fbm(x/16/Sc,y/16/Sc,4)-.5)*.42+(fbm(x/6/Sc+3,y/6/Sc+9,3)-.5)*.2;if(d<1)ocean[id(x,y)]=0;}}
  else for(let y=4;y<N-4;y++)for(let x=4;x<N-4;x++){const d=sh(x,y)+(fbm(x/18/Sc,y/18/Sc)-.5)*(SH[shape]&&shape!=='round'&&shape!=='oval'?.3:.55);if(d<1)ocean[id(x,y)]=0;}
  /* keep the big pieces only */
  {const lab=new Int32Array(NN).fill(-1),sz=[];for(let i=0;i<NN;i++){if(ocean[i]||lab[i]>=0)continue;const q=[i];lab[i]=sz.length;let n=0;while(q.length){const j=q.pop();n++;const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const xx=x+dx,yy=y+dy;if(!In(xx,yy))continue;const k=id(xx,yy);if(!ocean[k]&&lab[k]<0){lab[k]=sz.length;q.push(k);}}}sz.push(n);}
@@ -2669,9 +2680,11 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* 3. town centres: one per blob for twin/archi, otherwise the land centroid */
  const land=i=>!ocean[i];const centres=[];{for(const [bx,by] of blobs){let best=-1,bd=1e9;for(let i=0;i<NN;i++){if(!land(i)||cd[i]<5)continue;const d=Math.hypot(i%N-bx,((i/N)|0)-by);if(d<bd){bd=d;best=i;}}if(best>=0)centres.push([best%N,(best/N)|0]);}}
  if(!centres.length)centres.push([cx,cy]);
- const cdist=(x,y)=>{let m=1e9;for(const [a,b] of centres)m=Math.min(m,Math.hypot(x-a,y-b));return m;};
- const RAD={metro:60,city:34,ind:38,farm:44,forest:24}[type]*(shape==='archi'||shape==='sea'?.55:shape==='twin'?.8:1)*Sc;
- const dev=(x,y)=>{const i=id(x,y);if(!land(i)||cd[i]<2)return false;return cdist(x,y)/RAD+(fbm(x/14+40,y/14)-.5)*.6<1;};
+ /* v3 다핵: 한 덩어리 섬의 도시는 도심 하나 + 부도심 한두 곳(작은 원) */const CW=centres.map(()=>1);
+ if(V3&&(type==='city'||type==='metro'||type==='ind')&&!MULTI.has(shape)){const ns=type==='metro'?2:type==='city'?(R()<.6?2:1):1;for(let k=0;k<ns;k++){let best=-1,bs=-1e9;for(let t=0;t<700;t++){const i=(R()*NN)|0;if(!land(i)||cd[i]<9*Sc)continue;const x=i%N,y=(i/N)|0;let dm=1e9;for(const [a,b] of centres)dm=Math.min(dm,Math.hypot(a-x,b-y));if(dm<20*Sc||dm>42*Sc)continue;const sc=cd[i]*.5+R()*4-Math.abs(dm-28*Sc)*.3;if(sc>bs){bs=sc;best=i;}}if(best>=0){centres.push([best%N,(best/N)|0]);CW.push(.6);}}}
+ const cdist=(x,y)=>{let m=1e9;for(let k=0;k<centres.length;k++)m=Math.min(m,Math.hypot(x-centres[k][0],y-centres[k][1])/CW[k]);return m;};
+ const RAD={metro:60,city:34,ind:38,farm:44,forest:24}[type]*(shape==='archi'||shape==='sea'?.55:shape==='twin'?.8:1)*Sc*(V3&&type!=='farm'&&type!=='forest'?(T0==='resort'?1.05:1.3):1);/* v3: 섬이 1.2배라 시가지도 넓게 */
+ const dev=(x,y)=>{const i=id(x,y);if(!land(i)||cd[i]<(V3?4:2))return false;return cdist(x,y)/RAD+(fbm(x/14+40,y/14)-.5)*.6+(V3?Math.max(0,(10*Sc-cd[i])/(10*Sc))*.5:0)<1;};/* v3: 바닷가로 갈수록 시가지가 성글어진다 */
  /* 4. river (not on the small archipelago pieces) */
  const terr=new Uint8Array(NN),kind=new Uint8Array(NN),lvl=new Uint8Array(NN),deco=new Uint8Array(NN),pv=new Uint8Array(NN),sl=new Uint8Array(NN),prop=new Uint8Array(NN),lmkA=new Int32Array(NN).fill(-1);
  /* 물: 호수(산속 분지) → 그 출구에서 시작해 바다로 굽이쳐 흐르는 강(하류로 갈수록 넓어짐) + 강으로 합류하는 실개천 + 작은 연못 */
@@ -2726,19 +2739,44 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  }else if(FV){FROADS();}else{const S={metro:7,city:8,ind:9,farm:11}[type],ox=(R()*S)|0,oy=(R()*S)|0;
   /* v2: 큰 시설 자리를 길 격자보다 먼저 잡는다 — 실제 크기 비율로 커진 시설(경기장 19×17, 놀이공원 16×16, 대학 8×8 …)이 8칸 블록에 갇히지 않게.
      [시설(번호=복합 시설, 이름=신규 건물), 가로, 세로, 중심에서 거리 하한·상한(시가지 반지름 비)] — 역은 도심, 경기장·놀이공원·극장은 변두리 */
-  if(V2){const WANT={metro:[[0,19,17,.5,1.1],[3,8,8,.3,.9],[2,8,5,.05,.5],['arena',10,10,.35,1],['hypermarket',7,5,.35,1]],city:[[4,16,16,.5,1.15],[3,8,8,.3,.9],[2,8,5,.05,.5],['hypermarket',7,5,.35,1],['driveIn',6,6,.6,1.2]],ind:[[5,5,4,.15,.9],['carPlant',6,4,.15,1],['fab',5,4,.15,1],['hypermarket',7,5,.3,1]]}[type]||[];
-   for(const [f,w,d,r0,r1] of WANT){let best=null,bs=-1e9;for(let y0=4;y0+d<N-4;y0++)for(let x0=4;x0+w<N-4;x0++){const cr=cdist(x0+w/2,y0+d/2)/RAD;if(cr<r0||cr>r1)continue;let ok=true,mn=99,mx=0,dv=0,tot=0;
-     for(let yy=y0-1;yy<=y0+d&&ok;yy++)for(let xx=x0-1;xx<=x0+w;xx++){const j=id(xx,yy);if(!land(j)||water(j)||cd[j]<3||RSV[j]){ok=false;break;}const L=LVL[j];if(L<mn)mn=L;if(L>mx)mx=L;if(mx-mn>1){ok=false;break;}tot++;if(dev(xx,yy))dv++;}
-     if(!ok||dv<tot*.6)continue;/* 둘레 바깥 한 줄이 한 단 넘게 낮으면 둘레 길이 깎여 내려가므로 뺀다 */for(let yy=y0-2;yy<=y0+d+1&&ok;yy++)for(let xx=x0-2;xx<=x0+w+1;xx++){if(yy>y0-2&&yy<y0+d+1&&xx>x0-2&&xx<x0+w+1)continue;const j=id(xx,yy);if(!land(j)||LVL[j]<mn-1){ok=false;break;}}if(!ok)continue;
-     const sc=-(mx-mn)*3-Math.abs(cr-(r0+r1)/2)*4+R()*.5;if(sc>bs){bs=sc;best=[x0,y0,mn];}}
+  if(V2){const WANT=V3&&T0==='port'?[[2,8,5,.05,.5],[3,8,8,.3,.9],['hypermarket',7,5,.35,1],['containerYard',2,2,0,9,1],['containerYard',2,2,0,9,1],['oilTanks',2,2,0,9,1],['coldStore',2,1,0,9,1],['truckDepot',2,1,0,9,1],['lighthouse',1,1,0,9,1]]
+   :V3&&T0==='resort'?[['hotel',4,2,0,9,1],['hotel',4,2,0,9,1],['hotel',4,2,0,9,1],['aquarium',3,3,0,9,1],['waterpark',3,3,.2,1.2],['lighthouse',1,1,0,9,1],[2,8,5,.05,.6]]
+   :{metro:[[0,19,17,.5,1.1],[3,8,8,.3,.9],[2,8,5,.05,.5],['arena',10,10,.35,1],['hypermarket',7,5,.35,1]],city:[[4,16,16,.5,1.15],[3,8,8,.3,.9],[2,8,5,.05,.5],['hypermarket',7,5,.35,1],['driveIn',6,6,.6,1.2]],ind:[[5,5,4,.15,.9],['carPlant',6,4,.15,1],['fab',5,4,.15,1],['hypermarket',7,5,.3,1]]}[type]||[];
+   /* 바닷가 시설(6번째 값 1: 항구·호텔·등대)은 도심에서 가장 가까운 바닷가(HP) 둘레에 모은다 */let HP=null;{let bd=1e9;for(let i=0;i<NN;i++){if(cd[i]!==3||water(i))continue;const dd=Math.hypot(i%N-centres[0][0],((i/N)|0)-centres[0][1]);if(dd<bd){bd=dd;HP=[i%N,(i/N)|0];}}}
+   for(const [f,w,d,r0,r1,co] of WANT){let best=null,bs=-1e9;for(let y0=4;y0+d<N-4;y0++)for(let x0=4;x0+w<N-4;x0++){const cr=cdist(x0+w/2,y0+d/2)/RAD;if(!co&&(cr<r0||cr>r1))continue;if(co&&(!HP||Math.hypot(x0+w/2-HP[0],y0+d/2-HP[1])>30*Sc))continue;let ok=true,mn=99,mx=0,dv=0,tot=0,cmin=99;
+     for(let yy=y0-1;yy<=y0+d&&ok;yy++)for(let xx=x0-1;xx<=x0+w;xx++){const j=id(xx,yy);if(!land(j)||water(j)||cd[j]<(co?2:3)||RSV[j]){ok=false;break;}const L=LVL[j];if(L<mn)mn=L;if(L>mx)mx=L;if(mx-mn>1){ok=false;break;}tot++;if(dev(xx,yy))dv++;if(cd[j]<cmin)cmin=cd[j];}
+     if(!ok||(!co&&dv<tot*.6)||(co&&cmin>3))continue;/* 둘레 바깥 한 줄이 한 단 넘게 낮으면 둘레 길이 깎여 내려가므로 뺀다 */for(let yy=y0-2;yy<=y0+d+1&&ok;yy++)for(let xx=x0-2;xx<=x0+w+1;xx++){if(yy>y0-2&&yy<y0+d+1&&xx>x0-2&&xx<x0+w+1)continue;const j=id(xx,yy);if(co&&ocean[j])continue;if(!land(j)||LVL[j]<mn-1){ok=false;break;}}if(!ok)continue;
+     const sc=co?-(mx-mn)*3-Math.hypot(x0+w/2-HP[0],y0+d/2-HP[1])*.25+R()*.5:-(mx-mn)*3-Math.abs(cr-(r0+r1)/2)*4+R()*.5;if(sc>bs){bs=sc;best=[x0,y0,mn];}}
     if(!best)continue;const [x0,y0,L0]=best;for(let yy=y0-1;yy<=y0+d;yy++)for(let xx=x0-1;xx<=x0+w;xx++){const j=id(xx,yy);RSV[j]=xx>=x0&&xx<x0+w&&yy>=y0&&yy<y0+d?1:2;LVL[j]=L0;}RSL.push([f,x0,y0,w,d]);}
    relax();}
+  if(V3){/* v3 비정형 시가지: 동네(가장 가까운 중심)마다 블록 가로·세로 크기와 기준선이 따로라 동네 경계에서 길이 어긋나 T자로 만난다.
+     길 한 토막마다 가끔 한 칸 꺾이고(어긋난 네거리), 가끔 끊겨 두 블록이 한 블록이 된다. 간선도로는 비용 경로로 땅 모양을 따라 굽는다 */
+   const DS=centres.map((_,k)=>({sx:S-1+((R()*3)|0),sy:S-1+((R()*3)|0),ox:(R()*12)|0,oy:(R()*12)|0,h:1+((R()*1e6)|0)}));
+   const hh=(a,b,c)=>{let v=Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967296;};
+   const dk=(x,y)=>{let bk=0,bm=1e9;for(let k=0;k<centres.length;k++){const v=Math.hypot(x-centres[k][0],y-centres[k][1])/CW[k]+(fbm(x/9+k*13,y/9)-.5)*10;if(v<bm){bm=v;bk=k;}}return bk;};
+   for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const i=id(x,y);if(!land(i))continue;if(RSV[i]===1)continue;if(RSV[i]===2){kind[i]=K.ROAD;continue;}/* 큰 시설 둘레는 차도 */if(!dev(x,y))continue;
+    const D=DS[dk(x,y)],ux=x-D.ox+120,uy=y-D.oy+120,c=Math.floor(ux/D.sx),r=Math.floor(uy/D.sy),fx=ux-c*D.sx,fy=uy-r*D.sy;
+    const jv=hh(D.h,c,r)<.28?1:0,jh=hh(D.h+7,r,c)<.28?1:0,dv=hh(D.h+3,c,r)<.17,dh=hh(D.h+5,r,c)<.17;
+    if((fx===jv&&!dv)||(fy===jh&&!dh))kind[i]=K.ROAD;}
+   const art=(a,goal)=>{const P=route(a,goal);if(P)for(const j of P)if(RSV[j]!==1)kind[j]=K.ROAD;};
+   for(let k=1;k<centres.length;k++){const g=id(centres[k-1][0],centres[k-1][1]);art(id(centres[k][0],centres[k][1]),i=>i===g);}
+   /* 중심에서 바닷가 쪽으로 두세 갈래 간선 */for(const [a,b] of centres){const nr=2+((R()*2)|0),a0=R()*6.283;for(let q=0;q<nr;q++){const th=a0+q/nr*6.283+(R()-.5)*.6;let tx=a,ty=b;for(let st=0;st<120;st++){const xx=Math.round(a+Math.cos(th)*st),yy=Math.round(b+Math.sin(th)*st);if(!In(xx,yy)||!land(id(xx,yy))||cd[id(xx,yy)]<6*Sc)break;tx=xx;ty=yy;}if(Math.hypot(tx-a,ty-b)<10)continue;const g=id(tx,ty);art(id(a,b),i=>i===g);}}
+   /* 막다른 짧은 꼬리(꺾임·끊김·시가지 끝에서 생긴 토막, 6칸까지)는 걷어 낸다 */for(let p=0;p<6;p++){const del=[];for(let i=0;i<NN;i++){if(!isR(i)||RSV[i])continue;const x=i%N,y=(i/N)|0;let n=0;for(const [dx,dy] of D4)if(In(x+dx,y+dy)&&isR(id(x+dx,y+dy)))n++;if(n<=1)del.push(i);}for(const i of del)kind[i]=0;}
+  }else{
   for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const i=id(x,y);if(!land(i))continue;if(RSV[i]===1)continue;if(RSV[i]===2){kind[i]=K.ROAD;continue;}/* 큰 시설 둘레는 차도 */if(((x-ox)%S===0||(y-oy)%S===0)&&dev(x,y))kind[i]=K.ROAD;}
-  /* trunk roads from each centre to the others */for(let k=1;k<centres.length;k++){let [x,y]=centres[k-1];const [tx,ty]=centres[k];let g=0;while((x!==tx||y!==ty)&&g++<400){const i=id(x,y);if(land(i)&&RSV[i]!==1)kind[i]=K.ROAD;if(x!==tx)x+=Math.sign(tx-x);else y+=Math.sign(ty-y);}}}
+  /* trunk roads from each centre to the others */for(let k=1;k<centres.length;k++){let [x,y]=centres[k-1];const [tx,ty]=centres[k];let g=0;while((x!==tx||y!==ty)&&g++<400){const i=id(x,y);if(land(i)&&RSV[i]!==1)kind[i]=K.ROAD;if(x!==tx)x+=Math.sign(tx-x);else y+=Math.sign(ty-y);}}}}
  /* roads never climb more than one level between neighbours: flatten along them */
  for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(isR(k)&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}
  /* drop tiny road crumbs */
  {const lab=new Int32Array(NN).fill(-1);for(let i=0;i<NN;i++){if(!isR(i)||lab[i]>=0)continue;const q=[i],c=[i];lab[i]=i;while(q.length){const j=q.pop(),x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&lab[k]<0){lab[k]=i;q.push(k);c.push(k);}}}if(c.length<8)for(const j of c)kind[j]=0;}}
+ /* v3 대교: 떨어진 섬끼리 가장 짧은 곧은 바다 구간(양옆 한 칸도 바다)에 바다 위 차도를 놓고, 양끝을 섬 안 길에 잇는다. 작은 섬끼리는 잇지 않는다 */
+ if(V3){const lab=new Int32Array(NN).fill(-1),cs=[];for(let i=0;i<NN;i++){if(ocean[i]||lab[i]>=0)continue;const q=[i];lab[i]=cs.length;for(let h=0;h<q.length;h++){const j=q[h],x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const xx=x+dx,yy=y+dy;if(!In(xx,yy))continue;const k=id(xx,yy);if(!ocean[k]&&lab[k]<0){lab[k]=cs.length;q.push(k);}}}cs.push(q.length);}
+  if(cs.length>1){const E=new Map();for(let i=0;i<NN;i++){if(ocean[i]||cd[i]!==1||water(i))continue;const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){let g=0,xx=x+dx,yy=y+dy;while(In(xx,yy)&&ocean[id(xx,yy)]&&g<40){g++;xx+=dx;yy+=dy;}if(!g||!In(xx,yy)||ocean[id(xx,yy)])continue;const j=id(xx,yy),A=lab[i],B=lab[j];if(A===B||water(j)||cs[A]<30||cs[B]<30)continue;
+     let ok=true;for(let st=1;st<=g&&ok;st++)for(const sg of [1,-1]){const px=x+dx*st+dy*sg,py=y+dy*st+dx*sg;if(In(px,py)&&!ocean[id(px,py)]){ok=false;break;}}if(!ok)continue;const key=Math.min(A,B)+','+Math.max(A,B),sc=g+(LVL[i]+LVL[j])*.5;if(!E.has(key)||E.get(key)[0]>sc)E.set(key,[sc,i,j,dx,dy,g,A,B]);}}
+   const par=cs.map((_,k)=>k),fd=k=>par[k]===k?k:(par[k]=fd(par[k]));
+   for(const [,i,j,dx,dy,g,A,B] of [...E.values()].sort((a,b)=>a[0]-b[0])){if(fd(A)===fd(B))continue;par[fd(A)]=fd(B);const x=i%N,y=(i/N)|0;for(let st=0;st<=g+1;st++)kind[id(x+dx*st,y+dy*st)]=K.ROAD;LVL[i]=Math.min(LVL[i],1);LVL[j]=Math.min(LVL[j],1);
+    for(const e of [i,j]){const L=lab[e],P=route(e,k=>k!==e&&isR(k)&&lab[k]===L&&cd[k]>1);if(P)for(const k of P)kind[k]=K.ROAD;else{let m=-1,mc=0;for(let k=0;k<NN;k++)if(lab[k]===L&&cd[k]>mc&&!water(k)){mc=cd[k];m=k;}if(m>=0){const P2=route(e,k=>k===m);if(P2)for(const k of P2)kind[k]=K.ROAD;}}}}
+   relax();for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)&&!ocean[i]){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(isR(k)&&!ocean[k]&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}}}
  const nearR=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&LVL[k]===LVL[i])return true;}return false;};
  /* 횡단보도 끝 칸이 될 자리: 옆 도로 칸이 갈림길(세 갈래 이상) 바로 다음의 곧은 칸 — 소품을 두지 않는다 */const rdeg=(x,y)=>D4.reduce((n,[dx,dy])=>n+(In(x+dx,y+dy)&&isR(id(x+dx,y+dy))?1:0),0),nearCW=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const ax=x+dx,ay=y+dy;if(!In(ax,ay)||!isR(id(ax,ay))||rdeg(ax,ay)!==2)continue;if(D4.some(([ex,ey])=>In(ax+ex,ay+ey)&&isR(id(ax+ex,ay+ey))&&rdeg(ax+ex,ay+ey)>=3))return true;}return false;};
  /* 6. blocks: flood the tiles between roads */
@@ -2813,6 +2851,8 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
    if(goal>=0){let j=goal;while(j!==undefined&&pv[j]!==6){pv[j]=6;terr[j]=0;prop[j]=0;deco[j]=0;lvl[j]=0;j=from.get(j);}}else for(const i of comp)pv[i]=0;}};
  if(FV){FFILL();FLINK();}else for(const c of BL){if(c.length>220)continue;let x0=1e9,x1=-1,y0=1e9,y1=-1,mx=0,my=0;for(const i of c){const x=i%N,y=(i/N)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);mx+=x;my+=y;}mx/=c.length;my/=c.length;
   const d=cdist(mx,my)/RAD,front=c.filter(nearR),devd=dev(Math.round(mx),Math.round(my));if(!front.length||!devd)continue;
+  /* v3: 길이 꺾이고 어긋나 생긴 가는 자투리 블록(폭 2칸 이하)은 쌈지 공원 */if(V3&&Math.min(x1-x0+1,y1-y0+1)<=2&&c.length<16){for(const i of c){if(bigm[i])continue;kind[i]=K.PARK;if(R()<.45)tree(i);}continue;}
+  let mcd=0;for(const i of c)mcd+=cd[i];mcd/=c.length;
   /* zone for the block */
   const r=R();let z='res',L=1;
   if(type==='metro'){if(d<.35){z=r<.08?'park':'com';L=r<.5?4:3;}else if(d<.7){z=r<.1?'park':r<.5?'com':'res';L=z==='com'?2+((R()*2)|0):2;}else{z=r<.28?'park':'res';L=2;}}
@@ -2820,6 +2860,8 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   else if(type==='ind'){const side=(mx-cx)*ca+(my-cy)*sa;if(side>0&&d>.15){z='ind';}else if(d<.3){z='com';L=r<.5?2:1;}else{z=r<.1?'park':'res';L=r<.5?2:1;}}
   else if(type==='farm'){if(d<.22){z=r<.3?'com':'res';L=1;}else if(r<.12){z='res';L=1;}else{z='field';}}
   else{z=d<.55?'res':'wild';L=1;}
+  if(V3&&T0==='resort'){z=d<.3?(r<.55?'com':'park'):r<.32?'park':'res';L=1;}
+  /* v3: 바닷가(평균 바다 거리 8칸 미만) 블록은 낮은 집·공원만 */if(V3&&mcd<8*Sc&&(z==='com'||z==='pub'||(z==='res'&&L>1))){z=R()<.3?'park':'res';L=1;}
   /* plazas: a square block big enough for a fountain */
   const w=x1-x0+1,h=y1-y0+1;
   if((type==='city'||type==='metro')&&w>=5&&h>=5&&c.length>=w*h-2&&R()<(nPlaza<3?.22:.06)){nPlaza++;const s=w>=7&&h>=7?6:4,ax=x0+((w-s)>>1),ay=y0+((h-s)>>1),a=id(ax,ay),L0=LVL[a];
@@ -2864,7 +2906,7 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  for(let it=0;it<8;it++){let ch=0;for(let i=0;i<NN;i++){if(!land(i)||!water(i))continue;const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const j=id(x+dx,y+dy);if(!land(j)||water(j)||LVL[j]>=LVL[i])continue;if(!isR(j)&&(!kind[j]||kind[j]===K.PARK)&&!bigm[j]&&lmkA[j]<0&&!sl[j])LVL[j]=LVL[i];else LVL[i]=LVL[j];ch++;}}if(!ch)break;}
  /* 8. nature: forests, beaches, rocky tops */
  const fth={forest:.42,farm:.56,ind:.56,city:.52,metro:.6}[type];
- if(!FV)for(let i=0;i<NN;i++){if(!land(i)||water(i)||kind[i]||pv[i]||deco[i]||prop[i]||terr[i]===10||terr[i]===12||bigm[i])continue;const x=i%N,y=(i/N)|0;const f=fbm(x/11+90,y/11);if(blk[i]<0||!dev(x,y)){if(f>fth)tree(i);else if(cd[i]===1&&fbm(x/9,y/9+50)>.55)terr[i]=6;else if(LVL[i]>=4&&fbm(x/7+20,y/7)>.7)terr[i]=9;else if(f<.3&&R()<.05)terr[i]=11;}}
+ if(!FV)for(let i=0;i<NN;i++){if(!land(i)||water(i)||kind[i]||pv[i]||deco[i]||prop[i]||terr[i]===10||terr[i]===12||bigm[i])continue;const x=i%N,y=(i/N)|0;const f=fbm(x/11+90,y/11);if(blk[i]<0||!dev(x,y)){if(f>fth)tree(i);else if((cd[i]===1||(T0==='resort'&&cd[i]<=3))&&fbm(x/9,y/9+50)>(T0==='resort'?.35:.55))terr[i]=6;/* 휴양섬은 모래사장이 넓다 */else if(LVL[i]>=4&&fbm(x/7+20,y/7)>.7)terr[i]=9;else if(f<.3&&R()<.05)terr[i]=11;}}
  const TPLT=[['templeHall',3,1,5,3,0],['yosa',9,1,1,3,-Math.PI/2],['sanshin',1,0,1,1,0],['buddhaShrine',0,2,3,3,Math.PI/2],['stoneLantern',5,4,1,1,0],['stonePagoda',5,5,1,1,0],['bellPavilion',1,6,2,2,0],['iljumun',4,9,3,1,0],['lotusLanterns',4,7,3,1,0],['lotusLanterns',7,4,3,1,0],['danggan',3,8,1,1,0],['stoneCairn',8,8,1,1,0],['stoneCairn',0,5,1,1,0]],TPLS=new Set(TPLT.map(e=>e[0]).concat(['templeComplex']));
  /* 8b. 산사(산지가람): 농촌·숲 섬의 산 중턱이나 꼭대기(3단 이상), 높이 차 1단 안쪽인 10×10 터. 일주문은 길에서 걸어 올라오기 가장 가까운 쪽을 보고, 그 길을 박석 산길(단 차이는 돌계단)로 잇는다 */
  if(type==='farm'||type==='forest'){const S=10,dist=new Int32Array(NN).fill(-1),par=new Int32Array(NN).fill(-1),q=[];for(let i=0;i<NN;i++)if(isR(i)){dist[i]=0;q.push(i);}
@@ -4039,7 +4081,7 @@ const drawIsl=async()=>{const p=$('isl'),rows=[];for(let i=1;i<=3;i++){const sl=
   r_.append(im,tx);if(has&&i!==META.cur)r_.append(mkb('열기',null,()=>openSlot(i)));{const pb=mkb('',newFor===i,()=>{newFor=newFor===i?0:i;owr=0;newSeed='rand';newRand=null;drawIsl();},'새로 만들기');pb.classList.add('icb','plus');pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';r_.append(pb);}rows.push(r_);}
  const kids=[...rows];if(newFor){const box=document.createElement('div');box.className='newi';const grid=document.createElement('div');grid.className='row';
   /* generated islands: pick a town type and an island shape, the card shows the roll; tapping it again rolls a new one */
-  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':2';};if(!newRand||!newRand.startsWith('g:'))roll();
+  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':3';};if(!newRand||!newRand.startsWith('g:'))roll();
   /* 무엇을 지을지: 빈 섬 또는 마을 종류 하나 */
   const lab=t=>{const s=document.createElement('span');s.className='lb';s.textContent=t;return s;};
   const tr=document.createElement('div');tr.className='row chips';tr.append(mkb('빈 섬',newBlank,()=>{newBlank=true;drawIsl();}),...GTYPES.map(([k,l])=>mkb(l,!newBlank&&newType===k,()=>{newBlank=false;newType=k;newSeed='rand';roll();drawIsl();})));
