@@ -1,0 +1,2 @@
+date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 기본 화면, 헤드리스 소프트웨어 렌더라 frameMs는 상대 비교만)
+2026-12-03	isle-3d-v185	{"calls":1021,"tris":2231028,"tex":51,"geo":1233,"texMB":178.5,"progs":67,"frameMs":6427.1}

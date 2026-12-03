@@ -40,6 +40,7 @@ body{margin:0;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3)
 #sun .ry{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;background:center/contain no-repeat;opacity:calc(.72*var(--ra,1));filter:saturate(.85) drop-shadow(0 0 5px rgba(255,232,170,.5))}
 #moon::before{width:110px;height:110px;margin:-55px 0 0 -55px;filter:drop-shadow(0 0 8px rgba(226,234,255,.5));opacity:.8}
 /* 판 */
+/* 블러가 없는 브라우저·투명도 줄이기 설정에선 유리판 바탕을 더 짙게(design-glass-game-hud: 블러 없이도 글자가 읽히게) */@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--fill:rgba(26,29,38,.92)}}@media (prefers-reduced-transparency:reduce){:root{--fill:rgba(26,29,38,.92)}}
 .glass{background:var(--fill);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--edge),var(--hi),var(--drop)}
 button{font:600 14px var(--font);color:var(--fg2);background:transparent;border:0;border-radius:12px;padding:10px 13px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s cubic-bezier(.4,0,.2,1),color .12s}
 @media (hover:hover) and (pointer:fine){button:hover:not(:disabled):not([aria-pressed="true"]){background:var(--hov)}}
@@ -352,7 +353,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="021113cddf";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="78d6430d03";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -1880,6 +1881,9 @@ const flatR=(x,y)=>{const c=cH(x,y);return Math.max(...c)-Math.min(...c)<.01;};
 
 const fract_=v=>v-Math.floor(v);const PAVE=new Uint8Array(N*N),BIGM=new Uint8Array(N*N),BIGP=[];{const hs=(i,k=1)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);},dn=new Uint8Array(N*N),bt=new Uint8Array(N*N),gp=new Map();for(let i=0;i<N*N;i++)if(lmkA[i]>=0){if(!gp.has(lmkA[i]))gp.set(lmkA[i],[]);gp.get(lmkA[i]).push(i);}
  const FTM=new Uint8Array(N*N),GRP=[];for(const [a,cells] of gp){let x0=1e9,x1=-1,y0=1e9,y1=-1;for(const i of cells){x0=Math.min(x0,i%N);x1=Math.max(x1,i%N);y0=Math.min(y0,(i/N)|0);y1=Math.max(y1,(i/N)|0);dn[i]=1;}GRP.push(cells);const ft=kind[a]!==K.COM&&x1-x0+1>=4,v=1+((hs(a,61)*3)|0);const fw=x1-x0+1,fcx=x0+fw/2,fcz=y0+fw/2,rD=Math.min(2.5,fw/2-.5),inP=i=>Math.abs(Math.max(Math.abs(i%N+.5-fcx),Math.abs(((i/N)|0)+.5-fcz))-rD)<.1;for(const i of cells)if(!ft||inP(i))PAVE[i]=v;if(ft)GRP[GRP.length-1]=cells.filter(inP);}
+ /* 건물 입구 점(나중 건물 안 들어가기·주민 출입 대비, site-3d-game-structures): 큰 건물 BIGP [번호,x0,y0,폭,깊이,방향]의 문 = 앞변(방향 쪽) 가운데 바로 바깥 칸.
+    DOOR[이름] = 앞변 가운데에서 옆으로 옮길 칸 수(+ = 건물 오른쪽, 정면에서 볼 때). 회전·배치는 방향(dir)으로 같이 바뀐다 */
+ const DOOR={};window.__DOOR=b=>{const [bi,x0,y0,w,d,dir]=b,o=DOOR[SNF[bi]]||0,cx=x0+Math.floor(w/2),cy=y0+Math.floor(d/2);switch(dir||'z+'){case 'z-':return [cx-o,y0-1];case 'x+':return [x0+w,cy-o];case 'x-':return [x0-1,cy+o];default:return [cx+o,y0+d];}};
  /* 놀이공원 = 사찰처럼 템플릿(16×16, 앞 = 15행 쪽 = 길): 놀이기구·정문·가게·주차장은 저마다 따로 놓인 건물, 걷는 길은 체크무늬 보도블록(7), 나머지는 섬의 다른 잔디·나무와 같다. 예전 한 판 놀이공원(4번)은 읽을 때 이 틀로 푼다 */
  const PKH=Math.PI/2,PARKT=[['rWheel',1,0,6,3,0],['rCoaster',8,0,8,6,0],['rViking',2,3,5,3,0],['rCarousel',4,6,3,3,0],['rTea',9,6,3,3,0],['rDrop',13,6,2,2,0],['icecream',6,10,1,1,PKH],['cafe',9,10,1,1,-PKH],['cafe',6,12,1,1,PKH],['icecream',9,12,1,1,-PKH],['rGate',5,14,6,1,0],['rLot',0,13,5,3,0],['rLot',11,13,5,3,0]],
   PKP=(c,r)=>(c===7&&r<=8)||(r===9&&c>=1&&c<=14)||((c===7||c===8)&&r>=10&&r<=13)||((r===13||r===15)&&c>=5&&c<=10)||(r===8&&(c===13||c===14)),
@@ -2637,7 +2641,7 @@ if(DS.length)sc.add(new THREE.Mesh(mergeGeometries(DS),paint));
 /* light + camera */
 const cx=N/2,cz=N/2;sc.add(new THREE.HemisphereLight('#d8ecff','#7d8a6a',1.1));const L=new THREE.DirectionalLight('#fff0d6',3.6);L.position.set(cx-50,100,cz+40);L.target.position.set(cx,0,cz);sc.add(L.target);L.castShadow=true;L.shadow.mapSize.set(SHM,SHM);L.shadow.radius=3;L.shadow.bias=-.0008;L.shadow.normalBias=.08;const s=L.shadow.camera;s.left=-110;s.right=110;s.top=110;s.bottom=-110;s.near=1;s.far=300;sc.add(L);{const F=new THREE.DirectionalLight('#fff4e6',.9);F.position.set(cx+80,40,cz+120);sc.add(F);}
 let bx0=N,bx1=0,bz0=N,bz1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(land(x,y)){bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);bz0=Math.min(bz0,y);bz1=Math.max(bz1,y);}
-return {sc,hT,LH,land,riv,BIGP,PLACED:window.PLACED,bounds:[bx0,bx1,bz0,bz1],water,fw:window.__FW,FL:window.__FL||[],FNT:window.__FNT||[],DET:window.__DET||[],RD:window.__RD,DYN:window.OBC.dyn||[],FLIP,RT};};
+return {sc,hT,LH,land,riv,BIGP,PLACED:window.PLACED,bounds:[bx0,bx1,bz0,bz1],water,fw:window.__FW,FL:window.__FL||[],FNT:window.__FNT||[],DET:window.__DET||[],RD:window.__RD,DYN:window.OBC.dyn||[],FLIP,RT,doorOf:window.__DOOR};};
 
 /* ---- island generator ----
    seed string 'g:<type>:<shape>:<n>'. type: city 도시 · metro 대도시 · ind 공업 · farm 농촌 · forest 숲속마을. shape: round long twin crescent archi.
@@ -3429,8 +3433,13 @@ let fxStep=()=>false;/* 조작감(트윈·파티클·카메라 관성) 한 프�
 /* ---- save / load / undo ---- */
 const snap=()=>({rot:(GS.rot||(GS.rot=new Uint8Array(N*N))).slice(),prop:GS.prop.slice(),sl:GS.sl.slice(),pv:GS.pv.slice(),terr:GS.terr.slice(),man:GS.man.slice(),kind:GS.kind.slice(),deco:GS.deco.slice(),LVL:GS.LVL.slice(),lmkA:GS.lmkA.slice(),fb:[...ED.fb].map(([k,v])=>[k,v.slice()])/* 값(배열)까지 베낀다 — 그대로 두면 건물 돌리기가 기록까지 바꿔 되돌리기가 안 된다 */,big:ED.big.map(b=>b.slice())}),
  put=s=>{(GS.rot||(GS.rot=new Uint8Array(N*N))).fill(0);if(s.rot)GS.rot.set(s.rot);GS.prop.fill(0);if(s.prop)GS.prop.set(s.prop);GS.sl.fill(0);if(s.sl)GS.sl.set(s.sl);if(s.pv)GS.pv.set(s.pv);if(s.terr)GS.terr.set(s.terr);if(s.man)GS.man.set(s.man);GS.kind.set(s.kind);GS.deco.set(s.deco);GS.LVL.set(s.LVL);GS.lmkA.set(s.lmkA);ED.fb=new Map(s.fb.map(([k,v])=>[k,v.slice()]));ED.big=s.big.map(b=>b.slice());};
-const UN=[],RE=[];const save=()=>{try{const s=snap();const sl=META.slots[META.cur]||(META.slots[META.cur]={});sl.t=Date.now();saveMeta();localStorage.setItem(SKEY,JSON.stringify({rot:b64e(s.rot),prop:b64e(s.prop),sl:b64e(s.sl),pv:b64e(s.pv),terr:b64e(s.terr),man:b64e(s.man),kind:b64e(s.kind),deco:b64e(s.deco),LVL:b64e(s.LVL),lmkA:b64e(s.lmkA),fb:s.fb,big:s.big}));}catch(e){}};
-const load=()=>{try{const j=JSON.parse(localStorage.getItem(SKEY)||'null');if(!j)return false;put({rot:j.rot?b64d(j.rot):null,prop:j.prop?b64d(j.prop):null,sl:j.sl?b64d(j.sl):null,pv:j.pv?b64d(j.pv):null,terr:j.terr?b64d(j.terr):null,man:j.man?b64d(j.man):null,kind:b64d(j.kind),deco:b64d(j.deco),LVL:b64d(j.LVL),lmkA:new Int32Array(b64d(j.lmkA).buffer),fb:j.fb,big:j.big});ED.frozen=true;return true;}catch(e){return false;}};
+/* 저장 판 번호(SAVEV)와 옮기기(H): 저장 = 콘텐츠 이름 + 놓인 자리만(G). 큰 건물·카탈로그 건물은 배열 번호 대신 이름으로 적어, 목록 순서가 바뀌어도 저장이 안 깨진다.
+   판이 오를 때마다 MIGR에 한 단계씩 더한다. (다른 옮기기: 옛 한 판 놀이공원(4번) → 템플릿 조각은 block3d PEXP, 옛 얼굴 번호 T·F → 새 번호는 주민 OLD — 둘 다 읽을 때 처리) */
+const SAVEV=2,MIGR=[/* 1→2: 번호 그대로였던 판. 이름 풀기(nmBig/nmFb)가 숫자도 받으므로 할 일 없음 */j=>j];
+const nmBig=b=>{const n=(window.__SNF||[])[b[0]];return typeof b[0]==='number'&&n?[n,...b.slice(1)]:b.slice();},nmFb=([k,v])=>{const L=window.__O&&window.__O.CAT&&window.__O.CAT[v[0]];const e=typeof v[1]==='number'&&L&&L[v[1]],n=e&&(Array.isArray(e)?e[0]:e);return [k,typeof n==='string'&&L.findIndex(q=>(Array.isArray(q)?q[0]:q)===n)===v[1]?[v[0],n,...v.slice(2)]:v.slice()];};
+const ixFb=([k,v])=>{if(typeof v[1]!=='string')return [k,v.slice()];const L=window.__O&&window.__O.CAT&&window.__O.CAT[v[0]],i=L?L.findIndex(q=>(Array.isArray(q)?q[0]:q)===v[1]):-1;return i<0?null:[k,[v[0],i,...v.slice(2)]];};
+const UN=[],RE=[];const save=()=>{try{const s=snap();const sl=META.slots[META.cur]||(META.slots[META.cur]={});sl.t=Date.now();saveMeta();localStorage.setItem(SKEY,JSON.stringify({ver:SAVEV,rot:b64e(s.rot),prop:b64e(s.prop),sl:b64e(s.sl),pv:b64e(s.pv),terr:b64e(s.terr),man:b64e(s.man),kind:b64e(s.kind),deco:b64e(s.deco),LVL:b64e(s.LVL),lmkA:b64e(s.lmkA),fb:s.fb.map(nmFb),big:s.big.map(nmBig)}));}catch(e){}};
+const load=()=>{try{let j=JSON.parse(localStorage.getItem(SKEY)||'null');if(!j)return false;for(let v=j.ver||1;v<SAVEV;v++)j=MIGR[v-1](j);put({rot:j.rot?b64d(j.rot):null,prop:j.prop?b64d(j.prop):null,sl:j.sl?b64d(j.sl):null,pv:j.pv?b64d(j.pv):null,terr:j.terr?b64d(j.terr):null,man:j.man?b64d(j.man):null,kind:b64d(j.kind),deco:b64d(j.deco),LVL:b64d(j.LVL),lmkA:new Int32Array(b64d(j.lmkA).buffer),fb:j.fb.map(ixFb).filter(Boolean),big:j.big});ED.frozen=true;return true;}catch(e){return false;}};
 /* ---- picking ---- */
 const ray=new THREE.Vector3(),org=new THREE.Vector3();
 /* 칸마다 그 위에 선 건물·시설·소품의 꼭대기 높이(없으면 0): 건물 몸통을 눌렀을 때 뒤쪽 땅이 아니라 그 건물 칸이 잡히게 */let TOPG=null,TOPK=null;const topG=()=>{const RS=window.__RECS;if(TOPK===RS&&TOPG)return TOPG;TOPK=RS;TOPG=new Float32Array(N*N);for(const ps of RS||[]){if(!ps.bb||!ps.length)continue;let y=-1e9;for(const p of ps){if(!p.g)continue;if(!p.g.boundingBox)p.g.computeBoundingBox();y=Math.max(y,p.g.boundingBox.max.y);}if(y<-1e8)continue;for(let z=Math.floor(ps.bb[2]);z<=Math.floor(ps.bb[3]);z++)for(let x=Math.floor(ps.bb[0]);x<=Math.floor(ps.bb[1]);x++)if(x>=0&&z>=0&&x<N&&z<N&&Math.min(ps.bb[1],x+1)-Math.max(ps.bb[0],x)>=.6&&Math.min(ps.bb[3],z+1)-Math.max(ps.bb[2],z)>=.6/* 칸을 거의 덮는 것만(기둥·간판 같은 가는 것은 뺀다) */&&y>TOPG[z*N+x])TOPG[z*N+x]=y;}return TOPG;};

@@ -1,0 +1,19 @@
+# FLOAT 에셋 출처표
+
+게임(`index.html`)에 실리는 에셋과 그 출처·라이선스. 새 에셋(모델·그림·소리·글꼴)을 넣을 때마다 한 줄 추가한다(build-hybrid-game-assets의 출처 기록).
+구분: **직접 제작**(코드·Blender로 우리가 만든 것) · **사용자 시안**(사용자 그림을 옮긴 것) · **생성 그림**(AI 이미지 생성기 결과를 가공) · **외부**(남이 만든 것, 라이선스 필수) · **미확인**.
+
+| 에셋 | 위치 | 구분 | 출처·근거 | 라이선스·제약 |
+| --- | --- | --- | --- | --- |
+| 지형·도로·건물·놀이기구·나무·소품 | `block3d.html`, `objs.js`, `gen.js` | 직접 제작 | three.js 코드로 생성(절차적 메시, 캔버스 텍스처) | 우리 것 |
+| 주민 몸 q21 | `base15/base15.glb` | 직접 제작 | `chibi15.py`·`render15.py`로 만들고 사용자가 평면도 편집기로 고친 체형(float-cloth/BASE15-QUAD.md 8차) | 우리 것 |
+| 헤어 01·02 (+ 저폴리) | `base15/hair0*_lite.json`, `hair0*_lo.json` | 직접 제작 | Chloe/Colin 모듈식 헤어를 레퍼런스로 새로 모델링(float-hair) | 우리 것. 레퍼런스 형태를 베끼지 않음 |
+| 주민 얼굴 M01~M08·F01~F11·U01 (20종, 옛 T1~T9·F1~F11) | `base15/facepng/w/` | 사용자 시안 | 사용자 시안 이미지에서 누끼·고화질화(float-cloth/FACE-EXPR.md 15~18차) | 우리 것 |
+| 주민 얼굴 나머지 96종(옛 G001~G100 중) | `base15/facepng/w/` (`faces.json`의 old가 G로 시작) | 생성 그림 | 제미나이 생성 시트 100종을 잘라 가공(FACE-EXPR.md 19~20차) | **확인 필요**: 생성 서비스 약관상 상업 이용 가능 여부, "Gemini 파생물 베끼지 않기" 결정과의 관계 |
+| 주민 테스트용 옛 점토 얼굴 A~T·U·V | `base15/faces15.json` | 직접 제작 | `faces15.py`(게임에서는 v184부터 뺌, 배치 도구용) | 우리 것 |
+| 개·고양이 | `pets/cat.glb`, `pets/dog.glb` | **미확인** | `animate_pets.py`로 동작만 넣음. 원본 .blend 출처 기록 없음 | 확인 필요 |
+| 옛 사람 주민 템플릿(기록용) | `blender/` | 외부 각색 | CGTrader Sunny Lazy Bear 각색. 원본·각색 .blend는 재배포 금지라 레포에 없음, 게임에서도 안 씀 | 재배포 금지 |
+| 배경음·효과음 | `play_game.js` | 직접 제작 | Web Audio로 실시간 합성 | 우리 것 |
+| 커서 | `float-cursor.js` | 직접 제작 | float-cursor | 우리 것 |
+| 아이콘 | `icons/` | 미확인 | 기록 없음 | 확인 필요 |
+| three.js 0.160 | 빌드에 포함 | 외부 | three.js | MIT |

@@ -14,6 +14,12 @@
 3. `python3 qa/qa.py 22 5 33` → `qa/out/qa_<seed>.png` 8장면 비교시트 + 지표. 지표가 나빠지면 안 됨:
    railOffMedian=0, railOffRoad=0, waterRoadCorners=0, lmkOnWater=0, builtNoSprite=0, lotsNoAccess≤3, errors=[]
 4. 비교시트를 직접 보고 시각 회귀가 없는지 확인. 확인하지 않은 것은 "미확인"이라고 적는다.
+5. 3D(`tools/3d`) 변경 시 추가 (2026-12 외부 스킬 시안 A·B·D 채택):
+   - 지형 셰이더 텍스처 ≤ 16장(실제 GPU 한도. 소프트웨어 렌더러는 32라 못 잡음).
+   - 성능 기록: 기본 섬 기본 화면의 draw call·삼각형·텍스처 수·텍스처 메모리(MB)·프레임 시간을 `tools/3d/perf_log.tsv`에 버전마다 한 줄 남기고 전 버전과 비교(헤드리스 프레임 시간은 상대 비교만).
+   - 큰 건물 입구: 모든 BIGP의 둘레(entryNoRoute)와 문 칸(`W.doorOf`, doorNoRoute)이 걷는 길·차도에 닿는지.
+   - HUD를 밝은 잔디·물·지붕 × 낮(13시)·해질녘(18:30), PC(1280×800)·폰(390×844)에서 찍어 보고, 블러를 꺼도 글자가 읽히는지 확인.
+   - 새 에셋은 `tools/3d/ASSETS.md`에 출처·라이선스 한 줄.
 
 ## 자동 개선 세션 절차
 1. main 최신화 → `python3 tools/build.py` → `qa/qa.py`로 현 상태 진단(여러 시드).

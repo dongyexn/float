@@ -31,6 +31,7 @@ body{margin:0;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3)
 #sun .ry{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;background:center/contain no-repeat;opacity:calc(.72*var(--ra,1));filter:saturate(.85) drop-shadow(0 0 5px rgba(255,232,170,.5))}
 #moon::before{width:110px;height:110px;margin:-55px 0 0 -55px;filter:drop-shadow(0 0 8px rgba(226,234,255,.5));opacity:.8}
 /* 판 */
+/* 블러가 없는 브라우저·투명도 줄이기 설정에선 유리판 바탕을 더 짙게(design-glass-game-hud: 블러 없이도 글자가 읽히게) */@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--fill:rgba(26,29,38,.92)}}@media (prefers-reduced-transparency:reduce){:root{--fill:rgba(26,29,38,.92)}}
 .glass{background:var(--fill);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--edge),var(--hi),var(--drop)}
 button{font:600 14px var(--font);color:var(--fg2);background:transparent;border:0;border-radius:12px;padding:10px 13px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s cubic-bezier(.4,0,.2,1),color .12s}
 @media (hover:hover) and (pointer:fine){button:hover:not(:disabled):not([aria-pressed="true"]){background:var(--hov)}}
