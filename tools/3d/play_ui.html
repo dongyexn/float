@@ -69,6 +69,8 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 #bgm .br{display:flex;align-items:center;gap:4px;padding:0 6px 0 0}#bgm .br .icb{padding:8px;flex:none}#bgm .br .vi{margin-left:8px}/* 재생·랜덤·음량 간격을 고르게 */#bgm .vi{width:18px;height:18px;flex:none;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#bvol,#sfxv{flex:1;min-width:0;accent-color:var(--b600)}
 /* 설정: 효과음 음량·끄기, 커서 크기 */#set .br{display:flex;align-items:center;gap:4px;padding:0 0 0 8px}#set .vi{width:18px;height:18px;flex:none;margin-right:6px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#set .icb{padding:8px;flex:none}#set .sg{display:flex;flex:1;gap:4px}#set .sg button{flex:1;padding:8px 0}
 .csep{flex:none;width:1px;align-self:stretch;margin:4px 6px;background:rgba(255,255,255,.18)}
+#cats .tgl{display:inline-flex;align-items:center;gap:6px;padding:7px 13px 7px 10px;border-radius:14px;background:var(--hov)}#cats .tgl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#cats .tgl[aria-pressed="true"]{background:var(--on);color:var(--onfg,#fff)}
+.cscr{display:flex;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.cscr::-webkit-scrollbar{display:none}.cgr{display:flex;gap:4px;flex:none}
 #blist{display:grid;grid-template-columns:1fr 1fr;gap:4px}#blist button{text-align:left;padding:9px 11px;font-size:13px;overflow:hidden;text-overflow:ellipsis}#blist button:hover{background:var(--hov)}#blist button[aria-pressed="true"]{background:var(--on);color:#fff}
 #isl{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:8px;display:flex;flex-direction:column;gap:4px;width:min(316px,calc(100% - 32px));max-height:calc(100% - 180px);overflow:auto}
 #ctx{position:fixed;z-index:40;padding:4px;display:flex;flex-direction:column;gap:1px;min-width:0;width:max-content;max-height:calc(100% - 16px);overflow-y:auto;--r:12px}
@@ -140,7 +142,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
  .card[aria-pressed="true"] span:not(.ic){color:var(--fg)}
  .card .sz{background:rgba(28,28,30,.55)}
  .row button{border-radius:14px}
- #cats{flex-wrap:wrap;row-gap:2px}
+ #cats{flex-wrap:wrap;row-gap:2px}#cats .cscr{flex-basis:100%}#cats .cgr .csep{display:none}
  #cats .sep{flex-basis:100%;width:auto;height:0;margin:0}
  .row .dir{min-width:40px;padding:8px 8px}
  .card{width:58px;border-radius:12px}.card .ic{width:42px;height:42px;border-radius:9px}.card span:not(.ic){max-width:54px}
