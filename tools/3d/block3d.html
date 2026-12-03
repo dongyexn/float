@@ -1751,14 +1751,14 @@ const AT=ptex(512,(g,n,R)=>{g.fillStyle='#5f6779';g.fillRect(0,0,n,n);for(let k=
       /* 경계선 = 세계 좌표 노이즈로 굽이치는 한 줄(o: 변에서 ±0.18칸). 양쪽 칸이 같은 o를 쓰니 칸 경계를 넘어 이어진다: 잔디 칸에선 d<o 만큼 모래, 모래 칸에선 d<−o 만큼 잔디 */
       float nz=snN(vWP.xz*2.6)*.65+snN(vWP.xz*7.3)*.35,o=(nz-.5)*.38;float wet=0.,peb=0.,sIn=0.,gIn=0.,lip=0.,rem=floor(vSh+.5);
       for(int i=0;i<8;i++){float c=mod(rem,4.);rem=(rem-c)*.25;if(c<.5)continue;float d=i<4?dE[i]:dC[i-4];
-       if(c<1.5){wet=max(wet,1.-smoothstep(.24+o*.5,.31+o*.5,d));peb=max(peb,smoothstep(.3,.4,d)*(1.-smoothstep(.6,.76,d)));}
+       if(c<1.5){float w=1.-smoothstep(0.,.78+o*.6,d);wet=max(wet,sqrt(w));/* 젖은 모래: 물가에서 안쪽으로 칸의 2/3쯤까지 넓게 옅어진다(경계선 없이), 끝자락은 노이즈로 굽이침 */peb=max(peb,smoothstep(.3,.4,d)*(1.-smoothstep(.6,.76,d)));}
        else if(c<2.5){sIn=max(sIn,1.-smoothstep(o-.025,o+.025,d));lip=max(lip,smoothstep(o-.01,o+.03,d)*(1.-smoothstep(o+.03,o+.11,d)));}
        else{gIn=max(gIn,1.-smoothstep(-o-.025,-o+.025,d));}}
       if(sIn>0.){tc.rgb=mix(tc.rgb,atl(vWP.xz*.5,0.).rgb,sIn);}
       if(gIn>0.){tc.rgb=mix(tc.rgb,texture2D(tT,vWP.xz*.5).rgb*uGT,gIn);}
       if(lip>0.){tc.rgb*=1.-.16*lip;}
       if(peb>0.){float pd=snN(vWP.xz*31.);float m=smoothstep(.8,.84,pd)*peb;tc.rgb=mix(tc.rgb,mix(vec3(.6,.58,.55),vec3(.74,.72,.68),snN(vWP.xz*61.)),m);}
-      if(wet>0.){tc.rgb=mix(tc.rgb,tc.rgb*vec3(.62,.57,.5),wet);}}
+      if(wet>0.){float wn=snN(vWP.xz*4.7);wet*=mix(.85,1.,wn);tc.rgb=mix(tc.rgb,tc.rgb*vec3(.58,.53,.46),wet);}}
      float edge=max(abs(vLP.x),abs(vLP.z));float rim=smoothstep(.43,.5,edge);tc.rgb*=1.-rim*(vTp>.5?.12:.22);tc.rgb*=vWN.y>.6?1.08:(vWN.x+vWN.z>0.?.86:.7);tc.rgb*=mix(.9,1.,smoothstep(-.5,.5,vLP.y));
      if(vWN.y>.6){float ao=max(max(vAO.x*smoothstep(.05,.5,vLP.x),vAO.y*smoothstep(.05,.5,-vLP.x)),max(vAO.z*smoothstep(.05,.5,vLP.z),vAO.w*smoothstep(.05,.5,-vLP.z)));tc.rgb*=1.-.34*ao*ao;}
      /* snow lies in drifts: broad patches on grass with grass showing between, only scattered spots on paving */
