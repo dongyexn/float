@@ -47,7 +47,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 #bar::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
 #bar .tcard{width:70px;padding:5px 4px 4px;gap:2px;border-radius:12px;position:relative;z-index:1}
 #bar .tcard[aria-pressed="true"]{background:transparent;box-shadow:none}
-#bar .tcard .ic{width:44px;height:44px}#bar .tcard span:not(.ic){font-size:12px;font-weight:600}
+#bar .tcard .ic{width:44px;height:44px}#bar .tcard[data-t="bld"] .ic{scale:1.16;translate:0 -6%}/* 집 썸네일은 넓고 낮아 다른 아이콘보다 작아 보여서 눈대중으로 키움 */#bar .tcard span:not(.ic){font-size:12px;font-weight:600}
 #bar .tcard[aria-pressed="true"] span:not(.ic){color:var(--fg)}
 #pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 2*max(16px,env(safe-area-inset-left,0px))));padding:6px;display:flex;flex-direction:column;gap:2px;max-height:calc(100% - 150px);overflow-y:auto}
 .row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
