@@ -1791,7 +1791,7 @@ const AT=ptex(512,(g,n,R)=>{g.fillStyle='#5f6779';g.fillRect(0,0,n,n);for(let k=
    const CUBI=new Map(),CHC=new Map();CUBES.forEach((c,q)=>{CUBI.set(c[1]*N+c[0],q);const k=(c[0]>>3)+(c[1]>>3)*64;if(!CHC.has(k))CHC.set(k,[]);CHC.get(k).push(q);});
    window.__TPATCH=tiles=>{const seen=new Set(),T=[];for(const [x,y] of tiles){const i=y*N+x;if(seen.has(i))continue;seen.add(i);T.push([x,y,i]);}
     for(const [x,y,i] of T){if(!isLawn(x,y)||!CUBI.has(i)||farm(x,y)||lmkA[i]>=0||BIGM[i]||(D.kind[i]!==K.EMPTY&&D.kind[i]!==K.PARK)||D.deco[i]||(D.prop&&D.prop[i]))return false;
-     for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=x+a,yy=y+b;if(!In(xx,yy))continue;const j=yy*N+xx;if(riv(xx,yy)||(SLP&&SLP[j])||SL_T.has(j))return false;if(Math.abs(a)<=1&&Math.abs(b)<=1&&isR(xx,yy))return false;}}
+     for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(!In(xx,yy))continue;const j=yy*N+xx;if((SLP&&SLP[j])||SL_T.has(j))return false;}}/* 물가·도로 옆도 다룬다(물 칸 옆면·폭포가 바뀌는 높이와 도로 옆 그늘 띠는 게임 쪽 tPatch가 미리 거른다). 경사 옆은 경사 모양이 이웃 높이를 따르므로 전체 */
     for(const [x,y,i] of T){const v=D.pv?D.pv[i]:0;if(v>=1&&v<=7)PAVE[i]=v;else if(v===9)PAVE[i]=0;SANDT[i]=D.terr[i]===6?1:0;const t=top(x,y);CUBES[CUBI.get(i)]=[x,y,t[0],bot(x,y),PAVE[i]?3:dirt(x,y)?4:SANDT[i]?5:stone(x,y)?6:0];TPM.set(i,CUBES[CUBI.get(i)][4]);}
     const CK=new Set();for(const [x,y] of T)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(In(xx,yy))CK.add((xx>>3)+(yy>>3)*64);}
     for(const ck of CK){const L=[];for(const q of CHC.get(ck)||[])cubeL(CUBES[q],L);const n=L.length,A={shA:new Float32Array(n),kind:new Float32Array(n),ktop:new Float32Array(n),aoA:new Float32Array(n*4),varA:new Float32Array(n)},hi=RBT.clone(),lo=GLO.clone(),far=GFAR.clone();
