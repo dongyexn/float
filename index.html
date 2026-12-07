@@ -355,7 +355,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="5eb3c72303";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="0cf4c3cb61";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -2287,7 +2287,7 @@ mat.onBeforeCompile=sh=>{sh.uniforms.tOcc={value:OCCT};sh.uniforms.tT={value:TT}
       if(wet>0.){tc.rgb=mix(tc.rgb,tc.rgb*vec3(.72,.66,.58),wet);}}
      float edge=max(abs(vLP.x),abs(vLP.z));float rim=smoothstep(.43,.5,edge)*(1.-tw);/* 윗면 가장자리 어두운 테 없앰(옆면만) */tc.rgb*=1.-rim*(vTp>.5?.12:.22);tc.rgb*=mix(vWN.x+vWN.z>0.?.86:.7,1.08,smoothstep(.45,.85,vWN.y));/* 둥근 모서리에서 밝기가 한 번에 꺾이지 않게 */tc.rgb*=mix(.9,1.,smoothstep(-.5,.5,vLP.y));
      if(tw>0.){float ao=max(max(vAO.x*smoothstep(.05,.5,vLP.x),vAO.y*smoothstep(.05,.5,-vLP.x)),max(vAO.z*smoothstep(.05,.5,vLP.z),vAO.w*smoothstep(.05,.5,-vLP.z)));tc.rgb*=1.-.5*ao*ao*tw;/* 절벽 밑 접지 그늘(높은 이웃 쪽) */
-     if(vWg<.5){/* 건물 접지 그늘: 건물이 선 칸의 둘레 띠와 이웃 칸 가장자리를 어둡게 → 건물이 땅에 붙어 보이게 */vec2 fr=vLP.xz;float bo=vO0*smoothstep(.5,.3,max(abs(fr.x),abs(fr.y)));bo=max(bo,max(max(vOs.x*smoothstep(.2,.5,fr.x),vOs.y*smoothstep(.2,.5,-fr.x)),max(vOs.z*smoothstep(.2,.5,fr.y),vOs.w*smoothstep(.2,.5,-fr.y))));bo=max(bo,max(max(vOc.x*smoothstep(.2,.5,fr.x)*smoothstep(.2,.5,fr.y),vOc.y*smoothstep(.2,.5,-fr.x)*smoothstep(.2,.5,fr.y)),max(vOc.z*smoothstep(.2,.5,fr.x)*smoothstep(.2,.5,-fr.y),vOc.w*smoothstep(.2,.5,-fr.x)*smoothstep(.2,.5,-fr.y))));tc.rgb*=1.-.3*bo*bo;}}
+     if(vWg<.5){/* 건물 접지 그늘: 건물이 선 칸의 둘레 띠와 이웃 칸 가장자리를 어둡게 → 건물이 땅에 붙어 보이게 */vec2 fr=vLP.xz;float bo=0.;/* 건물이 선 칸 안은 어둡게 안 함 — 정류장·차양처럼 밑이 보이는 건물 아래가 네모나게 진해 부자연스러웠음. 이웃 칸 가장자리만 옅게 */bo=max(bo,max(max(vOs.x*smoothstep(.2,.5,fr.x),vOs.y*smoothstep(.2,.5,-fr.x)),max(vOs.z*smoothstep(.2,.5,fr.y),vOs.w*smoothstep(.2,.5,-fr.y))));bo=max(bo,max(max(vOc.x*smoothstep(.2,.5,fr.x)*smoothstep(.2,.5,fr.y),vOc.y*smoothstep(.2,.5,-fr.x)*smoothstep(.2,.5,fr.y)),max(vOc.z*smoothstep(.2,.5,fr.x)*smoothstep(.2,.5,-fr.y),vOc.w*smoothstep(.2,.5,-fr.x)*smoothstep(.2,.5,-fr.y))));tc.rgb*=1.-.15*bo*bo;}}
      /* snow lies in drifts: broad patches on grass with grass showing between, only scattered spots on paving */
      if(tw>0.&&uSnow>.001){float n=snN(vWP.xz*.9)*.55+snN(vWP.xz*3.1)*.3+snN(vWP.xz*9.)*.15;float g=vTp>.5&&vTp<1.5?0.:vTp>1.5&&vTp<2.5?smoothstep(.6,.66,n)*.9:smoothstep(.44,.56,n)*.95+.03;tc.rgb=mix(tc.rgb,vec3(.93,.96,1.),uSnow*g*tw);}
      diffuseColor*=tc;`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(vWN.y<-.02)normal=normalize((viewMatrix*vec4(normalize(vec3(vWN.x,0.,vWN.z)+vec3(0.,.001,0.)),0.)).xyz);/* 블록 아래 둥근 모서리(쌓인 이음매)가 아래를 봐서 어둡게 줄지던 것 — 옆면처럼 비춤 */');};
