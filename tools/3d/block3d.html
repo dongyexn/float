@@ -1934,7 +1934,7 @@ mat.onBeforeCompile=sh=>{sh.uniforms.tOcc={value:OCCT};sh.uniforms.tT={value:TT}
      if(vWg<.5){/* 건물 접지 그늘: 건물이 선 칸의 둘레 띠와 이웃 칸 가장자리를 어둡게 → 건물이 땅에 붙어 보이게 */vec2 fr=vLP.xz;float bo=vO0*smoothstep(.5,.3,max(abs(fr.x),abs(fr.y)));bo=max(bo,max(max(vOs.x*smoothstep(.2,.5,fr.x),vOs.y*smoothstep(.2,.5,-fr.x)),max(vOs.z*smoothstep(.2,.5,fr.y),vOs.w*smoothstep(.2,.5,-fr.y))));bo=max(bo,max(max(vOc.x*smoothstep(.2,.5,fr.x)*smoothstep(.2,.5,fr.y),vOc.y*smoothstep(.2,.5,-fr.x)*smoothstep(.2,.5,fr.y)),max(vOc.z*smoothstep(.2,.5,fr.x)*smoothstep(.2,.5,-fr.y),vOc.w*smoothstep(.2,.5,-fr.x)*smoothstep(.2,.5,-fr.y))));tc.rgb*=1.-.3*bo*bo;}}
      /* snow lies in drifts: broad patches on grass with grass showing between, only scattered spots on paving */
      if(tw>0.&&uSnow>.001){float n=snN(vWP.xz*.9)*.55+snN(vWP.xz*3.1)*.3+snN(vWP.xz*9.)*.15;float g=vTp>.5&&vTp<1.5?0.:vTp>1.5&&vTp<2.5?smoothstep(.6,.66,n)*.9:smoothstep(.44,.56,n)*.95+.03;tc.rgb=mix(tc.rgb,vec3(.93,.96,1.),uSnow*g*tw);}
-     diffuseColor*=tc;`);};
+     diffuseColor*=tc;`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(vWN.y<-.02)normal=normalize((viewMatrix*vec4(normalize(vec3(vWN.x,0.,vWN.z)+vec3(0.,.001,0.)),0.)).xyz);/* 블록 아래 둥근 모서리(쌓인 이음매)가 아래를 봐서 어둡게 줄지던 것 — 옆면처럼 비춤 */');};
   mat.customProgramCacheKey=()=>'ms2block';window.__BTX={SOILF,SANDX,PT4,PT5,ROCK,FARM,SOIL,TT,AT,ST,DT2,CT,PT1,PT2,PT3,NGT,PCK};
   const RBT=window.__RBT||(window.__RBT=RBX(1,LH,1,2,.06));const GEO=RBT.clone();const list=[];
   const topAt=(x,y)=>{if(!land(x,y))return -99;if(riv(x,y))return hW(x,y)-.7;const t2=top(x,y);return Math.min(...t2);};
