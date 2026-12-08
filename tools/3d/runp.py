@@ -24,6 +24,8 @@ async def main():
             elif step[0]=='wheel':await pg.mouse.move(640,400);await pg.mouse.wheel(0,step[1])
             elif step[0]=='shot':await pg.wait_for_timeout(step[2] if len(step)>2 else 9000);await pg.screenshot(path=os.path.join(D,step[1]),timeout=180000)
             elif step[0]=='eval':print(await pg.evaluate(step[1]))
+            elif step[0]=='save':
+                import base64;u=await pg.evaluate(step[1]);open(os.path.join(D,step[2]),'wb').write(base64.b64decode(u.split(',',1)[1]));print('saved',step[2])
             elif step[0]=='move':await pg.mouse.move(step[1],step[2],steps=4)
             elif step[0]=='key':await pg.keyboard.press(step[1])
             elif step[0]=='down':await pg.mouse.move(step[1],step[2]);await pg.mouse.down();await pg.mouse.up()
