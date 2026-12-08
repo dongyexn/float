@@ -695,7 +695,7 @@ const thumb=key=>{let u=TH.get(key);if(u)return u;const {rr,sc,cm,c}=thumbR(),g=
 /* 개발용 견본판: 이름 목록을 받아 건물마다 칸 바닥(1칸 눈금)·지금 주민(B15 모델, 게임과 같은 배율 B15S)과 함께 한 장으로 굽는다 — 크기 균형 점검용. 주민 키는 모델을 실제로 재서 적는다 */
 window.__sheet=async(names,px=256,cols=6)=>{const B15T_=B15D&&B15D[B15M]?await b15Load(B15M).catch(()=>null):null;let PH_=0;const O=window.__O,{rr,sc,cm,c}=thumbR(),o=o2(),rows=Math.ceil(names.length/cols),cv=document.createElement('canvas');cv.width=cols*px;cv.height=rows*(px+24);const x2=cv.getContext('2d');x2.fillStyle='#e9eef3';x2.fillRect(0,0,cv.width,cv.height);rr.setSize(px,px,false);
  const fl=new THREE.MeshLambertMaterial({color:'#cfd6dc'}),ln=new THREE.MeshBasicMaterial({color:'#8b96a3'});
- names.forEach((n,i)=>{let key=null,w=1,d=1,ox=.5,oz=.5;const bi=O.BIG.findIndex(e=>e[5]===n||e[0]===n);if(bi>=0){key='B:'+bi+':z+';w=O.BIG[bi][2];d=O.BIG[bi][3];ox=oz=0;}else for(const k in O.CAT){const j=O.CAT[k].findIndex(e=>e[0]===n);if(j>=0){key=k+':'+j+':z+:1';n=O.CAT[k][j][0];}}
+ names.forEach((n,i)=>{let key=null,w=1,d=1,ox=.5,oz=.5;const bi=O.BIG.findIndex(e=>e[5]===n||e[0]===n);if(bi>=0){key='B:'+bi+':z+';w=O.BIG[bi][2];d=O.BIG[bi][3];ox=oz=0;}else for(const k in O.CAT){const j=O.CAT[k].findIndex(e=>e[0]===n);if(j>=0){key=k+':'+j+':z+:2';n=O.CAT[k][j][0];w=d=2;ox=oz=1;}/* 필지 건물은 2×2 필지 기준으로 본다 */}
   const X=(i%cols)*px,Y=((i/cols)|0)*(px+24);x2.fillStyle='#1d2630';x2.font='bold 13px sans-serif';if(!key){x2.fillText(n+' ?',X+6,Y+px+16);return;}
   const g=new THREE.Group(),m=proto(key).clone(true);g.add(m);const bb=new THREE.Box3().setFromObject(m),H=bb.max.y-bb.min.y,W_=Math.ceil(w-.01),D_=Math.ceil(d-.01);
   const f=new THREE.Mesh(new THREE.BoxGeometry(W_,.02,D_),fl);f.position.set(ox,.12,oz);g.add(f);for(let k=0;k<=W_;k++){const e=new THREE.Mesh(new THREE.BoxGeometry(.015,.022,D_),ln);e.position.set(ox-W_/2+k,.121,oz);g.add(e);}for(let k=0;k<=D_;k++){const e=new THREE.Mesh(new THREE.BoxGeometry(W_,.022,.015),ln);e.position.set(ox,.121,oz-D_/2+k);g.add(e);}
@@ -1263,7 +1263,7 @@ const drawIsl=async()=>{const p=$('isl'),rows=[];for(let i=1;i<=3;i++){const sl=
   r_.append(im,tx);if(has&&i!==META.cur)r_.append(mkb('열기',null,()=>openSlot(i)));{const pb=mkb('',newFor===i,()=>{newFor=newFor===i?0:i;owr=0;newSeed='rand';newRand=null;drawIsl();},'새로 만들기');pb.classList.add('icb','plus');pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';r_.append(pb);}rows.push(r_);}
  const kids=[...rows];if(newFor){const box=document.createElement('div');box.className='newi';const grid=document.createElement('div');grid.className='row';
   /* generated islands: pick a town type and an island shape, the card shows the roll; tapping it again rolls a new one */
-  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':8';};if(!newRand||!newRand.startsWith('g:'))roll();
+  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':9';};if(!newRand||!newRand.startsWith('g:'))roll();
   /* 무엇을 지을지: 빈 섬 또는 마을 종류 하나 */
   const lab=t=>{const s=document.createElement('span');s.className='lb';s.textContent=t;return s;};
   const tr=document.createElement('div');tr.className='row chips';tr.append(mkb('빈 섬',newBlank,()=>{newBlank=true;drawIsl();}),...GTYPES.map(([k,l])=>mkb(l,!newBlank&&newType===k,()=>{newBlank=false;newType=k;newSeed='rand';roll();drawIsl();})));
