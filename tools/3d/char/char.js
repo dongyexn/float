@@ -1,0 +1,82 @@
+/* ---- 주민 몸·옷: 캐릭터 수정 에디터(tools/3d/cloth-editor)와 같은 모델(char/pack.json, char/export.py로 뽑는다).
+   몸 = 뼈대가 있는 한 덩어리(머리 포함), 옷 = 조합마다 미리 만든 껍데기(상의 4 × 하의 7). 옷 껍데기는 몸 면에 묶였던 자리의 뼈 가중치를 그대로 받아 같이 움직인다.
+   살 입히기는 에디터처럼 이중 사원수(DQS): 크게 돌린 관절(어깨·허벅지)에서 살이 빠지지 않게 GPU에서 뼈 변환을 회전째로 섞는다.
+   옷 무늬·소재는 에디터 셰이더 조각(pack sh0·sh1)과 색 규칙(CC)을 그대로 써서 에디터와 같게 그린다 ---- */
+const CHR=(()=>{const el=document.getElementById('chr');if(!el)return null;const PK=JSON.parse(el.textContent);
+ const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),U16=s=>new Uint16Array(u8(s).buffer);
+ /* 팩은 줄여 담았다: 좌표 Int16(÷16384) · 법선 Int8(÷127) · 가중치 Uint8(÷255) · 거리 Uint16(×2/65535) · 덮인 면은 비트 */
+ const P16=s=>Float32Array.from(new Int16Array(u8(s).buffer),v=>v/16384),N8=s=>Float32Array.from(new Int8Array(u8(s).buffer),v=>v/127),W8=s=>{const a=Float32Array.from(u8(s),v=>v/255);for(let i=0;i<a.length;i+=4){const t=a[i]+a[i+1]+a[i+2]+a[i+3]||1;for(let k=0;k<4;k++)a[i+k]/=t;}return a;},D16=(s,mx)=>Float32Array.from(U16(s),v=>v/65535*mx);
+ /* DQS: 뼈 행렬(몸 좌표 안의 강체 변환) → 이중 사원수로 바꿔 가중합 → 정규화해서 점·법선을 돌린다 */
+ const DQP=`
+vec4 dqQ(mat4 m){float t=m[0][0]+m[1][1]+m[2][2];vec4 q;if(t>0.){float s=sqrt(t+1.)*2.;q=vec4((m[1][2]-m[2][1])/s,(m[2][0]-m[0][2])/s,(m[0][1]-m[1][0])/s,.25*s);}
+ else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){float s=sqrt(1.+m[0][0]-m[1][1]-m[2][2])*2.;q=vec4(.25*s,(m[1][0]+m[0][1])/s,(m[2][0]+m[0][2])/s,(m[1][2]-m[2][1])/s);}
+ else if(m[1][1]>m[2][2]){float s=sqrt(1.+m[1][1]-m[0][0]-m[2][2])*2.;q=vec4((m[1][0]+m[0][1])/s,.25*s,(m[2][1]+m[1][2])/s,(m[2][0]-m[0][2])/s);}
+ else{float s=sqrt(1.+m[2][2]-m[0][0]-m[1][1])*2.;q=vec4((m[2][0]+m[0][2])/s,(m[2][1]+m[1][2])/s,.25*s,(m[0][1]-m[1][0])/s);}return q;}
+vec4 dqD(vec4 r,vec3 t){return vec4(.5*(t*r.w+cross(t,r.xyz)),-.5*dot(t,r.xyz));}
+vec3 dqRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+`;
+ const DQB=`#include <skinbase_vertex>
+#ifdef USE_SKINNING
+ vec4 dqR,dqDu;vec3 dqTr;{mat4 m0=bindMatrixInverse*boneMatX*bindMatrix,m1=bindMatrixInverse*boneMatY*bindMatrix,m2=bindMatrixInverse*boneMatZ*bindMatrix,m3=bindMatrixInverse*boneMatW*bindMatrix;
+ vec4 r0=dqQ(m0),r1=dqQ(m1),r2=dqQ(m2),r3=dqQ(m3);if(dot(r0,r1)<0.)r1=-r1;if(dot(r0,r2)<0.)r2=-r2;if(dot(r0,r3)<0.)r3=-r3;
+ dqR=skinWeight.x*r0+skinWeight.y*r1+skinWeight.z*r2+skinWeight.w*r3;dqDu=skinWeight.x*dqD(r0,m0[3].xyz)+skinWeight.y*dqD(r1,m1[3].xyz)+skinWeight.z*dqD(r2,m2[3].xyz)+skinWeight.w*dqD(r3,m3[3].xyz);
+ float l=length(dqR);dqR/=l;dqDu/=l;dqTr=2.*(dqR.w*dqDu.xyz-dqDu.w*dqR.xyz+cross(dqR.xyz,dqDu.xyz));}
+#endif`;
+ const dqs=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n'+DQP).replace('#include <skinbase_vertex>',DQB)
+  .replace('#include <skinnormal_vertex>','#ifdef USE_SKINNING\n objectNormal=dqRot(dqR,objectNormal);\n#ifdef USE_TANGENT\n objectTangent=dqRot(dqR,objectTangent);\n#endif\n#endif')
+  .replace('#include <skinning_vertex>','#ifdef USE_SKINNING\n transformed=dqRot(dqR,transformed)+dqTr;\n#endif');};
+ /* 뼈: 에디터 뼈(회전 없는 축점 o, 부모 p) 그대로. 이름은 게임 쪽(thighL 등) */
+ const BN=PK.bones.map(b=>b.n.replace('.','')),IV=PK.bones.map(b=>new THREE.Matrix4().makeTranslation(-b.o[0],-b.o[1],-b.o[2]));
+ const mkBones=()=>{const L=PK.bones.map((b,i)=>{const o=new THREE.Bone();o.name=BN[i];const pp=b.p>=0?PK.bones[b.p].o:[0,0,0];o.position.set(b.o[0]-pp[0],b.o[1]-pp[1],b.o[2]-pp[2]);return o;});PK.bones.forEach((b,i)=>{if(b.p>=0)L[b.p].add(L[i]);});return L;};
+ /* 몸 */
+ const BD=PK.body,BI=U16(BD.i),bodyG=new THREE.BufferGeometry();bodyG.setAttribute('position',new THREE.BufferAttribute(P16(BD.p),3));bodyG.setAttribute('normal',new THREE.BufferAttribute(N8(BD.n),3));
+ bodyG.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(BD.j)),4));bodyG.setAttribute('skinWeight',new THREE.BufferAttribute(W8(BD.w),4));bodyG.setIndex(new THREE.BufferAttribute(BI,1));
+ const BIX={};/* 조합마다: 옷에 덮인 몸 면을 뺀 색인 */const bodyIdx=key=>{if(BIX[key])return BIX[key];const o=PK.outfits[key],h=o&&o.hide?u8(o.hide):null;if(!h)return BIX[key]=bodyG.index;const L=[];for(let t=0;t<BD.nf;t++)if(!(h[t>>3]>>(t&7)&1))L.push(BI[t*3],BI[t*3+1],BI[t*3+2]);return BIX[key]=new THREE.BufferAttribute(new Uint16Array(L),1);};
+ const BGC={};const bodyGeo=key=>{if(BGC[key])return BGC[key];const g=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])g.setAttribute(k,bodyG.attributes[k]);g.setIndex(bodyIdx(key));return BGC[key]=g;};
+ /* 옷 껍데기 모양(조합끼리 같은 모양은 한 벌) */
+ const MG={};const meshGeo=k=>{if(MG[k])return MG[k];const M=PK.meshes[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P16(M.p),3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(M.j)),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W8(M.w),4));
+  const at=M.at||{};if(at.rp)g.setAttribute('rp',new THREE.BufferAttribute(P16(at.rp),3));if(at.armf)g.setAttribute('armf',new THREE.BufferAttribute(Float32Array.from(u8(at.armf),v=>v/255),1));for(const a of['dnk','dcf'])if(at[a])g.setAttribute(a,new THREE.BufferAttribute(D16(at[a],2),1));if(M.i)g.setIndex(new THREE.BufferAttribute(U16(M.i),1));g.computeVertexNormals();return MG[k]=g;};
+ /* 색 규칙(CC)·프린트 그림은 에디터 원문 그대로 */
+ const ccOf=fit=>new Function('fit','PRINTS','return ('+PK.cc+')')(fit,PK.prints);
+ const shade=new Function('THREE','return ('+PK.shade+')')(THREE),ART_CV={},ART_TX={};
+ const artCv=(()=>{try{return new Function('THREE','ART_CV','shade','FONTS','fontReady','PRINTS','return ('+PK.artCv+')')(THREE,ART_CV,shade,PK.fonts,()=>true,PK.prints);}catch(e){console.warn('artCv',e);return null;}})();
+ const artTex=(t,c,txt='')=>{const k=t+c+txt;if(ART_TX[k])return ART_TX[k];if(!artCv)return null;try{const tx=new THREE.CanvasTexture(artCv(t,c,txt));tx.anisotropy=4;return ART_TX[k]=tx;}catch(e){console.warn('art',e);return null;}};
+ const col=h=>new THREE.Color(h||'#000');
+ const uniOf=(kind,C,c,uWT)=>({uT:{value:col(kind?C.s:C.t)},uT2:{value:col((kind?C.s2:C.t2)||(kind?C.s:C.t))},uH:{value:new THREE.Vector4(kind?C.sM:C.tM,kind?.27:.53,kind?(PK.PLEN[c.plen]??.162)+.003:.256,C.roll?1:0)},uFl:{value:(kind?C.sF:C.tF)?1:0},uTm:{value:0},uSc:{value:col(c.stc||'#b39a74')},uFr:{value:C.front?1:0},
+  uSl:{value:col(C.sl||C.t)},uTr:{value:col(C.trim)},uSt:{value:col(C.st)},uLn:{value:col(C.sline)},uA:{value:new THREE.Vector2(PK.ARMA[0],PK.ARMA[1])},uD:{value:new THREE.Vector2(PK.ARMD[0],PK.ARMD[1])},uF:{value:new THREE.Vector4(C.sl?1:0,C.yoke?1:0,C.trim?1:0,C.st?1:0)},
+  uG:{value:new THREE.Vector4(kind?(C.sline?1:0):0,!kind&&C.art?1:0,kind,C.denim?1:0)},uP:{value:new THREE.Vector4(...(C.pp||[0,0,.1,0]))},uArt:{value:!kind&&C.art?artTex(C.art,C.pcol,C.ptxt||''):null},uK:{value:new THREE.Vector4(kind?0:C.tfr||0,kind?0:C.tpk||0,kind?0:C.ncut||0,kind?0:C.vneck||0)},uKc:{value:col(C.tbtn)},
+  uQ:{value:kind?(C.ptx||0):0},uWB:{value:kind?(C.wb||0):0},uCB:{value:kind?(C.cuffb||0):0},uTR:{value:kind?(C.tri||0):0},uWT:{value:uWT}});
+ const clothMat=(kind,M,C,c)=>{const U=uniOf(kind,C,c,M.uWT||0),S=PK['sh'+kind],m=new THREE.MeshStandardMaterial({color:col(kind?C.s:C.t),roughness:kind&&C.ptx===6?.6:kind&&C.ptx===7?.38:.85,metalness:0,side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);if(!S)return;sh.vertexShader=sh.vertexShader.replace('#include <common>',S.vc).replace('#include <begin_vertex>',S.vb);sh.fragmentShader=sh.fragmentShader.replace('#include <common>',S.fc).replace('vec4 diffuseColor = vec4( diffuse, opacity );',S.fd);};
+  m.customProgramCacheKey=()=>'chr'+kind;m.userData.U=U;return m;};
+ /* 몸 재질: 살색 + 신발(쉬는 자세 높이로 칠함: 밑창·신발·양말 띠, 에디터 gShoe와 같은 높이) */
+ const SKIN=col(PK.skinCol);
+ const bodyMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')},uOn:{value:c.on===false?0:1}},m=new THREE.MeshStandardMaterial({color:SKIN,roughness:.8,metalness:0});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vRy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRy=position.y;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRy;uniform vec3 uSh;uniform float uOn;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 bc=diffuse;if(uOn>.5){if(vRy<.015)bc=vec3(.906,.863,.796);else if(vRy<.074)bc=uSh;else if(vRy<.086)bc=vec3(.888);}vec4 diffuseColor=vec4(bc,opacity);');};
+  m.customProgramCacheKey=()=>'chrB';m.userData.U=U;return m;};
+ /* 얼굴 판(새 머리에 맞춘 에디터 얼굴 격자) */
+ const FG=new THREE.BufferGeometry();FG.setAttribute('position',new THREE.BufferAttribute(P16(PK.face.v),3));FG.setAttribute('normal',new THREE.BufferAttribute(N8(PK.face.n),3));FG.setAttribute('uv',new THREE.BufferAttribute(D16(PK.face.uv,1),2));FG.setIndex(new THREE.BufferAttribute(U16(PK.face.f),1));
+ const HO=PK.bones.find(b=>b.n==='head').o,HM=new THREE.Matrix4().makeTranslation(-HO[0],-HO[1],-HO[2]);/* 머리뼈 밑에 붙일 것(헤어·얼굴)은 몸 좌표에서 머리 축점만큼 옮겨 붙인다 */
+ /* 틀: 뼈 + 몸(뼈대 메시). SkeletonUtils.clone으로 주민마다 복제한다 */
+ const tpl=()=>{const root=new THREE.Group(),L=mkBones(),sk=new THREE.Skeleton(L,IV.map(m=>m.clone())),body=new THREE.SkinnedMesh(bodyG,bodyMat({}));body.name='chrBody';root.add(L[0]);root.add(body);body.bind(sk,new THREE.Matrix4());body.frustumCulled=false;body.receiveShadow=true;body.userData.keep=1;return root;};
+ const UI=PK.ui,TOPS=['없음',...UI.TOP_ITEMS.map(x=>x.k)],BOTS=['없음',...UI.BOT_ITEMS.map(x=>x.k)];
+ /* 하의 색 원(색 표기 #hex|d 데님·|c 카모·|m 흑백 카모 → 소재·무늬까지 정해진다): 에디터 botCol과 같다 */
+ const botCol=(c,t)=>{const it=UI.BOT_ITEMS.find(x=>x.k===c.bitem)||UI.BOT_ITEMS[2],[h,k]=String(t).split('|');c.pcur=t;c.pant=h;c.pantM='단색';if(k==='d'){c.pmat='데님';c.ptex='없음';}else if(k==='c'||k==='m'){c.pmat='면';c.ptex=k==='m'?'흑백':'카모';}else{c.pmat='면';c.ptex=it.c.ptex==='없음'?'면':it.c.ptex;}};
+ const botCols=c=>UI.BOT_COLS[c.bitem]||UI.BOT_COLS['반바지'];
+ const setTop=(z,k)=>{z.top=k;if(k==='없음')return;const it=UI.TOP_ITEMS.find(x=>x.k===k);z.c.titem=k;Object.assign(z.c,{tsl:'반팔',tcol:'없음',tfront:'없음',tpock:'없음'},it.c);};
+ const setBot=(z,k)=>{z.bot=k;if(k==='없음')return;const it=UI.BOT_ITEMS.find(x=>x.k===k);z.c.bitem=k;Object.assign(z.c,it.c);botCol(z.c,botCols(z.c)[0]);};
+ /* 무작위 코디: 아이템·정해진 컬러웨이 안에서 */
+ const rand=(R=Math.random)=>{const pk=a=>a[Math.floor(R()*a.length)],z={c:JSON.parse(JSON.stringify(UI.CUS0)),top:'반팔티',bot:'반바지',shoe:true};const cs=UI.PAST.map(x=>x[1]);
+  setTop(z,pk(['반팔티','반팔티','반팔티','긴팔티','민소매']));z.c.body=pk(UI.TOP_COLS);z.c.bodyM='단색';do{z.c.acc=pk(UI.TOP_COLS);}while(z.c.acc===z.c.body);z.c.pat=pk(['무지','무지','무지','투톤','줄무늬','래글런']);
+  z.c.art=pk(['없음','없음','없음',...UI.TOP_ITEMS.length?PK.prints.slice(0,11):[]]);z.c.ppos=pk(['앞 가운데','앞 가운데','오른쪽 가슴']);z.c.psz=pk([.7,1,1.2]);do{z.c.pcol=pk(cs);}while(z.c.pcol===z.c.body);
+  setBot(z,pk(UI.BOT_ITEMS).k);botCol(z.c,pk(botCols(z.c)));z.c.shoe=pk(['#2f3640','#2f3640','#f2f0ea','#d9534f','#6b7078','#a3785a','#3d5a8a']);return z;};
+ const monk=()=>{const z={c:JSON.parse(JSON.stringify(UI.CUS0)),top:'긴팔티',bot:'슬랙스',shoe:true};setTop(z,'긴팔티');z.c.body='#9a9ea6';z.c.bodyM='단색';z.c.pat='무지';z.c.art='없음';setBot(z,'슬랙스');botCol(z.c,'#7d7f84');z.c.shoe='#2b2d33';return z;};
+ const keyOf=z=>(z.top||'없음')+'/'+(z.bot||'없음');
+ /* 옷 입히기: 틀을 복제한 주민(root)에 조합 껍데기를 붙이고 몸 색인·재질을 바꾼다. 다시 부르면 옷을 갈아입는다 */
+ const dress=(root,z)=>{const key=keyOf(z),O=PK.outfits[key];let body=null;root.traverse(m=>{if(m.name==='chrBody')body=m;});if(!body||!O)return;
+  for(const m of root.userData.chrO||[]){m.removeFromParent();m.material.dispose();}if(body.material.userData.own)body.material.dispose();
+  const C=ccOf(O.fit)(z.c),L=[];body.geometry=bodyGeo(key);body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
+  for(const k of O.m){const M=PK.meshes[k],kind=M.name==='티'?0:1,m=new THREE.SkinnedMesh(meshGeo(k),clothMat(kind,M,C,z.c));m.name='chrCloth';m.frustumCulled=false;m.receiveShadow=true;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
+  root.userData.chrO=L;root.userData.chrZ=z;};
+ return {PK,UI,TOPS,BOTS,tpl,dress,rand,monk,artCv,FG,HM,setTop,setBot,botCol,botCols,keyOf,SKIN};})();
