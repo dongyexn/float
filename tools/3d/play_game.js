@@ -509,11 +509,11 @@ const BGR={terraceApt:2,cityHome:2,cornerShop:2,penthouse:3,mixedTower:3,hyperma
  ['기반시설',0,['송전탑','급수탑','변전소','정수장','태양광','정유탱크','발전소']],
  ['공공',0,['파출소','119 안전센터','우체국','주민센터','보건소','경찰서','소방서','구청','시청','법원','종합병원']],
  ['교육·문화',0,['유치원','초등학교','중학교','고등학교','강의동','대학교','도서관','미술관','박물관','천문대','성당','교회','사찰','고궁','대웅전','일주문','범종각','요사채','산신각','석불단','석탑','석등','불상','연등','당간지주','향로','돌탑']],
- ['여가',0,['체육관','실내수영장','테니스장','농구장','미니골프','스케이트장','골프연습장','승마장','아레나','종합경기장','야구장','축제광장','야시장','전통시장','캠핑장','자동차극장','대관람차','전망타워','놀이공원','워터파크','수족관','동물원','식물원','호수공원']],
- ['교통',0,['버스터미널','기차역','여객선터미널','소형공항','등대']],
+ ['여가',0,['체육관','실내수영장','테니스장','농구장','미니골프','스케이트장','골프연습장','승마장','아레나','종합경기장','야구장','축제광장','야시장','전통시장','캠핑장','자동차극장','대관람차','전망타워','놀이공원','워터파크','수족관','동물원','식물원']],
+ ['교통',0,['버스터미널','기차역','여객선터미널','공항','등대']],
  ['농촌',0,['농가','슬레이트농가','기와양옥','기와양옥(파랑)','마을회관','마을마트','농약사','방앗간','양수장','컨테이너창고','축사','철골축사','사일로','비닐하우스','풍력발전','B:버스터미널']]];
 let selSec=0,selPC='res',selIsBig=false;const PCAT=()=>CATS.find(c=>c[0]===selPC)||CATS[0];
-/* 섹터 항목 풀이: 이름 → 1칸 건물(분류·번호) 또는 큰 자리 건물. 어느 섹터에도 없는 건물은 원래 분류 섹터 끝에 */let SECX=null;const secItems=()=>{if(SECX)return SECX;const O=window.__O,P=new Map(),Bm=new Map();for(const [k] of CATS)O.CAT[k].forEach((e,i)=>{if(k==='off'&&e[1]>=10)return;if(!P.has(e[0]))P.set(e[0],{n:e[0],g:grOf(e),p:[k,i,e]});});O.BIG.forEach((e,i)=>{if(e[5]==='villageTree'||e[5]==='grave'||e[5]==='templeComplex'||e[5]==='stadiumS'||e[5]==='parkS')return;/* 놀이공원(소형)도 뺐다 *//* 작은 경기장은 뺐다(번호만 남김) */if(!Bm.has(e[0]))Bm.set(e[0],{n:e[0],g:BGR[e[5]]||1,b:[e,i]});});const used=new Set();
+/* 섹터 항목 풀이: 이름 → 1칸 건물(분류·번호) 또는 큰 자리 건물. 어느 섹터에도 없는 건물은 원래 분류 섹터 끝에 */let SECX=null;const secItems=()=>{if(SECX)return SECX;const O=window.__O,P=new Map(),Bm=new Map();for(const [k] of CATS)O.CAT[k].forEach((e,i)=>{if(k==='off'&&e[1]>=10)return;if(!P.has(e[0]))P.set(e[0],{n:e[0],g:grOf(e),p:[k,i,e]});});O.BIG.forEach((e,i)=>{if(e[5]==='villageTree'||e[5]==='grave'||e[5]==='templeComplex'||e[5]==='stadiumS'||e[5]==='parkS'||e[5]==='stationS'||e[5]==='univS'||e[5]==='lakePark')return;/* 놀이공원(소형)도 뺐다 *//* 작은 경기장은 뺐다(번호만 남김) */if(!Bm.has(e[0]))Bm.set(e[0],{n:e[0],g:BGR[e[5]]||1,b:[e,i]});});const used=new Set();
   SECX=SECTS.map(([l,gr,L])=>L.map(n=>{let t;if(n.startsWith('B:')){t=Bm.get(n.slice(2));}else t=P.get(n)||Bm.get(n);if(t)used.add(t);return t;}).filter(Boolean));
   const home={res:0,com:1,off:2,ind:3,pub:5,fac:7};for(const t of [...P.values(),...Bm.values()])if(!used.has(t)){const c=t.p?t.p[0]:(t.b[0][4]||'fac');SECX[home[c]??7].push(t);}return SECX;};let terMode=1/* 지형: 1 쌓기 · 2 부수기 · 0 칠하기 */,tool='move',selCat=0,selItem=0,dragRot=false,selBig=0,selTer=0,selRoad=0,selH=0,bs=1,flatL=1,rot=0,pendRand=0;const ROADS=[['차도','T:road',0],['횡단보도','T:cw',6],['보도 A','T:p1',1],['보도 B','T:p2',2],['보도 C','T:p3',3],['데크','T:p4',4],['농로','T:nong',5],['체크 보도','T:p7',7]],RID=()=>ROADS[selRoad][2],HGT=['올리기','내리기','평탄화'];const DIRN=[null,'z+','x+','z-','x-'],TERS=[['잔디',7,'T:grass'],['꽃밭',11,'T:flower'],['흙',5,'T:dirt'],['모래',6,'T:sand'],['자갈',-4,'T:p5'],['돌',9,'T:rock'],['물',-1,'T:water'],['밭',10,'T:farm'],['논',12,'T:paddy']];
 /* 조경: trees, planted beds and loose props. props live in GS.prop (low 4 bits kind, high bits facing) */
@@ -692,6 +692,17 @@ let TR=null;const thumbR=()=>{if(TR)return TR;const c=document.createElement('ca
  const sc=new THREE.Scene();sc.environment=new THREE.PMREMGenerator(rr).fromScene(new RoomEnvironment(),.04).texture;sc.add(new THREE.HemisphereLight('#ffffff','#b8c4d0',1.3));const L=new THREE.DirectionalLight('#fff6e8',2.4);L.position.set(-2,8,7);sc.add(L);TR={rr,sc,cm:new THREE.OrthographicCamera(-1,1,1,-1,.1,100),c};return TR;};
 const thumb=key=>{let u=TH.get(key);if(u)return u;const {rr,sc,cm,c}=thumbR(),g=proto(key),bx=new THREE.Box3().setFromObject(g);if(bx.isEmpty())throw new Error('notready');const ce=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3()),hh=Math.max(sz.x*.75+sz.z*.75,sz.y*1.1)*.55+.04;
  cm.left=-hh;cm.right=hh;cm.top=hh;cm.bottom=-hh;cm.position.copy(ce).add(new THREE.Vector3(6,5.6,6));cm.lookAt(ce);cm.updateProjectionMatrix();sc.add(g);rr.render(sc,cm);sc.remove(g);u=c.toDataURL();TH.set(key,u);return u;};
+/* 개발용 견본판: 이름 목록을 받아 건물마다 칸 바닥(1칸 눈금)·주민 키(0.40) 인형과 함께 한 장으로 굽는다 — 크기 균형 점검용 */
+window.__sheet=(names,px=256,cols=6)=>{const O=window.__O,{rr,sc,cm,c}=thumbR(),o=o2(),rows=Math.ceil(names.length/cols),cv=document.createElement('canvas');cv.width=cols*px;cv.height=rows*(px+24);const x2=cv.getContext('2d');x2.fillStyle='#e9eef3';x2.fillRect(0,0,cv.width,cv.height);rr.setSize(px,px,false);
+ const fl=new THREE.MeshLambertMaterial({color:'#cfd6dc'}),ln=new THREE.MeshBasicMaterial({color:'#8b96a3'});
+ names.forEach((n,i)=>{let key=null,w=1,d=1,ox=.5,oz=.5;const bi=O.BIG.findIndex(e=>e[5]===n||e[0]===n);if(bi>=0){key='B:'+bi+':z+';w=O.BIG[bi][2];d=O.BIG[bi][3];ox=oz=0;}else for(const k in O.CAT){const j=O.CAT[k].findIndex(e=>e[0]===n);if(j>=0){key=k+':'+j+':z+:1';n=O.CAT[k][j][0];}}
+  const X=(i%cols)*px,Y=((i/cols)|0)*(px+24);x2.fillStyle='#1d2630';x2.font='bold 13px sans-serif';if(!key){x2.fillText(n+' ?',X+6,Y+px+16);return;}
+  const g=new THREE.Group(),m=proto(key).clone(true);g.add(m);const bb=new THREE.Box3().setFromObject(m),H=bb.max.y-bb.min.y,W_=Math.ceil(w-.01),D_=Math.ceil(d-.01);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(W_,.02,D_),fl);f.position.set(ox,.12,oz);g.add(f);for(let k=0;k<=W_;k++){const e=new THREE.Mesh(new THREE.BoxGeometry(.015,.022,D_),ln);e.position.set(ox-W_/2+k,.121,oz);g.add(e);}for(let k=0;k<=D_;k++){const e=new THREE.Mesh(new THREE.BoxGeometry(W_,.022,.015),ln);e.position.set(ox,.121,oz-D_/2+k);g.add(e);}
+  const pg=new THREE.Group();o.person(0,0,0,{par:pg,top:'#e0533a'},{rot:-Math.PI/4});const pb=new THREE.Box3().setFromObject(pg);pg.scale.setScalar(.4/(pb.max.y-pb.min.y));pg.position.set(ox+W_/2+.18,.13-pb.min.y*.4/(pb.max.y-pb.min.y),oz+D_/2+.18);g.add(pg);
+  const b2=new THREE.Box3().setFromObject(g),ce=b2.getCenter(new THREE.Vector3()),sz=b2.getSize(new THREE.Vector3()),hh=Math.max(sz.x*.75+sz.z*.75,sz.y*1.1)*.55+.06;cm.left=-hh;cm.right=hh;cm.top=hh;cm.bottom=-hh;cm.position.copy(ce).add(new THREE.Vector3(6,5.6,6));cm.lookAt(ce);cm.updateProjectionMatrix();sc.add(g);rr.render(sc,cm);sc.remove(g);x2.drawImage(c,X,Y,px,px);
+  x2.fillText((O.BIG[bi]?O.BIG[bi][0]:n)+'  '+w+'×'+d+'칸  높이 '+H.toFixed(2),X+6,Y+px+16);});
+ rr.setSize(128,128,false);return cv.toDataURL('image/jpeg',.88);};
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';const TQ=[];let tqOn=false;
 /* 썸네일: 보이는 칸만, 손가락이 닿아 있는 동안은 쉬고, 한 장씩 숨 돌리며 굽는다(폰에서 메뉴가 안 눌리던 원인 — 큰 건물 모형 굽기가 메인 스레드를 막았다).
    구운 것은 IndexedDB 에 모형 판(__BV)별로 남겨 다음부터는 바로 뜬다 */
@@ -1251,7 +1262,7 @@ const drawIsl=async()=>{const p=$('isl'),rows=[];for(let i=1;i<=3;i++){const sl=
   r_.append(im,tx);if(has&&i!==META.cur)r_.append(mkb('열기',null,()=>openSlot(i)));{const pb=mkb('',newFor===i,()=>{newFor=newFor===i?0:i;owr=0;newSeed='rand';newRand=null;drawIsl();},'새로 만들기');pb.classList.add('icb','plus');pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';r_.append(pb);}rows.push(r_);}
  const kids=[...rows];if(newFor){const box=document.createElement('div');box.className='newi';const grid=document.createElement('div');grid.className='row';
   /* generated islands: pick a town type and an island shape, the card shows the roll; tapping it again rolls a new one */
-  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':4';};if(!newRand||!newRand.startsWith('g:'))roll();
+  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':5';};if(!newRand||!newRand.startsWith('g:'))roll();
   /* 무엇을 지을지: 빈 섬 또는 마을 종류 하나 */
   const lab=t=>{const s=document.createElement('span');s.className='lb';s.textContent=t;return s;};
   const tr=document.createElement('div');tr.className='row chips';tr.append(mkb('빈 섬',newBlank,()=>{newBlank=true;drawIsl();}),...GTYPES.map(([k,l])=>mkb(l,!newBlank&&newType===k,()=>{newBlank=false;newType=k;newSeed='rand';roll();drawIsl();})));
