@@ -23,3 +23,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-09	isle-3d-v242	{"calls": 1276, "tris": 2314667, "tex": 54, "geo": 1331, "note": "__dbg.info 기준(캐릭터 수정 합류 뒤 소스). 건물 변경분은 문주·지하주차장 입구·필로티 빌라뿐"}
 2026-12-09	isle-3d-v243	{"calls": 1276, "tris": 2255798, "tex": 54, "geo": 1366, "note": "__dbg.info 기준. v242 대비 호출 같음"}
 2026-12-09	isle-3d-v244	{"calls": 1238, "tris": 2183584, "tex": 54, "geo": 1364, "note": "__dbg.info 기준. v243 대비 호출 -38(고정 차 삭제)"}
+2026-12-09	isle-3d-v245	{"calls": 1238, "tris": 2227066, "tex": 54, "geo": 1331, "note": "__dbg.info 기준. v244 대비 호출 같음(렌더·메시 변경 없음). 삼각형 +2%·지오메트리 -33의 원인은 미확인(측정 시점 차이로 추정)"}
