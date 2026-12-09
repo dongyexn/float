@@ -1,8 +1,8 @@
 /* 도로망 규칙 검사(생성 규칙 14판부터): 막다른 길(tips) 0, 길 덩어리 하나(multi 0), 두 단 넘는 턱(cliff) 0 이어야 한다.
-   node tools/3d/roadcheck.js [판=17] [full] [보여 줄 줄 수|q] — full: 6종류×11모양×2씨앗×2크기(약 3분) */
+   node tools/3d/roadcheck.js [판=18] [full] [보여 줄 줄 수|q] — full: 6종류×11모양×2씨앗×2크기(약 3분) */
 const fs=require('fs'),path=require('path');const src=fs.readFileSync(path.join(__dirname,'gen.js'),'utf8');
 const b64e=a=>a;const G=new Function('b64e',src+';return {genIsland,GTYPES,GSHAPES};')(b64e);
-const ver=+process.argv[2]||17,full=process.argv[3]==='full';
+const ver=+process.argv[2]||18,full=process.argv[3]==='full';
 const metr=(g)=>{const N=g.N,K=g.kind,isR=i=>K[i]===1,D4=[[1,0],[-1,0],[0,1],[0,-1]];let n=0,tips=0,iso=0;const lab=new Int32Array(N*N).fill(-1),cs=[];
  for(let i=0;i<N*N;i++){if(!isR(i))continue;n++;const x=i%N,y=(i/N)|0;let d=0;for(const [dx,dy] of D4){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<N&&yy<N&&isR(yy*N+xx))d++;}if(d===1)tips++;if(d===0)iso++;
   if(lab[i]<0){const q=[i];lab[i]=cs.length;for(let h=0;h<q.length;h++){const j=q[h],a=j%N,b=(j/N)|0;for(const [dx,dy] of D4){const xx=a+dx,yy=b+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const k=yy*N+xx;if(isR(k)&&lab[k]<0){lab[k]=cs.length;q.push(k);}}}cs.push(q.length);}}
