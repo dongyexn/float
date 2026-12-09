@@ -4458,7 +4458,7 @@ let SMK=1,smT=0;/* 한 번 자세를 잡을 때마다: 지난번 뒤 흐른 시�
 const pplY=(p,st)=>(st?st[2]-.238*B15S+SIT.up:p.on>=0?roadH(p.px,p.pz)+.004:surfY(p.px,p.pz))+(p.fall||0);
 const pplPose=()=>{if(!PPL)return;const on=V.k<=40;for(const m of PPL.meshes)m.visible=on;if(!on){b15Pose();return;}
  for(let k=0;k<PPL.P.length;k++){const p=PPL.P[k],st=p.sit>=0?SEATS[p.sit]:null,hl=p.held?HELD:null,y=pplY(p,st),gone=p.hid||p.away>0;_q.setFromAxisAngle(_Y,p.hd);
-  if(hl)_M.makeTranslation(hl.x,hl.gh+.006,hl.z);else _M.makeTranslation(p.px,y-(p.fall||0)+.006,p.pz);if(gone)_M.scale(_s.set(0,0,0));PPL.blob.setMatrixAt(k,_M);
+  if(hl)_M.makeTranslation(hl.x,hl.gh+.006,hl.z);else _M.makeTranslation(p.px,y-(p.fall||0)+(st||p.on>=0?.006:.016),p.pz);/* 발밑 그림자 판: 땅을 걸을 땐 사람이 바닥 윗면(0.135)보다 1cm 낮게 서 있어 판이 땅에 묻혀 보이지 않았다 — 1cm 올린다(횡단보도·앉은 자리는 그대로) */if(gone)_M.scale(_s.set(0,0,0));PPL.blob.setMatrixAt(k,_M);
   if(p.cart&&PPL.cart){_M.compose(_v.set(p.px+Math.sin(p.hd)*.13,y-(p.fall||0),p.pz+Math.cos(p.hd)*.13),_q,_s.set(p.hid?0:1,p.hid?0:1,p.hid?0:1));PPL.cart.setMatrixAt(p.ci,_M);}}
  for(const m of PPL.meshes)m.instanceMatrix.needsUpdate=true;b15Pose();};
 /* ---- 조작하기: 고른 주민을 WASD로 직접 걷게 한다(화면 기준 방향). 걸을 수 있는 땅·횡단보도·차도로 다니고 건물·물·턱은 막힌다. 화면이 주민을 따라간다. Esc로 끝 ---- */
@@ -4566,7 +4566,7 @@ const mkPets=async()=>{if(PETS&&PETS.length&&W&&window.__WALK&&!LIFE0){/* 다시
  for(let k=0;k<n;k++){const kind=k%2?'cat':'dog',src=T[kind],g=T.clone(src.scene),col=PET_COL[kind][Math.floor(Rn()*PET_COL[kind].length)];g.scale.setScalar(PET_S[kind]);if(col)g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();petRecolor(m.material,col);}});const mx=new THREE.AnimationMixer(g),A={};for(const c of src.animations)A[c.name]=mx.clipAction(c);{/* 발놀림을 이동 속도에 맞춰 빨리 돌려도 꼬리는 제 빠르기로 흔들게: 걷기 동작을 몸·꼬리로 나눈다 */const wk=src.animations.find(c=>c.name==='Walk');if(wk){if(!src._wb){src._wb=new THREE.AnimationClip('Walk',wk.duration,wk.tracks.filter(t=>!/^Tail/.test(t.name)));src._wt=new THREE.AnimationClip('WalkTail',wk.duration,wk.tracks.filter(t=>/^Tail/.test(t.name)));}A.Walk=mx.clipAction(src._wb);A.WalkTail=mx.clipAction(src._wt);A.WalkTail.timeScale=.8;}}
   const p={g,mx,A,kind,x:0,z:0,px:0,pz:0,tx:0,tz:0,hd:Rn()*6.28,wait:Rn()*4,steps:0,cur:'',own:null,trail:[],bw:0,look:0};
   for(let t=0;t<30;t++){const i=tiles[Math.floor(Rn()*tiles.length)];if(petPlace(p,i%N,(i/N)|0))break;}
-  petAct(p,'Idle');mx.update(Rn()*2);g.userData.pet=1;(window.__SHD||(window.__SHD=new Set())).add(g);g.traverse(m=>{m.userData.petP=p;});W.sc.add(g);PETS.push(p);}
+  petAct(p,'Idle');mx.update(Rn()*2);{/* 발밑 그림자 판(사람·차와 같은 것): 동물은 해 그림자 맵에 들어가지만 작아서 부드러운 그림자 처리에 묻혀 보이지 않는다 */const b=new THREE.Mesh(blobG,blobM);b.scale.setScalar(.3/g.scale.x);b.rotation.y=Math.PI/2;b.position.y=.016/g.scale.x;b.renderOrder=2;b.raycast=()=>{};g.add(b);}g.userData.pet=1;(window.__SHD||(window.__SHD=new Set())).add(g);g.traverse(m=>{m.userData.petP=p;});W.sc.add(g);PETS.push(p);}
  /* 산책: 강아지 절반쯤은 가까이 있는 걷는 주민을 주인으로 */for(const p of PETS){if(p.kind!=='dog'||Rn()<.45||!PPL)continue;petOwner(p);}
  petPose();need=true;};
 const petOwner=(p,cand)=>{let best=null,bd=1e9;for(const o of cand?[cand]:PPL.P){if(!ownerOK(o)||(PETS||[]).some(q=>q.own===o))continue;const d=Math.hypot(o.px-p.px,o.pz-p.pz);if(d<bd){bd=d;best=o;}}if(!best)return;p.own=best;p.trail=[[best.px,best.pz]];
