@@ -1,11 +1,45 @@
 /* ---- island generator ----
-   seed string 'g:<type>:<shape>:<n>'. type: city 도시 · metro 대도시 · ind 공업 · farm 농촌 · forest 숲속마을. shape: round long twin crescent archi.
+   seed string 'g:<type>:<shape>:<n>'. type: city 도시 · metro 대도시(목록에서 뺌) · ind 공업 · farm 농촌 · forest 숲속마을. shape: round long twin crescent archi.
    Builds the same fields the saved maps carry (kind, terr, LVL, ocean, deco, lmkA, lvl …) plus pv/sl/prop, so the renderer needs nothing new.
    Layout rules: blocks between roads keep a walkway every few frontage tiles and a paved path through the middle, terraces never step more
    than one level where people walk, and every terrace edge inside a town gets a slope or stairs now and then. */
-const GTYPES=[['city','도시'],['metro','대도시'],['port','항구도시'],['resort','휴양섬'],['ind','공업'],['farm','농촌'],['forest','숲속마을']],GSHAPES=[['round','둥근'],['oval','타원'],['long','길쭉한'],['peninsula','반도'],['bay','만'],['twin','쌍둥이'],['crescent','초승달'],['triple','세 섬'],['chain','열도'],['archi','군도'],['atoll','환초'],['sea','바다섬']];
+/* 대도시(metro)는 목록에서 뺐다(2026-12-09) — 그 유형으로 만든 저장 섬이 그대로 다시 만들어지도록 생성 규칙은 남겨 둔다 */const GTYPES=[['city','도시'],['port','항구도시'],['resort','휴양섬'],['ind','공업'],['farm','농촌'],['forest','숲속마을']],GSHAPES=[['round','둥근'],['oval','타원'],['long','길쭉한'],['peninsula','반도'],['bay','만'],['twin','쌍둥이'],['crescent','초승달'],['triple','세 섬'],['chain','열도'],['archi','군도'],['atoll','환초'],['sea','바다섬']];
 /* 예전 모양(하트·별·글자 등)은 목록에서 뺐지만, 그 모양으로 만든 저장 섬이 그대로 다시 만들어지도록 모양 사전에는 남겨 둔다 */
 const MULTI=new Set(['archi','triple','chain','butterfly','sea']);
+/* ---- 도로망 규칙(2026-12-09 결정): ① 모든 길은 한 덩어리로 이어진다(어디서든 어디로든 갈 수 있다) ② 막다른 길이 없다.
+   길 끝은 다른 길까지 이어 고리(순환)를 만들고, 이을 만한 자리가 없으면 갈림길까지 걷어 낸다. 새 길은 비용 최소 경로이고, 기존 길 옆에 닿으면 바로 합류한다(두 줄 길·2×2 덩어리 금지).
+   생성기(5b)와 저장된 섬(게임 쪽 roadFix)이 같이 쓴다. 난수는 쓰지 않는다.
+   E: N, isR(i), put(i), del(i), cost(i,j,d,dr,iR,nearPen,sea) → 칸 i에서 j로 가는 값(못 가면 -1), sea(바다 건너기 허용), bridged(P)·afterSea()(대교를 놓은 뒤), canTrim(cells)(걷어도 되는가 — 없으면 언제나), canDrop(덩어리)(못 이은 덩어리를 걷어도 되는가)
+   P: gd(끝에서 길 따라 이 칸 수 안쪽의 길은 목표가 아니다 = 고리의 최소 크기), cap(이을 때 값 상한), long(이 칸 수 넘는 가지는 긴 가지), capLong·back(긴 가지가 제 가지로 되돌아오는 고리: 값 상한·되돌아올 자리의 최소 거리), clr(제 가지와 띄울 칸 수) */
+const roadNet=(E,P)=>{const N=E.N,NN=N*N,isR=E.isR,D4=[[1,0],[-1,0],[0,1],[0,-1]],In=(x,y)=>x>=0&&y>=0&&x<N&&y<N,id=(x,y)=>y*N+x,CL=P.clr,st={link:0,sea:0,drop:0,loop:0,ring:0,trim:0,kept:0};
+ const deg=i=>{const x=i%N,y=(i/N)|0;let n=0;for(const [dx,dy] of D4)if(In(x+dx,y+dy)&&isR(id(x+dx,y+dy)))n++;return n;};
+ const near=new Uint8Array(NN),mkNear=()=>{near.fill(0);for(let i=0;i<NN;i++)if(isR(i)){const x=i%N,y=(i/N)|0;for(let b=-CL;b<=CL;b++)for(let a=-CL;a<=CL;a++)if(In(x+a,y+b))near[id(x+a,y+b)]=1;}};
+ const blob=j=>{const x=j%N,y=(j/N)|0;for(const [a,b] of [[-1,-1],[0,-1],[-1,0],[0,0]]){let n=0;for(const [c,d] of [[0,0],[1,0],[0,1],[1,1]]){const xx=x+a+c,yy=y+b+d;if(In(xx,yy)&&(id(xx,yy)===j||isR(id(xx,yy))))n++;}if(n===4)return true;}return false;};
+ /* srcs(길 칸들)에서 isGoal인 길 칸 옆까지: 새로 깔 칸 목록(없으면 null). tip(막다른 끝에서 고리 만들기): 목표가 아닌 길(제 가지)에서 clr칸 안쪽으로는 지나지 않는다 — 제 길과 바짝 붙어 나란히 달려 속이 좁은 고리가 되지 않게. 끝 칸 둘레만 예외 */
+ const link=(srcs,isGoal,maxC,sea,tip)=>{const S=NN*4,dist=new Float64Array(S).fill(1e9),from=new Int32Array(S).fill(-1),H=[];const push=(d,s)=>{H.push([d,s]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p;}};
+  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m;}}return t;};
+  for(const s0 of srcs)for(let d=0;d<4;d++){dist[s0*4+d]=0;push(0,s0*4+d);}
+  while(H.length){const [dd,st0]=pop();if(dd>dist[st0])continue;if(dd>maxC)break;const i=st0>>2,dr=st0&3,x=i%N,y=(i/N)|0,iR=isR(i);
+   if(!iR){/* 새 칸 옆에 (떠나온 칸 말고) 길이 있으면 — 들어올 때 전부 목표임을 확인했다 — 합류하고 끝 */const pv=from[st0]>>2;let g=0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const k=id(x+dx,y+dy);if(isR(k)&&k!==pv)g++;}if(g){const Pth=[];let c=st0;while(c>=0&&!isR(c>>2)){Pth.push(c>>2);c=from[c];}return Pth;}}
+   for(let d=0;d<4;d++){const [dx,dy]=D4[d],xx=x+dx,yy=y+dy;if(!In(xx,yy))continue;const j=id(xx,yy);if(isR(j))continue;
+    let bad=false,g=0;for(const [ex,ey] of D4){const ax=xx+ex,ay=yy+ey;if(!In(ax,ay))continue;const k=id(ax,ay);if(!isR(k)||k===i)continue;if(isGoal(k))g++;else{bad=true;break;}}if(bad||blob(j))continue;
+    if(tip>=0&&near[j]&&Math.max(Math.abs(xx-tip%N),Math.abs(yy-((tip/N)|0)))>CL){for(let b=-CL;b<=CL&&!bad;b++)for(let a=-CL;a<=CL;a++){const ax=xx+a,ay=yy+b;if(!In(ax,ay))continue;const k=id(ax,ay);if(isR(k)&&!isGoal(k)){bad=true;break;}}if(bad)continue;}
+    const c=E.cost(i,j,d,dr,iR,near[j]&&!g?3:0,sea);if(c<0)continue;const nd=dd+c,ns=j*4+d;if(nd<dist[ns]){dist[ns]=nd;from[ns]=st0;push(nd,ns);}}}return null;};
+ /* ① 덩어리 잇기: 가장 큰 덩어리에 나머지를 큰 것부터 잇는다 — 땅으로, 안 되면 바다를 건너는 대교로. 그래도 못 이은 덩어리는 길을 걷는다(이어지지 않는 길은 두지 않는다) */
+ {const lab=new Int32Array(NN).fill(-1),cs=[];for(let i=0;i<NN;i++){if(!isR(i)||lab[i]>=0)continue;const q=[i];lab[i]=cs.length;for(let h=0;h<q.length;h++){const j=q[h],x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&lab[k]<0){lab[k]=cs.length;q.push(k);}}}cs.push(q);}
+  if(cs.length>1){const ord=cs.map((_,k)=>k).sort((a,b)=>cs[b].length-cs[a].length),inM=new Uint8Array(cs.length);inM[ord[0]]=1;let left=ord.slice(1),prog=true;
+   while(left.length&&prog){prog=false;const nx=[];for(const c of left){mkNear();const Pth=link(cs[c],k=>lab[k]>=0&&inM[lab[k]]===1,P.capComp||260);if(Pth){for(const j of Pth){E.put(j);lab[j]=c;}inM[c]=1;prog=true;st.link++;}else nx.push(c);}left=nx;}
+   if(E.sea){prog=true;while(left.length&&prog){prog=false;const nx=[];for(const c of left){mkNear();const Pth=link(cs[c],k=>lab[k]>=0&&inM[lab[k]]===1,700,true);if(Pth){for(const j of Pth){E.put(j);lab[j]=c;}E.bridged(Pth);inM[c]=1;prog=true;st.sea++;}else nx.push(c);}left=nx;}E.afterSea();}
+   for(const c of left){if(E.canDrop&&!E.canDrop(cs[c])){st.kept++;continue;}for(const j of cs[c])E.del(j);st.drop++;}}}
+ /* ② 막다른 길: 끝에서 길을 따라 gd칸 넘게 떨어진 다른 길까지 이어 고리를 만든다. 긴 가지(갈림길까지 long칸 넘는 길 — 농촌 마을 안길, 외곽으로 뻗은 간선)는 걷어 내면 그 끝의 동네가 길을 잃으므로 제 가지로 되돌아오는 고리(마을 순환길)를 만든다. 못 이으면 갈림길까지 걷는다 */
+ {const skip=new Uint8Array(NN);for(let guard=0;guard<6000;guard++){let tip=-1;for(let i=0;i<NN;i++)if(isR(i)&&!skip[i]&&deg(i)<=1){tip=i;break;}if(tip<0)break;if(deg(tip)===0){if(E.canTrim&&!E.canTrim([tip])){skip[tip]=1;st.kept++;continue;}E.del(tip);continue;}
+   const gd=new Map([[tip,0]]),q=[tip];for(let h=0;h<q.length;h++){const j=q[h],g0=gd.get(j);if(g0>=P.gd)continue;const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&!gd.has(k)){gd.set(k,g0+1);q.push(k);}}}
+   mkNear();let Pth=link([tip],k=>!gd.has(k),P.cap,false,tip);if(Pth)st.loop++;
+   if(!Pth){let L=0,i=tip,pv=-1;while(L<40){const x=i%N,y=(i/N)|0;let nx=-1,n=0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)){n++;if(k!==pv)nx=k;}}if(n>2||nx<0)break;L++;pv=i;i=nx;}if(L>=P.long&&P.capLong>0){Pth=link([tip],k=>!gd.has(k)||gd.get(k)>=P.back,P.capLong,false,tip);if(Pth)st.ring++;}}
+   if(Pth)for(const j of Pth)E.put(j);
+   else{const T=[];let i=tip,pv=-1;for(;;){const x=i%N,y=(i/N)|0;let nx=-1,n=0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)){n++;if(k!==pv)nx=k;}}if(n>2)break;/* 갈림길은 남긴다 */T.push(i);if(nx<0)break;pv=i;i=nx;}
+    if(E.canTrim&&!E.canTrim(T)){/* 걷으면 길을 잃는 건물이 있는 토막: 조금 멀어도(capKeep) 이어 보고, 안 되면 그대로 둔다 */const P2=P.capKeep>0?link([tip],k=>!gd.has(k),P.capKeep,false,tip):null;if(P2){for(const k of P2)E.put(k);st.loop++;}else{skip[tip]=1;st.kept++;}}else{for(const k of T)E.del(k);st.trim++;}}}}
+ return st;};
 const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* ver 2: 실제 섬처럼 해안선을 비틀고(도메인 워프 + 잔 굴곡), 큰 시설 자리를 길 격자보다 먼저 잡는다.
     ver 3(새로 만드는 섬): 섬을 화면 끝까지 키우고, 도시는 다핵·비정형(동네마다 다른 블록, 꺾이고 끊기는 골목, 땅을 따라 굽는 간선), 바닷가는 덜 빽빽하게, 떨어진 섬은 대교로 잇는다. 항구도시·휴양섬은 도시 규칙 + 바닷가 시설.
@@ -185,36 +219,13 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
    for(const [,i,j,dx,dy,g,A,B] of [...E.values()].sort((a,b)=>a[0]-b[0])){if(fd(A)===fd(B))continue;par[fd(A)]=fd(B);const x=i%N,y=(i/N)|0;for(let st=0;st<=g+1;st++)kind[id(x+dx*st,y+dy*st)]=K.ROAD;LVL[i]=Math.min(LVL[i],1);LVL[j]=Math.min(LVL[j],1);
     for(const e of [i,j]){const L=lab[e],P=route(e,k=>k!==e&&isR(k)&&lab[k]===L&&cd[k]>1);if(P)for(const k of P)kind[k]=K.ROAD;else{let m=-1,mc=0;for(let k=0;k<NN;k++)if(lab[k]===L&&cd[k]>mc&&!water(k)){mc=cd[k];m=k;}if(m>=0){const P2=route(e,k=>k===m);if(P2)for(const k of P2)kind[k]=K.ROAD;}}}}
    relax();for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)&&!ocean[i]){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(isR(k)&&!ocean[k]&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}}}
-  /* 5b. (14판) 도로망 정리 — 도시계획 규칙: ① 모든 길은 한 덩어리로 이어진다(어디서든 어디로든 갈 수 있다) ② 막다른 길이 없다 — 길 끝은 다른 길까지 이어 고리(순환)를 만들고, 이을 자리가 없으면 갈림길까지 걷어 낸다.
-     새로 놓는 길은 비용 최소 경로(산·물·꺾임에 벌점)이고, 기존 길과 나란히 붙어 두 줄이 되지 않게 옆 칸에 길이 있으면 거기서 바로 합류한다. 난수는 쓰지 않는다(같은 씨앗의 나머지 생김새는 그대로) */
-  if(ver>=14){const deg=i=>{const x=i%N,y=(i/N)|0;let n=0;for(const [dx,dy] of D4)if(In(x+dx,y+dy)&&isR(id(x+dx,y+dy)))n++;return n;};
-   const near=new Uint8Array(NN),mkNear=()=>{near.fill(0);for(let i=0;i<NN;i++)if(isR(i)){const x=i%N,y=(i/N)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(In(x+a,y+b))near[id(x+a,y+b)]=1;}};
-   const blob=j=>{const x=j%N,y=(j/N)|0;for(const [a,b] of [[-1,-1],[0,-1],[-1,0],[0,0]]){let n=0;for(const [c,d] of [[0,0],[1,0],[0,1],[1,1]]){const xx=x+a+c,yy=y+b+d;if(In(xx,yy)&&(id(xx,yy)===j||isR(id(xx,yy))))n++;}if(n===4)return true;}return false;};
-   /* srcs(길 칸들)에서 isGoal인 길 칸 옆까지: 새로 깔 칸 목록(없으면 null) */
-   const link=(srcs,isGoal,maxC,sea,tip)=>{/* tip(막다른 끝에서 고리 만들기): 목표가 아닌 길(제 가지)에서 두 칸 안쪽으로는 지나지 않는다 — 제 길과 한 칸 띄우고 나란히 달려 속이 한 줄뿐인 고리가 되지 않게. 끝 칸 둘레 두 칸만 예외 *//* sea: 바다도 건넌다(대교) — 바다 위에서는 곧게만, 양옆 칸도 바다여야 하고, 바닷가 칸(cd 1)도 밟는다 */const S=NN*4,dist=new Float64Array(S).fill(1e9),from=new Int32Array(S).fill(-1),H=[];const push=(d,s)=>{H.push([d,s]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p;}};
-    const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m;}}return t;};
-    for(const s0 of srcs)for(let d=0;d<4;d++){dist[s0*4+d]=0;push(0,s0*4+d);}
-    while(H.length){const [dd,st]=pop();if(dd>dist[st])continue;if(dd>maxC)break;const i=st>>2,dr=st&3,x=i%N,y=(i/N)|0,iR=isR(i);
-     if(!iR){/* 새 칸 옆에 (떠나온 칸 말고) 길이 있으면 — 들어올 때 전부 목표임을 확인했다 — 합류하고 끝 */const pv=from[st]>>2;let g=0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const k=id(x+dx,y+dy);if(isR(k)&&k!==pv)g++;}if(g){const P=[];let c=st;while(c>=0&&!isR(c>>2)){P.push(c>>2);c=from[c];}return P;}}
-     for(let d=0;d<4;d++){const [dx,dy]=D4[d],xx=x+dx,yy=y+dy;if(!In(xx,yy))continue;const j=id(xx,yy);if(isR(j)||RSV[j]===1)continue;if(ocean[j]){if(!sea||(ocean[i]&&d!==dr))continue;const sx=xx+dy,sy=yy+dx,tx=xx-dy,ty=yy-dx;if(!In(sx,sy)||!In(tx,ty)||!ocean[id(sx,sy)]||!ocean[id(tx,ty)]||xx<3||yy<3||xx>N-4||yy>N-4)continue;}else{if(ocean[i]){if(d!==dr)continue;}else if(Math.abs(LVL[j]-LVL[i])>1)continue;if(cd[j]<2&&!sea)continue;}
-      let bad=false,g=0;for(const [ex,ey] of D4){const ax=xx+ex,ay=yy+ey;if(!In(ax,ay))continue;const k=id(ax,ay);if(!isR(k)||k===i)continue;if(isGoal(k))g++;else{bad=true;break;}}if(bad||blob(j))continue;
-      if(tip>=0&&near[j]&&Math.max(Math.abs(xx-tip%N),Math.abs(yy-((tip/N)|0)))>2){for(let b=-2;b<=2&&!bad;b++)for(let a=-2;a<=2;a++){const ax=xx+a,ay=yy+b;if(!In(ax,ay))continue;const k=id(ax,ay);if(isR(k)&&!isGoal(k)){bad=true;break;}}if(bad)continue;}
-      const c=1+MT[j]*26+(terr[j]===TWA?(terr[i]===TWA?3:9):0)+(!ocean[j]&&!ocean[i]&&LVL[j]!==LVL[i]?2:0)+fbm(xx/6,yy/6+3,2)*1.2+(d!==dr&&!iR?6:0)+(near[j]&&!g?3:0)+(ocean[j]?(ocean[i]?3:30):0)+(!ocean[j]&&cd[j]<2?5:0),nd=dd+c,ns=j*4+d;if(nd<dist[ns]){dist[ns]=nd;from[ns]=st;push(nd,ns);}}}return null;};
-   /* ① 덩어리 잇기: 가장 큰 덩어리에 나머지를 큰 것부터 잇는다. 땅으로 못 잇는 덩어리(다리 없는 딴 섬)는 길을 걷는다 */
-   {const lab=new Int32Array(NN).fill(-1),cs=[];for(let i=0;i<NN;i++){if(!isR(i)||lab[i]>=0)continue;const q=[i];lab[i]=cs.length;for(let h=0;h<q.length;h++){const j=q[h],x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&lab[k]<0){lab[k]=cs.length;q.push(k);}}}cs.push(q);}
-    if(cs.length>1){const ord=cs.map((_,k)=>k).sort((a,b)=>cs[b].length-cs[a].length),inM=new Uint8Array(cs.length);inM[ord[0]]=1;let left=ord.slice(1),prog=true;
-     while(left.length&&prog){prog=false;const nx=[];for(const c of left){mkNear();const P=link(cs[c],k=>lab[k]>=0&&inM[lab[k]]===1,260);if(P){for(const j of P){kind[j]=K.ROAD;lab[j]=c;}inM[c]=1;prog=true;}else nx.push(c);}left=nx;}
-     /* 땅으로 못 이은 덩어리(딴 섬): 바다를 건너는 대교로 잇는다. 다리 양끝 땅은 1단으로 낮춘다(기존 대교와 같게) */prog=true;while(left.length&&prog){prog=false;const nx=[];for(const c of left){mkNear();const P=link(cs[c],k=>lab[k]>=0&&inM[lab[k]]===1,700,true);if(P){for(const j of P){kind[j]=K.ROAD;lab[j]=c;}for(const j of P)if(ocean[j]){const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&!ocean[k]&&isR(k))LVL[k]=Math.min(LVL[k],1);}}inM[c]=1;prog=true;}else nx.push(c);}left=nx;}relax();
-     /* 그래도 못 이은 덩어리는 길을 걷는다(큰 시설 둘레 길 포함 — 이어지지 않는 길은 두지 않는다) */for(const c of left)for(const j of cs[c])kind[j]=0;}}
-   /* ② 막다른 길: 끝에서 길을 따라 8칸 넘게 떨어진 다른 길까지 이어 고리를 만든다. 못 이으면 갈림길까지 걷는다 */
-   {for(let guard=0;guard<6000;guard++){let tip=-1;for(let i=0;i<NN;i++)if(isR(i)&&deg(i)<=1){tip=i;break;}if(tip<0)break;if(deg(tip)===0){kind[tip]=0;continue;}
-     const gd=new Map([[tip,0]]),q=[tip];for(let h=0;h<q.length;h++){const j=q[h],g0=gd.get(j);if(g0>=8)continue;const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&!gd.has(k)){gd.set(k,g0+1);q.push(k);}}}
-     mkNear();let P=link([tip],k=>!gd.has(k),46,false,tip);
-     /* 긴 막다른 가지(갈림길까지 8칸 넘는 길 — 농촌 마을 안길, 외곽으로 뻗은 간선)는 걷어 내면 그 끝의 동네가 길을 잃는다: 끝에서 제 가지로 되돌아오는 고리(마을 순환길)를 만든다 */
-     if(!P){let L=0,i=tip,pv=-1;while(L<40){const x=i%N,y=(i/N)|0;let nx=-1,n=0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)){n++;if(k!==pv)nx=k;}}if(n>2||nx<0)break;L++;pv=i;i=nx;}if(L>=8)P=link([tip],k=>!gd.has(k)||gd.get(k)>=7,260,false,tip);}
-     if(P)for(const j of P)kind[j]=K.ROAD;
-     else{let i=tip;while(i>=0&&isR(i)&&deg(i)<=1){const x=i%N,y=(i/N)|0;let nx=-1;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k))nx=k;}kind[i]=0;i=nx;}}}}
-   for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)&&!ocean[i]){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&!ocean[k]&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}}
+  /* 5b. (14판~) 도로망 정리 — roadNet(위): 모든 길을 한 덩어리로 잇고 막다른 길을 없앤다. 15판: 의미 없는 잇기를 줄인다(가까운 길로 곧게·짧게 이을 수 있을 때만 잇고 아니면 걷는다, 고리는 속이 세 칸 이상) */
+ if(ver>=14){roadNet({N,isR,put:j=>{kind[j]=K.ROAD;},del:j=>{kind[j]=0;},sea:true,
+   cost:(i,j,d,dr,iR,nearPen,sea)=>{const xx=j%N,yy=(j/N)|0,dx=D4[d][0],dy=D4[d][1];if(RSV[j]===1)return -1;if(ocean[j]){if(!sea||(ocean[i]&&d!==dr))return -1;const sx=xx+dy,sy=yy+dx,tx=xx-dy,ty=yy-dx;if(!In(sx,sy)||!In(tx,ty)||!ocean[id(sx,sy)]||!ocean[id(tx,ty)]||xx<3||yy<3||xx>N-4||yy>N-4)return -1;}else{if(ocean[i]){if(d!==dr)return -1;}else if(Math.abs(LVL[j]-LVL[i])>1)return -1;if(cd[j]<2&&!sea)return -1;}
+    return 1+MT[j]*26+(terr[j]===TWA?(terr[i]===TWA?3:9):0)+(!ocean[j]&&!ocean[i]&&LVL[j]!==LVL[i]?2:0)+fbm(xx/6,yy/6+3,2)*1.2+(d!==dr&&!iR?6:0)+nearPen+(ocean[j]?(ocean[i]?3:30):0)+(!ocean[j]&&cd[j]<2?5:0);},
+   /* 대교 양끝 땅은 1단으로 낮춘다(기존 대교와 같게) */bridged:Pth=>{for(const j of Pth)if(ocean[j]){const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&!ocean[k]&&isR(k))LVL[k]=Math.min(LVL[k],1);}}},afterSea:relax},
+  ver>=15?{gd:12,cap:30,long:8,capLong:200,back:10,clr:3}:{gd:8,cap:46,long:8,capLong:260,back:7,clr:2});
+  for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)&&!ocean[i]){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&!ocean[k]&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}}
  const nearR=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&LVL[k]===LVL[i])return true;}return false;};
  /* 횡단보도 끝 칸이 될 자리: 옆 도로 칸이 갈림길(세 갈래 이상) 바로 다음의 곧은 칸 — 소품을 두지 않는다 */const rdeg=(x,y)=>D4.reduce((n,[dx,dy])=>n+(In(x+dx,y+dy)&&isR(id(x+dx,y+dy))?1:0),0),nearCW=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const ax=x+dx,ay=y+dy;if(!In(ax,ay)||!isR(id(ax,ay))||rdeg(ax,ay)!==2)continue;if(D4.some(([ex,ey])=>In(ax+ex,ay+ey)&&isR(id(ax+ex,ay+ey))&&rdeg(ax+ex,ay+ey)>=3))return true;}return false;};
  /* 6. blocks: flood the tiles between roads */
