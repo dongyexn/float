@@ -3824,6 +3824,36 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
    for(const [,i,j,dx,dy,g,A,B] of [...E.values()].sort((a,b)=>a[0]-b[0])){if(fd(A)===fd(B))continue;par[fd(A)]=fd(B);const x=i%N,y=(i/N)|0;for(let st=0;st<=g+1;st++)kind[id(x+dx*st,y+dy*st)]=K.ROAD;LVL[i]=Math.min(LVL[i],1);LVL[j]=Math.min(LVL[j],1);
     for(const e of [i,j]){const L=lab[e],P=route(e,k=>k!==e&&isR(k)&&lab[k]===L&&cd[k]>1);if(P)for(const k of P)kind[k]=K.ROAD;else{let m=-1,mc=0;for(let k=0;k<NN;k++)if(lab[k]===L&&cd[k]>mc&&!water(k)){mc=cd[k];m=k;}if(m>=0){const P2=route(e,k=>k===m);if(P2)for(const k of P2)kind[k]=K.ROAD;}}}}
    relax();for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)&&!ocean[i]){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(isR(k)&&!ocean[k]&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}}}
+  /* 5b. (14판) 도로망 정리 — 도시계획 규칙: ① 모든 길은 한 덩어리로 이어진다(어디서든 어디로든 갈 수 있다) ② 막다른 길이 없다 — 길 끝은 다른 길까지 이어 고리(순환)를 만들고, 이을 자리가 없으면 갈림길까지 걷어 낸다.
+     새로 놓는 길은 비용 최소 경로(산·물·꺾임에 벌점)이고, 기존 길과 나란히 붙어 두 줄이 되지 않게 옆 칸에 길이 있으면 거기서 바로 합류한다. 난수는 쓰지 않는다(같은 씨앗의 나머지 생김새는 그대로) */
+  if(ver>=14){const deg=i=>{const x=i%N,y=(i/N)|0;let n=0;for(const [dx,dy] of D4)if(In(x+dx,y+dy)&&isR(id(x+dx,y+dy)))n++;return n;};
+   const near=new Uint8Array(NN),mkNear=()=>{near.fill(0);for(let i=0;i<NN;i++)if(isR(i)){const x=i%N,y=(i/N)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(In(x+a,y+b))near[id(x+a,y+b)]=1;}};
+   const blob=j=>{const x=j%N,y=(j/N)|0;for(const [a,b] of [[-1,-1],[0,-1],[-1,0],[0,0]]){let n=0;for(const [c,d] of [[0,0],[1,0],[0,1],[1,1]]){const xx=x+a+c,yy=y+b+d;if(In(xx,yy)&&(id(xx,yy)===j||isR(id(xx,yy))))n++;}if(n===4)return true;}return false;};
+   /* srcs(길 칸들)에서 isGoal인 길 칸 옆까지: 새로 깔 칸 목록(없으면 null) */
+   const link=(srcs,isGoal,maxC,sea,tip)=>{/* tip(막다른 끝에서 고리 만들기): 목표가 아닌 길(제 가지)에서 두 칸 안쪽으로는 지나지 않는다 — 제 길과 한 칸 띄우고 나란히 달려 속이 한 줄뿐인 고리가 되지 않게. 끝 칸 둘레 두 칸만 예외 *//* sea: 바다도 건넌다(대교) — 바다 위에서는 곧게만, 양옆 칸도 바다여야 하고, 바닷가 칸(cd 1)도 밟는다 */const S=NN*4,dist=new Float64Array(S).fill(1e9),from=new Int32Array(S).fill(-1),H=[];const push=(d,s)=>{H.push([d,s]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p;}};
+    const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m;}}return t;};
+    for(const s0 of srcs)for(let d=0;d<4;d++){dist[s0*4+d]=0;push(0,s0*4+d);}
+    while(H.length){const [dd,st]=pop();if(dd>dist[st])continue;if(dd>maxC)break;const i=st>>2,dr=st&3,x=i%N,y=(i/N)|0,iR=isR(i);
+     if(!iR){/* 새 칸 옆에 (떠나온 칸 말고) 길이 있으면 — 들어올 때 전부 목표임을 확인했다 — 합류하고 끝 */const pv=from[st]>>2;let g=0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const k=id(x+dx,y+dy);if(isR(k)&&k!==pv)g++;}if(g){const P=[];let c=st;while(c>=0&&!isR(c>>2)){P.push(c>>2);c=from[c];}return P;}}
+     for(let d=0;d<4;d++){const [dx,dy]=D4[d],xx=x+dx,yy=y+dy;if(!In(xx,yy))continue;const j=id(xx,yy);if(isR(j)||RSV[j]===1)continue;if(ocean[j]){if(!sea||(ocean[i]&&d!==dr))continue;const sx=xx+dy,sy=yy+dx,tx=xx-dy,ty=yy-dx;if(!In(sx,sy)||!In(tx,ty)||!ocean[id(sx,sy)]||!ocean[id(tx,ty)]||xx<3||yy<3||xx>N-4||yy>N-4)continue;}else{if(ocean[i]){if(d!==dr)continue;}else if(Math.abs(LVL[j]-LVL[i])>1)continue;if(cd[j]<2&&!sea)continue;}
+      let bad=false,g=0;for(const [ex,ey] of D4){const ax=xx+ex,ay=yy+ey;if(!In(ax,ay))continue;const k=id(ax,ay);if(!isR(k)||k===i)continue;if(isGoal(k))g++;else{bad=true;break;}}if(bad||blob(j))continue;
+      if(tip>=0&&near[j]&&Math.max(Math.abs(xx-tip%N),Math.abs(yy-((tip/N)|0)))>2){for(let b=-2;b<=2&&!bad;b++)for(let a=-2;a<=2;a++){const ax=xx+a,ay=yy+b;if(!In(ax,ay))continue;const k=id(ax,ay);if(isR(k)&&!isGoal(k)){bad=true;break;}}if(bad)continue;}
+      const c=1+MT[j]*26+(terr[j]===TWA?(terr[i]===TWA?3:9):0)+(!ocean[j]&&!ocean[i]&&LVL[j]!==LVL[i]?2:0)+fbm(xx/6,yy/6+3,2)*1.2+(d!==dr&&!iR?6:0)+(near[j]&&!g?3:0)+(ocean[j]?(ocean[i]?3:30):0)+(!ocean[j]&&cd[j]<2?5:0),nd=dd+c,ns=j*4+d;if(nd<dist[ns]){dist[ns]=nd;from[ns]=st;push(nd,ns);}}}return null;};
+   /* ① 덩어리 잇기: 가장 큰 덩어리에 나머지를 큰 것부터 잇는다. 땅으로 못 잇는 덩어리(다리 없는 딴 섬)는 길을 걷는다 */
+   {const lab=new Int32Array(NN).fill(-1),cs=[];for(let i=0;i<NN;i++){if(!isR(i)||lab[i]>=0)continue;const q=[i];lab[i]=cs.length;for(let h=0;h<q.length;h++){const j=q[h],x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&lab[k]<0){lab[k]=cs.length;q.push(k);}}}cs.push(q);}
+    if(cs.length>1){const ord=cs.map((_,k)=>k).sort((a,b)=>cs[b].length-cs[a].length),inM=new Uint8Array(cs.length);inM[ord[0]]=1;let left=ord.slice(1),prog=true;
+     while(left.length&&prog){prog=false;const nx=[];for(const c of left){mkNear();const P=link(cs[c],k=>lab[k]>=0&&inM[lab[k]]===1,260);if(P){for(const j of P){kind[j]=K.ROAD;lab[j]=c;}inM[c]=1;prog=true;}else nx.push(c);}left=nx;}
+     /* 땅으로 못 이은 덩어리(딴 섬): 바다를 건너는 대교로 잇는다. 다리 양끝 땅은 1단으로 낮춘다(기존 대교와 같게) */prog=true;while(left.length&&prog){prog=false;const nx=[];for(const c of left){mkNear();const P=link(cs[c],k=>lab[k]>=0&&inM[lab[k]]===1,700,true);if(P){for(const j of P){kind[j]=K.ROAD;lab[j]=c;}for(const j of P)if(ocean[j]){const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&!ocean[k]&&isR(k))LVL[k]=Math.min(LVL[k],1);}}inM[c]=1;prog=true;}else nx.push(c);}left=nx;}relax();
+     /* 그래도 못 이은 덩어리는 길을 걷는다(큰 시설 둘레 길 포함 — 이어지지 않는 길은 두지 않는다) */for(const c of left)for(const j of cs[c])kind[j]=0;}}
+   /* ② 막다른 길: 끝에서 길을 따라 8칸 넘게 떨어진 다른 길까지 이어 고리를 만든다. 못 이으면 갈림길까지 걷는다 */
+   {for(let guard=0;guard<6000;guard++){let tip=-1;for(let i=0;i<NN;i++)if(isR(i)&&deg(i)<=1){tip=i;break;}if(tip<0)break;if(deg(tip)===0){kind[tip]=0;continue;}
+     const gd=new Map([[tip,0]]),q=[tip];for(let h=0;h<q.length;h++){const j=q[h],g0=gd.get(j);if(g0>=8)continue;const x=j%N,y=(j/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&!gd.has(k)){gd.set(k,g0+1);q.push(k);}}}
+     mkNear();let P=link([tip],k=>!gd.has(k),46,false,tip);
+     /* 긴 막다른 가지(갈림길까지 8칸 넘는 길 — 농촌 마을 안길, 외곽으로 뻗은 간선)는 걷어 내면 그 끝의 동네가 길을 잃는다: 끝에서 제 가지로 되돌아오는 고리(마을 순환길)를 만든다 */
+     if(!P){let L=0,i=tip,pv=-1;while(L<40){const x=i%N,y=(i/N)|0;let nx=-1,n=0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)){n++;if(k!==pv)nx=k;}}if(n>2||nx<0)break;L++;pv=i;i=nx;}if(L>=8)P=link([tip],k=>!gd.has(k)||gd.get(k)>=7,260,false,tip);}
+     if(P)for(const j of P)kind[j]=K.ROAD;
+     else{let i=tip;while(i>=0&&isR(i)&&deg(i)<=1){const x=i%N,y=(i/N)|0;let nx=-1;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k))nx=k;}kind[i]=0;i=nx;}}}}
+   for(let p=0;p<3;p++)for(let i=0;i<NN;i++)if(isR(i)&&!ocean[i]){const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&!ocean[k]&&LVL[k]>LVL[i]+1)LVL[k]=LVL[i]+1;}}}
  const nearR=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)&&LVL[k]===LVL[i])return true;}return false;};
  /* 횡단보도 끝 칸이 될 자리: 옆 도로 칸이 갈림길(세 갈래 이상) 바로 다음의 곧은 칸 — 소품을 두지 않는다 */const rdeg=(x,y)=>D4.reduce((n,[dx,dy])=>n+(In(x+dx,y+dy)&&isR(id(x+dx,y+dy))?1:0),0),nearCW=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){const ax=x+dx,ay=y+dy;if(!In(ax,ay)||!isR(id(ax,ay))||rdeg(ax,ay)!==2)continue;if(D4.some(([ex,ey])=>In(ax+ex,ay+ey)&&isR(id(ax+ex,ay+ey))&&rdeg(ax+ex,ay+ey)>=3))return true;}return false;};
  /* 6. blocks: flood the tiles between roads */
@@ -3916,7 +3946,8 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   /* plazas: a square block big enough for a fountain */
   const w=x1-x0+1,h=y1-y0+1;
   if((type==='city'||type==='metro')&&w>=5&&h>=5&&c.length>=w*h-2&&R()<(nPlaza<3?.22:.06)){nPlaza++;const s=w>=7&&h>=7?6:4,ax=x0+((w-s)>>1),ay=y0+((h-s)>>1),a=id(ax,ay),L0=LVL[a];
-   for(const i of c){pave(i);}for(let yy=ay;yy<ay+s;yy++)for(let xx=ax;xx<ax+s;xx++){const i=id(xx,yy);kind[i]=K.LMK;lmkA[i]=a;LVL[i]=L0;pv[i]=0;}continue;}
+   /* 14판: 블록 모서리로 파고든 길 칸(큰 시설 둘레 길의 모퉁이)을 광장이 덮어 길이 끊기던 것 — 길 칸이 끼면 광장을 놓지 않는다 */let okp=true;if(ver>=14)for(let yy=ay;yy<ay+s&&okp;yy++)for(let xx=ax;xx<ax+s;xx++)if(isR(id(xx,yy))){okp=false;break;}
+   if(okp){for(const i of c){pave(i);}for(let yy=ay;yy<ay+s;yy++)for(let xx=ax;xx<ax+s;xx++){const i=id(xx,yy);kind[i]=K.LMK;lmkA[i]=a;LVL[i]=L0;pv[i]=0;}continue;}nPlaza--;}
   {const b=blk[c[0]],pk=poolOf(z,L);if(pk){const n=z==='ind'?(R()<.6?2:1):pk==='fac'?(R()<.55?1:0):pk==='farm'?(R()<.75?1:0)+(c.length>36&&R()<.4?1:0):pk==='wild'?(R()<.35?1:0):pk==='vil'?(R()<.3?1:0):pk==='tow'?2+(c.length>30?1:0):type==='metro'?(R()<.5?1:0)+(c.length>40&&R()<.25?1:0):(R()<.45?1:0);for(let k=0;k<n;k++)placeBig(c,pk,b);}}
   if(z==='park'){for(const i of c){if(bigm[i]){pave(i);continue;}kind[i]=K.PARK;if(R()<.3)tree(i);}const m=c[(c.length/2)|0];if(!bigm[m])prop[m]=1;continue;}
   if(z==='field'){
@@ -4003,7 +4034,7 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* 밭·논과 잔디 사이엔 경사를 두지 않는다(단차가 생김) */for(let i=0;i<NN;i++){if(!sl[i]||sl[i]>4)continue;const x=i%N,y=(i/N)|0,D=[null,[0,1],[1,0],[0,-1],[-1,0]][sl[i]],j=In(x+D[0],y+D[1])?id(x+D[0],y+D[1]):-1,f=k=>k>=0&&(terr[k]===10||terr[k]===12);if(f(i)||f(j))sl[i]=0;}
  /* 논 사이엔 경사가 없다 — 논 칸의 경사는 없애 계단식 단으로(밭 경사는 밭흙 경사로 남긴다). 섬 가장자리 절벽에 바로 붙은 논은 풀 둔치로 */for(let i=0;i<NN;i++){if(sl[i]&&terr[i]===12&&!isR(i)&&pv[i]!==6)sl[i]=0;}
  for(let i=0;i<NN;i++){if(terr[i]!==12)continue;const x=i%N,y=(i/N)|0;let e=false;for(let a=-1;a<=1&&!e;a++)for(let b=-1;b<=1;b++){if(!In(x+b,y+a)||!land(id(x+b,y+a))){e=true;break;}}if(e){terr[i]=0;lvl[i]=0;}}
- if(shape==='sea'){/* 둥근 섬 테두리 안의 바다는 섬 위의 물(1단)로: 가장자리는 섬 밖으로 쏟아지는 폭포가 된다 */for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const i=id(x,y);if(!ocean[i])continue;if(Math.hypot(x-cx,y-cy)/(44*Sc)+(fbm(x/18/Sc+7,y/18/Sc)-.5)*.3>=1)continue;ocean[i]=0;terr[i]=TWA;LVL[i]=1;kind[i]=0;deco[i]=0;pv[i]=0;sl[i]=0;prop[i]=0;lvl[i]=0;}}
+ if(shape==='sea'){/* 둥근 섬 테두리 안의 바다는 섬 위의 물(1단)로: 가장자리는 섬 밖으로 쏟아지는 폭포가 된다 */for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const i=id(x,y);if(!ocean[i])continue;if(Math.hypot(x-cx,y-cy)/(44*Sc)+(fbm(x/18/Sc+7,y/18/Sc)-.5)*.3>=1)continue;ocean[i]=0;terr[i]=TWA;LVL[i]=1;if(!(ver>=14&&kind[i]===K.ROAD))kind[i]=0;/* 14판: 섬 사이 다리는 남긴다(길이 끊기지 않게) */deco[i]=0;pv[i]=0;sl[i]=0;prop[i]=0;lvl[i]=0;}}
  /* 벤치는 공원에만: 공원이 아니게 된 칸에 남은 벤치(1)는 치운다. 횡단보도 끝 칸에 놓인 원두막(30)·정류장(31)도 치운다.
     (만드는 도중이 아니라 맨 끝에서 지운다 — 난수 순서가 그대로라 같은 씨앗의 섬 모양은 바뀌지 않는다) */for(let i=0;i<NN;i++){if(prop[i]===1&&kind[i]!==K.PARK)prop[i]=0;const t=(prop[i]&15)|((prop[i]>>7)<<4);if((t===30||t===31)&&nearCW(i))prop[i]=0;}
  return {N,HN,K,TWA,H:b64e(H),terr:b64e(terr),kind:b64e(kind),lvl:b64e(lvl),deco:b64e(deco),ocean:b64e(ocean),LVL:b64e(LVL),lmkA:b64e(new Uint8Array(lmkA.buffer)),gv:ver,pv:b64e(pv),sl:b64e(sl),prop:b64e(prop),big:BIGS,auto:type!=='farm'&&type!=='forest',hmin:0,hmax:FV?7:maxL};};
@@ -5415,7 +5446,7 @@ const drawIsl=async()=>{const p=$('isl'),rows=[];for(let i=1;i<=3;i++){const sl=
   r_.append(im,tx);if(has&&i!==META.cur)r_.append(mkb('열기',null,()=>openSlot(i)));{const pb=mkb('',newFor===i,()=>{newFor=newFor===i?0:i;owr=0;newSeed='rand';newRand=null;drawIsl();},'새로 만들기');pb.classList.add('icb','plus');pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';r_.append(pb);}rows.push(r_);}
  const kids=[...rows];if(newFor){const box=document.createElement('div');box.className='newi';const grid=document.createElement('div');grid.className='row';
   /* generated islands: pick a town type and an island shape, the card shows the roll; tapping it again rolls a new one */
-  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':13';};if(!newRand||!newRand.startsWith('g:'))roll();
+  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':14';};if(!newRand||!newRand.startsWith('g:'))roll();
   /* 무엇을 지을지: 빈 섬 또는 마을 종류 하나 */
   const lab=t=>{const s=document.createElement('span');s.className='lb';s.textContent=t;return s;};
   const tr=document.createElement('div');tr.className='row chips';tr.append(mkb('빈 섬',newBlank,()=>{newBlank=true;drawIsl();}),...GTYPES.map(([k,l])=>mkb(l,!newBlank&&newType===k,()=>{newBlank=false;newType=k;newSeed='rand';roll();drawIsl();})));

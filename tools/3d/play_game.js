@@ -1324,7 +1324,7 @@ const drawIsl=async()=>{const p=$('isl'),rows=[];for(let i=1;i<=3;i++){const sl=
   r_.append(im,tx);if(has&&i!==META.cur)r_.append(mkb('열기',null,()=>openSlot(i)));{const pb=mkb('',newFor===i,()=>{newFor=newFor===i?0:i;owr=0;newSeed='rand';newRand=null;drawIsl();},'새로 만들기');pb.classList.add('icb','plus');pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';r_.append(pb);}rows.push(r_);}
  const kids=[...rows];if(newFor){const box=document.createElement('div');box.className='newi';const grid=document.createElement('div');grid.className='row';
   /* generated islands: pick a town type and an island shape, the card shows the roll; tapping it again rolls a new one */
-  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':13';};if(!newRand||!newRand.startsWith('g:'))roll();
+  const roll=()=>{const sh=newShape==='any'?GSHAPES[(Math.random()*GSHAPES.length)|0][0]:newShape;newRand='g:'+newType+':'+sh+':'+((Math.random()*1e6)|0)+':'+newSize+':14';};if(!newRand||!newRand.startsWith('g:'))roll();
   /* 무엇을 지을지: 빈 섬 또는 마을 종류 하나 */
   const lab=t=>{const s=document.createElement('span');s.className='lb';s.textContent=t;return s;};
   const tr=document.createElement('div');tr.className='row chips';tr.append(mkb('빈 섬',newBlank,()=>{newBlank=true;drawIsl();}),...GTYPES.map(([k,l])=>mkb(l,!newBlank&&newType===k,()=>{newBlank=false;newType=k;newSeed='rand';roll();drawIsl();})));
