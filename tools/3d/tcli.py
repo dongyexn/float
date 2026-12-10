@@ -3,7 +3,7 @@
    tcli.py @steps.json           파일에서 읽기
    tcli.py --reload              mkplay.py로 play.html을 다시 만들고 페이지를 다시 연다(원본을 고친 뒤)
    tcli.py --stop                서버 끄기
-   단계: eval · shot <경로> [대기ms] · save <식> <경로> · click <버튼 이름> · key · wait ms · reload · viewport w h.
+   단계: eval · shot <경로> [대기ms] · save <식> <경로> · click <버튼 이름> · key · mouse move|down|up x y [left|right] · wait ms · reload · viewport w h.
    결과는 단계마다 [걸린 초, 값] 한 줄, 끝에 페이지 오류(있으면)."""
 import socket,sys,json,os,subprocess,time
 D=os.path.dirname(os.path.abspath(__file__));port=int(os.environ.get('TPORT','8765'))

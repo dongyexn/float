@@ -38,6 +38,13 @@ async def main():
                     elif k=='click':
                         await pg.evaluate('window.__NOREND=0');await pg.get_by_role('button',name=st[1],exact=True).click(timeout=240000);await pg.evaluate('window.__NOREND=1');out.append('click')
                     elif k=='key':await pg.keyboard.press(st[1]);out.append('key')
+                    elif k=='mouse':
+                        # ["mouse", "move|down|up", x, y, "left|right"] — 실제 마우스(합성 이벤트는 포인터 잡기가 실패한다)
+                        b=st[4] if len(st)>4 else 'left'
+                        if st[1]=='move':await pg.mouse.move(st[2],st[3],steps=4)
+                        elif st[1]=='down':await pg.mouse.move(st[2],st[3]);await pg.mouse.down(button=b)
+                        else:await pg.mouse.move(st[2],st[3]);await pg.mouse.up(button=b)
+                        out.append('mouse')
                     elif k=='wait':await asyncio.sleep(st[1]/1000);out.append('wait')
                     elif k=='reload':out.append('reload '+str(await load()))
                     elif k=='viewport':await pg.set_viewport_size({'width':st[1],'height':st[2]});out.append('viewport')

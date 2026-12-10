@@ -172,6 +172,8 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 #coord .sw .cd{width:28px;height:28px}
 #coord .sw .cd[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--b600)}
 #coord .sw .swr .cd.more.more{background:conic-gradient(#ff6b6b,#ffd93d,#6bcf63,#4dabf7,#9775fa,#ff6b6b);position:relative}
+#coord .sw .cd.more.cur::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+#coord .sw .cd.more.cur::after{content:"";}
 #coord .sw .cd.more::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--font);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 #coord .hg{grid-template-columns:repeat(3,1fr)}
 #coord .hg img,#coord .ig img{background:#4e5666}
