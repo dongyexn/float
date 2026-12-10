@@ -1,0 +1,96 @@
+<title>새 헤어 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#dfe8f1;--fg:#1d2330;--mut:#5d6778;--card:rgba(24,27,36,.82);--cfg:#f4f6fa;--cmut:#a9b1c0;--on:#3b7cf0;--hov:rgba(255,255,255,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2029;--fg:#e9edf3;--mut:#9aa3b2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b2029;--fg:#e9edf3;--mut:#9aa3b2;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px "Pretendard","Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 32px);padding:6px;border-radius:16px;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sg{display:flex;gap:2px;padding:2px;border-radius:12px;background:rgba(255,255,255,.08)}
+.bar button{border:0;background:transparent;color:var(--cmut);font:500 13px inherit;font-family:inherit;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.bar button:hover{background:var(--hov);color:var(--cfg)}
+.bar button[aria-pressed="true"]{background:var(--on);color:#fff;font-weight:600}
+.lab{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.lab div{text-align:center;color:var(--fg)}
+.lab b{display:block;font:700 15px inherit;font-family:inherit}
+.lab span{font-size:12px;color:var(--mut)}
+.lab.one div:not(.cur){display:none}
+.hint{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 64px));font-size:12px;color:var(--mut)}
+@media (max-width:640px){.lab b{font-size:13px}.lab span{display:none}.bar button{padding:7px 9px;font-size:12px}.hint{display:none}}
+</style>
+<canvas id="cv"></canvas>
+<div class="lab" id="lab">
+ <div data-k="0"><b>지금 (헤어 02)</b><span>4.5천 삼각형</span></div>
+ <div data-k="1"><b>새 머리 · 고품질</b><span id="l1"></span></div>
+ <div data-k="2"><b>새 머리 · 게임용</b><span id="l2"></span></div>
+</div>
+<div class="hint">끌어서 돌리기 · 휠·두 손가락으로 확대</div>
+<div class="bar" role="toolbar" aria-label="보기">
+ <div class="sg" id="vw"><button data-v="all" aria-pressed="true">나란히</button><button data-v="0">지금</button><button data-v="1">고품질</button><button data-v="2">게임용</button></div>
+ <div class="sg" id="sh"><button data-s="toon" aria-pressed="true">툰</button><button data-s="pbr">게임 재질</button></div>
+ <div class="sg" id="nm"><button data-n="1" aria-pressed="true">공 법선</button><button data-n="0">원래 법선</button></div>
+  <div class="sg" id="hc"><button data-c="#6b4a35" aria-pressed="true">갈색</button><button data-c="#37353a">검정</button><button data-c="#e3b97a">금발</button></div>
+ <div class="sg" id="wf"><button data-w="0" aria-pressed="true">면</button><button data-w="1">와이어</button></div>
+ <div class="sg" id="cm"><button data-c="f">정면</button><button data-c="s">옆</button><button data-c="b">뒤</button><button data-c="q">게임 각도</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as SU from 'three/addons/utils/SkeletonUtils.js';
+import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
+const D=/*DATA*/null;
+const cv=document.getElementById('cv'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=THREE.SRGBColorSpace;
+const sc=new THREE.Scene();const bgc=()=>r.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#dfe8f1');bgc();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bgc);sc.add(new THREE.HemisphereLight('#ffffff','#9fb0c4',1.5));const L=new THREE.DirectionalLight('#fff6e8',2.3);L.position.set(-2,6,5);sc.add(L);const L2=new THREE.DirectionalLight('#cfe0ff',.7);L2.position.set(3,2,-4);sc.add(L2);
+const cam=new THREE.PerspectiveCamera(28,1,.01,100),oc=new OrbitControls(cam,cv);oc.enableDamping=true;oc.dampingFactor=.12;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const g=await new GLTFLoader().parseAsync(b64(D.glb).buffer,'');
+const skin=new THREE.MeshStandardMaterial({color:'#efc6a3',roughness:.75});g.scene.traverse(m=>{if(m.isMesh){m.material=skin;m.frustumCulled=false;}});
+/* 지금 헤어: 게임과 같은 다듬기(Taubin 30회 + .025 부풀림 + 부드러운 법선) */
+const hSmo=(ge,it)=>{const P=ge.attributes.position.array,I=ge.index.array,n=P.length/3,nb=Array.from({length:n},()=>new Set()),E=new Map();for(let t=0;t<I.length;t+=3)for(let j=0;j<3;j++){const a=I[t+j],b=I[t+(j+1)%3];nb[a].add(b);nb[b].add(a);const q=a<b?a*n+b:b*n+a;E.set(q,(E.get(q)||0)+1);}const fix=new Uint8Array(n);for(const [q,c] of E)if(c===1){fix[Math.floor(q/n)]=1;fix[q%n]=1;}const T=new Float32Array(P.length);const st=l=>{for(let i=0;i<n;i++){const m=nb[i].size;if(fix[i]||!m){T[i*3]=P[i*3];T[i*3+1]=P[i*3+1];T[i*3+2]=P[i*3+2];continue;}let x=0,y=0,z=0;for(const j of nb[i]){x+=P[j*3];y+=P[j*3+1];z+=P[j*3+2];}T[i*3]=P[i*3]+l*(x/m-P[i*3]);T[i*3+1]=P[i*3+1]+l*(y/m-P[i*3+1]);T[i*3+2]=P[i*3+2]+l*(z/m-P[i*3+2]);}P.set(T);};for(let s=0;s<it;s++){st(.5);st(-.53);}ge.computeVertexNormals();const N=ge.attributes.normal.array;for(let i=0;i<P.length;i++)P[i]+=N[i]*.025;};
+const tri=(v,f)=>{let ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(v,3));ge.setIndex(f);return ge;};
+const quads=pt=>{const f=[];for(const q of pt.q){if(q.length===4)f.push(q[0],q[1],q[2],q[0],q[2],q[3]);else for(let i=1;i+1<q.length;i++)f.push(q[0],q[i],q[i+1]);}const ge=tri(pt.v,f);ge.computeVertexNormals();ge.userData.q=pt.q;return ge;};
+const wireOf=ge=>{const q=ge.userData.q,p=ge.attributes.position.array,seg=[];if(q){const S=new Set();for(const f of q)for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length],k=a<b?a+'_'+b:b+'_'+a;if(S.has(k))continue;S.add(k);seg.push(p[a*3],p[a*3+1],p[a*3+2],p[b*3],p[b*3+1],p[b*3+2]);}}else{return new THREE.WireframeGeometry(ge);}const w=new THREE.BufferGeometry();w.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));return w;};
+let o0;{let h=BGU.mergeVertices(tri(D.orig.hair.v,D.orig.hair.f),1e-4);hSmo(h,30);h.computeVertexNormals();const c=tri(D.orig.cap.v,D.orig.cap.f);c.computeVertexNormals();o0={front:h,back:c,tri:true};}
+const mkG=P=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(P.v,3));ge.setIndex(P.f);const n1=new THREE.Float32BufferAttribute(P.n,3),n0=new THREE.Float32BufferAttribute(P.ng||P.n,3);ge.userData.ns=[n0,n1];ge.setAttribute('normal',n1);const nv=P.v.length/3;ge.setAttribute('tg',new THREE.Float32BufferAttribute(P.tg||new Array(nv*3).fill(0),3));ge.setAttribute('st',new THREE.Float32BufferAttribute(P.t||new Array(nv).fill(.5),1));ge.setAttribute('ed',new THREE.Float32BufferAttribute(P.ed||new Array(nv).fill(0),1));return ge;};
+const addTS=ge=>{const nv=ge.attributes.position.count;ge.setAttribute('tg',new THREE.Float32BufferAttribute(new Array(nv*3).fill(0),3));ge.setAttribute('st',new THREE.Float32BufferAttribute(new Array(nv).fill(.5),1));ge.setAttribute('ed',new THREE.Float32BufferAttribute(new Array(nv).fill(0),1));return ge;};
+addTS(o0.front);addTS(o0.back);const capG=(()=>{const g=mkG(D.hq.cap);const t=g.clone();t.computeVertexNormals();g.userData.ns[0]=t.attributes.normal;return g;})();
+const SETS=[o0,{front:mkG(D.hq.hi),back:capG},{front:mkG(D.hq.lo),back:capG}];
+document.getElementById('l1').textContent=(D.hq.hi.tris/10000).toFixed(1)+'만 삼각형 · 덩어리 '+D.hq.clumps+'개';document.getElementById('l2').textContent=(D.hq.lo.tris/1000).toFixed(1)+'천 삼각형 · 같은 설계';
+const HM=new THREE.MeshStandardMaterial({color:'#6b4a35',roughness:.62}),WM=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.45});
+/* 툰 헤어: 2단 음영 + 경계의 따뜻한 번짐 + 가장자리 빛 + 엔젤링(머리결 방향 Kajiya-Kay 하이라이트를 띠로) */
+const TM=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uCol:{value:new THREE.Color('#6b4a35')},uL:{value:new THREE.Vector3(-2,6,5).normalize()}},
+ vertexShader:`attribute vec3 tg;attribute float st,ed;varying vec3 vN,vT,vV;varying float vS,vE,vY;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vE=ed;vY=position.y;vV=-mv.xyz;vN=normalize(normalMatrix*normal);vT=normalMatrix*tg;vS=st;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform vec3 uCol,uL;varying vec3 vN,vT,vV;varying float vS,vE,vY;void main(){vec3 N=normalize(vN),V=normalize(vV),L=normalize((viewMatrix*vec4(uL,0.)).xyz);if(!gl_FrontFacing)N=-N;
+ float nl=dot(N,L),ramp=smoothstep(-.08,.12,nl);vec3 base=uCol,sh=uCol*vec3(.62,.5,.46);vec3 col=mix(sh,base,ramp)*mix(.9,1.06,clamp(nl*.5+.5,0.,1.));col+=uCol*vec3(.35,.12,.0)*(1.-abs(ramp*2.-1.))*.8;
+ float rim=pow(1.-max(dot(N,V),0.),4.);col+=rim*.12*base;
+ if(length(vT)>.3){vec3 T=normalize(vT),H=normalize(L+V),Ts=normalize(T+N*.3);float th=dot(Ts,H),sp=pow(sqrt(max(0.,1.-th*th)),40.);float band=smoothstep(1.2,1.25,vY)*(1.-smoothstep(1.33,1.38,vY));col+=smoothstep(.2,.55,sp)*band*mix(base,vec3(1.,.95,.85),.65)*.42*ramp;}
+ col*=1.-.28*vE;
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+ }`});
+const fTex=new THREE.TextureLoader().load('data:image/webp;base64,'+D.face);fTex.colorSpace=THREE.SRGBColorSpace;const FM=new THREE.MeshStandardMaterial({map:fTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,roughness:.8});
+const FG=new THREE.BufferGeometry();FG.setAttribute('position',new THREE.Float32BufferAttribute(D.fg.v,3));FG.setAttribute('normal',new THREE.Float32BufferAttribute(D.fg.n,3));FG.setAttribute('uv',new THREE.Float32BufferAttribute(D.fg.uv,2));FG.setIndex(D.fg.f);
+const CH=[],GAP=1.15;
+SETS.forEach((S,i)=>{const sc_=SU.clone(g.scene);let skm=null;sc_.traverse(m=>{if(m.isSkinnedMesh)skm=m;});const bi=skm.skeleton.bones.findIndex(b=>b.name==='head'),hb=skm.skeleton.bones[bi];const M=new THREE.Matrix4().multiplyMatrices(skm.skeleton.boneInverses[bi],skm.bindMatrix);
+ const grp=new THREE.Group();grp.matrix.copy(M);grp.matrixAutoUpdate=false;hb.add(grp);const mf=new THREE.Mesh(S.front,HM),mb=new THREE.Mesh(S.back,HM);grp.add(mb,mf);const fc=new THREE.Mesh(FG,FM);fc.renderOrder=2;grp.add(fc);
+ const wf=new THREE.Group();wf.add(new THREE.LineSegments(wireOf(S.front),WM),new THREE.LineSegments(wireOf(S.back),WM));wf.visible=false;grp.add(wf);
+ sc_.position.x=(i-1)*GAP;sc.add(sc_);CH.push({root:sc_,mf,mb,wf});});
+const bb=new THREE.Box3().setFromObject(CH[1].root),H=bb.max.y-bb.min.y,hy=bb.min.y+H*.78;
+let VIEW='all',CAMK='q';
+const setCam=k=>{CAMK=k;const all=VIEW==='all',cx=all?0:(+VIEW-1)*GAP,th=Math.tan(cam.fov*Math.PI/360),dist=all?Math.max(H*3.2,(3*GAP+.4)/(2*th*cam.aspect)*1.05):Math.max(H*2.3,(GAP*.9)/(2*th*cam.aspect)),tg=new THREE.Vector3(cx,all?bb.min.y+H*.62:hy,0);const yaw={f:0,s:-Math.PI/2,b:Math.PI,q:-Math.PI/4}[k];/* 나란히: 카메라는 앞에서, 캐릭터가 제자리에서 돈다 */for(const c of CH)c.root.rotation.y=all?yaw:0;const dir=all?(k==='q'?[0,.62,.88]:[0,.1,1]):{f:[0,.08,1],s:[1,.08,0],b:[0,.12,-1],q:[.62,.55,.62]}[k];cam.position.copy(tg).add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist));oc.target.copy(tg);oc.update();for(const b of document.querySelectorAll('#cm button'))b.setAttribute('aria-pressed',String(b.dataset.c===k));};
+const seg=(id,fn)=>{for(const b of document.querySelectorAll('#'+id+' button'))b.onclick=()=>{for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',String(x===b));fn(b.dataset);};};
+seg('vw',d=>{VIEW=d.v;CH.forEach((c,i)=>c.root.visible=VIEW==='all'||+VIEW===i);const lab=document.getElementById('lab');lab.classList.toggle('one',VIEW!=='all');for(const e of lab.children)e.classList.toggle('cur',e.dataset.k===VIEW);setCam(CAMK);});
+let SHM='toon';const applyMat=()=>{for(const c of CH){c.mf.material=SHM==='toon'?TM:HM;c.mb.material=SHM==='toon'?TM:HM;}};applyMat();
+seg('sh',d=>{SHM=d.s;applyMat();});
+seg('nm',d=>{for(const S of SETS)for(const ge of [S.front,S.back])if(ge.userData.ns)ge.setAttribute('normal',ge.userData.ns[+d.n]);});
+seg('hc',d=>{HM.color.set(d.c);TM.uniforms.uCol.value.set(d.c);});
+seg('wf',d=>{for(const c of CH)c.wf.visible=d.w==='1';});
+seg('cm',d=>setCam(d.c));
+const rs=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};addEventListener('resize',()=>{rs();setCam(CAMK);});rs();setCam('q');
+window.__v={setCam,CH};
+r.setAnimationLoop(()=>{oc.update();r.render(sc,cam);});
+</script>
