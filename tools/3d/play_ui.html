@@ -167,6 +167,16 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 #coord .ofcard{padding:8px;display:flex;flex-direction:column;gap:2px}#coord .ofcard>*{flex:none}
 #coord .sw{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}#coord .sw span{font:600 11.5px var(--font);color:var(--mut)}
 #coord .cd,#ofpop .cd{border-radius:50%;padding:0;min-width:0;border:2px solid rgba(255,255,255,.25);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}#coord .sw .cd{width:30px;height:30px}
+#coord .sw{flex-direction:column;align-items:stretch;gap:7px}
+#coord .swr{display:flex;flex-wrap:wrap;gap:7px}
+#coord .sw .cd{width:28px;height:28px}
+#coord .sw .cd[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--b600)}
+#coord .sw .swr .cd.more.more{background:conic-gradient(#ff6b6b,#ffd93d,#6bcf63,#4dabf7,#9775fa,#ff6b6b);position:relative}
+#coord .sw .cd.more::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--font);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+#coord .hg{grid-template-columns:repeat(3,1fr)}
+#coord .hg img,#coord .ig img{background:#4e5666}
+#ptip{position:fixed;z-index:40;pointer-events:none;padding:5px 9px;border-radius:9px;background:rgba(26,29,38,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 12px "Pretendard","Noto Sans KR",system-ui,sans-serif;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.3);white-space:nowrap}
+#ptip[hidden]{display:none}
 #ofpop{position:fixed;z-index:32;padding:8px;display:grid;gap:4px}#ofpop .cd{width:22px;height:22px}#ofpop .cd[aria-pressed="true"]{border-color:#fff;outline:2px solid var(--b600);outline-offset:1px}
 #coord .ch{display:flex;align-items:center;gap:4px;padding:2px 2px 6px 8px}#coord .ch b{flex:1;font:600 14px var(--font)}
 #coord .ib{width:34px;height:34px;padding:0;border-radius:10px;display:grid;place-items:center}#coord .ib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
