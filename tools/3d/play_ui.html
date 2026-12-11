@@ -12,7 +12,7 @@
 html,body{height:100%}
 body{margin:0;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3));color:var(--fg);font-family:var(--font);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;filter:saturate(1.3) contrast(1.06);outline:none}
-#t3v{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(16,30,52,.26) 100%)}body.t3on #t3v{opacity:1}body.t3on #cv{filter:saturate(1.28) contrast(1.12)}
+#t3v{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(16,30,52,.26) 100%)}body.t3on #t3v{opacity:1}#lf{position:fixed;inset:0;pointer-events:none;opacity:var(--lfo,0);mix-blend-mode:soft-light;background:radial-gradient(130% 95% at 72% -8%,var(--lfc,#fff1d6) 0%,transparent 62%),linear-gradient(180deg,rgba(255,248,236,.35),rgba(255,248,236,0) 45%,rgba(40,60,90,.18))}
 #haze{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen}
 #stars{position:fixed;inset:0;pointer-events:none;opacity:0}
 #stars i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(220,230,255,.7);animation:tw var(--d) ease-in-out var(--l) infinite alternate}
