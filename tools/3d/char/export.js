@@ -15,7 +15,7 @@ const KM=new Map(),VP=[],VN=[],VJ=[],VW=[],FI=new Uint16Array(nf*3);for(let c=0;
 const bones=GM.bones.map(b=>({n:b.n,p:b.p,o:pivOf(b)}));
 const out={bones,body:{p:b64(Q(VP,16384)),n:b64(QN(VN)),j:b64(new Uint8Array(VJ)),w:b64(QW(VW)),i:b64(FI),nf},skinCol:'#'+new THREE.Color(SKIN).getHexString(),head:{hd:headG.matrix.elements.slice(),hy:headG.position.y},ARMA,ARMD,PLEN,outfits:{},meshes:{}};
 const hashOf=a=>{let h=0;for(let i=0;i<a.length;i+=7)h=(h*31+Math.round(a[i]*1e4))|0;return a.length+':'+h;};
-const TOPS=['없음','반팔티','민소매','긴팔티'],BOTS=['없음',...BOT_ITEMS.map(x=>x.k)];
+const TOPS=['없음',...TOP_ITEMS.map(x=>x.k)],BOTS=['없음',...BOT_ITEMS.map(x=>x.k)];
 for(const t of TOPS)for(const b of BOTS){setO(t,b);for(let i=0;i<4;i++)await raf();const L=[];
  for(const m of SHELLS){const ge=m.geometry,A=ge.attributes,n=A.position.count;const pos=A.position.array.slice();const key=m.userData.name+'|'+hashOf(pos);
   if(!out.meshes[key]){const j=new Uint8Array(n*4),w=new Float32Array(n*4);const SK=m.userData.SK,B=m.userData.B;
@@ -23,7 +23,7 @@ for(const t of TOPS)for(const b of BOTS){setO(t,b);for(let i=0;i<4;i++)await raf
     if(SK){for(let k=0;k<4;k++){if(SK.W[i*4+k]>0)acc.set(SK.J[i*4+k],SK.W[i*4+k]);}}
     else if(B&&B[i]){const[tt,b0,b1,b2]=B[i];if(tt<0)add(-1-tt,1);else{add(f[tt],b0);add(f[tt+1],b1);add(f[tt+2],b2);}}
     const top=[...acc].sort((u,v)=>v[1]-u[1]).slice(0,4),sm=top.reduce((s,q)=>s+q[1],0)||1;top.forEach(([jj,ww],k)=>{j[i*4+k]=jj;w[i*4+k]=ww/sm;});}
-   const idx=ge.index?ge.index.array:null;const at={};if(A.rp)at.rp=b64(Q(A.rp.array,16384));if(A.armf)at.armf=b64(QW(A.armf.array));for(const k of['dnk','dcf'])if(A[k])at[k]=b64(QU(A[k].array,2));
+   const idx=ge.index?ge.index.array:null;const at={};if(A.rp)at.rp=b64(Q(A.rp.array,16384));if(A.armf)at.armf=b64(QW(A.armf.array));for(const k of['dnk','dcf'])if(A[k])at[k]=b64(QU(A[k].array,2));if(m.userData.K)at.k=b64(QW(m.userData.K));/* 셔츠 덧파츠 면 방향 음영 */
    out.meshes[key]={name:m.userData.name,n,p:b64(Q(pos,16384)),j:b64(j),w:b64(QW(w)),i:idx?b64(new Uint16Array(idx)):null,at,col:'#'+m.material.color.getHexString(),rough:m.material.roughness,vc:!!A.color,c:A.color?b64(new Float32Array(A.color.array)):null,U:m.userData.U?Object.fromEntries(Object.entries(m.userData.U).filter(([k,v])=>typeof v.value==='number').map(([k,v])=>[k,v.value])):null,uWT:m.userData.U?m.userData.U.uWT.value:null};}
   L.push(key);}
  out.outfits[t+'/'+b]={m:L,hide:HIDEF?b64(BITS(HIDEF)):null,fit};}

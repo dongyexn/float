@@ -35,7 +35,7 @@ vec3 dqRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
  const BGC={};const bodyGeo=key=>{if(BGC[key])return BGC[key];const g=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])g.setAttribute(k,bodyG.attributes[k]);g.setIndex(bodyIdx(key));return BGC[key]=g;};
  /* 옷 껍데기 모양(조합끼리 같은 모양은 한 벌) */
  const MG={};const meshGeo=k=>{if(MG[k])return MG[k];const M=PK.meshes[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P16(M.p),3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(M.j)),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W8(M.w),4));
-  const at=M.at||{};if(at.rp)g.setAttribute('rp',new THREE.BufferAttribute(P16(at.rp),3));if(at.armf)g.setAttribute('armf',new THREE.BufferAttribute(Float32Array.from(u8(at.armf),v=>v/255),1));for(const a of['dnk','dcf'])if(at[a])g.setAttribute(a,new THREE.BufferAttribute(D16(at[a],2),1));if(M.i)g.setIndex(new THREE.BufferAttribute(U16(M.i),1));g.computeVertexNormals();return MG[k]=g;};
+  const at=M.at||{};if(at.rp)g.setAttribute('rp',new THREE.BufferAttribute(P16(at.rp),3));if(at.armf)g.setAttribute('armf',new THREE.BufferAttribute(Float32Array.from(u8(at.armf),v=>v/255),1));for(const a of['dnk','dcf'])if(at[a])g.setAttribute(a,new THREE.BufferAttribute(D16(at[a],2),1));if(at.k)g.setAttribute('kk',new THREE.BufferAttribute(Float32Array.from(u8(at.k),v=>v/255),1));if(M.i)g.setIndex(new THREE.BufferAttribute(U16(M.i),1));g.computeVertexNormals();return MG[k]=g;};
  /* 색 규칙(CC)·프린트 그림은 에디터 원문 그대로 */
  const ccOf=fit=>new Function('fit','PRINTS','return ('+PK.cc+')')(fit,PK.prints);
  const shade=new Function('THREE','return ('+PK.shade+')')(THREE),ART_CV={},ART_TX={};
@@ -49,6 +49,8 @@ vec3 dqRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
  const clothMat=(kind,M,C,c)=>{const U=uniOf(kind,C,c,M.uWT||0),S=PK['sh'+kind],m=new THREE.MeshStandardMaterial({color:col(kind?C.s:C.t),roughness:kind&&C.ptx===6?.6:kind&&C.ptx===7?.38:.85,metalness:0,side:THREE.DoubleSide});
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);if(!S)return;sh.vertexShader=sh.vertexShader.replace('#include <common>',S.vc).replace('#include <begin_vertex>',S.vb);sh.fragmentShader=sh.fragmentShader.replace('#include <common>',S.fc).replace('vec4 diffuseColor = vec4( diffuse, opacity );',S.fd);};
   m.customProgramCacheKey=()=>'chr'+kind;m.userData.U=U;return m;};
+ /* 셔츠 덧파츠(깃·받침·덧단·롤업)·단추: 단색 + 면 방향 음영(kk, 에디터에서 구운 값) */
+ const partMat=(h,kk,rough)=>{const m=new THREE.MeshStandardMaterial({color:col(h),roughness:rough||.85,metalness:0,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{dqs(sh);if(!kk)return;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float kk;varying float vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kk;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse*vK, opacity );');};m.customProgramCacheKey=()=>'chrP'+(kk?1:0);return m;};
  /* 몸 재질: 살색 + 신발(쉬는 자세 높이로 칠함: 밑창·신발·양말 띠, 에디터 gShoe와 같은 높이) */
  const SKIN=col(PK.skinCol);
  const bodyMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')},uOn:{value:c.on===false?0:1}},m=new THREE.MeshStandardMaterial({color:SKIN,roughness:.8,metalness:0});
@@ -64,19 +66,19 @@ vec3 dqRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
  /* 하의 색 원(색 표기 #hex|d 데님·|c 카모·|m 흑백 카모 → 소재·무늬까지 정해진다): 에디터 botCol과 같다 */
  const botCol=(c,t)=>{const it=UI.BOT_ITEMS.find(x=>x.k===c.bitem)||UI.BOT_ITEMS[2],[h,k]=String(t).split('|');c.pcur=t;c.pant=h;c.pantM='단색';if(k==='d'){c.pmat='데님';c.ptex='없음';}else if(k==='c'||k==='m'){c.pmat='면';c.ptex=k==='m'?'흑백':'카모';}else{c.pmat='면';c.ptex=it.c.ptex==='없음'?'면':it.c.ptex;}};
  const botCols=c=>UI.BOT_COLS[c.bitem]||UI.BOT_COLS['반바지'];
- const setTop=(z,k)=>{z.top=k;if(k==='없음')return;const it=UI.TOP_ITEMS.find(x=>x.k===k);z.c.titem=k;Object.assign(z.c,{tsl:'반팔',tcol:'없음',tfront:'없음',tpock:'없음'},it.c);};
+ const setTop=(z,k)=>{z.top=k;if(k==='없음')return;const it=UI.TOP_ITEMS.find(x=>x.k===k);z.c.titem=k;Object.assign(z.c,{tsl:'반팔',tcol:'없음',tfront:'없음',tpock:'없음'},it.c);if(k==='셔츠'){z.c.pat='무지';z.c.art='없음';}};
  const setBot=(z,k)=>{z.bot=k;if(k==='없음')return;const it=UI.BOT_ITEMS.find(x=>x.k===k);z.c.bitem=k;Object.assign(z.c,it.c);botCol(z.c,botCols(z.c)[0]);};
  /* 무작위 코디: 아이템·정해진 컬러웨이 안에서 */
  const rand=(R=Math.random)=>{const pk=a=>a[Math.floor(R()*a.length)],z={c:JSON.parse(JSON.stringify(UI.CUS0)),top:'반팔티',bot:'반바지',shoe:true};const cs=UI.PAST.map(x=>x[1]);
-  setTop(z,pk(['반팔티','반팔티','반팔티','긴팔티','민소매']));z.c.body=pk(UI.TOP_COLS);z.c.bodyM='단색';do{z.c.acc=pk(UI.TOP_COLS);}while(z.c.acc===z.c.body);z.c.pat=pk(['무지','무지','무지','투톤','줄무늬','래글런']);
-  z.c.art=pk(['없음','없음','없음',...UI.TOP_ITEMS.length?PK.prints.slice(0,11):[]]);z.c.ppos=pk(['앞 가운데','앞 가운데','오른쪽 가슴']);z.c.psz=pk([.7,1,1.2]);do{z.c.pcol=pk(cs);}while(z.c.pcol===z.c.body);
+  setTop(z,pk(['반팔티','반팔티','반팔티','긴팔티','민소매',...(UI.TOP_ITEMS.some(x=>x.k==='셔츠')?['셔츠']:[])]));z.c.body=pk(UI.TOP_COLS);z.c.bodyM='단색';do{z.c.acc=pk(UI.TOP_COLS);}while(z.c.acc===z.c.body);z.c.pat=z.top==='셔츠'?'무지':pk(['무지','무지','무지','투톤','줄무늬','래글런']);
+  z.c.art=z.top==='셔츠'?'없음':pk(['없음','없음','없음',...UI.TOP_ITEMS.length?PK.prints.filter(n=>n!=='문자'):[]]);z.c.ppos=pk(['앞 가운데','앞 가운데','오른쪽 가슴']);z.c.psz=pk([.7,1,1.2]);do{z.c.pcol=pk(cs);}while(z.c.pcol===z.c.body);
   setBot(z,pk(UI.BOT_ITEMS).k);botCol(z.c,pk(botCols(z.c)));z.c.shoe=pk(['#2f3640','#2f3640','#f2f0ea','#d9534f','#6b7078','#a3785a','#3d5a8a']);return z;};
  const monk=()=>{const z={c:JSON.parse(JSON.stringify(UI.CUS0)),top:'긴팔티',bot:'슬랙스',shoe:true};setTop(z,'긴팔티');z.c.body='#9a9ea6';z.c.bodyM='단색';z.c.pat='무지';z.c.art='없음';setBot(z,'슬랙스');botCol(z.c,'#7d7f84');z.c.shoe='#2b2d33';return z;};
  const keyOf=z=>(z.top||'없음')+'/'+(z.bot||'없음');
  /* 옷 입히기: 틀을 복제한 주민(root)에 조합 껍데기를 붙이고 몸 색인·재질을 바꾼다. 다시 부르면 옷을 갈아입는다 */
  const dress=(root,z)=>{const key=keyOf(z),O=PK.outfits[key];let body=null;root.traverse(m=>{if(m.name==='chrBody')body=m;});if(!body||!O)return;
   for(const m of root.userData.chrO||[]){m.removeFromParent();m.material.dispose();}if(body.material.userData.own)body.material.dispose();
-  const C=ccOf(O.fit)(z.c),L=[];body.geometry=bodyGeo(key);body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
-  for(const k of O.m){const M=PK.meshes[k],kind=M.name==='티'?0:1,m=new THREE.SkinnedMesh(meshGeo(k),clothMat(kind,M,C,z.c));m.name='chrCloth';m.frustumCulled=false;m.receiveShadow=true;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
+  const zc=z.top==='셔츠'?Object.assign({},z.c,{pat:'무지',art:'없음'}):z.c;/* 셔츠는 무늬·프린트 없음 */const C=ccOf(O.fit)(zc),L=[];body.geometry=bodyGeo(key);body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
+  for(const k of O.m){const M=PK.meshes[k],kind=M.name==='티'?0:1,g=meshGeo(k),pj=/^파자마_/.test(M.name),bt=M.name==='단추',m=new THREE.SkinnedMesh(g,pj?partMat(C.t,!!g.attributes.kk):bt?partMat(z.c.tbtn||'#e9e4d8',!!g.attributes.kk,.55):clothMat(kind,M,C,zc));m.name='chrCloth';m.frustumCulled=false;m.receiveShadow=true;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
   root.userData.chrO=L;root.userData.chrZ=z;};
  return {PK,UI,TOPS,BOTS,tpl,dress,rand,monk,artCv,FG,HM,setTop,setBot,botCol,botCols,keyOf,SKIN};})();
