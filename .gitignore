@@ -10,3 +10,7 @@ tools/3d/hairhq/hairhq3.html
 tools/3d/hairhq/hairhq3.json
 tools/3d/hairguide/raw.png
 tools/3d/hairguide/tpl_r.html
+tools/3d/hairguide/s0*/
+tools/3d/hairguide/cmp_r.html
+tools/3d/hairguide/cmpref_r.html
+tools/3d/hairguide/__pycache__/
