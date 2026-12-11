@@ -8,7 +8,7 @@
 import sys, json, numpy as np, scipy.sparse as sp
 from scipy.spatial import cKDTree
 GLB, OUT = sys.argv[1], sys.argv[2]
-P = dict(K=1., W=.96, TOPUP=.03, ZC=.06, SKD=.008, hi=120000, lo=8000, margin=.008, sx=1., sy=1., sz=1., dy=0., dz=0.)
+P = dict(EYEY=.05, SMO=0, D=.08, BAND=.06, FIT=1, REMAP=0, NECK=.12, K=1., W=.96, TOPUP=.03, ZC=.06, SKD=.008, hi=120000, lo=8000, margin=.008, sx=1., sy=1., sz=1., dy=0., dz=0.)
 for a in sys.argv[3:]:
     k, v = a.split('='); P[k] = float(v)
 
@@ -43,7 +43,7 @@ for _ in range(6): h = (A @ h + h) / (deg + 1)
 hf = (h > .5)[F].sum(1) >= 2
 hair = np.where(hf)[0]; skin = np.where(~hf)[0]
 SV = np.unique(F[skin].ravel())
-dd, _ = cKDTree(V[SV]).query(V[F[hair]].mean(1)); cz = V[F[hair]].mean(1); hair = hair[(dd > P['SKD']) & ~((dd < .025) & (cz[:, 2] > .15) & (cz[:, 1] < .05))]   # 얼굴 앞 눈 테두리 조각
+dd, _ = cKDTree(V[SV]).query(V[F[hair]].mean(1)); cz = V[F[hair]].mean(1); hair = hair[(dd > P['SKD']) & ~((dd < .025) & (cz[:, 2] > .15) & (cz[:, 1] < P['EYEY']))]   # 얼굴 앞 눈 테두리 조각
 def comps(fi):
     Fs = F[fi]; B = sp.csr_matrix((np.ones(Fs.size), (np.repeat(np.arange(len(fi)), 3), Fs.ravel())), shape=(len(fi), nv))
     return sp.csgraph.connected_components(B @ B.T)[1]
@@ -60,6 +60,13 @@ HVall = V[np.unique(F[hair].ravel())]
 s = P['W'] / np.ptp(HVall[:, 0])
 t = np.array([-HVall[:, 0].mean() * s, 1.375 + P['TOPUP'] - HVall[:, 1].max() * s, P['ZC'] - (HVall[:, 2].max() + HVall[:, 2].min()) / 2 * s])
 dd = np.zeros(1)
+if P['FIT'] == 1:   # 피부(얼굴·귀)를 우리 두상 면에 맞춘다(입력 그림이 우리 두상 비율일 때)
+    Pn = V[SV]; Pn = Pn[Pn[:, 1] > Pn[:, 1].min() + P['NECK']]
+    tq = cKDTree(Q)
+    for _ in range(60):
+        X = Pn * s + t; dd, ii = tq.query(X); w = dd < np.percentile(dd, 80)
+        A_, B_ = Pn[w], Q[ii[w]]; ma, mb = A_.mean(0), B_.mean(0)
+        s = ((A_ - ma) * (B_ - mb)).sum() / ((A_ - ma) ** 2).sum(); t = mb - ma * s
 print('fit scale %.4f t %s mean dist %.4f' % (s, np.round(t, 4), dd.mean()))
 u, inv = np.unique(F[hair].ravel(), return_inverse=True)
 HVt = V[u] * s + t
@@ -86,9 +93,24 @@ gi, gj = np.meshgrid(np.arange(NA_), np.arange(NE_), indexing='ij')
 RT[~ok] = griddata(np.c_[gi[ok], gj[ok]], RT[ok], np.c_[gi[~ok], gj[~ok]], method='nearest')
 RT = gaussian_filter(minimum_filter(RT, 3, mode='wrap'), 1.5, mode='wrap')
 i_, j_ = binidx(az, el); off = np.maximum(rr - RT[i_, j_], 0)
-rn = G['rad'](az, el) + P['margin'] + off * P['K']
-HVt = G['C'] + dv / rr[:, None] * rn[:, None]
-print('remap off mean %.3f max %.3f' % (off.mean(), off.max()))
+if P['REMAP']:
+    rn = G['rad'](az, el) + P['margin'] + off * P['K']
+    HVt = G['C'] + dv / rr[:, None] * rn[:, None]
+    print('remap off mean %.3f max %.3f' % (off.mean(), off.max()))
+else:                # 두피를 뚫는 점만 밖으로
+    # 두피 근처 띠를 순서 유지하며 압축: x = r - 두피, [-D, BAND] → [margin, BAND] (안쪽 면이 바깥 면을 넘지 않게)
+    rh = G['rad'](az, el); x = rr - rh; D, BD, m_ = P['D'], P['BAND'], P['margin']
+    ins = (x < BD) & (el > -55)
+    xn = np.where(x < -D, m_ * .5, m_ + (np.clip(x, -D, BD) + D) * (BD - m_) / (BD + D))
+    HVt[ins] = G['C'] + dv[ins] / rr[ins, None] * (rh[ins] + xn[ins])[:, None]
+    print('squeezed', int(ins.sum()), 'of', len(HVt), 'below -D', int((x < -D).sum()))
+
+# 표면 긁힘(생성 잡음) 줄이기: Taubin(부피 유지) 다듬기
+if P['SMO']:
+    nv_ = len(HVt); r = np.concatenate([Fh[:, 0], Fh[:, 1], Fh[:, 2], Fh[:, 1], Fh[:, 2], Fh[:, 0]]); c = np.concatenate([Fh[:, 1], Fh[:, 2], Fh[:, 0], Fh[:, 0], Fh[:, 1], Fh[:, 2]])
+    L = sp.csr_matrix((np.ones(len(r)), (r, c)), shape=(nv_, nv_)); L.data[:] = 1; dg = np.asarray(L.sum(1)).ravel()[:, None]
+    for _ in range(int(P['SMO'])):
+        HVt = HVt + .5 * (L @ HVt / np.maximum(dg, 1) - HVt); HVt = HVt - .53 * (L @ HVt / np.maximum(dg, 1) - HVt)
 
 # 4) 줄이기 + 내보내기
 def decimate(V_, F_, target):
