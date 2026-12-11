@@ -1,0 +1,21 @@
+<canvas id="cv" width="2700" height="1100"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const D=/*DATA*/null;
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.setClearColor('#ffffff');r.autoClear=false;
+const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#b8bcc4',2.2));const L=new THREE.DirectionalLight('#ffffff',.8);L.position.set(0,3,6);sc.add(L);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const g=await new GLTFLoader().parseAsync(b64(D.glb).buffer,'');let skm=null;
+g.scene.traverse(m=>{if(m.isMesh){m.material=new THREE.MeshStandardMaterial({color:'#ece6e1',roughness:.9});m.frustumCulled=false;if(!m.isSkinnedMesh)m.visible=false;else skm=m;}});
+sc.add(g.scene);g.scene.updateMatrixWorld(true);
+const bi=skm.skeleton.bones.findIndex(b=>b.name==='head'),hb=skm.skeleton.bones[bi];const M=new THREE.Matrix4().multiplyMatrices(skm.skeleton.boneInverses[bi],skm.bindMatrix);
+const grp=new THREE.Group();grp.matrix.copy(M);grp.matrixAutoUpdate=false;hb.add(grp);
+const tex=new THREE.TextureLoader().load('data:image/webp;base64,'+D.face,()=>draw());tex.colorSpace=THREE.SRGBColorSpace;
+const FG=new THREE.BufferGeometry();FG.setAttribute('position',new THREE.Float32BufferAttribute(D.fg.v,3));FG.setAttribute('normal',new THREE.Float32BufferAttribute(D.fg.n,3));FG.setAttribute('uv',new THREE.Float32BufferAttribute(D.fg.uv,2));FG.setIndex(D.fg.f);
+const fc=new THREE.Mesh(FG,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));fc.renderOrder=2;grp.add(fc);
+const T=D.top,B=D.bot,Wd=(T-B)*900/1100;
+const cams=[[0,0,5],[5,0,0],[0,0,-5]].map((p,i)=>{const c=new THREE.OrthographicCamera(-Wd/2,Wd/2,T-D.cy,B-D.cy,.1,20);c.position.set(p[0],D.cy,p[2]);c.lookAt(0,D.cy,0);return c;});
+function draw(){r.clear();cams.forEach((c,i)=>{r.setViewport(i*900,0,900,1100);r.render(sc,c);});window.__done=1;}
+</script>
