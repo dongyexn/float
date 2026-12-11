@@ -9,7 +9,7 @@ import sys, json, os, numpy as np
 from scipy import ndimage as ndi
 from skimage.measure import marching_cubes
 HID = sys.argv[1]; TAG = sys.argv[2] if len(sys.argv) > 2 and '=' not in sys.argv[2] else 'C'
-P = dict(VS=.006, FHI=35., FLO=12., BHI=5., BLO=-22., CL=.036, TH=.011, SM=2.2, SO=.9, TGT=16000)
+P = dict(SL=.5, SIT=40, SNAP=.85, VS=.006, FHI=35., FLO=12., BHI=5., BLO=-22., CL=.036, TH=.011, SM=2.2, SO=.9, TGT=16000)
 for a in sys.argv[2:]:
     if '=' in a: k, v = a.split('='); P[k] = float(v)
 D0 = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(D0, '..', 'base15')
@@ -64,6 +64,20 @@ for part, mask in (('front', fm), ('back', ~fm)):
     w = ss(el, P['FLO'], P['FHI']) if part == 'front' else ss(el, P['BLO'], P['BHI'])
     Fd = w * Fm + (1 - w) * Fo
     V, Fc, _, _ = marching_cubes(Fd, .5, spacing=(VS, VS, VS)); V = V + lo; Fc = Fc[:, ::-1]
+    # 깔끔하게(피규어 파츠처럼): 정수리 덩어리는 강하게, 끝은 약하게 다듬고 → 끝은 원래 가닥 면으로 당겨 붙여 날을 살린다
+    from scipy.spatial import cKDTree
+    dv_ = V - C; wv = ss(np.degrees(np.arcsin(np.clip(dv_[:, 1] / np.linalg.norm(dv_, axis=1), -1, 1))), *((P['FLO'], P['FHI']) if part == 'front' else (P['BLO'], P['BHI'])))
+    nv_ = len(V); r_ = np.r_[Fc[:, 0], Fc[:, 1], Fc[:, 2]]; c_ = np.r_[Fc[:, 1], Fc[:, 2], Fc[:, 0]]
+    Lm = sp.csr_matrix((np.ones(len(r_)), (r_, c_)), shape=(nv_, nv_)); Lm = Lm + Lm.T; Lm.data[:] = 1; dg = np.asarray(Lm.sum(1)).ravel()[:, None]
+    lam = (P['SL'] * (.25 + .75 * wv))[:, None]
+    for _ in range(int(P['SIT'])):
+        V = V + lam * (Lm @ V / dg - V); V = V - lam * 1.06 * (Lm @ V / dg - V)
+    if P['SNAP'] > 0:
+        Fm_ = f[mask]; a_, b_, c3 = v[Fm_[:, 0]], v[Fm_[:, 1]], v[Fm_[:, 2]]; smp = []
+        for i in range(6):
+            for j in range(6 - i): smp.append(a_ + (b_ - a_) * i / 5 + (c3 - a_) * j / 5)
+        smp = np.concatenate(smp); _, ii = cKDTree(smp).query(V)
+        k_ = (P['SNAP'] * (1 - wv) ** 1.5)[:, None]; V = V + k_ * (smp[ii] - V)
     # 작은 조각 제거 + 줄이기
     import bpy, bmesh
     bpy.ops.wm.read_factory_settings(use_empty=True)
