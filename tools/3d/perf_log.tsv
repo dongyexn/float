@@ -43,3 +43,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-12	isle-3d-v279	{"note": "WebGL 쪽 그리기 변경 없음(빛 번짐은 그린 뒤 2D 캔버스로 1/4 복사 + CSS blur). 실제 GPU 프레임 시간 미측정"}
 2026-12-12	isle-3d-v280	{"note": "렌더 변경 없음(캐릭터 수정 패널 UI·옷 팩 셰이더 복구). 민소매 셰이더(sh0)가 v278 팩에서 빠졌던 것 되살림"}
 2026-12-12	isle-3d-v281	{"note": "마우스 고정 중에만 조준 테두리 1개(LineSegments 12선) 추가, 그 밖의 그리기 변경 없음. 실제 GPU 프레임 시간 미측정"}
+2026-12-12	isle-3d-v285	{"calls":183,"tris":1351098,"tex":53,"geo":726,"progs":76,"note":"기본 화면 v284와 같음(tex 54→53). 숄더뷰(64,46 바다 쪽) calls 225→226·tris 3.36M 비슷. 지형 셰이더 샘플러 17→16. 프레임 시간 미측정"}

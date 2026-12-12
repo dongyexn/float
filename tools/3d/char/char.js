@@ -22,7 +22,9 @@ vec3 dqRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
  dqR=skinWeight.x*r0+skinWeight.y*r1+skinWeight.z*r2+skinWeight.w*r3;dqDu=skinWeight.x*dqD(r0,m0[3].xyz)+skinWeight.y*dqD(r1,m1[3].xyz)+skinWeight.z*dqD(r2,m2[3].xyz)+skinWeight.w*dqD(r3,m3[3].xyz);
  float l=length(dqR);dqR/=l;dqDu/=l;dqTr=2.*(dqR.w*dqDu.xyz-dqDu.w*dqR.xyz+cross(dqR.xyz,dqDu.xyz));}
 #endif`;
- const dqs=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n'+DQP).replace('#include <skinbase_vertex>',DQB)
+ const RIM=(typeof window!=='undefined'&&(window.__RIM||(window.__RIM={uRim:{value:1}})))||{uRim:{value:1}};/* 은은한 테두리(2026-12-12): 몸 가장자리(시선과 거의 직각인 면)를 살짝 어둡게 — 배경에서 실루엣이 또렷해진다 */
+const rimFx=sh=>{if(!/#include <opaque_fragment>/.test(sh.fragmentShader))return;Object.assign(sh.uniforms,RIM);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRim;').replace('#include <opaque_fragment>','#ifndef FLAT_SHADED\n{vec3 rv=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);float rf=1.-abs(dot(normalize(vNormal),rv));outgoingLight*=1.-uRim*.42*smoothstep(.62,.97,rf);}\n#endif\n#include <opaque_fragment>');};
+const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n'+DQP).replace('#include <skinbase_vertex>',DQB)
   .replace('#include <skinnormal_vertex>','#ifdef USE_SKINNING\n objectNormal=dqRot(dqR,objectNormal);\n#ifdef USE_TANGENT\n objectTangent=dqRot(dqR,objectTangent);\n#endif\n#endif')
   .replace('#include <skinning_vertex>','#ifdef USE_SKINNING\n transformed=dqRot(dqR,transformed)+dqTr;\n#endif');};
  /* 뼈: 에디터 뼈(회전 없는 축점 o, 부모 p) 그대로. 이름은 게임 쪽(thighL 등) */
