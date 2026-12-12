@@ -95,7 +95,7 @@ def save(name, x, rms_db, lpf=10000):
     pk = np.abs(x).max()
     if pk > 0.89: x *= 0.89 / pk
     k = int(0.004 * SR); x[:k] *= np.linspace(0, 1, k) ** 0.5    # 첫 샘플 딸깍 방지
-    k = int(0.02 * SR); x[-k:] *= np.linspace(1, 0, k)
+    k = min(int(0.02 * SR), len(x) // 3); x[-k:] *= np.linspace(1, 0, k)   # 아주 짧은 클릭은 꼬리 페이드도 짧게
     sf.write(f'{OUT}/{name}.wav', x.astype(np.float32), SR, subtype='PCM_16')
     print(f'{name:10s} {len(x) / SR:5.2f}s  peak {20 * np.log10(np.abs(x).max()):5.1f}dB')
 
@@ -112,14 +112,21 @@ BGL = lambda v=1: load(f'{M}/Bongos/BongoL_HitMuted2_v{v}_rr1_Mid.wav')
 RAT = load(f'{I}/Ratchet/Ratchet2_Crank_v1_rr1_Mid.wav')
 
 C5 = 72
-# ---- UI ----
-save('tap', mix((shift(WB('pp_rr1'), 4), 0, 0.8), (tone(XY, 96, 0.12), 0, 0.12), length=0.12), -27)
-save('pick', mix((tone(XY, C5, 0.45), 0, 1.0), (shift(WB('pp_rr2'), 2), 0, 0.15), length=0.45), -24)
-save('item', mix((tone(KAL, 69, 0.35), 0, 1.0), (shift(WB('pp_rr3'), 6), 0, 0.12), length=0.35), -25)
-save('open', mix((tone(KAL, 67, 0.4), 0, 0.8), (tone(KAL, 74, 0.4), 0.055, 1.0), (sweep(330, 720, 0.09), 0, 0.22), length=0.45), -23)
-save('close', mix((tone(KAL, 74, 0.4), 0, 0.8), (tone(KAL, 67, 0.4), 0.055, 1.0), (sweep(620, 300, 0.09), 0, 0.2), length=0.45), -24)
-save('on', mix((tone(MAR, 76, 0.3), 0, 0.9), (tone(MAR, 81, 0.35), 0.05, 1.0), length=0.4), -24)
-save('off', mix((tone(MAR, 81, 0.3), 0, 0.9), (tone(MAR, 76, 0.35), 0.05, 1.0), length=0.4), -25)
+# ---- UI(2026-12-12 사용자: 노멀한 소리로) — wyzowl SFX Kit(CC0) 일반 UI 클릭을 그대로 다듬어 쓴다 ----
+KIT = os.environ.get('SFXKIT', '/home/claude/ext/sfx-kit')
+def kit(i, length=None):
+    import json
+    meta = json.load(open(KIT + '/sounds.json'))['sounds']
+    f = next(m['file'] for m in meta if m['id'] == i)
+    x = load(KIT + '/sounds/' + f.split('sounds/')[1])
+    return fit(x, length, 0.01) if length else x
+save('tap', kit('click-mouse-soft'), -30)
+save('pick', kit('click-toggle-medium'), -28)
+save('item', kit('click-button-soft'), -29)
+save('open', kit('appear-flip-quick'), -28)
+save('close', kit('click-latch-soft'), -29)
+save('on', kit('click-toggle-on-soft'), -28)
+save('off', kit('click-toggle-off-soft'), -28)
 save('paint', mix((tone(XY, 84, 0.14), 0, 1.0), length=0.14), -30)
 # ---- 편집 ----
 save('block', mix((lp(shift(SLO(1), -2), 1400), 0, 1.0), (noise(0.09, 300, 1600, 0.002, 0.03), 0, 0.5), (tone(MAR, 60, 0.25), 0.005, 0.25), length=0.3), -20, 7000)
@@ -134,22 +141,23 @@ kr = tone(KAL, 72, 0.3)[::-1]; kr = kr * np.linspace(0.2, 1, len(kr)) ** 2
 save('undo', mix((kr, 0, 0.8), (shift(WB('pp_rr3'), 3), 0.3, 0.5), (tone(KAL, 67, 0.25), 0.3, 0.5), length=0.55), -24)
 save('redo', mix((tone(KAL, 72, 0.3), 0, 0.8), (tone(KAL, 79, 0.35), 0.06, 0.8), length=0.42), -24)
 save('height', mix((shift(WB('mp'), -2), 0, 1.0), (tone(XY, 79, 0.15), 0, 0.2), length=0.16), -25)
-save('photo', mix((hp(CLV(2), 1200), 0, 0.6), (noise(0.14, 2500, 9000, 0.002, 0.05), 0.025, 0.45), (tone(GL, 91, 0.6), 0.12, 0.25), length=0.7), -23)
-save('save', mix((tone(CHI, 72, 0.9), 0, 0.7), (tone(CHI, 76, 0.9), 0.09, 0.7), (tone(CHI, 79, 1.0), 0.18, 0.8), length=1.1), -24)
+save('photo', kit('mechanical-shutter-light'), -26)
+save('save', kit('notification-message-out-soft'), -27)
 # ---- 주민 발소리(조작하기) — 실제 녹음 발소리를 재질별로 4~6개씩(같은 소리 반복 방지) ----
 # 풀·포장·눈: Kenney Impact Sounds(CC0, kenney.nl) / 모래: Fantozzi Footsteps(CC0, freesound 팩 10338·OpenGameArt)
-# 동숲처럼 가볍게: 앞 침묵 자르기 → 0.22~0.26초 길이·짧은 꼬리 → 두 반음 높여 작은 발 → 120Hz 아래·7kHz 위 깎기
+# 마크처럼 거슬리지 않게(2026-12-12 사용자: 날카롭다): 음높이 그대로, 3kHz 위를 가파르게 깎고 디딤 어택을 둥글게, 100Hz 아래만 정리
 KEN = os.environ.get('KENNEY_IMPACT', '/home/claude/ext/wm/audio/sfx/footsteps')
 FZ = os.environ.get('FANTOZZI', '/home/claude/ext/fz/Assets/Audio/Fantozzi-footsteps/flac')
-def foot(p, length, semis=2.0, hpf=120, lpf=7000):
-    x = load(p); x = shift(x, semis); x = hp(lp(x, lpf, 2), hpf, 2)
+def foot(p, length, semis=0.0, hpf=100, lpf=3200):
+    x = load(p); x = shift(x, semis); x = hp(lp(x, lpf, 4), hpf, 2)
+    k = int(0.008 * SR); x[:k] *= np.linspace(0, 1, k) ** 1.5   # 디딤 순간을 둥글게(날카로운 딸깍 제거)
     n = int(length * SR); x = np.pad(x, (0, max(0, n - len(x))))[:n]
     x *= np.exp(-np.clip(np.arange(n) / SR - length * 0.45, 0, None) / (length * 0.18))   # 꼬리를 빨리 접는다
     return fit(x, length, 0.02)
 for k in range(5):
-    save(f'stepg{k}', foot(f'{KEN}/footstep_grass_00{k}.ogg', 0.24, 2.5, 150, 6500), -31)
-    save(f'steph{k}', foot(f'{KEN}/footstep_concrete_00{k}.ogg', 0.16, 1.5, 140, 5500), -32)
-    save(f'stepw{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.26, 2.0, 150, 6500), -31)
+    save(f'stepg{k}', foot(f'{KEN}/footstep_grass_00{k}.ogg', 0.24, 0, 100, 3400), -31, 4000)
+    save(f'steph{k}', foot(f'{KEN}/footstep_concrete_00{k}.ogg', 0.16, -1, 100, 2600), -32, 4000)
+    save(f'stepw{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.26, 0, 100, 3200), -31, 4000)
 for k, nm in enumerate(['SandL1', 'SandR1', 'SandL2', 'SandR2', 'SandL3', 'SandR3']):
-    save(f'steps{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.24, 2.0, 160, 6000), -32)
+    save(f'steps{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.24, 0, 100, 2200), -33, 3500)
 save('land', mix((lp(BGL(1), 900), 0, 1.0), (noise(0.06, 900, 3500, 0.002, 0.015), 0, 0.3), length=0.18), -27)
