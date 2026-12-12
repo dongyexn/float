@@ -27,8 +27,8 @@ float shCmpL(sampler2D m,vec2 uv,float z,vec2 ts){vec2 p=uv/ts-.5,f=fract(p),q=(
 /* 3×3 격자(맵 한 칸 안팎 간격)로 쌍선형 비교 → 매끈한 텐트 모양 번짐. 원반에 띄엄띄엄 찍던 v217은 폰에서 가장자리가 여러 겹 계단(자글자글)으로 보였음. 번짐 폭은 맵 해상도로 맞춘다(fitSh: 세계 1칸당 맵 칸 수 고정) */
 float getShadowS(sampler2D m,vec2 size,float bias,float tpu,vec4 sc){sc.xyz/=sc.w;sc.z+=bias;if(sc.x<0.||sc.x>1.||sc.y<0.||sc.y>1.||sc.z>1.)return 1.;vec2 ts=1./size;
  float zb=0.,nb=0.;for(int k=0;k<6;k++){float th=float(k)*2.39996+.5;vec2 o=vec2(cos(th),sin(th))*sqrt((float(k)+.5)/6.)*.4*tpu*ts;float d=unpackRGBAToDepth(texture2D(m,sc.xy+o));if(d<sc.z){zb+=d;nb+=1.;}}
- float dw=nb>.5?(sc.z-zb/nb)*299.:0.;float sp=clamp((.03+dw*.01)*tpu/1.5,1.,1.6);/* 가리는 물체가 멀수록 살짝 넓게 */float z=sc.z-sp*1.5/tpu*1.2/299.;float s=0.;
- for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float w=(x==0?2.:1.)*(y==0?2.:1.);s+=w*shCmpL(m,sc.xy+vec2(float(x),float(y))*sp*ts,z,ts);}return s/16.;}
+ float dw=nb>.5?(sc.z-zb/nb)*299.:0.;float pen=clamp(.05+dw*.035,.05,.26);float sp=clamp(pen*tpu/3.,1.,4.);/* 2026-12-13 더 부드럽게: 번짐 폭을 세계 단위로(기본 .05칸, 가리는 물체가 멀수록 넓게 최대 .26칸) */float z=sc.z-min(sp,1.6)*1.5/tpu*1.2/299.;float s=0.;
+ for(int x=0;x<4;x++)for(int y=0;y<4;y++){float w=(x==0||x==3?1.:3.)*(y==0||y==3?1.:3.);s+=w*shCmpL(m,sc.xy+vec2(float(x)-1.5,float(y)-1.5)*sp*ts,z,ts);}return s/64.;}/* 4×4 텐트(쌍선형) — 3×3보다 넓게 펴도 계단이 덜 보인다 */
 #endif
 `;
   C.lights_fragment_begin=C.lights_fragment_begin.replace(a,`vec3 shF=vec3(1.);float shM0=1.;
