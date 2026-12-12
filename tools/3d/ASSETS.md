@@ -13,7 +13,8 @@
 | 주민 테스트용 옛 점토 얼굴 A~T·U·V | `base15/faces15.json` | 직접 제작 | `faces15.py`(게임에서는 v184부터 뺌, 배치 도구용) | 우리 것 |
 | 개·고양이 | `pets/cat.glb`, `pets/dog.glb` | **미확인** | `animate_pets.py`로 동작만 넣음. 원본 .blend 출처 기록 없음 | 확인 필요 |
 | 옛 사람 주민 템플릿(기록용) | `blender/` | 외부 각색 | CGTrader Sunny Lazy Bear 각색. 원본·각색 .blend는 재배포 금지라 레포에 없음, 게임에서도 안 씀 | 재배포 금지 |
-| 배경음·효과음 | `play_game.js` | 직접 제작 | Web Audio로 실시간 합성 | 우리 것 |
+| 배경음 | `play_game.js` | 직접 제작 | Web Audio로 실시간 합성 | 우리 것 |
+| 효과음 27종(동물의 숲 풍, 2026-12-12) | `sfx/*.wav` → index.html `#sfx` | 직접 제작(외부 재료) | `sfx/mksfx.py`로 VCSL(Versilian Community Sample Library) 실연주 샘플 — 자일로폰·마림바·칼림바·우드블록·슬릿드럼·클라베스·봉고·래칫·글로켄슈필·핸드차임 — 을 자르고 음높이를 바꿔 합성음과 섞음 | VCSL은 CC0(출처 표기 의무 없음) |
 | 커서 | `float-cursor.js` | 직접 제작 | float-cursor | 우리 것 |
 | 아이콘 | `icons/` | 미확인 | 기록 없음 | 확인 필요 |
 | three.js 0.160 | 빌드에 포함 | 외부 | three.js | MIT |
