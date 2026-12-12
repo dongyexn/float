@@ -136,9 +136,20 @@ save('redo', mix((tone(KAL, 72, 0.3), 0, 0.8), (tone(KAL, 79, 0.35), 0.06, 0.8),
 save('height', mix((shift(WB('mp'), -2), 0, 1.0), (tone(XY, 79, 0.15), 0, 0.2), length=0.16), -25)
 save('photo', mix((hp(CLV(2), 1200), 0, 0.6), (noise(0.14, 2500, 9000, 0.002, 0.05), 0.025, 0.45), (tone(GL, 91, 0.6), 0.12, 0.25), length=0.7), -23)
 save('save', mix((tone(CHI, 72, 0.9), 0, 0.7), (tone(CHI, 76, 0.9), 0.09, 0.7), (tone(CHI, 79, 1.0), 0.18, 0.8), length=1.1), -24)
-# ---- 주민 발소리(조작하기) ----
-for k in range(2):
-    save(f'stepg{k}', mix((noise(0.07, 1200, 4800, 0.004, 0.018), 0, 0.7), (lp(noise(0.05, 80, 400, 0.002, 0.015), 300), 0, 0.6), length=0.09), -33)
-    save(f'steph{k}', mix((lp(shift(WB(['pp_rr1', 'pp_rr2'][k]), -9), 2200), 0, 1.0), (noise(0.03, 2000, 5000, 0.001, 0.006), 0, 0.25), length=0.08), -33)
-    save(f'steps{k}', mix((noise(0.09, 700, 3200, 0.008, 0.03), 0, 0.8), length=0.11), -34)
+# ---- 주민 발소리(조작하기) — 실제 녹음 발소리를 재질별로 4~6개씩(같은 소리 반복 방지) ----
+# 풀·포장·눈: Kenney Impact Sounds(CC0, kenney.nl) / 모래: Fantozzi Footsteps(CC0, freesound 팩 10338·OpenGameArt)
+# 동숲처럼 가볍게: 앞 침묵 자르기 → 0.22~0.26초 길이·짧은 꼬리 → 두 반음 높여 작은 발 → 120Hz 아래·7kHz 위 깎기
+KEN = os.environ.get('KENNEY_IMPACT', '/home/claude/ext/wm/audio/sfx/footsteps')
+FZ = os.environ.get('FANTOZZI', '/home/claude/ext/fz/Assets/Audio/Fantozzi-footsteps/flac')
+def foot(p, length, semis=2.0, hpf=120, lpf=7000):
+    x = load(p); x = shift(x, semis); x = hp(lp(x, lpf, 2), hpf, 2)
+    n = int(length * SR); x = np.pad(x, (0, max(0, n - len(x))))[:n]
+    x *= np.exp(-np.clip(np.arange(n) / SR - length * 0.45, 0, None) / (length * 0.18))   # 꼬리를 빨리 접는다
+    return fit(x, length, 0.02)
+for k in range(5):
+    save(f'stepg{k}', foot(f'{KEN}/footstep_grass_00{k}.ogg', 0.24, 2.5, 150, 6500), -31)
+    save(f'steph{k}', foot(f'{KEN}/footstep_concrete_00{k}.ogg', 0.16, 1.5, 140, 5500), -32)
+    save(f'stepw{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.26, 2.0, 150, 6500), -31)
+for k, nm in enumerate(['SandL1', 'SandR1', 'SandL2', 'SandR2', 'SandL3', 'SandR3']):
+    save(f'steps{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.24, 2.0, 160, 6000), -32)
 save('land', mix((lp(BGL(1), 900), 0, 1.0), (noise(0.06, 900, 3500, 0.002, 0.015), 0, 0.3), length=0.18), -27)
