@@ -71,14 +71,14 @@ vec3 dqRot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
  /* 무작위 코디: 아이템·정해진 컬러웨이 안에서 */
  const rand=(R=Math.random)=>{const pk=a=>a[Math.floor(R()*a.length)],z={c:JSON.parse(JSON.stringify(UI.CUS0)),top:'반팔티',bot:'반바지',shoe:true};const cs=UI.PAST.map(x=>x[1]);
   setTop(z,pk(['반팔티','반팔티','반팔티','긴팔티','민소매',...(UI.TOP_ITEMS.some(x=>x.k==='셔츠')?['셔츠']:[])]));z.c.body=pk(UI.TOP_COLS);z.c.bodyM='단색';do{z.c.acc=pk(UI.TOP_COLS);}while(z.c.acc===z.c.body);z.c.pat=z.top==='셔츠'?'무지':pk(['무지','무지','무지','투톤','줄무늬','래글런']);
-  z.c.art=z.top==='셔츠'?'없음':pk(['없음','없음','없음',...UI.TOP_ITEMS.length?PK.prints.filter(n=>n!=='문자'):[]]);z.c.ppos=pk(['앞 가운데','앞 가운데','오른쪽 가슴']);z.c.psz=pk([.7,1,1.2]);do{z.c.pcol=pk(cs);}while(z.c.pcol===z.c.body);
+  z.c.art=z.top==='셔츠'?'없음':pk(['없음','없음','없음',...UI.TOP_ITEMS.length?PK.prints.filter(n=>n!=='문자'&&!(PK.printHide||[]).includes(n)):[]]);z.c.ppos=pk(['앞 가운데','앞 가운데','오른쪽 가슴']);z.c.psz=pk([.7,1,1.2]);do{z.c.pcol=pk(cs);}while(z.c.pcol===z.c.body);
   setBot(z,pk(UI.BOT_ITEMS).k);botCol(z.c,pk(botCols(z.c)));z.c.shoe=pk(['#2f3640','#2f3640','#f2f0ea','#d9534f','#6b7078','#a3785a','#3d5a8a']);return z;};
  const monk=()=>{const z={c:JSON.parse(JSON.stringify(UI.CUS0)),top:'긴팔티',bot:'슬랙스',shoe:true};setTop(z,'긴팔티');z.c.body='#9a9ea6';z.c.bodyM='단색';z.c.pat='무지';z.c.art='없음';setBot(z,'슬랙스');botCol(z.c,'#7d7f84');z.c.shoe='#2b2d33';return z;};
  const keyOf=z=>(z.top||'없음')+'/'+(z.bot||'없음');
  /* 옷 입히기: 틀을 복제한 주민(root)에 조합 껍데기를 붙이고 몸 색인·재질을 바꾼다. 다시 부르면 옷을 갈아입는다 */
  const dress=(root,z)=>{const key=keyOf(z),O=PK.outfits[key];let body=null;root.traverse(m=>{if(m.name==='chrBody')body=m;});if(!body||!O)return;
   for(const m of root.userData.chrO||[]){m.removeFromParent();m.material.dispose();}if(body.material.userData.own)body.material.dispose();
-  const zc=z.top==='셔츠'?Object.assign({},z.c,{pat:'무지',art:'없음'}):z.c;/* 셔츠는 무늬·프린트 없음 */const C=ccOf(O.fit)(zc),L=[];body.geometry=bodyGeo(key);body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
+  const zc=z.top==='셔츠'?Object.assign({},z.c,{pat:'무지',art:'없음'}):(PK.printHide||[]).includes(z.c.art)?Object.assign({},z.c,{art:'없음'}):z.c;/* 목록에서 뺀 프린트는 그리지 않음 *//* 셔츠는 무늬·프린트 없음 */const C=ccOf(O.fit)(zc),L=[];body.geometry=bodyGeo(key);body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
   for(const k of O.m){const M=PK.meshes[k],kind=M.name==='티'?0:1,g=meshGeo(k),pj=/^파자마_/.test(M.name),bt=M.name==='단추',m=new THREE.SkinnedMesh(g,pj?partMat(C.t,!!g.attributes.kk):bt?partMat(z.c.tbtn||'#e9e4d8',!!g.attributes.kk,.55):clothMat(kind,M,C,zc));m.name='chrCloth';m.frustumCulled=false;m.receiveShadow=true;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
   root.userData.chrO=L;root.userData.chrZ=z;};
  return {PK,UI,TOPS,BOTS,tpl,dress,rand,monk,artCv,FG,HM,setTop,setBot,botCol,botCols,keyOf,SKIN};})();

@@ -26,10 +26,10 @@ for(const t of TOPS)for(const b of BOTS){setO(t,b);for(let i=0;i<4;i++)await raf
    const idx=ge.index?ge.index.array:null;const at={};if(A.rp)at.rp=b64(Q(A.rp.array,16384));if(A.armf)at.armf=b64(QW(A.armf.array));for(const k of['dnk','dcf'])if(A[k])at[k]=b64(QU(A[k].array,2));if(m.userData.K)at.k=b64(QW(m.userData.K));/* 셔츠 덧파츠 면 방향 음영 */
    out.meshes[key]={name:m.userData.name,n,p:b64(Q(pos,16384)),j:b64(j),w:b64(QW(w)),i:idx?b64(new Uint16Array(idx)):null,at,col:'#'+m.material.color.getHexString(),rough:m.material.roughness,vc:!!A.color,c:A.color?b64(new Float32Array(A.color.array)):null,U:m.userData.U?Object.fromEntries(Object.entries(m.userData.U).filter(([k,v])=>typeof v.value==='number').map(([k,v])=>[k,v.value])):null,uWT:m.userData.U?m.userData.U.uWT.value:null};}
   L.push(key);}
- out.outfits[t+'/'+b]={m:L,hide:HIDEF?b64(BITS(HIDEF)):null,fit};}
+ out.outfits[t+'/'+b]={m:L,hide:HIDEF?b64(BITS(HIDEF)):null,fit};capSh();}
 // 옷 셰이더 조각(patMat이 끼워 넣는 글)과 CC 원문
-for(const kind of[0,1]){const m=SHELLS.find(x=>x.userData.U&&x.userData.U.uG.value.z===kind);if(!m)continue;const sh={uniforms:{},vertexShader:'@1#include <common>@2#include <begin_vertex>@3',fragmentShader:'@4#include <common>@5vec4 diffuseColor = vec4( diffuse, opacity );@6'};m.material.onBeforeCompile(sh);const cut=(s,a,b)=>s.slice(s.indexOf(a)+2,s.indexOf(b));out['sh'+kind]={vc:cut(sh.vertexShader,'@1','@2'),vb:cut(sh.vertexShader,'@2','@3'),fc:cut(sh.fragmentShader,'@4','@5'),fd:cut(sh.fragmentShader,'@5','@6')};}
-out.cc=CC.toString();out.prints=PRINTS;out.artCv=artCv.toString();out.shade=shade.toString();out.fonts=FONTS;
+function capSh(){for(const kind of[0,1]){if(out['sh'+kind])continue;const m=SHELLS.find(x=>x.userData.U&&x.userData.U.uG.value.z===kind);if(!m)continue;const sh={uniforms:{},vertexShader:'@1#include <common>@2#include <begin_vertex>@3',fragmentShader:'@4#include <common>@5vec4 diffuseColor = vec4( diffuse, opacity );@6'};m.material.onBeforeCompile(sh);const cut=(s,a,b)=>s.slice(s.indexOf(a)+2,s.indexOf(b));out['sh'+kind]={vc:cut(sh.vertexShader,'@1','@2'),vb:cut(sh.vertexShader,'@2','@3'),fc:cut(sh.fragmentShader,'@4','@5'),fd:cut(sh.fragmentShader,'@5','@6')};}};/* 셰이더 조각은 처음 나온 옷에서 — 마지막 옷(셔츠는 무늬 없어 patMat 안 함)에서 찾으면 상의 셰이더가 빠져 민소매·무늬가 깨졌다(v278) */capSh();
+out.cc=CC.toString();out.prints=PRINTS;out.printHide=PRINT_HIDE;out.artCv=artCv.toString();out.shade=shade.toString();out.fonts=FONTS;
 out.ui={TOP_ITEMS,BOT_ITEMS,TOP_COLS,BOT_COLS,ED_COLS,ED_GRAY,PAST,ED_ICO,TOP_TH,BOT_TH,CUS0:JSON.parse(JSON.stringify(CZDEF))};
 out.face={v:b64(Q(FACE.g.v,16384)),n:b64(QN(FACE.g.n)),uv:b64(QU(FACE.g.uv,1)),f:b64(new Uint16Array(FACE.g.f))};
 return JSON.stringify(out);
