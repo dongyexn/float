@@ -1,4 +1,4 @@
-# FLOAT BGM — 메인 테마 '떠 있는 섬' 22판(인트로=주 선율, A1=다른 선율 / 21판: 주 선율은 A2·A3만, 인트로 전용 선율·A1 받침, 인트로 전체 잔향, A2 끝 흔들기 뺌 / 20판: 인트로 윗선율 여린 비브라폰, 열린 하이햇 짧게·-0.5dB, A2 화음 변주 / 19판: 인트로 윗선율 하프, 기타 -0.5dB, 하이햇 3곳 / 18판: 인트로 윗선율 여리게, 인트로→본편 틱 고침 / 17판: 피아노 음정 그대로, 피아노 짧게·잔향 적게 / 16판: 건반 → 로우파이 피아노, A2 기타 14판으로 되돌림 / 15판: 스윙 0.59, 피아노→FM 전자피아노, 셰이커 A2부터, A2 우쿨렐레식, 꾸밈음·스타카토, NIGHT=1 밤 편곡 / 인트로 앞 네 마디 피아노 화음+주 선율, 셰이커 A1부터·잔향, 기타 세기 사람처럼 / 인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
+# FLOAT BGM — 메인 테마 '떠 있는 섬' 23판(인트로 비브라폰 -0.5dB, A1 마림바 새 선율, A3 긴 리드 / 22판: 인트로=주 선율, A1=다른 선율 / 21판: 주 선율은 A2·A3만, 인트로 전용 선율·A1 받침, 인트로 전체 잔향, A2 끝 흔들기 뺌 / 20판: 인트로 윗선율 여린 비브라폰, 열린 하이햇 짧게·-0.5dB, A2 화음 변주 / 19판: 인트로 윗선율 하프, 기타 -0.5dB, 하이햇 3곳 / 18판: 인트로 윗선율 여리게, 인트로→본편 틱 고침 / 17판: 피아노 음정 그대로, 피아노 짧게·잔향 적게 / 16판: 건반 → 로우파이 피아노, A2 기타 14판으로 되돌림 / 15판: 스윙 0.59, 피아노→FM 전자피아노, 셰이커 A2부터, A2 우쿨렐레식, 꾸밈음·스타카토, NIGHT=1 밤 편곡 / 인트로 앞 네 마디 피아노 화음+주 선율, 셰이커 A1부터·잔향, 기타 세기 사람처럼 / 인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
 # 메이플 캐시샵 BGM처럼 질리지 않게: C장조, 곧은 8분(스윙 없음) 120BPM, 단순한 온음계 화음, 곡 내내 같은 결(관악·독주 악기 없음), 중음역 중심.
 # 32마디(A A B A) 64초 루프, 원형 렌더. python3 main.py <outdir>
 import os, sys, glob, re, numpy as np
@@ -119,16 +119,18 @@ TEASE = [(0, 1, 76, 1), (0, 2, 78, 1), (0, 3, 80, 1), (1, 0, 78, 2), (1, 2, 75, 
          (2, 1, 76, 1), (2, 2, 80, 1), (2, 3, 81, 1), (3, 0, 76, 1.5), (3, 1.5, 78, .5), (3, 2, 75, 1), (3, 3, 71, 1)]   # 인트로 전용 선율(마림바)                                          # 인트로 끝: 미디처럼 B 하나로 넘김                       # 인트로 끝: 주제로 들어가는 두 음만
 # 22판: 인트로 앞 네 마디는 주 선율(A 앞 네 마디), A1은 주 선율과 다른 선율(8분 두 개로 뛰어올라 점4분에 앉는 리듬, 낮은 데서 올라가는 모양)
 ITOP = [(b - 4, bt, m, d) for b, bt, m, d in MA if b < 4]
-A1CM = [(4, .5, 71, .5), (4, 1, 73, .5), (4, 1.5, 76, 1.5),
-        (5, .5, 71, .5), (5, 1, 73, .5), (5, 1.5, 78, 1.5),
-        (6, .5, 73, .5), (6, 1, 76, .5), (6, 1.5, 80, 1), (6, 2.5, 78, .5), (6, 3, 76, 1),
-        (7, 0, 75, 2), (7, 2.5, 71, .5), (7, 3, 73, 1),
-        (8, .5, 71, .5), (8, 1, 73, .5), (8, 1.5, 76, 1.5),
-        (9, .5, 75, .5), (9, 1, 78, .5), (9, 1.5, 80, 1.5),
-        (10, .5, 80, .5), (10, 1, 78, .5), (10, 1.5, 76, 1), (10, 2.5, 73, .5), (10, 3, 71, 1),
-        (11, 0, 75, 1.5), (11, 1.5, 73, .5), (11, 2, 71, 2)]
-VIB = at(12, MA) + at(28, MA)
-GRACE = [(b0 + b, bt, m, .1) for b0 in (-4, 12, 28) for b, bt, m in GR_A if b0 + b < 0 or b0 > 0]
+# 23판: A1은 마림바(인트로 뒤 네 마디에서 이어서)가 노래하듯 차례로 오르내리는 선율 — 주 선율(높은 데서 점음표로 내려옴)과 반대로 4분음 위주 계단
+A1CM = [(4, 0, 76, 1), (4, 1, 78, 1), (4, 2, 80, 1.5), (4, 3.5, 78, .5),
+        (5, 0, 75, 3), (5, 3, 71, 1),
+        (6, 0, 73, 1), (6, 1, 76, 1), (6, 2, 80, 1), (6, 3, 81, 1),
+        (7, 0, 78, 3), (7, 3, 75, 1),
+        (8, 0, 76, 1), (8, 1, 78, 1), (8, 2, 80, 1), (8, 3, 78, 1),
+        (9, 0, 80, 1), (9, 1, 78, 1), (9, 2, 75, 2),
+        (10, 0, 76, 1.5), (10, 1.5, 75, .5), (10, 2, 73, 2),
+        (11, 0, 71, 2), (11, 2, 73, 1), (11, 3, 75, 1)]
+VIB = at(12, MA)
+LEAD = at(28, MA)                                              # 23판: 마지막 A(1분 17초~)는 비브라폰 대신 부드러운 긴 리드
+GRACE = [(b0 + b, bt, m, .1) for b0 in (-4, 12) for b, bt, m in GR_A if b0 + b < 0 or b0 > 0]
 PNO = at(12, MA, -12)
 MAR = TEASE + at(20, MB) + at(28, MA, 12) + [(15, 3.5, 78, .5), (19, 2.5, 75, .5), (19, 3, 78, .5), (19, 3.5, 80, .5)]   # A2 끝·중간 마림바 대답(선율이 길게 머무는 자리)
 MARG = {28 + i: 0.35 for i in range(8)}
@@ -150,6 +152,17 @@ def snare(sb, bt):
     x = np.repeat(x[::3], 3)[:n]                                              # 샘플레이트 낮춘 듯 거칠게
     x = np.tanh(filt(filt(x, 'low', 2200), 'high', 160) * 1.8) / 1.8
     t = np.arange(n) / SR; return (x * np.clip((0.28 - t) / 0.12, 0, 1))
+def lead(m, dur, vel):
+    """23판 긴 리드: 부드러운 톱니(배음 8개, 1/n^1.4) + 6센트 어긋난 둘째 소리, 0.25초 뒤부터 5Hz ±10센트 떨림, 40ms 어택·0.35초 릴리즈, 2.6kHz 저역통과."""
+    rel = 0.35; n = int((dur + rel) * SR); t = np.arange(n) / SR; f = 440 * 2 ** ((m - 69) / 12)
+    vib_ = 1 + (2 ** (0.10 / 12) - 1) * np.sin(2 * np.pi * 5.0 * t) * np.clip((t - 0.25) / 0.3, 0, 1)
+    out = np.zeros((n, 2))
+    for c, det in enumerate((1.0, 2 ** (6 / 1200))):
+        ph = 2 * np.pi * np.cumsum(f * det * vib_) / SR
+        out[:, c] = sum(np.sin(k * ph) / k ** 1.4 for k in range(1, 9))
+    env_ = np.clip(t / 0.04, 0, 1) * np.clip((dur + rel - t) / rel, 0, 1) ** 1.5
+    out = filt(out * env_[:, None], 'low', 2600 if not NIGHT else 1900, 2)
+    return (out * vel / (np.abs(out).max() + 1e-9)).astype(np.float32)
 def gv(sb, bt, base, rng):
     """기타 세기: 박 강약(1박 > 3박 > 2·4박 > 뒷박) + 4마디 단위로 부풀었다 가라앉음 + 손 떨림."""
     acc = 0.06 if bt % 4 == 0 else 0.03 if bt % 4 == 2 else 0.0 if bt % 1 == 0 else -0.03
@@ -253,8 +266,12 @@ def lay(mx, bars, T):
             x = filt(x, 'low', lp * (0.45 + 0.6 * vel)).astype(np.float32) * g * vel * (gb.get(b, 1.0) if gb else 1.0)
             mx.add(tag, env(x, dur, damp), st, pan=pan, rev=rev)
     mel('vib', vib, VIB, 1.0, 0.15, 0.32, 0.4, 3800 if NIGHT else 5000)
-    mel('vib', vib, ITOP, 1.0, 0.15, 0.32, 0.4, 3800 if NIGHT else 5000)
-    mel('vib', vib, A1CM, 0.9, 0.15, 0.32, 0.4, 3800 if NIGHT else 5000)
+    mel('vib', vib, ITOP, 0.944, 0.15, 0.32, 0.4, 3800 if NIGHT else 5000)   # 23판: 인트로 비브라폰 -0.5dB
+    mel('mar', mar, A1CM, 1.0, -0.1, 0.3, 0.3, 4500)
+    for b, bt, m, d in LEAD:
+        if b in bars:
+            dur = d * BEAT * (0.97 if d >= 1 else 0.9)
+            mx.add('lead', lead(m, dur, 0.55 + 0.08 * (bt == 0) + J(0.02)), T(b, bt) + J(0.004), pan=0.1, rev=0.35)
     for b, bt, m, d in GRACE:                                   # 반음 아래 꾸밈음(짧게 미끄러져 들어감)
         if b in bars:
             x = filt(vib.note(m - 1, 0.4), 'low', 3000).astype(np.float32) * 0.32
@@ -269,7 +286,7 @@ def lay(mx, bars, T):
         else:
             mx.add('pno', epn(m, 0.4, d * BEAT * 0.9), T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.18)
 
-TARGET = {'vib': 0, 'mar': -1, 'pno': -6.5, 'hrp': -6, 'gtr': -8.5, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -16, 'hat': -28, 'hatp': -25, 'hato': -22.5}
+TARGET = {'vib': 0, 'mar': -1, 'pno': -6.5, 'hrp': -6, 'gtr': -8.5, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -16, 'hat': -28, 'hatp': -25, 'hato': -22.5, 'lead': -1}
 
 def room_ir(rt=1.1, pre=0.012, seed=4):
     r = np.random.default_rng(seed); n = int((rt + 0.2) * SR); t = np.arange(n) / SR
@@ -319,8 +336,8 @@ if __name__ == '__main__':
     g = 10 ** ((-25 if NIGHT else -22) / 20) / np.sqrt((B ** 2).mean()); full *= g; B *= g
     pk = np.abs(full).max(); full *= (0.8 / pk if pk > 0.8 else 1.0); B *= (0.8 / pk if pk > 0.8 else 1.0)
     ls = len(Ihead) / SR + W; le = ls + L / SR
-    wavfile.write(od + '/float_bgm_main22_' + ('night_' if NIGHT else '') + 'game.wav', SR, (full * 32767).astype(np.int16))
-    wavfile.write(od + '/float_bgm_main22_' + ('night_' if NIGHT else '') + 'loop.wav', SR, (B * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main23_' + ('night_' if NIGHT else '') + 'game.wav', SR, (full * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main23_' + ('night_' if NIGHT else '') + 'loop.wav', SR, (B * 32767).astype(np.int16))
     lis = np.concatenate([full[:len(Ihead) + len(B1)], B, B[:int(6 * SR)]]); t = np.arange(len(lis)) / SR;   # 감상용도 게임 파일과 같은 음량 lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
-    wavfile.write(od + '/float_bgm_main22_' + ('night_' if NIGHT else '') + 'listen.wav', SR, (lis * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main23_' + ('night_' if NIGHT else '') + 'listen.wav', SR, (lis * 32767).astype(np.int16))
     print('intro', round(len(Ihead) / SR, 3), 'ls', round(ls, 4), 'le', round(le, 4), 'file', round(len(full) / SR, 2))
