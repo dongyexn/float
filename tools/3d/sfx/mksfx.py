@@ -161,4 +161,10 @@ for k in range(5):
     save(f'stepw{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.26, 0, 100, 3200), -31, 4000)
 for k, nm in enumerate(['SandL1', 'SandR1', 'SandL2', 'SandR2', 'SandL3', 'SandR3']):
     save(f'steps{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.24, 0, 100, 2200), -33, 3500)
+# 마크풍 재질 추가(2026-12-13): 흙·자갈·밭 = d(Kenney snow를 3반음 낮춰 사각사각), 돌·포장 = r(Fantozzi Stone), 나무 데크 = k(Kenney wood)
+for k in range(5):
+    save(f'stepd{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.24, -3, 100, 2800), -32, 3500)
+    save(f'stepk{k}', foot(f'{KEN}/footstep_wood_00{k}.ogg', 0.2, 0, 100, 3200), -31, 4000)
+for k, nm in enumerate(['StoneL1', 'StoneR1', 'StoneL2', 'StoneR2', 'StoneL3', 'StoneR3']):
+    save(f'stepr{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.2, 0, 100, 3000), -32, 3800)
 save('land', mix((lp(BGL(1), 900), 0, 1.0), (noise(0.06, 900, 3500, 0.002, 0.015), 0, 0.3), length=0.18), -27)

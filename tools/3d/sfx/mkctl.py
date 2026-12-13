@@ -41,9 +41,13 @@ def save(name, x, rms_db, lpf=10000):
 
 # 점프: 짧게 올라가는 '뿅' + 발 구르는 바스락
 save('jump', mix((sweep(380, 760, 0.11, 0.004, 0.05), 0, 0.8), (sweep(760, 1150, 0.06, 0.003, 0.03), 0.03, 0.25), (noise(0.05, 900, 3500, 0.002, 0.012), 0, 0.35), length=0.18), -30)
-# 첨벙: 낮은 '퐁' + 물방울 알갱이 여러 개
-drops = mix(*[(noise(0.05, 1500 + 400 * k, 5000, 0.002, 0.014 + 0.004 * k), 0.02 + 0.035 * k + rng.uniform(0, .012), 0.9 - 0.12 * k) for k in range(6)])
-save('splash', mix((sweep(260, 120, 0.14, 0.004, 0.06), 0, 0.9), (noise(0.25, 350, 2600, 0.006, 0.07), 0, 0.8), (drops, 0, 0.6), length=0.42), -27)
-# 헤엄 한 번 젓기: 부드러운 물 가르는 소리 두 가지
-for k in range(2):
-    save(f'swim{k}', mix((noise(0.16, 300 + 120 * k, 1800 + 300 * k, 0.03, 0.05), 0, 1.0), (noise(0.05, 2200, 5200, 0.003, 0.012), 0.07, 0.25), length=0.22), -36)
+# 첨벙·헤엄(2026-12-13 마크풍): 실제 물소리 — wyzowl SFX Kit(CC0) props-splash 녹음. 첨벙은 통째로, 헤엄은 물방울 꼬리 부분을 네 군데 잘라 낮게
+import glob, sys
+from scipy.signal import resample_poly
+KIT = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('SFXKIT', '/home/claude/ext/sfx-kit')
+sp, sr0 = sf.read(glob.glob(KIT + '/sounds/**/props-splash.wav', recursive=True)[0], always_2d=True)
+sp = resample_poly(sp.mean(1), SR, sr0); e = np.abs(sp); sp = sp[max(0, int(np.argmax(e > e.max() * .03)) - 24):]
+save('splash', fit(sp, 0.6, 0.12), -27, 7000)
+for k, (a, b, f) in enumerate([(0.06, 0.26, 3000), (0.12, 0.32, 2600), (0.0, 0.2, 2200), (0.18, 0.4, 2800)]):
+    seg = sp[int(a * SR):int(b * SR)].copy(); n = len(seg); seg *= np.clip(np.arange(n) / (0.015 * SR), 0, 1)
+    save(f'swim{k}', fit(lp(seg, f, 2), b - a, 0.06), -35, f)
