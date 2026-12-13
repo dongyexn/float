@@ -1737,7 +1737,7 @@ $('tval').oninput=e=>{ENV.t=+e.target.value;ENV.auto=false;applyEnv();saveEnv();
 /* ---- 배경음(2026-12-13 새로): 모동숲풍 곡을 파일로 끊김 없이 반복. 게임에 방해되지 않게 — 효과음 대역을 비워 만든 곡, 효과음이 날 때 살짝 낮춤, 두 바퀴마다 잠깐 쉼, 화면을 떠나면 멈춤 ---- */
 const BGM=(()=>{
  /* 파일: 앞뒤 1초 여유(곡 끝·처음을 덧붙임) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다 */
- const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ls:1,le:65}];/* 메인 테마. 계절 곡 4개가 여기에 붙는다 */
+ const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ls:10.55,le:74.55}];/* 메인 테마(처음 8초 인트로는 한 번만, ls~le 반복). 계절 곡 4개가 여기에 붙는다 */
  const REST=[30,60],FI=3,FO=4;/* 약 3분(곡 길이에 맞춰 바퀴 수) 듣고 30~60초 쉼 */
  let ac=null,out=null,duck=null,cur=-1,on=false,shuf=false,vol=.5,src=null,buf={},tm=null,gen=0;
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=!!o.s;}}catch(_){}
@@ -1750,7 +1750,7 @@ const BGM=(()=>{
  const kill=(s=0)=>{clearTimeout(tm);tm=null;if(src){const x=src;src=null;try{x.stop(ac.currentTime+s+.05);}catch(_){}}};
  const startT=k=>{init();if(!ac)return;ac.resume();cur=k;const g=++gen;kill(on&&out.gain.value>.001?1:0);if(out.gain.value>.001)ramp(0,1);
   load(k).then(b=>{if(g!==gen||!on)return;const T=TR[k],s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=T.ls;s.loopEnd=T.le;s.connect(out);
-   const t0=ac.currentTime+.05;s.start(t0,T.ls);src=s;const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv(),t+FI);
+   const t0=ac.currentTime+.05;s.start(t0,0);src=s;const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv(),t+FI);
    /* 두 바퀴 끝에 맞춰 천천히 줄이고 쉰 뒤 처음부터 */const LP=T.le-T.ls,L=LP*Math.max(2,Math.round(180/LP));tm=setTimeout(()=>{if(g!==gen||!on)return;ramp(0,FO);tm=setTimeout(()=>{if(g!==gen||!on)return;kill();startT(shuf?(Math.random()*TR.length)|0:k);},(FO+REST[0]+Math.random()*(REST[1]-REST[0]))*1000);},(L-FO)*1000);
   }).catch(()=>{});};
  /* 효과음이 나면 0.6초 동안 살짝(-3dB) 낮췄다 돌아온다 */
