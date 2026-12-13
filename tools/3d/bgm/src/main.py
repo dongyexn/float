@@ -1,4 +1,4 @@
-# FLOAT BGM — 메인 테마 '떠 있는 섬' 12판(기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
+# FLOAT BGM — 메인 테마 '떠 있는 섬' 13판(인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
 # 메이플 캐시샵 BGM처럼 질리지 않게: C장조, 곧은 8분(스윙 없음) 120BPM, 단순한 온음계 화음, 곡 내내 같은 결(관악·독주 악기 없음), 중음역 중심.
 # 32마디(A A B A) 64초 루프, 원형 렌더. python3 main.py <outdir>
 import os, sys, glob, re, numpy as np
@@ -34,6 +34,7 @@ def one(p):
 KICK = one(SN + '/Bass Drum 2/bassdrum_hit_pp1.wav')
 STICK = [one(p) for p in sorted(glob.glob(SN + '/Snare Drum, Modern 1/Snare2_stick_v1_rr*_Mid.wav'))]
 SNB = [one(p) for p in sorted(glob.glob(SN + '/Snare Drum, Modern 1/Snare2_HitNS_v2_rr*_Mid.wav'))] or STICK   # 줄 푼 스네어(몸통)
+CLAP = [one(ID + f'/Claps/SoloClap_vl{k}.wav') for k in (2, 3)]
 HAT = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_HitC_v1_rr*_Mid.wav'))]
 SHK = [one(p) for p in sorted(glob.glob(ID + '/Shaker, Small/*Hit*rr*Mid*.wav'))] or [one(p) for p in sorted(glob.glob(ID + '/Shaker, Large/LShaker_Hit_rr*_Mid.wav'))]
 
@@ -41,7 +42,7 @@ SHK = [one(p) for p in sorted(glob.glob(ID + '/Shaker, Small/*Hit*rr*Mid*.wav'))
 
 # ---------- 곡 ----------
 BPM = 100.0; BEAT = 60 / BPM; BPB = 4
-IB = 4; LB = 32; OFF = 0.5             # 인트로 4마디(처음 한 번만) + 본편 32마디(반복)
+IB = 8; LB = 32; OFF = 0.5             # 인트로 8마디(곡 마디 -4~3, 처음 한 번만) + 본편 32마디(반복)
 CH = {'E9': (40, [56, 59, 64, 66]), 'E7': (40, [56, 59, 63, 64]), 'G#m7': (44, [56, 59, 63, 66]), 'A7': (45, [56, 57, 61, 64]), 'B': (47, [54, 59, 63, 66]),
       'Bs': (47, [54, 59, 64, 66]), 'C#m7': (37, [56, 59, 61, 64]), 'F#m7': (42, [57, 61, 64, 66]), 'B7': (47, [57, 59, 63, 66])}
 FIFTH = {'E9': 47, 'E7': 47, 'G#m7': 39, 'A7': 40, 'B': 42, 'Bs': 42, 'C#m7': 44, 'F#m7': 37, 'B7': 42}
@@ -49,7 +50,7 @@ THIRD = {'E9': 4, 'E7': 4, 'G#m7': 3, 'A7': 4, 'B': 4, 'Bs': 5, 'C#m7': 3, 'F#m7
 PI = [['E9'], ['G#m7'], ['A7'], ['Bs', 'B']]
 PA = [['E9'], ['G#m7'], ['A7'], ['B'], ['E9'], ['G#m7'], ['C#m7'], ['B']]          # 미디의 I–iii–V를 I–iii–IV–V로 넓힘
 PB = [['A7'], ['B'], ['G#m7'], ['C#m7'], ['F#m7'], ['B7'], ['E7'], ['B']]    # B: IV–V–iii–vi–ii–V7–I
-SONG = PI + PA + PA + PB + PA          # 곡 마디 0~35
+SONG = dict(enumerate(PI + PI + PA + PA + PB + PA, start=-4))   # 곡 마디 -4~35
 # 선율(마디, 박, 음, 길이) — 2마디 묻고 2마디 답하는 같은 리듬 되풀이(외우기 쉽게)
 # 선율: 미디 동기(B 못갖춘 → F# 도약 → E·D# 내려옴 → C#·D#)를 머리에 두고 나머지는 새로 씀
 MA = [(0, 0, 80, 1), (0, 1, 78, .5), (0, 1.5, 76, 1.5), (0, 3, 75, .5), (0, 3.5, 76, .5),
@@ -87,8 +88,8 @@ def env(x, dur, rel=0.06, att=0.002):
 ARP8 = [0, 1, 2, 3, 2, 1, 2, 3]                                 # 5판: 보통 빠르기(8분) 올라갔다 내려오기
 ARP16 = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 2, 1]        # 빠른 분산화음(16분)
 def snare(sb, bt):
-    a = STICK[int(sb * 2 + bt) % len(STICK)][:int(.3 * SR)].mean(1); b = SNB[int(sb + bt) % len(SNB)][:int(.35 * SR)].mean(1)
-    a = np.interp(np.arange(0, len(a), 0.7), np.arange(len(a)), a)          # 0.7배 속도 = 약 6반음 낮게
+    a = CLAP[int(sb * 2 + bt) % len(CLAP)][:int(.3 * SR)].mean(1); b = SNB[int(sb + bt) % len(SNB)][:int(.35 * SR)].mean(1)
+    a = np.interp(np.arange(0, len(a), 0.85), np.arange(len(a)), a)         # 13판: 박수(약 3반음 낮게) + 줄 푼 스네어 몸통 = 로우파이 클랩
     n = max(len(a), len(b)); x = np.zeros(n); x[:len(a)] += a / (np.abs(a).max() + 1e-9); x[:len(b)] += 0.8 * filt(b, 'low', 1800) / (np.abs(b).max() + 1e-9)
     x = np.repeat(x[::3], 3)[:n]                                              # 샘플레이트 낮춘 듯 거칠게
     x = np.tanh(filt(filt(x, 'low', 2200), 'high', 160) * 1.8) / 1.8
@@ -117,11 +118,11 @@ def lay(mx, bars, T):
                     mx.add('gtr', env(x, dur, 0.32), T(sb, bt) + j * 0.008 + J(0.003), pan=-0.25, rev=0.32)
         elif s in ('I', 'A1'):
             # 인트로·A1: 기타 대신 피아노가 여리게 분산화음(인트로 앞 두 마디 4분, 그 뒤 8분). 기타는 A2부터
-            sub = 1.0 if sb < 2 else 0.5
+            sub = 1.0 if sb < -2 else 0.5
             for i in range(int(4 / sub)):
-                bt = i * sub; voi = CH[chord_at(sb, bt)][1]; m = voi[ARP8[(i * (2 if sb < 2 else 1)) % 8]]
-                d = (1.6 if sb < 2 else 1.0)
-                mx.add('pno', M.pnote(m, 0.3 if bt % 1 else 0.36, d * BEAT), T(sb, bt) + J(0.004), pan=-0.12, rev=0.3)
+                bt = i * sub; voi = CH[chord_at(sb, bt)][1]; m = voi[ARP8[(i * (2 if sb < -2 else 1)) % 8]]
+                d = (1.6 if sb < -2 else 1.0)
+                mx.add('pno', M.pnote(m, (0.3 if bt % 1 else 0.36) * (1.3 if sb < -2 else 1), d * BEAT), T(sb, bt) + J(0.004), pan=-0.12, rev=0.3)
         elif s != 'B':
             # 빠르기 단계: 인트로 앞 두 마디 4분 → 인트로 뒤·A1 8분 → 마지막 A 16분
             fast = False; sub = 0.25 if fast else 0.5; pat = ARP16 if fast else ARP8
@@ -143,6 +144,7 @@ def lay(mx, bars, T):
         else:
             notes = [(0, r0, 1.5), (2, CH[c1][0] if len(SONG[sb]) > 1 else FIFTH[c0], 1.5)]
             if s == 'A2' or (s == 'A1' and sb % 2): notes.append((3.5, nxt - 1, .4))
+        if sb < -2: notes = []                                     # 인트로 앞 두 마디는 피아노만
         for bt, m, d in notes:
             while m > 48: m -= 12
             while m < 28: m += 12
@@ -177,7 +179,7 @@ def lay(mx, bars, T):
     for b, bt, m, d in PNO:
         if b in bars: mx.add('pno', M.pnote(m, 0.4, d * BEAT), T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.28)
 
-TARGET = {'vib': 0, 'mar': -1, 'pno': -7, 'gtr': -7.5, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -21}
+TARGET = {'vib': 0, 'mar': -1, 'pno': -6.5, 'gtr': -8, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -16}
 
 def room_ir(rt=1.1, pre=0.012, seed=4):
     r = np.random.default_rng(seed); n = int((rt + 0.2) * SR); t = np.arange(n) / SR
@@ -194,15 +196,16 @@ def render(bars, first, nbars, tail, trim):
     mx = M.Mix(trim); lay(mx, bars, T)
     wet = np.stack([fftconvolve(mx.rev[:, c], IR[:, c])[:n] for c in range(2)], axis=1)
     out = mx.dry + wet * 0.6
-    out = filt(filt(out, 'low', 9000), 'high', 40, 4)
-    out = peak_eq(out, 250, -1.5, 0.8)
+    out = filt(filt(out, 'low', 8000), 'high', 40, 4)
+    out = peak_eq(out, 220, 1.0, 0.8)                         # 13판: 온화하게 — 저중역 살짝 채우고
+    out = out - 0.25 * filt(out, 'high', 4500)                 # 4.5kHz 위 약 2.5dB 내림
     out = peak_eq(out, 3500, -4.0, 0.9)
     m = out.mean(1, keepdims=True); out = m + (out - m) * 0.8
     return out, mx.stem
 
 if __name__ == '__main__':
     od = sys.argv[1]
-    body = list(range(4, 36)); intro = list(range(0, 4))
+    body = list(range(4, 36)); intro = list(range(-4, 4))
     M.rng = np.random.default_rng(7); _, st = render(body, 4, LB, 3.0, None)
     lv = {k: M.active_db(v) for k, v in st.items()}
     trim = {k: 10 ** ((lv['vib'] + TARGET[k] - lv[k]) / 20) for k in lv}
@@ -211,7 +214,7 @@ if __name__ == '__main__':
     print(' '.join(f'{k}{l2[k] - l2["vib"]:+.1f}' for k in sorted(l2, key=lambda k: -l2[k])))
     i0 = int(round(OFF * SR)); L = int(round(LB * BPB * BEAT * SR))
     y = B[i0:i0 + L].copy(); tl = B[i0 + L:]; y[:len(tl)] += tl; y[L - i0:] += B[:i0]; B = y      # 원형으로 접기
-    M.rng = np.random.default_rng(3); I, _ = render(intro, 0, IB, 2.5, trim)
+    M.rng = np.random.default_rng(3); I, _ = render(intro, -4, IB, 2.5, trim)
     IL = int(round(IB * BPB * BEAT * SR)); pre = int(0.45 * SR)                                # 앞여유 0.05초만 남김
     Ihead, Itail = I[pre:i0 + IL], I[i0 + IL:]
     fd = np.linspace(1, 0, len(Itail))[:, None] ** 2; Itail = Itail * fd
@@ -221,8 +224,8 @@ if __name__ == '__main__':
     g = 10 ** (-22 / 20) / np.sqrt((B ** 2).mean()); full *= g; B *= g
     pk = np.abs(full).max(); full *= (0.8 / pk if pk > 0.8 else 1.0); B *= (0.8 / pk if pk > 0.8 else 1.0)
     ls = len(Ihead) / SR + W; le = ls + L / SR
-    wavfile.write(od + '/float_bgm_main12_game.wav', SR, (full * 32767).astype(np.int16))
-    wavfile.write(od + '/float_bgm_main12_loop.wav', SR, (B * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main13_game.wav', SR, (full * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main13_loop.wav', SR, (B * 32767).astype(np.int16))
     lis = np.concatenate([Ihead, B1, B, B[:int(6 * SR)]]); t = np.arange(len(lis)) / SR; lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
-    wavfile.write(od + '/float_bgm_main12_listen.wav', SR, (lis * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main13_listen.wav', SR, (lis * 32767).astype(np.int16))
     print('intro', round(len(Ihead) / SR, 3), 'ls', round(ls, 4), 'le', round(le, 4), 'file', round(len(full) / SR, 2))
