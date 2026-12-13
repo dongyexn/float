@@ -1,6 +1,7 @@
 # FLOAT 효과음 만들기 — 동물의 숲처럼 나무·건반 타악기 위주의 부드럽고 통통 튀는 소리
 # 재료: VCSL(Versilian Community Sample Library, CC0) 실연주 샘플 + 짧은 합성(노이즈·사인 스윕)
 # 출력: tools/3d/sfx/*.wav (24kHz 모노 16비트) — mkplay.py가 base64로 index.html에 싣는다
+# ※ 버튼·창·도구·항목·켜기/끄기·사진·저장·칠하기·건물·회전·불가·되돌리기·다시하기는 2026-12-12부터 mkesm.py가 덮어쓴다 — 이 스크립트 뒤에 mkesm.py를 돌릴 것
 # python3 tools/3d/sfx/mksfx.py [VCSL 경로]   (VCSL: https://github.com/sgossner/VCSL, 필요한 폴더만 sparse checkout)
 import os, sys, glob, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, resample_poly
