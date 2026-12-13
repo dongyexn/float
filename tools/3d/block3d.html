@@ -1195,7 +1195,7 @@ Object.assign(P,{
    아파트: 밝은 회색 몸체에 짙은 회색·갈색 세로 띠, 발코니 창 격자, 옥상 장식 구조물, 필로티, 측벽 동 번호, 문주·커뮤니티·상가동·조경(연못·정자·놀이터). 고급형은 유리 커튼월·스카이브리지·경사 옥탑.
    빌라: 4~5층 상자, 1층 필로티 주차, 붉은 벽돌/화강석/스타코, 계단실 세로 창, 옥상 난간·옥탑·물탱크. 근린상가: 층마다 간판이 빼곡한 상자, 1층 가게 차양, 세로 돌출 간판, 옥상 광고판.
    필지 모델은 반폭 .45(모형)로 지어 bldSN 이 필지 폭에 맞춰 놓는다 ===== */
-const aptT=(x0,x1,z0,z1,fl,o={})=>{const FHA=.26,h=fl*FHA,wall=o.wall||'#eceae4',acc=o.acc||'#4a4f58',ac2=o.ac2||'#8a5a44',cx=(x0+x1)/2,g=o.glass;
+const aptT=(x0,x1,z0,z1,fl,o={})=>{fl=Math.max(5,Math.round(fl*2/3));/* 아파트 동 높이 2/3(2026-12-14): 층수를 줄임(층 높이는 그대로) */const FHA=.26,h=fl*FHA,wall=o.wall||'#eceae4',acc=o.acc||'#4a4f58',ac2=o.ac2||'#8a5a44',cx=(x0+x1)/2,g=o.glass;
  if(g)rtower(x0,x1,B,B+h,z0,z1,'#dfe8ee','#5f8fc0','grid','#3a4654',FHA,5,'#cfd4d9',.02);else rtower(x0,x1,B,B+h,z0,z1,wall,'#a9cfee','bal','#ffffff',FHA,4.4,'#cfd4d9',.02);
  bx(x0-.004,x1+.004,B,B+.3,z0-.004,z1+.004,M('#3e434c',{roughness:.7}),.006,false);for(const s of [0,1]){const x=s?x1-.07:x0;bx(x-.004,x+.074,B+.3,B+h,z1-.004,z1+.006,M(acc,{roughness:.7}),.003,false);bx(x-.004,x+.074,B+.3,B+h,z0-.006,z0+.004,M(acc,{roughness:.7}),.003,false);}
  bx(cx-.05,cx+.05,B+.3,B+h+.06,z1-.002,z1+.012,M(g?'#c9a45a':ac2,{roughness:.6}),.003,false);for(const x of [x0-.006,x1-.004])bx(x,x+.01,B+.3,B+h,(z0+z1)/2-.1,(z0+z1)/2+.1,M(acc,{roughness:.7}),.002,false);
