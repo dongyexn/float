@@ -55,3 +55,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-13	isle-3d-v295	{"note":"야자수 생성 빈도 줄임(.2→.09). 메시 변화 없음. 미측정"}
 2026-12-13	isle-3d-v299	{"calls":631,"tris":3299703,"tex":52,"geo":688,"progs":102,"frameMs":16.4,"note":"기본 섬 기본 화면. 같은 조건 v295 main: calls 619, tris 2309849, tex 51, geo 676, progs 100. 침엽수 새 모양(그루당 6400 삼각형, 160그루)·활엽수 새 줄기 때문. 지형 샘플러 16. texMB 미측정"}
 2026-12-13	isle-3d-v301	{"calls":636,"tris":3318335,"tex":54,"geo":695,"note":"__dbg.info 기준(기본 섬 기본 화면). 같은 조건 v300: calls 636, tris 3292135, tex 54, geo 696. 모자 챙·헤어 누르기만 바꿈(챙 모양 격자 수 그대로) — 삼각형 차이는 주민 무작위 코디 차이로 보임(미확인)"}
+2026-12-13	isle-3d-v302	{"calls":636,"tris":3318335,"tex":54,"geo":695,"maxSamplers":16,"note":"__dbg.info 기준(기본 섬 기본 화면). v301과 같음. 모자 모양만 바꿈"}
