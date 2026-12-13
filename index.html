@@ -4327,7 +4327,13 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  const mkBones=()=>{const L=PK.bones.map((b,i)=>{const o=new THREE.Bone();o.name=BN[i];const pp=b.p>=0?PK.bones[b.p].o:[0,0,0];o.position.set(b.o[0]-pp[0],b.o[1]-pp[1],b.o[2]-pp[2]);return o;});PK.bones.forEach((b,i)=>{if(b.p>=0)L[b.p].add(L[i]);});return L;};
  /* 몸 */
  /* v322 정강이 앞면을 곧게 뒤로 당김(옆에서 본 다리 앞선이 일자) — 발은 그대로라 신발 윗면(발등)이 생긴다. 몸과 옷 껍데기에 같은 규칙 */
- const LZC=.093,LK=.6,legTrim=a=>{for(let i=0;i<a.length;i+=3){const y=a[i+1],x=Math.abs(a[i]),z=a[i+2];if(y<.084||y>.26||x>.2||z<=LZC)continue;const t=y<.17?1:Math.max(0,(.26-y)/.09),u=t*t*(3-2*t);a[i+2]=LZC+(z-LZC)*(1-(1-LK)*u);}return a;};
+ const LZC=.093,LK=.6,LXC=.0945,LXH=.0775,LZB=.016,LZF=.14,legTrim=a=>{for(let i=0;i<a.length;i+=3){const y=a[i+1],x=Math.abs(a[i]),z=a[i+2];
+  if(y<.092&&x<.2){/* v323 발: 발목 쪽 옆·뒤는 다리 굵기로 좁혀 양말이 다리에 붙고, 발등은 발목 앞(.14, .086)에서 앞코 위(.208, .05)까지 곧은 비탈 */
+   const t=Math.min(1,Math.max(0,(y-.05)/.035)),u=t*t*(3-2*t),dx=x-LXC,lim=LXH;if(Math.abs(dx)>lim&&u>0){const nx=LXC+Math.sign(dx)*(lim+(Math.abs(dx)-lim)*(1-u));a[i]=Math.sign(a[i])*nx;}
+   if(z<LZB&&u>0)a[i+2]=z+(LZB-z)*u;
+   if(z>LZF-.01){const yl=.086-(z-LZF)*(.036/.068);if(y>yl)a[i+1]=yl;}
+   continue;}
+  if(y>.26||x>.2||z<=LZC)continue;const t=y<.17?1:Math.max(0,(.26-y)/.09),u=t*t*(3-2*t);a[i+2]=LZC+(z-LZC)*(1-(1-LK)*u);}return a;};
  const BD=PK.body,BI=U16(BD.i),bodyG=new THREE.BufferGeometry();bodyG.setAttribute('position',new THREE.BufferAttribute(legTrim(P16(BD.p)),3));bodyG.setAttribute('normal',new THREE.BufferAttribute(N8(BD.n),3));
  bodyG.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(BD.j)),4));bodyG.setAttribute('skinWeight',new THREE.BufferAttribute(W8(BD.w),4));bodyG.setIndex(new THREE.BufferAttribute(BI,1));
  const BIX={};/* 조합마다: 옷에 덮인 몸 면을 뺀 색인 */const bodyIdx=key=>{if(BIX[key])return BIX[key];const o=PK.outfits[key],h=o&&o.hide?u8(o.hide):null;if(!h)return BIX[key]=bodyG.index;const L=[];for(let t=0;t<BD.nf;t++)if(!(h[t>>3]>>(t&7)&1))L.push(BI[t*3],BI[t*3+1],BI[t*3+2]);return BIX[key]=new THREE.BufferAttribute(new Uint16Array(L),1);};
