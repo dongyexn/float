@@ -34,9 +34,10 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  /* v322 정강이 앞면을 곧게 뒤로 당김(옆에서 본 다리 앞선이 일자) — 발은 그대로라 신발 윗면(발등)이 생긴다. 몸과 옷 껍데기에 같은 규칙 */
  const LZC=.093,LK=.6,LXC=.0945,LXH=.0775,LZB=.016,LZF=.14,legTrim=a=>{for(let i=0;i<a.length;i+=3){const y=a[i+1],x=Math.abs(a[i]),z=a[i+2];
   if(y<.092&&x<.2){/* v323 발: 발목 쪽 옆·뒤는 다리 굵기로 좁혀 양말이 다리에 붙고, 발등은 발목 앞(.14, .086)에서 앞코 위(.208, .05)까지 곧은 비탈 */
-   const t=Math.min(1,Math.max(0,(y-.05)/.035)),u=t*t*(3-2*t),dx=x-LXC,lim=LXH;if(Math.abs(dx)>lim&&u>0){const nx=LXC+Math.sign(dx)*(lim+(Math.abs(dx)-lim)*(1-u));a[i]=Math.sign(a[i])*nx;}
-   if(z<LZB&&u>0)a[i+2]=z+(LZB-z)*u;
-   if(z>LZF-.01){const yl=.086-(z-LZF)*(.036/.068);if(y>yl)a[i+1]=yl;}
+   const t=Math.min(1,Math.max(0,(y-.05)/.035)),u=t*t*(3-2*t),dx=x-LXC,ZC=(LZB+LZF)/2,dz=z-ZC;
+   if(u>0){if(dz<0){/* 뒤쪽 절반: 다리 둘레(타원) 안으로 둥글게 — 네모로 자르면 뒤 모서리가 각짐 */const r=Math.hypot(dx/LXH,dz/((LZF-LZB)/2));if(r>1){const f=1+(1/r-1)*u;a[i]=Math.sign(a[i])*(LXC+dx*f);a[i+2]=ZC+dz*f;}}
+    else if(Math.abs(dx)>LXH){a[i]=Math.sign(a[i])*(LXC+Math.sign(dx)*(LXH+(Math.abs(dx)-LXH)*(1-u)));}}
+   if(z>LZF-.01){const yl=.086-(z-LZF)*(.028/.068);if(y>yl)a[i+1]=yl;}
    continue;}
   if(y>.26||x>.2||z<=LZC)continue;const t=y<.17?1:Math.max(0,(.26-y)/.09),u=t*t*(3-2*t);a[i+2]=LZC+(z-LZC)*(1-(1-LK)*u);}return a;};
  const BD=PK.body,BI=U16(BD.i),bodyG=new THREE.BufferGeometry();bodyG.setAttribute('position',new THREE.BufferAttribute(legTrim(P16(BD.p)),3));bodyG.setAttribute('normal',new THREE.BufferAttribute(N8(BD.n),3));
@@ -65,7 +66,7 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  const SKIN=col(PK.skinCol);
  const bodyMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')},uOn:{value:c.on===false?0:1}},m=new THREE.MeshStandardMaterial({color:SKIN,roughness:.8,metalness:0});
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vRy;varying vec3 vRp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRy=position.y;vRp=position;');
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRy;varying vec3 vRp;uniform vec3 uSh;uniform float uOn;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 bc=diffuse;if(uOn>.5){vec2 fl=vec2(abs(vRp.x)-.095,vRp.z-.11);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.78,.77,.75);float ax=abs(fl.x),y=vRy;bool top=y<.093&&fl.y>.036;if(y<.028){bc=W;if(y<.004)bc=G;if(y>.0185&&y<.0215)bc=dk;}else if(y<.080||top){bc=sh;float tc=.054-ax*ax*2.4-max(0.,.06-fl.y)*.5;if(fl.y>.0&&y<tc){bc=W;if(fl.y>.06&&abs(y-.036)<.0012)bc=G;}if(top||y>.06){if(fl.y>.042&&fl.y<.082){float k=fract((fl.y-.042)/.0135);if(ax<.032&&k<.5)bc=W;if(abs(ax-.039)<.005&&abs(k-.25)<.2)bc=G;}}if(fl.y<-.075&&ax<.014&&y<.046)bc=W;if(fl.y<-.075&&ax<.014&&abs(y-.04)<.0013)bc=dk;if(y>.074&&!top)bc=mix(sh,vec3(1.),.16);if(top&&fl.y<.044)bc=mix(sh,vec3(1.),.16);}else if(y<.086)bc=vec3(.888);}vec4 diffuseColor=vec4(bc,opacity);');};
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRy;varying vec3 vRp;uniform vec3 uSh;uniform float uOn;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 bc=diffuse;if(uOn>.5){vec2 fl=vec2(abs(vRp.x)-.095,vRp.z-.11);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.78,.77,.75);float ax=abs(fl.x),y=vRy;bool top=y<.093&&fl.y>.036;if(y<.028){bc=W;if(y<.004)bc=G;if(y>.0185&&y<.0215)bc=dk;}else if(y<.080||top){bc=sh;float tc=.06-ax*ax*2.4-max(0.,.06-fl.y)*.5;if(fl.y>.0&&y<tc){bc=W;if(fl.y>.06&&abs(y-.036)<.0012)bc=G;}if(top||y>.06){if(fl.y>.042&&fl.y<.082){float k=fract((fl.y-.042)/.0135);if(ax<.032&&k<.5)bc=W;if(abs(ax-.039)<.005&&abs(k-.25)<.2)bc=G;}}if(fl.y<-.075&&ax<.014&&y<.046)bc=W;if(fl.y<-.075&&ax<.014&&abs(y-.04)<.0013)bc=dk;if(y>.074&&!top)bc=mix(sh,vec3(1.),.16);if(top&&fl.y<.044)bc=mix(sh,vec3(1.),.16);}else if(y<.086)bc=vec3(.888);}vec4 diffuseColor=vec4(bc,opacity);');};
   m.customProgramCacheKey=()=>'chrB';m.userData.U=U;return m;};
  /* 얼굴 판(새 머리에 맞춘 에디터 얼굴 격자) */
  const FG=new THREE.BufferGeometry();FG.setAttribute('position',new THREE.BufferAttribute(P16(PK.face.v),3));FG.setAttribute('normal',new THREE.BufferAttribute(N8(PK.face.n),3));FG.setAttribute('uv',new THREE.BufferAttribute(D16(PK.face.uv,1),2));FG.setIndex(new THREE.BufferAttribute(U16(PK.face.f),1));
