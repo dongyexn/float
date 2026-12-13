@@ -6130,7 +6130,7 @@ $('tval').oninput=e=>{ENV.t=+e.target.value;ENV.auto=false;applyEnv();saveEnv();
    2026-12-14: 밤(19~6시)엔 밤 편곡(ns, 같은 길이·같은 반복 구간)으로 같은 자리에서 4초 겹치며 바꾸고, 비·눈 오는 날엔 먹먹하게(저역통과) ---- */
 const BGM=(()=>{
  /* 파일: 인트로(처음 한 번) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다 */
- const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:22.45,le:89.65}];/* 메인 테마. 계절 곡 4개가 여기에 붙는다 */
+ const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:22.45,le:89.65},{n:'봄',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',ls:21.71,le:86.33}];/* 메인 테마 + 계절 곡(sea=계절 번호). 여름·가을·겨울이 여기에 붙는다 */
  const REST=[30,60],FI=3,FO=4,XF=4;/* 약 3분 듣고 30~60초 쉼, 낮↔밤 4초 겹침 */
  let ac=null,out=null,duck=null,wxf=null,cur=-1,on=false,shuf=false,vol=.5,P=null,buf={},tm=null,gen=0,wxNow='';
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=!!o.s;}}catch(_){}
@@ -6146,10 +6146,12 @@ const BGM=(()=>{
  const posOf=p=>{let x=p.off+(ac.currentTime-p.t0);if(x>p.T.le)x=p.T.ls+((x-p.T.ls)%(p.T.le-p.T.ls));return Math.max(0,x);};
  const drop=(p,s)=>{if(!p)return;const t=ac.currentTime;p.g.gain.cancelScheduledValues(t);p.g.gain.setValueAtTime(p.g.gain.value,t);p.g.gain.linearRampToValueAtTime(0,t+s);try{p.s.stop(t+s+.05);}catch(_){}};
  const kill=(s=0)=>{clearTimeout(tm);tm=null;drop(P,s);P=null;};
+ /* 계절 곡을 듣다가 한 바퀴(3분+쉼) 끝났을 때 계절이 바뀌어 있으면 그 계절 곡으로 */
+ const nextK=k=>{if(TR[k].sea==null||typeof ENV==='undefined')return k;const j=TR.findIndex(t=>t.sea===(ENV.sea||0));return j>=0?j:k;};
  const startT=k=>{init();if(!ac)return;ac.resume();cur=k;const g=++gen;kill(on&&out.gain.value>.001?1:0);if(out.gain.value>.001)ramp(0,1);
   const T=TR[k],u=isNight()&&T.ns?T.ns:T.src;
   load(u).then(b=>{if(g!==gen||!on)return;P=play1(T,u,b,0,0);const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv(),t+FI);
-   /* 3분쯤 듣고 천천히 줄이고 쉰 뒤 처음(인트로)부터 */const LP=T.le-T.ls,L=T.ls+LP*Math.max(2,Math.round((180-T.ls)/LP));tm=setTimeout(()=>{if(g!==gen||!on)return;ramp(0,FO);tm=setTimeout(()=>{if(g!==gen||!on)return;kill();startT(shuf?(Math.random()*TR.length)|0:k);},(FO+REST[0]+Math.random()*(REST[1]-REST[0]))*1000);},(L-FO)*1000);
+   /* 3분쯤 듣고 천천히 줄이고 쉰 뒤 처음(인트로)부터 */const LP=T.le-T.ls,L=T.ls+LP*Math.max(2,Math.round((180-T.ls)/LP));tm=setTimeout(()=>{if(g!==gen||!on)return;ramp(0,FO);tm=setTimeout(()=>{if(g!==gen||!on)return;kill();startT(shuf?(Math.random()*TR.length)|0:nextK(k));},(FO+REST[0]+Math.random()*(REST[1]-REST[0]))*1000);},(L-FO)*1000);
   }).catch(()=>{});};
  /* 2초마다: 날씨(비 1.1kHz·눈 2.2kHz 저역통과) · 낮↔밤 편곡 바꾸기 */
  function poll(){if(!ac)return;const w=typeof ENV!=='undefined'?ENV.wx:'clear';if(w!==wxNow){wxNow=w;wxf.frequency.setTargetAtTime(w==='rain'?1100:w==='snow'?2200:20000,ac.currentTime,1.2);}
