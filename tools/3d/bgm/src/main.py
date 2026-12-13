@@ -1,4 +1,4 @@
-# FLOAT BGM — 메인 테마 '떠 있는 섬' 10판(인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
+# FLOAT BGM — 메인 테마 '떠 있는 섬' 11판(기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
 # 메이플 캐시샵 BGM처럼 질리지 않게: C장조, 곧은 8분(스윙 없음) 120BPM, 단순한 온음계 화음, 곡 내내 같은 결(관악·독주 악기 없음), 중음역 중심.
 # 32마디(A A B A) 64초 루프, 원형 렌더. python3 main.py <outdir>
 import os, sys, glob, re, numpy as np
@@ -107,8 +107,8 @@ def lay(mx, bars, T):
                     dur = (1.8 if j == 0 and k == 0 else .5) * BEAT
                     x = filt(gtr.note(m, dur + 0.3), 'low', 1400 + 1500 * v).astype(np.float32) * v * (0.85 if j < len(hits) - 1 else 1)
                     mx.add('gtr', env(x, dur, 0.18), T(sb, bt) + j * 0.008 + J(0.003), pan=-0.25, rev=0.32)
-        elif s == 'I':
-            # 인트로: 기타 대신 피아노가 여리게 분산화음(앞 두 마디 4분, 뒤 두 마디 8분)
+        elif s in ('I', 'A1'):
+            # 인트로·A1: 기타 대신 피아노가 여리게 분산화음(인트로 앞 두 마디 4분, 그 뒤 8분). 기타는 A2부터
             sub = 1.0 if sb < 2 else 0.5
             for i in range(int(4 / sub)):
                 bt = i * sub; voi = CH[chord_at(sb, bt)][1]; m = voi[ARP8[(i * (2 if sb < 2 else 1)) % 8]]
@@ -141,10 +141,17 @@ def lay(mx, bars, T):
             x = filt(bas.note(m, d * BEAT + 0.2), 'low', 900).astype(np.float32) * (0.85 if bt == 0 else 0.7)
             mx.add('bas', env(x, d * BEAT, 0.06), T(sb, bt) + J(0.003), rev=0.06)
         # 타악 — 셰이커 8분(인트로 셋째 마디부터), 킥 1·3박(B는 1박만), B 끝 넘김 자리는 비움
-        if sb >= 2:
+        if sb >= 2 and s != 'B':                                   # B(쉬는 구간)는 셰이커도 쉼
             for i in range(8):
                 if sb == 27 and i >= 6: continue
                 mx.add('shk', SHK[i % len(SHK)][:int(.18 * SR)] * ((1.0 if i % 2 else 0.6) + J(0.05)), T(sb, i * .5) + J(0.004), pan=0.35, rev=0.15)
+        # 림샷 — A2·A3에서만 2·4박에 작게, 로우파이(11kHz로 거칠게 줄이고 대역 좁힘)
+        if s in ('A2', 'A3'):
+            for bt in (1, 3):
+                x = STICK[(sb + bt) % len(STICK)][:int(.22 * SR)].mean(1)
+                x = np.repeat(x[::4], 4)[:len(x)]                                  # 샘플레이트 낮춘 듯 거칠게
+                x = np.tanh(filt(filt(x, 'low', 2600), 'high', 350) * 2.2) / 2.2
+                mx.add('rim', np.repeat(x[:, None], 2, 1).astype(np.float32) * (0.9 + J(0.05)), T(sb, bt) + J(0.004), pan=0.15, rev=0.22)
         if sb >= 4:
             for bt in ((0,) if s == 'B' else (0, 2)):
                 mx.add('kick', filt(KICK[:int(.45 * SR)], 'low', 800).astype(np.float32) * (1.0 if bt == 0 else 0.7), T(sb, bt), rev=0.04)
@@ -161,7 +168,7 @@ def lay(mx, bars, T):
     for b, bt, m, d in PNO:
         if b in bars: mx.add('pno', M.pnote(m, 0.4, d * BEAT), T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.28)
 
-TARGET = {'vib': 0, 'mar': -1, 'pno': -7, 'gtr': -5.5, 'bas': -5, 'kick': -17, 'shk': -24}
+TARGET = {'vib': 0, 'mar': -1, 'pno': -7, 'gtr': -5.5, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -21}
 
 def room_ir(rt=1.1, pre=0.012, seed=4):
     r = np.random.default_rng(seed); n = int((rt + 0.2) * SR); t = np.arange(n) / SR
@@ -205,8 +212,8 @@ if __name__ == '__main__':
     g = 10 ** (-22 / 20) / np.sqrt((B ** 2).mean()); full *= g; B *= g
     pk = np.abs(full).max(); full *= (0.8 / pk if pk > 0.8 else 1.0); B *= (0.8 / pk if pk > 0.8 else 1.0)
     ls = len(Ihead) / SR + W; le = ls + L / SR
-    wavfile.write(od + '/float_bgm_main10_game.wav', SR, (full * 32767).astype(np.int16))
-    wavfile.write(od + '/float_bgm_main10_loop.wav', SR, (B * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main11_game.wav', SR, (full * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main11_loop.wav', SR, (B * 32767).astype(np.int16))
     lis = np.concatenate([Ihead, B1, B, B[:int(6 * SR)]]); t = np.arange(len(lis)) / SR; lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
-    wavfile.write(od + '/float_bgm_main10_listen.wav', SR, (lis * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main11_listen.wav', SR, (lis * 32767).astype(np.int16))
     print('intro', round(len(Ihead) / SR, 3), 'ls', round(ls, 4), 'le', round(le, 4), 'file', round(len(full) / SR, 2))
