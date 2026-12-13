@@ -1734,31 +1734,42 @@ const syncEnvUI=()=>{const p=$('env');if(!p)return;$('tval').value=ENV.t;$('tlab
 /* 옆으로 넘치는 줄(서랍 항목·분류 탭): 더 있는 쪽 끝을 흐리게(2026-12-13) */const edgeF=el=>{if(!el||!el.isConnected)return;const l=el.scrollLeft,m=el.scrollWidth-el.clientWidth;el.style.setProperty('--fl',l>2?'28px':'0px');el.style.setProperty('--fr',m-l>2?'28px':'0px');};const edgeAll=()=>{for(const e of document.querySelectorAll('#items,#cats,#cats .cscr'))edgeF(e);};document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.matches&&t.matches('#items,#cats,#cats .cscr'))edgeF(t);},true);addEventListener('resize',()=>requestAnimationFrame(edgeAll));new MutationObserver(()=>requestAnimationFrame(edgeAll)).observe($('pick'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 $('envb').onclick=()=>{if($('env').hidden){syncEnvUI();panelOpen('env');}else panelClose('env');};
 $('tval').oninput=e=>{ENV.t=+e.target.value;ENV.auto=false;applyEnv();saveEnv();};$('tauto').onclick=()=>{ENV.auto=!ENV.auto;saveEnv();syncEnvUI();};for(const b of document.querySelectorAll('[data-wx]'))b.onclick=()=>{ENV.wx=b.dataset.wx;applyEnv();saveEnv();};for(const b of document.querySelectorAll('[data-sea]'))b.onclick=()=>{if(window.__RESORT)return;ENV.sea=+b.dataset.sea;ENV.day=0;saveEnv();syncEnvUI();need=true;};
-/* ---- 배경음(2026-12-13 새로): 모동숲풍 곡을 파일로 끊김 없이 반복. 게임에 방해되지 않게 — 효과음 대역을 비워 만든 곡, 효과음이 날 때 살짝 낮춤, 두 바퀴마다 잠깐 쉼, 화면을 떠나면 멈춤 ---- */
+/* ---- 배경음(2026-12-13 새로): 모동숲풍 곡을 파일로 끊김 없이 반복. 게임에 방해되지 않게 — 효과음 대역을 비워 만든 곡, 효과음이 날 때 살짝 낮춤, 3분쯤 듣고 잠깐 쉼, 화면을 떠나면 멈춤.
+   2026-12-14: 밤(19~6시)엔 밤 편곡(ns, 같은 길이·같은 반복 구간)으로 같은 자리에서 4초 겹치며 바꾸고, 비·눈 오는 날엔 먹먹하게(저역통과) ---- */
 const BGM=(()=>{
- /* 파일: 앞뒤 1초 여유(곡 끝·처음을 덧붙임) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다 */
- const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ls:21.75,le:98.55}];/* 메인 테마(처음 8초 인트로는 한 번만, ls~le 반복). 계절 곡 4개가 여기에 붙는다 */
- const REST=[30,60],FI=3,FO=4;/* 약 3분(곡 길이에 맞춰 바퀴 수) 듣고 30~60초 쉼 */
- let ac=null,out=null,duck=null,cur=-1,on=false,shuf=false,vol=.5,src=null,buf={},tm=null,gen=0;
+ /* 파일: 인트로(처음 한 번) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다 */
+ const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:21.75,le:98.55}];/* 메인 테마. 계절 곡 4개가 여기에 붙는다 */
+ const REST=[30,60],FI=3,FO=4,XF=4;/* 약 3분 듣고 30~60초 쉼, 낮↔밤 4초 겹침 */
+ let ac=null,out=null,duck=null,wxf=null,cur=-1,on=false,shuf=false,vol=.5,P=null,buf={},tm=null,gen=0,wxNow='';
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=!!o.s;}}catch(_){}
  const sv=()=>{try{localStorage.setItem('isle3d-bgm',JSON.stringify({t:cur,v:vol,on,s:shuf}));}catch(_){}};
  const lv=()=>vol*vol;/* 0.5 → -12dB: 효과음보다 한 발 뒤 */
- const init=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=0;duck=ac.createGain();out.connect(duck);duck.connect(ac.destination);
-  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume();});};
- const load=k=>buf[k]||(buf[k]=fetch(TR[k].src).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[k];throw e;}));
+ const isNight=()=>{const h=typeof ENV!=='undefined'?+ENV.t:13;return h<6||h>=19;};
+ const init=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=0;wxf=ac.createBiquadFilter();wxf.type='lowpass';wxf.frequency.value=20000;wxf.Q.value=.5;duck=ac.createGain();out.connect(wxf);wxf.connect(duck);duck.connect(ac.destination);
+  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume();});setInterval(poll,2000);};
+ const load=u=>buf[u]||(buf[u]=fetch(u).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[u];throw e;}));
  const ramp=(v,s)=>{const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+s);};
- const kill=(s=0)=>{clearTimeout(tm);tm=null;if(src){const x=src;src=null;try{x.stop(ac.currentTime+s+.05);}catch(_){}}};
+ /* 소리 하나 = 소스 + 자기 음량(낮↔밤 겹칠 때 서로 반대로 움직임) */
+ const play1=(T,u,b,off,fade)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=T.ls;s.loopEnd=T.le;s.connect(g);g.connect(out);const t0=ac.currentTime+.05;g.gain.setValueAtTime(fade?0:1,t0);if(fade)g.gain.linearRampToValueAtTime(1,t0+fade);s.start(t0,off);return {s,g,t0,off,T,u};};
+ const posOf=p=>{let x=p.off+(ac.currentTime-p.t0);if(x>p.T.le)x=p.T.ls+((x-p.T.ls)%(p.T.le-p.T.ls));return Math.max(0,x);};
+ const drop=(p,s)=>{if(!p)return;const t=ac.currentTime;p.g.gain.cancelScheduledValues(t);p.g.gain.setValueAtTime(p.g.gain.value,t);p.g.gain.linearRampToValueAtTime(0,t+s);try{p.s.stop(t+s+.05);}catch(_){}};
+ const kill=(s=0)=>{clearTimeout(tm);tm=null;drop(P,s);P=null;};
  const startT=k=>{init();if(!ac)return;ac.resume();cur=k;const g=++gen;kill(on&&out.gain.value>.001?1:0);if(out.gain.value>.001)ramp(0,1);
-  load(k).then(b=>{if(g!==gen||!on)return;const T=TR[k],s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=T.ls;s.loopEnd=T.le;s.connect(out);
-   const t0=ac.currentTime+.05;s.start(t0,0);src=s;const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv(),t+FI);
-   /* 두 바퀴 끝에 맞춰 천천히 줄이고 쉰 뒤 처음부터 */const LP=T.le-T.ls,L=LP*Math.max(2,Math.round(180/LP));tm=setTimeout(()=>{if(g!==gen||!on)return;ramp(0,FO);tm=setTimeout(()=>{if(g!==gen||!on)return;kill();startT(shuf?(Math.random()*TR.length)|0:k);},(FO+REST[0]+Math.random()*(REST[1]-REST[0]))*1000);},(L-FO)*1000);
+  const T=TR[k],u=isNight()&&T.ns?T.ns:T.src;
+  load(u).then(b=>{if(g!==gen||!on)return;P=play1(T,u,b,0,0);const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv(),t+FI);
+   /* 3분쯤 듣고 천천히 줄이고 쉰 뒤 처음(인트로)부터 */const LP=T.le-T.ls,L=T.ls+LP*Math.max(2,Math.round((180-T.ls)/LP));tm=setTimeout(()=>{if(g!==gen||!on)return;ramp(0,FO);tm=setTimeout(()=>{if(g!==gen||!on)return;kill();startT(shuf?(Math.random()*TR.length)|0:k);},(FO+REST[0]+Math.random()*(REST[1]-REST[0]))*1000);},(L-FO)*1000);
   }).catch(()=>{});};
+ /* 2초마다: 날씨(비 1.1kHz·눈 2.2kHz 저역통과) · 낮↔밤 편곡 바꾸기 */
+ function poll(){if(!ac)return;const w=typeof ENV!=='undefined'?ENV.wx:'clear';if(w!==wxNow){wxNow=w;wxf.frequency.setTargetAtTime(w==='rain'?1100:w==='snow'?2200:20000,ac.currentTime,1.2);}
+  if(!on||!P||!P.T.ns)return;const want=isNight()?P.T.ns:P.T.src;if(want===P.u||P.busy)return;P.busy=1;const g=gen,old=P;
+  load(want).then(b=>{if(g!==gen||P!==old)return;P=play1(old.T,want,b,posOf(old),XF);drop(old,XF);}).catch(()=>{old.busy=0;});}
+ window.__BGMPOS=()=>P?{u:P.u,pos:+posOf(P).toFixed(2)}:null;
  /* 효과음이 나면 0.6초 동안 살짝(-3dB) 낮췄다 돌아온다 */
  window.__BGMD=()=>{if(!ac||!on||!duck)return;const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(duck.gain.value,t);duck.gain.linearRampToValueAtTime(.7,t+.03);duck.gain.setTargetAtTime(1,t+.15,.25);};
  return {TR,get cur(){return cur;},get on(){return on;},get vol(){return vol;},get shuf(){return shuf;},
   play(k){on=true;startT(k);sv();},stop(){on=false;gen++;if(ac){ramp(0,1.5);kill(1.5);}sv();},
   setShuf(v){shuf=v;sv();},rand(){this.play((Math.random()*TR.length)|0);},
-  setVol(v){vol=v;if(ac&&on&&src){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.1);}sv();}};})();
+  setVol(v){vol=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.1);}sv();}};})();
 {const L=$('blist'),syncBgm=()=>{for(const b of L.children)b.setAttribute('aria-pressed',BGM.on&&+b.dataset.k===BGM.cur?'true':'false');const p=$('bplay');p.setAttribute('aria-pressed',BGM.on?'true':'false');p.querySelector('svg').innerHTML=BGM.on?'<path d="M9 5v14"/><path d="M15 5v14"/>':'<path d="M7 4.5v15l12-7.5z"/>';p.title=p.ariaLabel=BGM.on?'멈춤':'재생';$('bvol').value=BGM.vol;$('bgmb').classList.toggle('playing',BGM.on);const sh=$('bshuf');if(sh)sh.setAttribute('aria-pressed',BGM.shuf?'true':'false');};window.__BGMSYNC=()=>syncBgm();
  BGM.TR.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t.n;b.dataset.k=k;b.onclick=()=>{if(BGM.on&&BGM.cur===k)BGM.stop();else BGM.play(k);syncBgm();};L.appendChild(b);});
  {const sh=$('bshuf');if(sh)sh.onclick=()=>{const v=!BGM.shuf;BGM.setShuf(v);if(v&&!BGM.on)BGM.rand();else if(v)BGM.rand();syncBgm();msg(v?'랜덤 재생':'랜덤 재생 끔',1000);};}
