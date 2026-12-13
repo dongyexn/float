@@ -446,7 +446,7 @@ body.czopen #top,body.czopen #pick,body.czopen #bar,body.czopen #hamb{display:no
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="58de500637";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="203b7a489f";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -3429,7 +3429,7 @@ pzMake('lane',paint,{},i=>{const m=rmk(i);return m.w.length?m.k:'';},i=>rmk(i).w
    S.set(sc2,sc2,sc2);m4.compose(V.set(x,h+(TT[t].h-.36)*sc2,z),q,S);if(t!==3){const r_=hs(i,78),j_=Math.min(3,(hs((tx>>2)+(ty>>2)*131,77)*4)|0)+(r_<.2?-1:r_>.8?1:0);iC[t].setColorAt(iC[t].count,LTN[Math.max(0,Math.min(3,j_))]);/* 가장 밝은 연두 단계는 뺐다 */}iC[t].setMatrixAt(iC[t].count++,m4);(iC[t].userData.propA||(iC[t].userData.propA=[])).push(i);if(t!==2)DECI.push([x,h+(TT[t].h-.36)*sc2+.3*sc2,z,sc2,i]);if(t===2)XM.push([x,h+(TT[t].h-.36)*sc2,z,sc2,i]);if(t===3)CHR.push([x,h,z,sc2,i]);return t;};TP.forEach(plTree);
   iT.userData.propA=TP.map(a=>a[2]);window.__TREEA=iT;OLI.push(iT,...iC,iP,iPg);
   /* 야자수(2026-12-13 시안 F3): 휴양섬의 바닷가 모래(terr 6) 위에만. 휜 줄기(마디 띠)·살짝 부푼 밑동·코코넛 + 잎 11장(위 6장 솟았다 처짐, 아래 5장 처짐, V자 접힘, 톱니 잔잎, 가운데 잎줄기). 칸 하나만 고치면 그 칸만 다시(__PALMP) */
-  {const PS=window.__RESORT?[]:null;if(PS){const pok=i=>{const x=i%N,y=(i/N)|0;return terr[i]===6&&isLawn(x,y)&&!built[i]&&!BIGM[i]&&(kind[i]===K.EMPTY||kind[i]===K.PARK)&&!PAVE[i]&&!(D.prop&&D.prop[i])&&!(deco[i]>=1&&deco[i]<=21)&&!(MAN&&MAN[i]&4)&&hs(i,301)<.2;};
+  {const PS=window.__RESORT?[]:null;if(PS){const pok=i=>{const x=i%N,y=(i/N)|0;return terr[i]===6&&isLawn(x,y)&&!built[i]&&!BIGM[i]&&(kind[i]===K.EMPTY||kind[i]===K.PARK)&&!PAVE[i]&&!(D.prop&&D.prop[i])&&!(deco[i]>=1&&deco[i]<=21)&&!(MAN&&MAN[i]&4)&&hs(i,301)<.09;};/* 2026-12-13: 열에 하나 꼴로 줄임 */
    const pg=(()=>{const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.05,.5,0),new THREE.Vector3(.2,1.0,.02),new THREE.Vector3(.42,1.45,.04)]);const tg=new THREE.TubeGeometry(cv,40,.07,12,false);const p=tg.attributes.position,c=new Float32Array(p.count*3),A=new THREE.Color('#c48d50'),Bc=new THREE.Color('#946536'),t=new THREE.Color(),v=new THREE.Vector3();for(let i=0;i<p.count;i++){const sg=Math.floor(i/13);t.copy(sg%4===0?Bc:A);c.set([t.r,t.g,t.b],i*3);const u=sg/40,q2=cv.getPoint(u);v.fromBufferAttribute(p,i).sub(q2).multiplyScalar(1.35-.45*u).add(q2);p.setXYZ(i,v.x,v.y,v.z);}tg.setAttribute('color',new THREE.BufferAttribute(c,3));tg.computeVertexNormals();
     const col=(g,h)=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const C=new THREE.Color(h),a2=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a2.length;i+=3)a2.set([C.r,C.g,C.b],i);g.setAttribute('color',new THREE.BufferAttribute(a2,3));return g;};
     const bu=new THREE.SphereGeometry(.12,16,10,0,Math.PI*2,0,Math.PI/2);bu.scale(1,.9,1);const top=cv.getPoint(1),cs=[];for(let k=0;k<4;k++){const cc=new THREE.SphereGeometry(.075,12,8);cc.translate(top.x+Math.cos(k*1.6)*.09,top.y-.08-(k%2)*.04,top.z+Math.sin(k*1.6)*.09);cs.push(col(cc,'#7a5230'));}
