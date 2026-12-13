@@ -1,4 +1,4 @@
-# FLOAT BGM — 메인 테마 '떠 있는 섬' 18판(인트로 윗선율 여리게, 인트로→본편 틱 고침 / 17판: 피아노 음정 그대로, 피아노 짧게·잔향 적게 / 16판: 건반 → 로우파이 피아노, A2 기타 14판으로 되돌림 / 15판: 스윙 0.59, 피아노→FM 전자피아노, 셰이커 A2부터, A2 우쿨렐레식, 꾸밈음·스타카토, NIGHT=1 밤 편곡 / 인트로 앞 네 마디 피아노 화음+주 선율, 셰이커 A1부터·잔향, 기타 세기 사람처럼 / 인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
+# FLOAT BGM — 메인 테마 '떠 있는 섬' 19판(인트로 윗선율 하프, 기타 -0.5dB, 하이햇 3곳 / 18판: 인트로 윗선율 여리게, 인트로→본편 틱 고침 / 17판: 피아노 음정 그대로, 피아노 짧게·잔향 적게 / 16판: 건반 → 로우파이 피아노, A2 기타 14판으로 되돌림 / 15판: 스윙 0.59, 피아노→FM 전자피아노, 셰이커 A2부터, A2 우쿨렐레식, 꾸밈음·스타카토, NIGHT=1 밤 편곡 / 인트로 앞 네 마디 피아노 화음+주 선율, 셰이커 A1부터·잔향, 기타 세기 사람처럼 / 인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
 # 메이플 캐시샵 BGM처럼 질리지 않게: C장조, 곧은 8분(스윙 없음) 120BPM, 단순한 온음계 화음, 곡 내내 같은 결(관악·독주 악기 없음), 중음역 중심.
 # 32마디(A A B A) 64초 루프, 원형 렌더. python3 main.py <outdir>
 import os, sys, glob, re, numpy as np
@@ -36,6 +36,24 @@ STICK = [one(p) for p in sorted(glob.glob(SN + '/Snare Drum, Modern 1/Snare2_sti
 SNB = [one(p) for p in sorted(glob.glob(SN + '/Snare Drum, Modern 1/Snare2_HitNS_v2_rr*_Mid.wav'))] or STICK   # 줄 푼 스네어(몸통)
 CLAP = [one(ID + f'/Claps/SoloClap_vl{k}.wav') for k in (2, 3)]
 HAT = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_HitC_v1_rr*_Mid.wav'))]
+HATO = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_HitO_rr*_Mid.wav'))]       # 19판: 열린 하이햇
+HATP = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_Close_rr*_Mid.wav'))]      # 19판: 페달 하이햇
+HARP = Bank(V + '/Chordophones/Composite Chordophones/Concert Harp/KSHarp_*.wav', r'KSHarp_([A-G]#?\d)_mf\d')
+HARP.files = {k - 12: p for k, p in HARP.files.items()}          # 하프 폴더만 표준 옥타브 표기
+def _autotune(bank, lo=50, hi=100):
+    import librosa
+    tab = {}
+    for k in bank.files:
+        if not lo <= k <= hi: continue
+        y = bank.raw(k).mean(axis=1)[int(0.05 * SR):int(1.2 * SR)]
+        f0, v, _ = librosa.pyin(y, fmin=librosa.midi_to_hz(k - 6), fmax=librosa.midi_to_hz(k + 6), sr=SR, frame_length=4096)
+        d = float(librosa.hz_to_midi(np.nanmedian(f0[v])) - k) if v.any() else 0.0
+        tab[k] = d if abs(d) <= 0.4 else 0.0
+    orig = bank.note
+    def note(m, maxlen=None, _o=orig, _b=bank):
+        k = min(_b.files, key=lambda q: (abs(q - m), q)); _b.tune = -tab.get(k, 0.0); return _o(m, maxlen)
+    bank.note = note; return tab
+HARPT = _autotune(HARP)
 SHK = [one(p) for p in sorted(glob.glob(ID + '/Shaker, Small/*Hit*rr*Mid*.wav'))] or [one(p) for p in sorted(glob.glob(ID + '/Shaker, Large/LShaker_Hit_rr*_Mid.wav'))]
 
 
@@ -196,6 +214,19 @@ def lay(mx, bars, T):
         if sb == 11: hits = [(3, .55), (3.5, .7), (3.75, .85)]               # A1 끝: 기타 들어오기 전 작은 넘김
         if sb == 27: hits = [(3.5, .6), (3.75, .8)]                            # B 끝: A3로 돌아오기 전 넘김
         if sb == 35: hits = [(1, 1.0)]                                          # 마지막 마디 3·4박은 숨 한 번(처음으로 돌아가기 전)
+        # 19판 하이햇 — A2: 페달 하이햇을 2·4박 클랩에 겹침, 19마디 4박 뒷박 열린 하이햇(B로 숨 쉬듯) / A3: 닫힌 하이햇 스윙 8분 아주 작게
+        if not NIGHT and s == 'A2':
+            for bt in (1, 3):
+                mx.add('hatp', filt(HATP[(sb + bt) % len(HATP)][:int(.15 * SR)], 'high', 1500).astype(np.float32) * (0.9 + J(0.05)), T(sb, bt) + 0.004 + J(0.003), pan=0.3, rev=0.2)
+            if sb == 19:
+                x = filt(HATO[0][:int(.9 * SR)], 'high', 2500).astype(np.float32); t = np.arange(len(x)) / SR
+                mx.add('hato', x * np.clip((0.9 - t) / 0.5, 0, 1)[:, None].astype(np.float32), T(sb, 3.5), pan=0.3, rev=0.35)
+        if not NIGHT and s == 'A3':
+            for i in range(8):
+                if sb == 35 and i >= 4: continue
+                v = (0.75 if i % 2 else 1.0) + J(0.06)
+                x = filt(filt(HAT[(sb * 8 + i) % len(HAT)][:int(.12 * SR)], 'high', 3500), 'low', 9000).astype(np.float32)
+                mx.add('hat', x * v, T(sb, i * .5) + J(0.004), pan=0.3, rev=0.18)
         for bt, g in ([] if NIGHT else hits):
             x = snare(sb, bt)
             mx.add('rim', np.repeat(x[:, None], 2, 1).astype(np.float32) * g * (0.9 + J(0.05)), T(sb, bt) + J(0.004), pan=0.12, rev=0.2)
@@ -217,10 +248,15 @@ def lay(mx, bars, T):
             mx.add('vib', env(x, 0.07, 0.05), T(b, bt) - 0.07, pan=0.15, rev=0.32)
     mel('mar', mar, MAR + FILL, 1.0, -0.1, 0.3, 0.25, 4500, MARG)
     for b, bt, m, d in PNO:
-        if b in bars: mx.add('pno', epn(m, 0.28 if b < 0 else 0.4, d * BEAT * 0.9),   # 18판: 인트로 윗선율은 여리게
-                              T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.18)
+        if b not in bars: continue
+        if b < 0:   # 19판: 인트로 윗선율은 하프(피아노 화음 위에 가볍게 튕김)
+            ring = d * BEAT + 0.6
+            x = filt(HARP.note(m, ring + 0.4), 'low', 4200).astype(np.float32) * 1.4
+            mx.add('hrp', env(x, ring, 0.4), T(b, bt) + 0.008 + J(0.004), pan=0.15, rev=0.3)
+        else:
+            mx.add('pno', epn(m, 0.4, d * BEAT * 0.9), T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.18)
 
-TARGET = {'vib': 0, 'mar': -1, 'pno': -6.5, 'gtr': -8, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -16}
+TARGET = {'vib': 0, 'mar': -1, 'pno': -6.5, 'hrp': -6, 'gtr': -8.5, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -16, 'hat': -28, 'hatp': -25, 'hato': -22}
 
 def room_ir(rt=1.1, pre=0.012, seed=4):
     r = np.random.default_rng(seed); n = int((rt + 0.2) * SR); t = np.arange(n) / SR
@@ -255,7 +291,8 @@ if __name__ == '__main__':
     print(' '.join(f'{k}{l2[k] - l2["vib"]:+.1f}' for k in sorted(l2, key=lambda k: -l2[k])))
     i0 = int(round(OFF * SR)); L = int(round(LB * BPB * BEAT * SR))
     preB = B[:i0].copy(); y = B[i0:i0 + L].copy(); tl = B[i0 + L:]; y[L - i0:] += B[:i0]; B1 = y.copy(); y[:len(tl)] += tl; B = y   # 원형으로 접기. 18판: 첫 바퀴(B1)엔 끝에서 접어 온 꼬리를 넣지 않음(인트로 뒤 '틱' 원인)
-    M.rng = np.random.default_rng(3); I, _ = render(intro, -4, IB, 2.5, trim)
+    M.rng = np.random.default_rng(3); I, ist = render(intro, -4, IB, 2.5, trim)
+    if 'hrp' in ist: print('hrp vs vib', round(M.active_db(ist['hrp']) - l2['vib'], 1), 'intro pno vs vib', round(M.active_db(ist['pno']) - l2['vib'], 1))
     IL = int(round(IB * BPB * BEAT * SR)); pre = int(0.45 * SR)                                # 앞여유 0.05초만 남김
     Ihead, Itail = I[pre:i0 + IL].copy(), I[i0 + IL:]
     Ihead[-i0:] += preB                                                                         # 본편 첫 박 직전에 미리 시작한 음(손 떨림으로 당겨진 음)도 이어 붙임
@@ -266,8 +303,8 @@ if __name__ == '__main__':
     g = 10 ** ((-25 if NIGHT else -22) / 20) / np.sqrt((B ** 2).mean()); full *= g; B *= g
     pk = np.abs(full).max(); full *= (0.8 / pk if pk > 0.8 else 1.0); B *= (0.8 / pk if pk > 0.8 else 1.0)
     ls = len(Ihead) / SR + W; le = ls + L / SR
-    wavfile.write(od + '/float_bgm_main18_' + ('night_' if NIGHT else '') + 'game.wav', SR, (full * 32767).astype(np.int16))
-    wavfile.write(od + '/float_bgm_main18_' + ('night_' if NIGHT else '') + 'loop.wav', SR, (B * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main19_' + ('night_' if NIGHT else '') + 'game.wav', SR, (full * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main19_' + ('night_' if NIGHT else '') + 'loop.wav', SR, (B * 32767).astype(np.int16))
     lis = np.concatenate([full[:len(Ihead) + len(B1)], B, B[:int(6 * SR)]]); t = np.arange(len(lis)) / SR;   # 감상용도 게임 파일과 같은 음량 lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
-    wavfile.write(od + '/float_bgm_main18_' + ('night_' if NIGHT else '') + 'listen.wav', SR, (lis * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main19_' + ('night_' if NIGHT else '') + 'listen.wav', SR, (lis * 32767).astype(np.int16))
     print('intro', round(len(Ihead) / SR, 3), 'ls', round(ls, 4), 'le', round(le, 4), 'file', round(len(full) / SR, 2))
