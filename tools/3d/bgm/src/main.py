@@ -1,4 +1,4 @@
-# FLOAT BGM — 메인 테마 '떠 있는 섬' 9판(B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
+# FLOAT BGM — 메인 테마 '떠 있는 섬' 10판(인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
 # 메이플 캐시샵 BGM처럼 질리지 않게: C장조, 곧은 8분(스윙 없음) 120BPM, 단순한 온음계 화음, 곡 내내 같은 결(관악·독주 악기 없음), 중음역 중심.
 # 32마디(A A B A) 64초 루프, 원형 렌더. python3 main.py <outdir>
 import os, sys, glob, re, numpy as np
@@ -68,7 +68,8 @@ MB = [(0, 0, 76, 1.5), (0, 1.5, 73, .5), (0, 2, 80, 2),
       (6, 0, 80, 1.5), (6, 1.5, 78, .5), (6, 2, 76, 1), (6, 3, 75, 1),
       (7, 0, 78, 1), (7, 1, 73, 1), (7, 2, 75, 1), (7, 3, 71, 1)]
 def at(b0, seq, sh=0): return [(b0 + b, bt, m + sh, d) for b, bt, m, d in seq]
-TEASE = [(3, 3, 71, 1)]                                          # 인트로 끝: 미디처럼 B 하나로 넘김                       # 인트로 끝: 주제로 들어가는 두 음만
+TEASE = [(0, 1, 76, 1), (0, 2, 78, 1), (0, 3, 80, 1), (1, 0, 78, 2), (1, 2, 75, 2),
+         (2, 1, 76, 1), (2, 2, 80, 1), (2, 3, 81, 1), (3, 0, 76, 1.5), (3, 1.5, 78, .5), (3, 2, 75, 1), (3, 3, 71, 1)]   # 인트로 전용 선율(마림바)                                          # 인트로 끝: 미디처럼 B 하나로 넘김                       # 인트로 끝: 주제로 들어가는 두 음만
 VIB = at(4, MA) + at(12, MA) + at(28, MA)
 PNO = at(12, MA, -12)
 MAR = TEASE + at(20, MB) + at(28, MA, 12)
@@ -106,13 +107,19 @@ def lay(mx, bars, T):
                     dur = (1.8 if j == 0 and k == 0 else .5) * BEAT
                     x = filt(gtr.note(m, dur + 0.3), 'low', 1400 + 1500 * v).astype(np.float32) * v * (0.85 if j < len(hits) - 1 else 1)
                     mx.add('gtr', env(x, dur, 0.18), T(sb, bt) + j * 0.008 + J(0.003), pan=-0.25, rev=0.32)
+        elif s == 'I':
+            # 인트로: 기타 대신 피아노가 여리게 분산화음(앞 두 마디 4분, 뒤 두 마디 8분)
+            sub = 1.0 if sb < 2 else 0.5
+            for i in range(int(4 / sub)):
+                bt = i * sub; voi = CH[chord_at(sb, bt)][1]; m = voi[ARP8[(i * (2 if sb < 2 else 1)) % 8]]
+                d = (1.6 if sb < 2 else 1.0)
+                mx.add('pno', M.pnote(m, 0.3 if bt % 1 else 0.36, d * BEAT), T(sb, bt) + J(0.004), pan=-0.12, rev=0.3)
         elif s != 'B':
             # 빠르기 단계: 인트로 앞 두 마디 4분 → 인트로 뒤·A1 8분 → 마지막 A 16분
             fast = False; sub = 0.25 if fast else 0.5; pat = ARP16 if fast else ARP8
             idx = range(0, 8, 2) if sb < 2 else range(len(pat))
             for i in idx:
                 bt = i * sub; voi = CH[chord_at(sb, bt)][1]; m = voi[pat[i]]
-                if s == 'A3' and i in (3, 7): m = voi[3] + 12 if voi[3] + 12 <= 79 else voi[3]   # 마지막 A: 맨 위 음이 가끔 한 옥타브 위로
                 acc = (i * sub) % 1 == 0
                 v = ((0.36 if acc else 0.28) if fast else (0.42 if acc else 0.34)) + J(0.02)
                 ring = (0.7 if fast else 1.1 if sb >= 2 else 1.6) * BEAT
@@ -198,8 +205,8 @@ if __name__ == '__main__':
     g = 10 ** (-22 / 20) / np.sqrt((B ** 2).mean()); full *= g; B *= g
     pk = np.abs(full).max(); full *= (0.8 / pk if pk > 0.8 else 1.0); B *= (0.8 / pk if pk > 0.8 else 1.0)
     ls = len(Ihead) / SR + W; le = ls + L / SR
-    wavfile.write(od + '/float_bgm_main9_game.wav', SR, (full * 32767).astype(np.int16))
-    wavfile.write(od + '/float_bgm_main9_loop.wav', SR, (B * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main10_game.wav', SR, (full * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main10_loop.wav', SR, (B * 32767).astype(np.int16))
     lis = np.concatenate([Ihead, B1, B, B[:int(6 * SR)]]); t = np.arange(len(lis)) / SR; lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
-    wavfile.write(od + '/float_bgm_main9_listen.wav', SR, (lis * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main10_listen.wav', SR, (lis * 32767).astype(np.int16))
     print('intro', round(len(Ihead) / SR, 3), 'ls', round(ls, 4), 'le', round(le, 4), 'file', round(len(full) / SR, 2))
