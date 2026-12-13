@@ -1,4 +1,4 @@
-# FLOAT BGM — 메인 테마 '떠 있는 섬' 17판(피아노 음정 그대로, 피아노 짧게·잔향 적게 / 16판: 건반 → 로우파이 피아노, A2 기타 14판으로 되돌림 / 15판: 스윙 0.59, 피아노→FM 전자피아노, 셰이커 A2부터, A2 우쿨렐레식, 꾸밈음·스타카토, NIGHT=1 밤 편곡 / 인트로 앞 네 마디 피아노 화음+주 선율, 셰이커 A1부터·잔향, 기타 세기 사람처럼 / 인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
+# FLOAT BGM — 메인 테마 '떠 있는 섬' 18판(인트로 윗선율 여리게, 인트로→본편 틱 고침 / 17판: 피아노 음정 그대로, 피아노 짧게·잔향 적게 / 16판: 건반 → 로우파이 피아노, A2 기타 14판으로 되돌림 / 15판: 스윙 0.59, 피아노→FM 전자피아노, 셰이커 A2부터, A2 우쿨렐레식, 꾸밈음·스타카토, NIGHT=1 밤 편곡 / 인트로 앞 네 마디 피아노 화음+주 선율, 셰이커 A1부터·잔향, 기타 세기 사람처럼 / 인트로 8마디, 로우파이 클랩, 피아노 +0.5·기타 -0.5dB, 온화한 EQ / 기타 -2dB·여운↑, 낮은 스네어 역할 림샷, 구간 넘김 필·마림바 대답 / 기타는 A2부터·A1은 피아노, A2·A3 로우파이 림샷, B 셰이커 쉼, 셰이커 -2dB / 인트로는 피아노+마림바 전용 선율, A3 위 음 반짝 뺌 / B 마디당 한 번 스트럼·긴 여운, 원곡 동기를 3도 올려 화음음에 앉힘 / 7판 다듬기 — B 4분 스트럼, A3 8분, 기타 잔향·여운↑ 음량↓, A의 E 화음을 add9로): 사용자 미디를 각색(E장조, 100BPM, 미디 동기·플럭 리듬을 살려 화음·선율을 넓힘). 모동숲풍 편성(나일론 기타·어쿠스틱 베이스·비브라폰·마림바·피아노·셰이커)에
 # 메이플 캐시샵 BGM처럼 질리지 않게: C장조, 곧은 8분(스윙 없음) 120BPM, 단순한 온음계 화음, 곡 내내 같은 결(관악·독주 악기 없음), 중음역 중심.
 # 32마디(A A B A) 64초 루프, 원형 렌더. python3 main.py <outdir>
 import os, sys, glob, re, numpy as np
@@ -217,7 +217,8 @@ def lay(mx, bars, T):
             mx.add('vib', env(x, 0.07, 0.05), T(b, bt) - 0.07, pan=0.15, rev=0.32)
     mel('mar', mar, MAR + FILL, 1.0, -0.1, 0.3, 0.25, 4500, MARG)
     for b, bt, m, d in PNO:
-        if b in bars: mx.add('pno', epn(m, 0.4, d * BEAT * 0.9), T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.18)
+        if b in bars: mx.add('pno', epn(m, 0.28 if b < 0 else 0.4, d * BEAT * 0.9),   # 18판: 인트로 윗선율은 여리게
+                              T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.18)
 
 TARGET = {'vib': 0, 'mar': -1, 'pno': -6.5, 'gtr': -8, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -16}
 
@@ -253,19 +254,20 @@ if __name__ == '__main__':
     l2 = {k: M.active_db(v) for k, v in st.items()}
     print(' '.join(f'{k}{l2[k] - l2["vib"]:+.1f}' for k in sorted(l2, key=lambda k: -l2[k])))
     i0 = int(round(OFF * SR)); L = int(round(LB * BPB * BEAT * SR))
-    y = B[i0:i0 + L].copy(); tl = B[i0 + L:]; y[:len(tl)] += tl; y[L - i0:] += B[:i0]; B = y      # 원형으로 접기
+    preB = B[:i0].copy(); y = B[i0:i0 + L].copy(); tl = B[i0 + L:]; y[L - i0:] += B[:i0]; B1 = y.copy(); y[:len(tl)] += tl; B = y   # 원형으로 접기. 18판: 첫 바퀴(B1)엔 끝에서 접어 온 꼬리를 넣지 않음(인트로 뒤 '틱' 원인)
     M.rng = np.random.default_rng(3); I, _ = render(intro, -4, IB, 2.5, trim)
     IL = int(round(IB * BPB * BEAT * SR)); pre = int(0.45 * SR)                                # 앞여유 0.05초만 남김
-    Ihead, Itail = I[pre:i0 + IL], I[i0 + IL:]
+    Ihead, Itail = I[pre:i0 + IL].copy(), I[i0 + IL:]
+    Ihead[-i0:] += preB                                                                         # 본편 첫 박 직전에 미리 시작한 음(손 떨림으로 당겨진 음)도 이어 붙임
     fd = np.linspace(1, 0, len(Itail))[:, None] ** 2; Itail = Itail * fd
-    B1 = B.copy(); B1[:len(Itail)] += Itail                                                     # 첫 바퀴 앞 2초에만 인트로 꼬리
-    W = 2.5                                                                                     # 반복 시작점: 본편 2.5초 지점(인트로 꼬리 뒤)
+    B1[:len(Itail)] += Itail                                                                    # 첫 바퀴 앞에만 인트로 꼬리
+    W = 3.2                                                                                     # 반복 시작점: 본편 3.2초(인트로 꼬리 2.5초·접은 꼬리 3초 뒤)
     full = np.concatenate([Ihead, B1, B[:int((W + 1.0) * SR)]])
     g = 10 ** ((-25 if NIGHT else -22) / 20) / np.sqrt((B ** 2).mean()); full *= g; B *= g
     pk = np.abs(full).max(); full *= (0.8 / pk if pk > 0.8 else 1.0); B *= (0.8 / pk if pk > 0.8 else 1.0)
     ls = len(Ihead) / SR + W; le = ls + L / SR
-    wavfile.write(od + '/float_bgm_main17_' + ('night_' if NIGHT else '') + 'game.wav', SR, (full * 32767).astype(np.int16))
-    wavfile.write(od + '/float_bgm_main17_' + ('night_' if NIGHT else '') + 'loop.wav', SR, (B * 32767).astype(np.int16))
-    lis = np.concatenate([full[:len(Ihead) + len(B1)], B, B[:int(6 * SR)]]);   # 15판: 감상용도 게임 파일과 같은 음량으로 t = np.arange(len(lis)) / SR; lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
-    wavfile.write(od + '/float_bgm_main17_' + ('night_' if NIGHT else '') + 'listen.wav', SR, (lis * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main18_' + ('night_' if NIGHT else '') + 'game.wav', SR, (full * 32767).astype(np.int16))
+    wavfile.write(od + '/float_bgm_main18_' + ('night_' if NIGHT else '') + 'loop.wav', SR, (B * 32767).astype(np.int16))
+    lis = np.concatenate([full[:len(Ihead) + len(B1)], B, B[:int(6 * SR)]]); t = np.arange(len(lis)) / SR;   # 감상용도 게임 파일과 같은 음량 lis = lis * np.clip((len(lis) / SR - t) / 4, 0, 1)[:, None]
+    wavfile.write(od + '/float_bgm_main18_' + ('night_' if NIGHT else '') + 'listen.wav', SR, (lis * 32767).astype(np.int16))
     print('intro', round(len(Ihead) / SR, 3), 'ls', round(ls, 4), 'le', round(le, 4), 'file', round(len(full) / SR, 2))
