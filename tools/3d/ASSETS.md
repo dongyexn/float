@@ -13,7 +13,7 @@
 | 주민 테스트용 옛 점토 얼굴 A~T·U·V | `base15/faces15.json` | 직접 제작 | `faces15.py`(게임에서는 v184부터 뺌, 배치 도구용) | 우리 것 |
 | 개·고양이 | `pets/cat.glb`, `pets/dog.glb` | **미확인** | `animate_pets.py`로 동작만 넣음. 원본 .blend 출처 기록 없음 | 확인 필요 |
 | 옛 사람 주민 템플릿(기록용) | `blender/` | 외부 각색 | CGTrader Sunny Lazy Bear 각색. 원본·각색 .blend는 재배포 금지라 레포에 없음, 게임에서도 안 씀 | 재배포 금지 |
-| 배경음 메인 테마 '떠 있는 섬'(2026-12-13) | `bgm/main.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/main.py`(사용자 미디 `bgm/src/ref.mid`를 각색) — 비브라폰·마림바·업라이트 피아노·테너 리코더·셰이커·킥·하이햇·박수·스네어는 VCSL, 스틸 기타·어쿠스틱 베이스는 FluidR3_GM(gleitz/midi-js-soundfonts 음별 mp3) | VCSL CC0 / FluidR3_GM CC BY 3.0 — 출처 표기 필요(Frank Wen, FluidR3_GM) |
+| 배경음 메인 테마 '떠 있는 섬'(2026-12-13) | `bgm/main.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/main.py`(사용자 미디 `bgm/src/ref.mid`를 각색) — 비브라폰·마림바·업라이트 피아노·테너 리코더·셰이커·킥·하이햇·박수·스네어는 VCSL, 클라리넷은 VSCO2 CE(CC0), 스틸 기타·어쿠스틱 베이스는 FluidR3_GM(gleitz/midi-js-soundfonts 음별 mp3) | VCSL CC0 / FluidR3_GM CC BY 3.0 — 출처 표기 필요(Frank Wen, FluidR3_GM) |
 | 효과음 27종(동물의 숲 풍, 2026-12-12) | `sfx/*.wav` → index.html `#sfx` | 직접 제작(외부 재료) | `sfx/mksfx.py`로 VCSL(Versilian Community Sample Library) 실연주 샘플 — 자일로폰·마림바·칼림바·우드블록·슬릿드럼·클라베스·봉고·래칫·글로켄슈필·핸드차임 — 을 자르고 음높이를 바꿔 합성음과 섞음 | VCSL은 CC0(출처 표기 의무 없음) |
 | 주민 발소리(풀·포장·눈·흙/자갈·나무 각 5, 모래·돌 각 6) | `sfx/step*.wav` → index.html `#sfx` | Kenney Impact Sounds(kenney.nl, footstep_grass·concrete·snow·wood) / Fantozzi Footsteps(freesound 팩 10338, OpenGameArt 'Fantozzi's Footsteps', Sand·Stone) | `sfx/mksfx.py`로 앞 침묵 자르기·저역통과·디딤 둥글게(흙/자갈은 snow를 3반음 낮춤) | 둘 다 CC0 |
 | 첨벙·헤엄 4 | `sfx/splash.wav`·`swim*.wav`(`sfx/mkctl.py`) | wyzowl SFX Kit props-splash | 통째로 / 물방울 꼬리를 잘라 낮게 | CC0 |
