@@ -3,7 +3,7 @@
    Builds the same fields the saved maps carry (kind, terr, LVL, ocean, deco, lmkA, lvl …) plus pv/sl/prop, so the renderer needs nothing new.
    Layout rules: blocks between roads keep a walkway every few frontage tiles and a paved path through the middle, terraces never step more
    than one level where people walk, and every terrace edge inside a town gets a slope or stairs now and then. */
-/* 대도시(metro)·공업(ind)·숲속마을(forest)은 목록에서 뺐다(2026-12-09) — 그 유형으로 만든 저장 섬이 그대로 다시 만들어지도록 생성 규칙은 남겨 둔다. 18판부터 공업의 성격(공장 지대·공업 시설)은 항구도시가, 숲속마을의 성격(짙은 숲·숲속 집·산사)은 휴양섬이 이어받는다 */const GTYPES=[['city','도시'],['port','항구도시'],['resort','휴양섬'],['farm','농촌']],GSHAPES=[['round','둥근'],['oval','타원'],['long','길쭉한'],['peninsula','반도'],['bay','만'],['twin','쌍둥이'],['crescent','초승달'],['triple','세 섬'],['chain','열도'],['archi','군도'],['atoll','환초'],['sea','바다섬']];
+/* 대도시(metro)·공업(ind)·숲속마을(forest)은 목록에서 뺐다(2026-12-09) — 그 유형으로 만든 저장 섬이 그대로 다시 만들어지도록 생성 규칙은 남겨 둔다. 18판부터 공업의 성격(공장 지대·공업 시설)은 항구도시가, 숲속마을의 성격(짙은 숲·숲속 집·산사)은 휴양섬이 이어받는다 */const GTYPES=[['city','도시'],['port','항구도시'],['resort','휴양섬'],['farm','농촌']],GSHAPES=[['round','둥근'],['oval','타원'],['long','길쭉한'],['peninsula','반도'],['bay','만'],['twin','쌍둥이'],['crescent','초승달'],['triple','세 섬'],['chain','열도'],['archi','군도'],['sea','바다섬']]/* 환초는 목록에서 뺐다(2026-12-14: 가운데가 비어 건물 비율이 다른 모양의 2/3) — 예전 섬은 그대로 열린다 */;
 /* 예전 모양(하트·별·글자 등)은 목록에서 뺐지만, 그 모양으로 만든 저장 섬이 그대로 다시 만들어지도록 모양 사전에는 남겨 둔다 */
 const MULTI=new Set(['archi','triple','chain','butterfly','sea']);
 /* ---- 도로망 규칙(2026-12-09 결정): ① 모든 길은 한 덩어리로 이어진다(어디서든 어디로든 갈 수 있다) ② 막다른 길이 없다.
@@ -444,6 +444,17 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* 논 사이엔 경사가 없다 — 논 칸의 경사는 없애 계단식 단으로(밭 경사는 밭흙 경사로 남긴다). 섬 가장자리 절벽에 바로 붙은 논은 풀 둔치로 */for(let i=0;i<NN;i++){if(sl[i]&&terr[i]===12&&!isR(i)&&pv[i]!==6)sl[i]=0;}
  for(let i=0;i<NN;i++){if(terr[i]!==12)continue;const x=i%N,y=(i/N)|0;let e=false;for(let a=-1;a<=1&&!e;a++)for(let b=-1;b<=1;b++){if(!In(x+b,y+a)||!land(id(x+b,y+a))){e=true;break;}}if(e){terr[i]=0;lvl[i]=0;}}
  if(shape==='sea'){/* 둥근 섬 테두리 안의 바다는 섬 위의 물(1단)로: 가장자리는 섬 밖으로 쏟아지는 폭포가 된다 */for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const i=id(x,y);if(!ocean[i])continue;if(Math.hypot(x-cx,y-cy)/(44*Sc)+(fbm(x/18/Sc+7,y/18/Sc)-.5)*.3>=1)continue;ocean[i]=0;terr[i]=TWA;LVL[i]=1;if(!(ver>=14&&kind[i]===K.ROAD))kind[i]=0;/* 14판: 섬 사이 다리는 남긴다(길이 끊기지 않게) */deco[i]=0;pv[i]=0;sl[i]=0;prop[i]=0;lvl[i]=0;}}
+ /* 23판(2026-12-14): 시가지에 남은 빈 땅 채우기 — 건물 둘레(4칸 안)의 빈 칸에 길·보도로 드나들 수 있는 2×2 자리가 있으면 상가를, 그래도 남는 잔디·빈 포장은 나무로. 인도와 건물에 붙은 포장(대문 앞·골목)은 그대로 둔다 */
+ if(ver>=23&&type!=='farm'){const isB=j=>kind[j]===K.RES||kind[j]===K.COM||kind[j]===K.IND||bigm[j]||lmkA[j]>=0,town=new Uint8Array(NN);
+  for(let i=0;i<NN;i++){if(!isB(i))continue;const x=i%N,y=(i/N)|0;for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)if(In(x+b,y+a))town[id(x+b,y+a)]=1;}
+  {const SAC=new Set(['templeHall','yosa','sanshin','buddhaShrine','stoneLantern','stonePagoda','bellPavilion','iljumun','lotusLanterns','danggan','stoneCairn','grave']);/* 산사 경내는 손대지 않고, 모든 큰 건물의 대문 칸과 그 앞 칸은 비워 둔다 */
+   for(const [f,x0,y0,w,d,dir] of BIGS){if(SAC.has(f)){for(let yy=y0-4;yy<y0+d+4;yy++)for(let xx=x0-4;xx<x0+w+4;xx++)if(In(xx,yy))town[id(xx,yy)]=0;continue;}const cx=x0+Math.floor(w/2),cy=y0+Math.floor(d/2),D={'z-':[cx,y0-1,0,-1],'x+':[x0+w,cy,1,0],'x-':[x0-1,cy,-1,0]}[dir]||[cx,y0+d,0,1];for(const t of [0,1,2])for(const o of [-1,0,1]){const xx=D[0]+D[2]*t+(D[3]?o:0),yy=D[1]+D[3]*t+(D[2]?o:0);if(In(xx,yy))town[id(xx,yy)]=0;}}}
+  const side=i=>{if(!pv[i])return false;const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const k=id(x+dx,y+dy);if(isR(k)||isB(k))return true;}return false;}/* 인도·대문 앞 포장 */
+  const free=i=>town[i]&&land(i)&&!water(i)&&!isR(i)&&!isB(i)&&!kind[i]&&!prop[i]&&!sl[i]&&terr[i]!==10&&terr[i]!==12&&!side(i);
+  for(let y=1;y<N-2;y++)for(let x=1;x<N-2;x++){const i=id(x,y);if(!free(i))continue;const q=[i,id(x+1,y),id(x,y+1),id(x+1,y+1)];if(!q.every(j=>free(j)&&LVL[j]===LVL[i]))continue;
+   let acc=false,cl=0;for(const [ax,ay] of [[-1,0],[-1,1],[2,0],[2,1],[0,-1],[1,-1],[0,2],[1,2]]){if(!In(x+ax,y+ay))continue;const j=id(x+ax,y+ay);if(LVL[j]!==LVL[i])continue;if(isR(j)||(pv[j]&&!isB(j)))acc=true;if(kind[j]===K.COM&&lvl[j])cl=lvl[j];}
+   if(!acc||R()<.15)continue;for(const j of q){kind[j]=K.COM;lvl[j]=cl||(1+((R()*2)|0));pv[j]=0;deco[j]=0;}}
+  for(let i=0;i<NN;i++){if(!free(i)||deco[i])continue;if(R()<.7){pv[i]=0;tree(i);}}}
  /* 21판(2026-12-14): 집·상가는 2×2 필지 모델만 지으므로, 다 만든 뒤 2×2로 못 묶이는 건물 칸(높이가 갈렸거나 길이 끼어든 칸)은 빈 자리로 두지 않고 마당으로. 짓는 쪽(block3d)과 같은 순서·같은 조건으로 묶어 본다 */
  if(ver>=21){const dn=new Uint8Array(NN),isB=i=>kind[i]===K.RES||kind[i]===K.COM||kind[i]===K.IND;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=id(x,y);if(dn[i]||!isB(i)||bigm[i]||lmkA[i]>=0)continue;
    const okT=(xx,yy)=>{if(xx<1||yy<1||xx>=N-1||yy>=N-1)return false;const j=id(xx,yy);if(j===i)return true;if(dn[j]||bigm[j]||lmkA[j]>=0||kind[j]===K.ROAD||LVL[j]!==LVL[i]||sl[j])return false;if(kind[j]===kind[i])return true;return (kind[j]===K.EMPTY||kind[j]===K.PARK)&&!pv[j]&&!deco[j]&&!prop[j];};
