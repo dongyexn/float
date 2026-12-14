@@ -2954,6 +2954,7 @@ let NET=rnetMake();window.__RNET=()=>NET;
 /* 신호등(신호 교차로의 팔마다 건너편 오른쪽 모퉁이 기둥 + 차로 위로 뻗은 가로대 + 가로형 4색등: 적·황·좌회전·녹). 등은 한 묶음(InstancedMesh)이고 색은 게임 쪽에서 바꾼다 */
 let SIGG=null;const sigBuild=()=>{if(SIGG){sc.remove(SIGG);SIGG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();});SIGG=null;}const heads=[],GP=[],GH=[],LP=[];
  for(const J of NET.JB){if(!J.sig)continue;const y0=hT(J.cells[0]%N,(J.cells[0]/N)|0);J.arms.forEach((a,ai)=>{const hx=a.dx,hz=a.dy,rx=-hz,rz=hx,hs=hx+hz,rs=rx+rz,k0=a.cells[0],far=(hx>0?J.x1+1:hx<0?J.x0:hz>0?J.z1+1:J.z0)+hs*.1,edge=(hx?(rs>0?NET.S[k0*4+3]+1:NET.S[k0*4+2]):(rs>0?NET.S[k0*4+1]+1:NET.S[k0*4]))+rs*.1,P=(al,cr)=>hx?[al,cr]:[cr,al],[px,pz]=P(far,edge),Lm=a.w*.25+.3,[mx,mz]=P(far,edge-rs*Lm/2),[cx,cz]=P(far,edge-rs*(a.w*.25+.1));
+   /* 기둥 자리가 물·섬 밖이면(다리 끝 교차로) 그 팔 신호등은 세우지 않는다(2026-12-14) */{const tx=Math.floor(px),tz=Math.floor(pz);if(!land(tx,tz)||riv(tx,tz))return;}
    {const g=new THREE.CylinderGeometry(.018,.022,1.08,8);g.translate(px,y0+.54,pz);GP.push(g);const b=hx?new THREE.BoxGeometry(.028,.028,Lm):new THREE.BoxGeometry(Lm,.028,.028);b.translate(mx,y0+1.04,mz);GP.push(b);}
    {const b=hx?new THREE.BoxGeometry(.07,.11,.36):new THREE.BoxGeometry(.36,.11,.07);b.translate(cx,y0+.97,cz);GH.push(b);}
    heads.push({j:J.id,ai,base:LP.length});for(const o of [-.12,-.04,.04,.12])LP.push([cx+rx*o-hx*.04,y0+.97,cz+rz*o-hz*.04]);});}
