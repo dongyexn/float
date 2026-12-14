@@ -243,7 +243,7 @@ let SMK=1,smT=0;/* 한 번 자세를 잡을 때마다: 지난번 뒤 흐른 시�
 const pplY=(p,st)=>(st?st[2]-.238*B15S+SIT.up:p.sw?ctlFl(p.px,p.pz)+Math.sin(UT.value*2.6)*.012:p.on>=0?roadH(p.px,p.pz)+.004:surfY(p.px,p.pz))+(p.fall||0)+(p.jy||0);
 const pplPose=()=>{if(!PPL)return;const on=V.k<=40;for(const m of PPL.meshes)m.visible=on;if(!on){b15Pose();return;}
  for(let k=0;k<PPL.P.length;k++){const p=PPL.P[k],st=p.sit>=0?SEATS[p.sit]:null,hl=p.held?HELD:null,y=pplY(p,st),gone=p.hid||p.away>0;_q.setFromAxisAngle(_Y,p.hd);
-  if(hl)_M.makeTranslation(hl.x,hl.gh+.006,hl.z);else _M.makeTranslation(p.px,y-(p.fall||0)-(p.jy||0)+(st||p.on>=0?.006:.016),p.pz);/* 발밑 그림자 판: 땅을 걸을 땐 사람이 바닥 윗면(0.135)보다 1cm 낮게 서 있어 판이 땅에 묻혀 보이지 않았다 — 1cm 올린다(횡단보도·앉은 자리는 그대로) */if(gone)_M.scale(_s.set(0,0,0));PPL.blob.setMatrixAt(k,_M);
+  if(hl)_M.makeTranslation(hl.x,hl.gh+.006,hl.z);else _M.makeTranslation(p.px,y-(p.fall||0)-(p.jy||0)+(st||p.on>=0?.006:.0025),p.pz);/* v336: .016이면 판이 신발 앞코 높이를 지나가 판 아래 밑창·앞코가 회색으로 덮였다 — 발밑 2.5mm(잔디 윗면 .135 바로 위) *//* 발밑 그림자 판: 땅을 걸을 땐 사람이 바닥 윗면(0.135)보다 1cm 낮게 서 있어 판이 땅에 묻혀 보이지 않았다 — 1cm 올린다(횡단보도·앉은 자리는 그대로) */if(gone)_M.scale(_s.set(0,0,0));PPL.blob.setMatrixAt(k,_M);
   if(p.cart&&PPL.cart){_M.compose(_v.set(p.px+Math.sin(p.hd)*.13,y-(p.fall||0),p.pz+Math.cos(p.hd)*.13),_q,_s.set(p.hid?0:1,p.hid?0:1,p.hid?0:1));PPL.cart.setMatrixAt(p.ci,_M);}}
  for(const m of PPL.meshes)m.instanceMatrix.needsUpdate=true;b15Pose();};
 /* ---- 조작하기: 고른 주민을 WASD로 직접 걷게 한다(화면 기준 방향). 걸을 수 있는 땅·횡단보도·차도로 다니고 건물·물·턱은 막힌다. 화면이 주민을 따라간다. Esc로 끝 ---- */
@@ -1341,7 +1341,7 @@ const czDraw=()=>{if(!CZ)return;const p=CZ.p,z=p.cz,c=$('coord'),card=c.firstChi
   {const g=el('div','ig rm');const mk=(it,th)=>{const b=el('button');b.type='button';b.title=it.k;b.setAttribute('aria-label',it.k);b.setAttribute('aria-pressed',String((botOn?z.bot:'없음')===it.k));if(th){const im=new Image();im.alt='';im.src=th;b.appendChild(im);b.appendChild(el('i',null,it.k));}else b.appendChild(el('span',null,'없음'));b.onclick=()=>{CHR.setBot(z,botOn&&z.bot===it.k?'없음':it.k);/* 고른 걸 다시 누르면 벗기 */go();};g.appendChild(b);};
    UI.BOT_ITEMS.forEach(it=>mk(it,czClTh('bot',it.k,p)));L.push(secR('하의',()=>{const r=CHR.rand();CHR.setBot(z,r.bot);for(const k of Object.keys(r.c))if(/^pan|^pcur|^bot/.test(k))z.c[k]=r.c[k];go();}),g);}
   if(botOn)L.push(dots(CHR.botCols(z.c),z.c.pcur||z.c.pant,h=>{const g2=z.c.pantM==='그라데이션'?z.c.pant2:null;CHR.botCol(z.c,h);if(g2){z.c.pantM='그라데이션';z.c.pant2=g2;}},'하의 색',(UI.BOT_COLS[z.bot]||[]).slice(0,8),null,{get:()=>z.c.pantM==='그라데이션'?z.c.pant2:null,set:h2=>{z.c.pantM=h2?'그라데이션':'단색';z.c.pant2=h2||null;},flip:()=>{z.c.pantF=z.c.pantF?0:1;}}));
-  L.push(sec('신발'),seg([['on','슬립온'],['off','맨발']],z.shoe===false?'off':'on',v=>{z.shoe=v==='on';}));if(z.shoe!==false)L.push(dots(UI.ED_COLS,z.c.shoe,h=>{z.c.shoe=h;},'신발 색'));}
+  L.push(sec('신발'),seg([['on','스니커즈'],['off','맨발']],z.shoe===false?'off':'on',v=>{z.shoe=v==='on';}));if(z.shoe!==false)L.push(dots(UI.ED_COLS,z.c.shoe,h=>{z.c.shoe=h;},'신발 색'));}
  const st=c.scrollTop;card.replaceChildren(...L);c.scrollTop=st;czPopPlace();};
 /* 고른 물체(주민·차·소품): 바닥 고리로 표시, 다시 누르면 풀린다. 끌어서 옮긴다 */let SELO=null,ODR=null;const RING=new THREE.Mesh(new THREE.RingGeometry(.2,.26,28),new THREE.MeshBasicMaterial({color:'#7fd0ff',transparent:true,opacity:.9,depthTest:false}));RING.rotation.x=-Math.PI/2;RING.renderOrder=99;RING.visible=false;RING.userData.keep=1;
 const sameO=(a,b)=>a&&b&&a.t===b.t&&a.p===b.p&&a.G===b.G&&a.k===b.k;
