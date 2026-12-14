@@ -2,7 +2,7 @@
 const MOB=navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900;
 const $=id=>document.getElementById(id),msg=(t,ms=1600)=>{$('msg').textContent=t;clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>$('msg').textContent='',ms);};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64e=u=>{let s='';const b=new Uint8Array(u.buffer,u.byteOffset,u.byteLength);for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
-/* 처음 나오는 기본 섬(2026-12-14): 지금 생성 규칙(22판)의 도시 섬. 예전 기본 섬(지도 11)을 저장해 둔 칸은 그대로 11로 연다 */const DEFSEED='g:city:round:3:128:22';
+/* 처음 나오는 기본 섬(2026-12-14): 지금 생성 규칙(22판)의 도시 섬. 예전 기본 섬(지도 11)을 저장해 둔 칸은 그대로 11로 연다 */const DEFSEED='g:city:round:3:112:22';
 const MAP=JSON.parse($('map').textContent),MAPS=JSON.parse($('maps').textContent),MAPC={'11':MAP};let SKEY='isle3d-v1';
 const SLOTK=i=>i===1?'isle3d-v1':'isle3d-s'+i,META=(()=>{let m=null;try{m=JSON.parse(localStorage.getItem('isle3d-meta')||'null');}catch(e){}if(m){const s1=m.slots&&m.slots[1];if(s1&&!s1.seed)s1.seed='11';}return m||{cur:1,slots:{}};})(),saveMeta=()=>{try{localStorage.setItem('isle3d-meta',JSON.stringify(META));}catch(e){}};
 const POOL=(()=>{try{return JSON.parse($('pool').textContent);}catch(e){return {};}})();
