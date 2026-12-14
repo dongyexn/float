@@ -83,7 +83,7 @@ const SHOEG={};/* 신발 종류: sn 스니커즈(v320~) · ss 운동화(v329, �
  const ray=(o,d)=>{let best=1e9,bn=null;for(let k=0;k<T.length;k+=3){const a=T[k]*3,b=T[k+1]*3,c=T[k+2]*3,e1=[pos[b]-pos[a],pos[b+1]-pos[a+1],pos[b+2]-pos[a+2]],e2=[pos[c]-pos[a],pos[c+1]-pos[a+1],pos[c+2]-pos[a+2]],p=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],det=e1[0]*p[0]+e1[1]*p[1]+e1[2]*p[2];if(Math.abs(det)<1e-12)continue;const iv=1/det,tv=[o[0]-pos[a],o[1]-pos[a+1],o[2]-pos[a+2]],u=(tv[0]*p[0]+tv[1]*p[1]+tv[2]*p[2])*iv;if(u<0||u>1)continue;const q=[tv[1]*e1[2]-tv[2]*e1[1],tv[2]*e1[0]-tv[0]*e1[2],tv[0]*e1[1]-tv[1]*e1[0]],v=(d[0]*q[0]+d[1]*q[1]+d[2]*q[2])*iv;if(v<0||u+v>1)continue;const t=(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2])*iv;if(t>0&&t<best){best=t;let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const l=Math.hypot(...n);n=n.map(x=>x/l);if(n[0]*d[0]+n[1]*d[1]+n[2]*d[2]>0)n=n.map(x=>-x);bn=n;}}return bn?{p:[o[0]+d[0]*best,o[1]+d[1]*best,o[2]+d[2]*best],n:bn}:null;};
  const LR=AF?.0037:.0031,LT=AF?.0011:.0031/* ss: 납작한 면 끈 */,LNS=10,LSEG=14,EXX=AF?.027:.031,ROWS=AF?[.19,.175,.16]/* 끈은 어느 신발이든 3줄(2026-12-14 사용자 결정, 비율) */:[.19,.175,.16],srf=(x,z)=>ray([x,.3,z],[0,-1,0]);
  const tube=(sx,a,b,over)=>{/* a·b = [가로(발 가운데 기준), z]. 양 끝은 구멍 속으로 */const base=pos.length/3,len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  for(let i=0;i<=LSEG;i++){const t=i/LSEG,xo=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,x=sx*(CX+xo),H=srf(x,z),n=H.n,e=Math.max(0,1-Math.min(t,1-t)/.12),lift=(AF?.0042:LR*.75)+(over?.0022:0)*Math.sin(Math.PI*t)-e*e*.006,
+  for(let i=0;i<=LSEG;i++){const t=i/LSEG,xo=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,x=sx*(CX+xo),H=srf(x,z),n=H.n,e=Math.max(0,1-Math.min(t,1-t)/.12),lift=(AF?.0058:LR*.75)+(over?.0022:0)*Math.sin(Math.PI*t)-e*e*.006,
     dir=[sx*(b[0]-a[0]),0,b[1]-a[1]];let d0=n[1]*dir[2]-n[2]*dir[1],d1=n[2]*dir[0]-n[0]*dir[2],d2=n[0]*dir[1]-n[1]*dir[0];const dl=Math.hypot(d0,d1,d2)||1;d0/=dl;d1/=dl;d2/=dl;/* 단면 가로 = 겉면 법선 × 진행 방향 */
     const c=[H.p[0]+n[0]*lift,H.p[1]+n[1]*lift,H.p[2]+n[2]*lift];
    for(let j=0;j<LNS;j++){const g=j/LNS*Math.PI*2,ca=Math.cos(g),sa=Math.sin(g);pos.push(c[0]+d0*ca*LR+n[0]*sa*LT,c[1]+d1*ca*LR+n[1]*sa*LT,c[2]+d2*ca*LR+n[2]*sa*LT);part.push(1+.45*(.5+.5*Math.sin(g*2+t*len/.0045*Math.PI*2))*(1-e*.5));}}/* part 1~1.45: 꼬임 무늬 */
@@ -94,11 +94,11 @@ const SHOEG={};/* 신발 종류: sn 스니커즈(v320~) · ss 운동화(v329, �
  for(const sx of[1,-1])for(const zr of ROWS)for(const sd of[-1,1]){const x=sx*(CX+sd*EXX),H=srf(x,zr),n=H.n,t1=[1,0,0],t2=[n[1]*t1[2]-n[2]*t1[1],n[2]*t1[0]-n[0]*t1[2],n[0]*t1[1]-n[1]*t1[0]],b=pos.length/3,RA=AF?.0026:.0046,RB=AF?.0008:.0013,NA=12,NB=6;
   for(let i=0;i<NA;i++){const a=i/NA*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<NB;j++){const bb=j/NB*Math.PI*2,rr=RA+RB*Math.cos(bb),hh=RB*Math.sin(bb)+RB*.4;pos.push(H.p[0]+(t1[0]*ca+t2[0]*sa)*rr+n[0]*hh,H.p[1]+(t1[1]*ca+t2[1]*sa)*rr+n[1]*hh,H.p[2]+(t1[2]*ca+t2[2]*sa)*rr+n[2]*hh);part.push(2);}}
   for(let i=0;i<NA;i++)for(let j=0;j<NB;j++){const a=b+i*NB+j,c=b+((i+1)%NA)*NB+j,d=b+i*NB+(j+1)%NB,e=b+((i+1)%NA)*NB+(j+1)%NB;idx.push(a,c,e,a,e,d);}}
- /* 혀(ss): 끈 밑 발등에서 입구 앞을 지나 발목 앞으로 솟는 도톰한 판. part 3 */
- if(AF)for(const sx of[1,-1]){const NSg=12,NUg=6,TH=.0062,C=[],Nn=[];const pts=[];for(let i=0;i<=NSg;i++){const s=i/NSg;let z,y;if(s<.55){z=.176-(.176-.152)*(s/.55);const H=srf(sx*CX,z);y=H.p[1]+.0012;}else{const t=(s-.55)/.45;z=.152-.008*t+.003*t*t;const H0=srf(sx*CX,.152);y=H0.p[1]+.0012+(.113-H0.p[1])*(1-(1-t)*(1-t));}pts.push([z,y]);}
+ /* 혀(ss, v330): 넓고(3.3cm) 도톰한 베개 단면 — 가운데 9.5mm, 가장자리로 갈수록 얇게 둥글고, 위 끝도 둥글게 말림. 끈 밑은 얇게. part 3 */
+ if(AF)for(const sx of[1,-1]){const NSg=14,NUg=10,C=[],Nn=[];const pts=[];for(let i=0;i<=NSg;i++){const s=i/NSg;let z,y;if(s<.55){z=.178-(.178-.152)*(s/.55);const H=srf(sx*CX,z);y=H.p[1]+.0012;}else{const t=(s-.55)/.45;z=.152-.006*t+.004*t*t;const H0=srf(sx*CX,.152);y=H0.p[1]+.0012+(.114-H0.p[1])*(1-(1-t)*(1-t));}pts.push([z,y]);}
   for(let i=0;i<=NSg;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(NSg,i+1)],tz=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tz,ty)||1;let nz=ty/l,ny=-tz/l;if(ny<0){nz=-nz;ny=-ny;}C.push(pts[i]);Nn.push([nz,ny]);}
-  const Wd=s=>.026-.004*s*s,rnd=(s,u)=>s>.85?Math.sqrt(Math.max(0,1-((s-.85)/.15)**2*u*u*.9)):1,b=pos.length/3;
-  for(const side of[1,-1])for(let i=0;i<=NSg;i++){const s=i/NSg,c=C[i],n=Nn[i];for(let j=0;j<=NUg;j++){const u=-1+2*j/NUg,ww=Wd(s)*rnd(s,u),off=side*TH/2*(s<.5?.35+1.3*s:1),yy=c[1]+n[1]*off+(side>0?0:-.0004)-(s>.9?(s-.9)*.06*u*u:0);pos.push(sx*(CX+u*ww),yy+n[1]*TH/2*(side>0?1:0)*0,c[0]+n[0]*off);part.push(3);}}
+  const Wd=s=>.033-.005*s*s,TH=s=>.0028+.0067*Math.min(1,s/.62),pf=u=>.22+.78*Math.sqrt(Math.max(0,1-u*u)),tip=s=>s>.8?Math.sqrt(Math.max(.02,1-((s-.8)/.2)**2*.97)):1,b=pos.length/3;
+  for(const side of[1,-1])for(let i=0;i<=NSg;i++){const s=i/NSg,c=C[i],n=Nn[i],tk=tip(s);for(let j=0;j<=NUg;j++){const u=-1+2*j/NUg,ww=Wd(s)*(s>.8?.55+.45*tk:1)*(1-(s>.8?.0:0)),off=(side>0?.62:-.38)*TH(s)*pf(u)*tk;pos.push(sx*(CX+u*ww),c[1]+n[1]*off-(s>.8?(1-tk)*.004:0),c[0]+n[0]*off);part.push(3);}}
   const R=NUg+1,G=(NSg+1)*R,q=(a,c,d,e)=>idx.push(a,c,d,a,d,e);
   for(let i=0;i<NSg;i++)for(let j=0;j<NUg;j++){const a=b+i*R+j;if(sx>0){q(a,a+1,a+R+1,a+R);q(G+a,G+a+R,G+a+R+1,G+a+1);}else{q(a,a+R,a+R+1,a+1);q(G+a,G+a+1,G+a+R+1,G+a+R);}}
   for(let i=0;i<NSg;i++)for(const j of[0,NUg]){const a=b+i*R+j,c=a+R,d=G+c,e=G+a;const fl=(j===0)!==(sx<0);if(fl)q(a,e,d,c);else q(a,c,d,e);}
@@ -115,14 +115,20 @@ const SHOE_FS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.9
  +"if(fl.y<-.09&&ax<.013&&y<.05)bc=W;"
  +"}}";
 /* 운동화(ss) 칠: 흰 가죽 갑피 + 흰 고무 쉘토(조개처럼 퍼지는 골, 실제로 2mm 올라온 조각) + 색 새들 띠·힐 탭(고른 색, 박음질) + 흰 컵솔. 상표 요소 없음 */
-const SHOE_FS_SS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),up=uSh,LW=vec3(.95,.945,.93);float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 ink=Lm>.55?up*.62:mix(up,vec3(1.),.35);vec3 bc=LW;"
- +"float tp=fl.y-(.084-ax*ax*2.6),sc=.018+(y-.04)*.25,sd=abs(fl.y-sc)-.017,tab=max(ax-.013,fl.y+.05);bool sad=y>.038&&fl.y<.06;"
- +"float dS=-tp,dD=sad?max(max(sd,-(fl.y+.02)),y>.07?.03-ax:-1.):1.,dB=y>.058?tab:1.,dO=min(dS,min(dD,dB));"
- +"if(vPart>3.5){if(dO>0.)discard;if(dS<0.){bc=W;float rb=fract(th*26.);if(tp>.004&&rb<.16)bc=W*.8;if(dS>-.0012)bc=W*1.02;}else{bc=up;if(dO>-.0008)bc=up*(Lm>.55?.9:1.2);if(abs(dO+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=ink;}}"
- +"else if(vPart>2.5){bc=LW*.98;if(y>.102&&y<.11&&ax<.012)bc=up;/* 혀 꼬리표: 고른 색(무지) */}"
+const SHOE_FS_SS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),up=uSh,LW=vec3(.95,.945,.93);float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 ink=Lm>.55?up*.62:mix(up,vec3(1.),.35),hl=up*(Lm>.55?.9:1.2);vec3 bc=LW;"
+ +"float tp=fl.y-(.084-ax*ax*2.6),sc=.018+(y-.04)*.25,sd=abs(fl.y-sc)-.017;bool sad=y>.038&&fl.y<.06;"
+ +"vec2 tq=abs(vec2(ax,y-.0755))-vec2(.0095,.019);float tab=max(length(max(tq,0.))+min(max(tq.x,tq.y),0.)-.0035,fl.y+.05);/* 힐 탭: 모서리 둥근 판 */"
+ +"float hz=-.034-(y-.04)*.75,dC=max(fl.y-hz,y-.083);/* 뒤꿈치 카운터 */"
+ +"float dS=-tp,dD=sad?max(max(sd,-(fl.y+.02)),y>.07?.03-ax:-1.):1.,dB=y>.05?tab:1.,dO=min(min(dS,dC),min(dD,dB));"
+ +"if(vPart>3.5){if(dO>0.)discard;if(dS<0.){bc=W;float rb=fract(th*26.);if(tp>.004&&rb<.16)bc=W*.8;if(dS>-.0012)bc=W*1.02;}"
+ +"else if(dB<0.||dD<0.){float dd=dB<0.?dB:dD;bc=up;if(dd>-.0008)bc=hl;if(abs(dd+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=ink;if(dB<0.&&dB<-.0045&&abs(dB+.0052)<.0004)bc=up*(Lm>.55?.82:1.25);/* 탭 안쪽 눌린 테 */}"
+ +"else{bc=LW;if(dC>-.0008)bc=LW*1.015;if(abs(dC+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=LW*.74;}}"
+ +"else if(vPart>2.5){bc=LW*.985;vec2 lq=abs(vec2(ax,y-.1055))-vec2(.0105,.0055);float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.)-.0015;if(ld<0.)bc=up;if(ld<-.0012&&ld>-.0019)bc=ink;/* 혀 꼬리표: 둥근 사각 + 박음질 테(무지) */}"
  +"else if(vPart>1.75)bc=LW*.55;else if(vPart>.5){float tw=(vPart-1.)/.45;bc=W*(.82+.18*tw);}else{"
  +"if(y<.04){bc=W;if(y<.004)bc=W*.84;if(y>.0285&&y<.0298)bc=W*.8;}"
- +"else{if(dO>0.&&dO<.0018)bc=LW*.72;/* 조각 밑 그늘 */if(vPart>.1)bc=vec3(.9,.9,.89);else if(y>.087)bc=LW*.93;/* 양말 · 패딩 입구 */}}";
+ +"else{if(dO>0.&&dO<.0018)bc=LW*.72;/* 조각 밑 그늘 */"
+ +"if(vPart>.1){float rib=.5+.5*cos(th*88.);bc=mix(vec3(.84,.84,.83),vec3(.93,.93,.92),rib);if(y>.1018)bc=vec3(.95,.95,.94);/* 양말: 세로 골 + 접힌 시보리 */}"
+ +"else if(y>.087){bc=LW*.93;if(fl.y<-.05&&ax<.0125){bc=up*.94;if(abs(ax-.0095)<.0005&&fract(y*150.)<.55)bc=ink;}/* 패딩 입구 · 탭이 입구를 넘어감 */}}}";
 const shoeMat=c=>{const AF=c.kind==='ss';const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:0});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float part;varying float vPart;varying vec3 vRp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRp=position;vPart=part;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vPart;varying vec3 vRp;uniform vec3 uSh;').replace('vec4 diffuseColor = vec4( diffuse, opacity );',(AF?SHOE_FS_SS:SHOE_FS)+'vec4 diffuseColor=vec4(bc,opacity);');};
