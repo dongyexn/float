@@ -41,24 +41,24 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
    if(y>=.084&&a[i+2]>LZC)a[i+2]=LZC+(a[i+2]-LZC)*LK;/* 다리 맨 아래 고리도 정강이처럼 앞면을 당김 */
    continue;}
   if(y>.26||x>.2||z<=LZC)continue;const t=y<.17?1:Math.max(0,(.26-y)/.09),u=t*t*(3-2*t);a[i+2]=LZC+(z-LZC)*(1-(1-LK)*u);}return a;};
- /* v332 하이탑 위로 오는 옷(긴바지 밑단): 발목 통(타원) 바깥으로 밀어 신발을 덮게 */
- const overShoe=a=>{for(let i=0;i<a.length;i+=3){const y=a[i+1];if(y>.19)continue;const sx=Math.sign(a[i])||1,dx=Math.abs(a[i])-.0945,dz=a[i+2]-.078,ra=.0815+.007,rz=dz>0?.066+.007+.012:.066+.007,r=Math.hypot(dx/ra,dz/rz),t=y<.165?1:(.19-y)/.025;if(r<1&&r>1e-6){const f=1+(1/r-1)*t;a[i]=sx*(.0945+dx*f);a[i+2]=.078+dz*f;}}return a;};
+ const SHOE_HI=false;/* v332 하이탑 위로 오는 옷(긴바지 밑단): 발목 통(타원) 바깥으로 밀어 신발을 덮게 */
+ const overShoe=a=>{if(!SHOE_HI)return a;for(let i=0;i<a.length;i+=3){const y=a[i+1];if(y>.19)continue;const sx=Math.sign(a[i])||1,dx=Math.abs(a[i])-.0945,dz=a[i+2]-.078,ra=.0815+.007,rz=dz>0?.066+.007+.012:.066+.007,r=Math.hypot(dx/ra,dz/rz),t=y<.165?1:(.19-y)/.025;if(r<1&&r>1e-6){const f=1+(1/r-1)*t;a[i]=sx*(.0945+dx*f);a[i+2]=.078+dz*f;}}return a;};
  const BD=PK.body,BI=U16(BD.i),bodyG=new THREE.BufferGeometry();bodyG.setAttribute('position',new THREE.BufferAttribute(legTrim(P16(BD.p)),3));bodyG.setAttribute('normal',new THREE.BufferAttribute(N8(BD.n),3));
  bodyG.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(BD.j)),4));bodyG.setAttribute('skinWeight',new THREE.BufferAttribute(W8(BD.w),4));bodyG.setIndex(new THREE.BufferAttribute(BI,1));
- const BIX={};/* 조합마다: 옷에 덮인 몸 면을 뺀 색인 */const bodyIdx=key=>{if(BIX[key])return BIX[key];const sk=/\|s$/.test(key),k0=key.replace(/\|s$/,''),o=PK.outfits[k0],h=o&&o.hide?u8(o.hide):null;if(!h&&!sk)return BIX[key]=bodyG.index;const P=bodyG.attributes.position.array,low=v=>P[v*3+1]<.166,L=[];for(let t=0;t<BD.nf;t++){if(h&&(h[t>>3]>>(t&7)&1))continue;const a=BI[t*3],b=BI[t*3+1],c=BI[t*3+2];if(sk&&((low(a)&&low(b)&&low(c))||P[a*3+1]<.088||P[b*3+1]<.088||P[c*3+1]<.088))continue;/* 신발 입구 밑으로 내려가는 면(발목 앞 쐐기 포함) *//* 신발 메시 밑에 든 발 면 */L.push(a,b,c);}return BIX[key]=new THREE.BufferAttribute(new Uint16Array(L),1);};
+ const BIX={};/* 조합마다: 옷에 덮인 몸 면을 뺀 색인 */const bodyIdx=key=>{if(BIX[key])return BIX[key];const sk=/\|s$/.test(key),k0=key.replace(/\|s$/,''),o=PK.outfits[k0],h=o&&o.hide?u8(o.hide):null;if(!h&&!sk)return BIX[key]=bodyG.index;const P=bodyG.attributes.position.array,low=v=>P[v*3+1]<.096,L=[];for(let t=0;t<BD.nf;t++){if(h&&(h[t>>3]>>(t&7)&1))continue;const a=BI[t*3],b=BI[t*3+1],c=BI[t*3+2];if(sk&&((low(a)&&low(b)&&low(c))||P[a*3+1]<.088||P[b*3+1]<.088||P[c*3+1]<.088))continue;/* 신발 입구 밑으로 내려가는 면(발목 앞 쐐기 포함) *//* 신발 메시 밑에 든 발 면 */L.push(a,b,c);}return BIX[key]=new THREE.BufferAttribute(new Uint16Array(L),1);};
  const BGC={};const bodyGeo=key=>{if(BGC[key])return BGC[key];const g=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])g.setAttribute(k,bodyG.attributes[k]);g.setIndex(bodyIdx(key));return BGC[key]=g;};
  /* v328 신발 메시: 몸 발에 칠하던 신발을 따로 만든 매끈한 사각형 메시로(발 면은 숨김). 한 발 = 둘레 NU × 길 NS 격자:
    바닥 테두리(캡슐) → 옆벽 수직 → 둥근 모서리 → (앞) 발목 앞~앞코 위 곧은 비탈 / (옆·뒤) 다리 둘레로 오므라듦 → 발목 입구 말림. 끈 2줄·끈구멍 4개는 같은 메시에 part 값으로 붙인다 */
 let SHOEG=null;const shoeGeo=()=>{if(SHOEG)return SHOEG;const BP=bodyG.attributes.position.array,SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array;
  const CX=.0945,CZ=.1115,A=.0875,B=.1115,NE=2.5,LXA=.0815,LZA=.066,ZC=.078,YT=.089,YH=.158,ys=z=>.089-(z-.144)*(.022/.068),sp=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
  const NU=36,pos=[],part=[],idx=[];
- const pathPts=th=>{const sn=Math.sin(th),cs=Math.cos(th),P0=[A*sp(sn,2/NE),CZ+B*sp(cs,2/NE)],P2=[LXA*sn,ZC+(cs>0?LZA+.007:LZA)*cs]/* 앞쪽 입구는 다리 앞면(.144)보다 7mm 앞 */,w=Math.max(0,cs),h1=Math.min(YT,Math.max(.063,ys(P0[1]))),hc=.05*(1-w)+(h1-.005)*w,rr=.018+.008*w,L=[],SO=1.03;/* 밑창은 3% 바깥으로(갑피와 턱) */
+ const pathPts=th=>{const sn=Math.sin(th),cs=Math.cos(th),P0=[A*(1+.05*Math.max(0,cs))*sp(sn,2/NE),CZ+(B+.01*Math.max(0,cs)**2)*sp(cs,2/NE)]/* v333 앞코 통을 넓고 길게 */,P2=[LXA*sn,ZC+(cs>0?LZA+.007:LZA)*cs]/* 앞쪽 입구는 다리 앞면(.144)보다 7mm 앞 */,w=Math.max(0,cs),h1=Math.min(YT,Math.max(.063,ys(P0[1]))),hc=.05*(1-w)+(h1-.005)*w,rr=.018+.008*w,L=[],SO=1.03;/* 밑창은 3% 바깥으로(갑피와 턱) */
   for(const y of[0,.012,.024,.028])L.push([P0[0]*SO,y,CZ+(P0[1]-CZ)*SO]);L.push([P0[0],.0295,P0[1]]);L.push([P0[0],.036,P0[1]]);for(let k=1;k<=3;k++){const yy=.036+(hc-rr-.036)*k/3;L.push([P0[0],yy,P0[1]]);}
   const dx=P2[0]-P0[0],dz=P2[1]-P0[1],dl=Math.hypot(dx,dz,YT-hc)||1,te=Math.min(.45,rr/dl),E=[P0[0]+dx*te,hc+(YT-hc)*te,P0[1]+dz*te];
   for(let k=1;k<=4;k++){const t=k/4,a=[P0[0],hc-rr,P0[1]],c=[P0[0],hc,P0[1]];L.push([0,1,2].map(q=>(1-t)*(1-t)*a[q]+2*(1-t)*t*c[q]+t*t*E[q]));}
   for(let k=1;k<=5;k++){const t=k/5;L.push([E[0]+(P2[0]-E[0])*t,E[1]+(YT-E[1])*t,E[2]+(P2[1]-E[2])*t]);}
-  const nx=sn,nz=cs,yt=YH+.012*Math.pow(w,8);/* 하이탑(v332): 발목 위로 다리를 감싸는 통, 앞 가운데는 혀가 살짝 솟음 */for(let k=1;k<=4;k++)L.push([P2[0],YT+(yt-.006-YT)*k/4,P2[1]]);
-  L.push([P2[0]+nx*.002,yt,P2[1]+nz*.002]);L.push([P2[0]-nx*.003,yt+.003,P2[1]-nz*.003]);L.push([P2[0]-nx*.006,yt-.006,P2[1]-nz*.006]);L.push([P2[0]-nx*.007,YH-.035,P2[1]-nz*.007]);/* 안감 */for(const f of[.5,0])L.push([P2[0]*f,YH-.035,ZC+(P2[1]-ZC)*f]);/* 바닥: 안감 밑을 가운데로 막음 */
+  const nx=sn,nz=cs,yt=YT+.004;/* 로우탑(v333): 발목 입구 말림 */
+  L.push([P2[0]+nx*.0015,yt,P2[1]+nz*.0015]);L.push([P2[0]-nx*.003,yt,P2[1]-nz*.003]);L.push([P2[0]-nx*.005,YT-.006,P2[1]-nz*.005]);L.push([P2[0]-nx*.006,YT-.03,P2[1]-nz*.006]);/* 안감 */for(const f of[.5,0])L.push([P2[0]*f,YT-.03,ZC+(P2[1]-ZC)*f]);/* 깔창 */
   return L;};
  const R0=[];for(let i=0;i<NU;i++)R0.push(pathPts(i/NU*Math.PI*2));const NS=R0[0].length;
  const mk=(sx)=>{const b=pos.length/3;
@@ -72,27 +72,30 @@ let SHOEG=null;const shoeGeo=()=>{if(SHOEG)return SHOEG;const BP=bodyG.attribute
  /* 겉면 높이 재기(끈·끈구멍 얹기): 위에서 아래로 광선 */
  const T=idx.slice(),hAt=(x,z)=>{let best=-1;for(let k=0;k<T.length;k+=3){const a=T[k]*3,b=T[k+1]*3,c=T[k+2]*3,x1=pos[a],z1=pos[a+2],x2=pos[b],z2=pos[b+2],x3=pos[c],z3=pos[c+2],d=(z2-z3)*(x1-x3)+(x3-x2)*(z1-z3);if(Math.abs(d)<1e-12)continue;const l1=((z2-z3)*(x-x3)+(x3-x2)*(z-z3))/d,l2=((z3-z1)*(x-x3)+(x1-x3)*(z-z3))/d,l3=1-l1-l2;if(l1<-1e-4||l2<-1e-4||l3<-1e-4)continue;const y=l1*pos[a+1]+l2*pos[b+1]+l3*pos[c+1];if(y>best)best=y;}return best;};
  const nAt=(x,z)=>{const e=.002,hx=(hAt(x+e,z)-hAt(x-e,z))/(2*e),hz=(hAt(x,z+e)-hAt(x,z-e))/(2*e),l=Math.hypot(hx,1,hz);return [-hx/l,1/l,-hz/l];};
- /* 끈 3줄(하이탑): 발등 비탈 1줄 + 발목 통 앞면 2줄. 겉면은 광선으로 찾는다(비탈은 위→아래, 통은 앞→뒤). 단면 둥근 네모(폭 7.2 × 두께 3.8mm), 양 끝은 끈구멍 속으로 */
+ /* 끈(v333): 도톰한 면 끈(둥근 단면, 꼬임 음영)이 끈구멍 3줄 사이를 지그재그(X)로 엇갈리고 맨 앞은 가로 한 줄. 위로 지나는 끈은 가운데에서 살짝 들림. 발등 겉면은 위→아래 광선 */
  const ray=(o,d)=>{let best=1e9,bn=null;for(let k=0;k<T.length;k+=3){const a=T[k]*3,b=T[k+1]*3,c=T[k+2]*3,e1=[pos[b]-pos[a],pos[b+1]-pos[a+1],pos[b+2]-pos[a+2]],e2=[pos[c]-pos[a],pos[c+1]-pos[a+1],pos[c+2]-pos[a+2]],p=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],det=e1[0]*p[0]+e1[1]*p[1]+e1[2]*p[2];if(Math.abs(det)<1e-12)continue;const iv=1/det,tv=[o[0]-pos[a],o[1]-pos[a+1],o[2]-pos[a+2]],u=(tv[0]*p[0]+tv[1]*p[1]+tv[2]*p[2])*iv;if(u<0||u>1)continue;const q=[tv[1]*e1[2]-tv[2]*e1[1],tv[2]*e1[0]-tv[0]*e1[2],tv[0]*e1[1]-tv[1]*e1[0]],v=(d[0]*q[0]+d[1]*q[1]+d[2]*q[2])*iv;if(v<0||u+v>1)continue;const t=(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2])*iv;if(t>0&&t<best){best=t;let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const l=Math.hypot(...n);n=n.map(x=>x/l);if(n[0]*d[0]+n[1]*d[1]+n[2]*d[2]>0)n=n.map(x=>-x);bn=n;}}return bn?{p:[o[0]+d[0]*best,o[1]+d[1]*best,o[2]+d[2]*best],n:bn}:null;};
- const LW=.0036,LT=.0019,LNS=12,LNX=17,LHW=.026,EX=LHW+.0085,LACES=[{k:'y',v:.166},{k:'z',v:.114},{k:'z',v:.138}],hit=(x,L)=>L.k==='y'?ray([x,.3,L.v],[0,-1,0]):ray([x,L.v,.4],[0,0,-1]);
- for(const sx of[1,-1])for(const LC of LACES){const b=pos.length/3;
-  for(let i=0;i<LNX;i++){const u=-1+2*i/(LNX-1),xo=u*EX,x=sx*(CX+xo),H=hit(x,LC),n=H.n,e=Math.max(0,(Math.abs(xo)-LHW)/(EX-LHW)),dip=e*e*.0065,tz=[0,n[2],-n[1]],tl=Math.hypot(tz[1],tz[2])||1;tz[1]/=tl;tz[2]/=tl;
-    const c=[H.p[0]+n[0]*(LT*.55-dip),H.p[1]+n[1]*(LT*.55-dip),H.p[2]+n[2]*(LT*.55-dip)];
-   for(let j=0;j<LNS;j++){const a=j/LNS*Math.PI*2,wv=LW*sp(Math.cos(a),.5),tv=LT*sp(Math.sin(a),.5);pos.push(c[0]+n[0]*tv,c[1]+n[1]*tv+tz[1]*wv,c[2]+n[2]*tv+tz[2]*wv);part.push(1+.5*e);}}
-  for(let i=0;i+1<LNX;i++)for(let j=0;j<LNS;j++){const a=b+i*LNS+j,c=b+i*LNS+(j+1)%LNS,d=a+LNS,e=c+LNS;if(sx>0)idx.push(a,e,d,a,c,e);else idx.push(a,d,e,a,e,c);}}
- /* 끈구멍: 끈 양 끝에 납작한 고리(토러스, 사각형 면) */
- for(const sx of[1,-1])for(const LC of LACES)for(const sd of[-1,1]){const x=sx*(CX+sd*EX),H=hit(x,LC),n=H.n,t1=[1,0,0],t2=[n[1]*t1[2]-n[2]*t1[1],n[2]*t1[0]-n[0]*t1[2],n[0]*t1[1]-n[1]*t1[0]],b=pos.length/3,RA=.0046,RB=.0013,NA=12,NB=6;
+ const LR=.0031,LNS=10,LSEG=14,EXX=.027,ROWS=[.19,.175,.16],srf=(x,z)=>ray([x,.3,z],[0,-1,0]);
+ const tube=(sx,a,b,over)=>{/* a·b = [가로(발 가운데 기준), z]. 양 끝은 구멍 속으로 */const base=pos.length/3,len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  for(let i=0;i<=LSEG;i++){const t=i/LSEG,xo=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,x=sx*(CX+xo),H=srf(x,z),n=H.n,e=Math.max(0,1-Math.min(t,1-t)/.12),lift=LR*.75+(over?.0022:0)*Math.sin(Math.PI*t)-e*e*.006,
+    dir=[sx*(b[0]-a[0]),0,b[1]-a[1]];let d0=n[1]*dir[2]-n[2]*dir[1],d1=n[2]*dir[0]-n[0]*dir[2],d2=n[0]*dir[1]-n[1]*dir[0];const dl=Math.hypot(d0,d1,d2)||1;d0/=dl;d1/=dl;d2/=dl;/* 단면 가로 = 겉면 법선 × 진행 방향 */
+    const c=[H.p[0]+n[0]*lift,H.p[1]+n[1]*lift,H.p[2]+n[2]*lift];
+   for(let j=0;j<LNS;j++){const g=j/LNS*Math.PI*2,ca=Math.cos(g),sa=Math.sin(g);pos.push(c[0]+(d0*ca+n[0]*sa)*LR,c[1]+(d1*ca+n[1]*sa)*LR,c[2]+(d2*ca+n[2]*sa)*LR);part.push(1+.45*(.5+.5*Math.sin(g*2+t*len/.0045*Math.PI*2))*(1-e*.5));}}/* part 1~1.45: 꼬임 무늬 */
+  const i0=idx.length;for(let i=0;i<LSEG;i++)for(let j=0;j<LNS;j++){const p0=base+i*LNS+j,p1=base+i*LNS+(j+1)%LNS,p2=p0+LNS,p3=p1+LNS;idx.push(p0,p2,p3,p0,p3,p1);}
+  /* 감기 방향: 첫 고리 가운데에서 바깥을 보게 */const m=[0,0,0];for(let j=0;j<LNS;j++)for(let q=0;q<3;q++)m[q]+=pos[(base+j)*3+q]/LNS;const A_=idx[i0]*3,B_=idx[i0+1]*3,C_=idx[i0+2]*3,u=[pos[B_]-pos[A_],pos[B_+1]-pos[A_+1],pos[B_+2]-pos[A_+2]],w=[pos[C_]-pos[A_],pos[C_+1]-pos[A_+1],pos[C_+2]-pos[A_+2]],nn=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],o=[pos[A_]-m[0],pos[A_+1]-m[1],pos[A_+2]-m[2]];if(nn[0]*o[0]+nn[1]*o[1]+nn[2]*o[2]<0)for(let k=i0;k<idx.length;k+=3){const tt=idx[k+1];idx[k+1]=idx[k+2];idx[k+2]=tt;}};
+ for(const sx of[1,-1]){tube(sx,[-EXX,ROWS[0]],[EXX,ROWS[0]],false);for(let r=0;r+1<ROWS.length;r++){tube(sx,[-EXX,ROWS[r]],[EXX,ROWS[r+1]],true);tube(sx,[EXX,ROWS[r]],[-EXX,ROWS[r+1]],false);}}
+ /* 끈구멍: 3줄 × 양쪽, 납작한 고리(토러스) */
+ for(const sx of[1,-1])for(const zr of ROWS)for(const sd of[-1,1]){const x=sx*(CX+sd*EXX),H=srf(x,zr),n=H.n,t1=[1,0,0],t2=[n[1]*t1[2]-n[2]*t1[1],n[2]*t1[0]-n[0]*t1[2],n[0]*t1[1]-n[1]*t1[0]],b=pos.length/3,RA=.0046,RB=.0013,NA=12,NB=6;
   for(let i=0;i<NA;i++){const a=i/NA*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<NB;j++){const bb=j/NB*Math.PI*2,rr=RA+RB*Math.cos(bb),hh=RB*Math.sin(bb)+RB*.4;pos.push(H.p[0]+(t1[0]*ca+t2[0]*sa)*rr+n[0]*hh,H.p[1]+(t1[1]*ca+t2[1]*sa)*rr+n[1]*hh,H.p[2]+(t1[2]*ca+t2[2]*sa)*rr+n[2]*hh);part.push(2);}}
   for(let i=0;i<NA;i++)for(let j=0;j<NB;j++){const a=b+i*NB+j,c=b+((i+1)%NA)*NB+j,d=b+i*NB+(j+1)%NB,e=b+((i+1)%NA)*NB+(j+1)%NB;idx.push(a,c,e,a,e,d);}}
  /* 뼈 가중치: 가장 가까운 몸 꼭짓점(발·다리) */
- const si=[],sw=[];for(let v=0;v<pos.length/3;v++){const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2];let bi=0,bd=1e9;for(let i=0;i<BP.length;i+=3){if(BP[i+1]>.26)continue;const d=(BP[i]-x)**2+(BP[i+1]-y)**2+(BP[i+2]-z)**2;if(d<bd){bd=d;bi=i/3;}}for(let q=0;q<4;q++){si.push(SI[bi*4+q]);sw.push(SW[bi*4+q]);}}
+ const si=[],sw=[];for(let v=0;v<pos.length/3;v++){const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2];let bi=0,bd=1e9;for(let i=0;i<BP.length;i+=3){if(BP[i+1]>.2)continue;const d=(BP[i]-x)**2+(BP[i+1]-y)**2+(BP[i+2]-z)**2;if(d<bd){bd=d;bi=i/3;}}for(let q=0;q<4;q++){si.push(SI[bi*4+q]);sw.push(SW[bi*4+q]);}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('part',new THREE.Float32BufferAttribute(part,1));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();g.userData.nShoe=nShoe;return SHOEG=g;};
 /* 신발 재질: 쉬는 자세 위치로 칠한다(밑창 옆벽·가는 줄·회색 테, 앞코 고무 U, 발목 패딩, 뒤꿈치 라벨). part 1 = 끈(흰), 2 = 끈구멍(회색) */
 const SHOE_FS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.74,.73,.71);float ax=abs(fl.x),y=vRp.y;vec3 bc=sh;"
- +"if(vPart>1.75)bc=G;else if(vPart>.5){float e=(vPart-1.)*2.;bc=W*(1.-.4*e*e);}else{"
+ +"if(vPart>1.75)bc=G;else if(vPart>.5){float tw=(vPart-1.)/.45;bc=W*(.84+.16*tw);}else{"
  +"if(y<.028){bc=W;if(y<.0045)bc=G;if(y>.0185&&y<.0215)bc=dk;}"
- +"else{float cap=fl.y-(.078-ax*ax*2.6);if(cap>0.&&y<.064){bc=W;if(cap<.003)bc=mix(W,G,.8);}"
- +"if(y>.152)bc=mix(sh,vec3(1.),.16);"
+ +"else{float cap=fl.y-(.087-ax*ax*2.2);if(cap>0.&&y<.07){bc=W;if(cap<.003)bc=mix(W,G,.8);}"
+ +"if(y>.083)bc=mix(sh,vec3(1.),.16);"
  +"if(fl.y<-.09&&ax<.013&&y<.05)bc=W;"
  +"}}";
 const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:0});
@@ -121,7 +124,7 @@ const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshS
  const SKIN=col(PK.skinCol);
  const bodyMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')},uOn:{value:c.on===false?0:1}},m=new THREE.MeshStandardMaterial({color:SKIN,roughness:.8,metalness:0});
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vRy;varying vec3 vRp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRy=position.y;vRp=position;');
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRy;varying vec3 vRp;uniform vec3 uSh;uniform float uOn;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 bc=diffuse;if(uOn>.5){vec2 fl=vec2(abs(vRp.x)-.095,vRp.z-.11);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.74,.73,.71);float ax=abs(fl.x),y=vRy;bool sl=fl.y>.03;if(y<.028){bc=W;if(y<.0045)bc=G;if(y>.0185&&y<.0215)bc=dk;}else if(y<.080||(sl&&y<.093)){bc=sh;float cap=fl.y-(.074-ax*ax*3.2);if(cap>0.&&y<.066){bc=W;if(cap<.0035)bc=G;}if(sl){for(int q=0;q<2;q++){float c=.046+float(q)*.0155,d=fl.y-c;if(ax<.03&&d>.002&&d<.0065)bc*=.66+.34*(d-.002)/.0045;float ey=length(vec2(ax-.035,d));if(ey<.0042)bc=ey<.0022?mix(sh,vec3(0.),.45):G;}}if(!sl&&y>.0735)bc=mix(sh,vec3(1.),.16);if(fl.y<-.085&&ax<.013&&y<.05)bc=W;}else if(y>.156&&y<.172)bc=vec3(.888);}vec4 diffuseColor=vec4(bc,opacity);');};
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRy;varying vec3 vRp;uniform vec3 uSh;uniform float uOn;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 bc=diffuse;if(uOn>.5){vec2 fl=vec2(abs(vRp.x)-.095,vRp.z-.11);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.74,.73,.71);float ax=abs(fl.x),y=vRy;bool sl=fl.y>.03;if(y<.028){bc=W;if(y<.0045)bc=G;if(y>.0185&&y<.0215)bc=dk;}else if(y<.080||(sl&&y<.093)){bc=sh;float cap=fl.y-(.074-ax*ax*3.2);if(cap>0.&&y<.066){bc=W;if(cap<.0035)bc=G;}if(sl){for(int q=0;q<2;q++){float c=.046+float(q)*.0155,d=fl.y-c;if(ax<.03&&d>.002&&d<.0065)bc*=.66+.34*(d-.002)/.0045;float ey=length(vec2(ax-.035,d));if(ey<.0042)bc=ey<.0022?mix(sh,vec3(0.),.45):G;}}if(!sl&&y>.0735)bc=mix(sh,vec3(1.),.16);if(fl.y<-.085&&ax<.013&&y<.05)bc=W;}else if(y<.1)bc=vec3(.888);}vec4 diffuseColor=vec4(bc,opacity);');};
   m.customProgramCacheKey=()=>'chrB';m.userData.U=U;return m;};
  /* 얼굴 판(새 머리에 맞춘 에디터 얼굴 격자) */
  const FG=new THREE.BufferGeometry();FG.setAttribute('position',new THREE.BufferAttribute(P16(PK.face.v),3));FG.setAttribute('normal',new THREE.BufferAttribute(N8(PK.face.n),3));FG.setAttribute('uv',new THREE.BufferAttribute(D16(PK.face.uv,1),2));FG.setIndex(new THREE.BufferAttribute(U16(PK.face.f),1));
