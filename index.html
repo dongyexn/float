@@ -4343,9 +4343,9 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  /* v328 신발 메시: 몸 발에 칠하던 신발을 따로 만든 매끈한 사각형 메시로(발 면은 숨김). 한 발 = 둘레 NU × 길 NS 격자:
    바닥 테두리(캡슐) → 옆벽 수직 → 둥근 모서리 → (앞) 발목 앞~앞코 위 곧은 비탈 / (옆·뒤) 다리 둘레로 오므라듦 → 발목 입구 말림. 끈 2줄·끈구멍 4개는 같은 메시에 part 값으로 붙인다 */
 let SHOEG=null;const shoeGeo=()=>{if(SHOEG)return SHOEG;const BP=bodyG.attributes.position.array,SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array;
- const CX=.0945,CZ=.1115,A=.0875,B=.1115,NE=2.5,LXA=.0815,LZA=.066,ZC=.078,YT=.089,ys=z=>.086-(z-.144)*(.028/.068),sp=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+ const CX=.0945,CZ=.1115,A=.0875,B=.1115,NE=2.5,LXA=.0815,LZA=.066,ZC=.078,YT=.089,ys=z=>.089-(z-.144)*(.022/.068),sp=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
  const NU=36,pos=[],part=[],idx=[];
- const pathPts=th=>{const sn=Math.sin(th),cs=Math.cos(th),P0=[A*sp(sn,2/NE),CZ+B*sp(cs,2/NE)],P2=[LXA*sn,ZC+(cs>0?LZA+.007:LZA)*cs]/* 앞쪽 입구는 다리 앞면(.144)보다 7mm 앞 */,w=Math.max(0,cs),h1=Math.min(YT,Math.max(.056,ys(P0[1]))),hc=.05*(1-w)+(h1-.006)*w,rr=.018+.008*w,L=[],SO=1.03;/* 밑창은 3% 바깥으로(갑피와 턱) */
+ const pathPts=th=>{const sn=Math.sin(th),cs=Math.cos(th),P0=[A*sp(sn,2/NE),CZ+B*sp(cs,2/NE)],P2=[LXA*sn,ZC+(cs>0?LZA+.007:LZA)*cs]/* 앞쪽 입구는 다리 앞면(.144)보다 7mm 앞 */,w=Math.max(0,cs),h1=Math.min(YT,Math.max(.063,ys(P0[1]))),hc=.05*(1-w)+(h1-.005)*w,rr=.018+.008*w,L=[],SO=1.03;/* 밑창은 3% 바깥으로(갑피와 턱) */
   for(const y of[0,.012,.024,.028])L.push([P0[0]*SO,y,CZ+(P0[1]-CZ)*SO]);L.push([P0[0],.0295,P0[1]]);L.push([P0[0],.036,P0[1]]);for(let k=1;k<=3;k++){const yy=.036+(hc-rr-.036)*k/3;L.push([P0[0],yy,P0[1]]);}
   const dx=P2[0]-P0[0],dz=P2[1]-P0[1],dl=Math.hypot(dx,dz,YT-hc)||1,te=Math.min(.45,rr/dl),E=[P0[0]+dx*te,hc+(YT-hc)*te,P0[1]+dz*te];
   for(let k=1;k<=4;k++){const t=k/4,a=[P0[0],hc-rr,P0[1]],c=[P0[0],hc,P0[1]];L.push([0,1,2].map(q=>(1-t)*(1-t)*a[q]+2*(1-t)*t*c[q]+t*t*E[q]));}
@@ -4365,7 +4365,7 @@ let SHOEG=null;const shoeGeo=()=>{if(SHOEG)return SHOEG;const BP=bodyG.attribute
  const T=idx.slice(),hAt=(x,z)=>{let best=-1;for(let k=0;k<T.length;k+=3){const a=T[k]*3,b=T[k+1]*3,c=T[k+2]*3,x1=pos[a],z1=pos[a+2],x2=pos[b],z2=pos[b+2],x3=pos[c],z3=pos[c+2],d=(z2-z3)*(x1-x3)+(x3-x2)*(z1-z3);if(Math.abs(d)<1e-12)continue;const l1=((z2-z3)*(x-x3)+(x3-x2)*(z-z3))/d,l2=((z3-z1)*(x-x3)+(x1-x3)*(z-z3))/d,l3=1-l1-l2;if(l1<-1e-4||l2<-1e-4||l3<-1e-4)continue;const y=l1*pos[a+1]+l2*pos[b+1]+l3*pos[c+1];if(y>best)best=y;}return best;};
  const nAt=(x,z)=>{const e=.002,hx=(hAt(x+e,z)-hAt(x-e,z))/(2*e),hz=(hAt(x,z+e)-hAt(x,z-e))/(2*e),l=Math.hypot(hx,1,hz);return [-hx/l,1/l,-hz/l];};
  /* 끈(에어포스풍): 두툼하고 둥근 네모 단면(폭 6.4mm × 두께 3.2mm, 초타원 4)이 발등을 따라 가로로 놓이고, 양 끝은 끈구멍 가운데로 내려가 구멍 속으로 들어간다. 끝 마개 없이 사각형 면만 */
- const LW=.0036,LT=.0019,LNS=12,LNX=17,LHW=.026,EX=LHW+.0085,LZ=[.157,.173];
+ const LW=.0036,LT=.0019,LNS=12,LNX=17,LHW=.026,EX=LHW+.0085,LZ=[.167,.182];
  for(const sx of[1,-1])for(const zc of LZ){const b=pos.length/3,i0=idx.length;
   for(let i=0;i<LNX;i++){const u=-1+2*i/(LNX-1),xo=u*EX,x=sx*(CX+xo),h=hAt(x,zc),n=nAt(x,zc),e=Math.max(0,(Math.abs(xo)-LHW)/(EX-LHW)),dip=e*e*.0065,
     tz=[0,n[2],-n[1]],tl=Math.hypot(tz[1],tz[2])||1;tz[1]/=tl;tz[2]/=tl;/* 단면 폭 방향 = 발등 비탈을 따라 앞뒤 */
@@ -4381,12 +4381,12 @@ let SHOEG=null;const shoeGeo=()=>{if(SHOEG)return SHOEG;const BP=bodyG.attribute
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('part',new THREE.Float32BufferAttribute(part,1));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();g.userData.nShoe=nShoe;return SHOEG=g;};
 /* 신발 재질: 쉬는 자세 위치로 칠한다(밑창 옆벽·가는 줄·회색 테, 앞코 고무 U, 발목 패딩, 뒤꿈치 라벨). part 1 = 끈(흰), 2 = 끈구멍(회색) */
 const SHOE_FS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.74,.73,.71);float ax=abs(fl.x),y=vRp.y;vec3 bc=sh;"
- +"if(vPart>1.5)bc=G;else if(vPart>.5)bc=W;else{"
+ +"if(vPart>1.5)bc=G;else if(vPart>.5){float lc=fl.y-(fl.y<.063?.0555:.0705),e=clamp((ax-.024)/.011,0.,1.);bc=W*(1.-.2*clamp(lc*lc/.000013,0.,1.))*(1.-.35*e*e);}else{"
  +"if(y<.028){bc=W;if(y<.0045)bc=G;if(y>.0185&&y<.0215)bc=dk;}"
  +"else{float cap=fl.y-(.078-ax*ax*2.6);if(cap>0.&&y<.064){bc=W;if(cap<.003)bc=mix(W,G,.8);}"
  +"if(y>.083)bc=mix(sh,vec3(1.),.16);"
  +"if(fl.y<-.09&&ax<.013&&y<.05)bc=W;"
- +"for(int q=0;q<2;q++){float c=(q==0?.157:.172)-.1115,d=fl.y-c;if(y>.05&&ax<.03&&d>.003&&d<.0075)bc*=.7+.3*(d-.003)/.0045;}}}";
+ +"for(int q=0;q<2;q++){float c=(q==0?.167:.182)-.1115,d=fl.y-c;if(y>.05&&ax<.03&&d>.003&&d<.0075)bc*=.7+.3*(d-.003)/.0045;}}}";
 const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:0});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float part;varying float vPart;varying vec3 vRp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRp=position;vPart=part;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vPart;varying vec3 vRp;uniform vec3 uSh;').replace('vec4 diffuseColor = vec4( diffuse, opacity );',SHOE_FS+'vec4 diffuseColor=vec4(bc,opacity);');};
