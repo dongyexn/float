@@ -42,20 +42,57 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
   if(y>.26||x>.2||z<=LZC)continue;const t=y<.17?1:Math.max(0,(.26-y)/.09),u=t*t*(3-2*t);a[i+2]=LZC+(z-LZC)*(1-(1-LK)*u);}return a;};
  const BD=PK.body,BI=U16(BD.i),bodyG=new THREE.BufferGeometry();bodyG.setAttribute('position',new THREE.BufferAttribute(legTrim(P16(BD.p)),3));bodyG.setAttribute('normal',new THREE.BufferAttribute(N8(BD.n),3));
  bodyG.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(BD.j)),4));bodyG.setAttribute('skinWeight',new THREE.BufferAttribute(W8(BD.w),4));bodyG.setIndex(new THREE.BufferAttribute(BI,1));
- const BIX={};/* 조합마다: 옷에 덮인 몸 면을 뺀 색인 */const bodyIdx=key=>{if(BIX[key])return BIX[key];const o=PK.outfits[key],h=o&&o.hide?u8(o.hide):null;if(!h)return BIX[key]=bodyG.index;const L=[];for(let t=0;t<BD.nf;t++)if(!(h[t>>3]>>(t&7)&1))L.push(BI[t*3],BI[t*3+1],BI[t*3+2]);return BIX[key]=new THREE.BufferAttribute(new Uint16Array(L),1);};
+ const BIX={};/* 조합마다: 옷에 덮인 몸 면을 뺀 색인 */const bodyIdx=key=>{if(BIX[key])return BIX[key];const sk=/\|s$/.test(key),k0=key.replace(/\|s$/,''),o=PK.outfits[k0],h=o&&o.hide?u8(o.hide):null;if(!h&&!sk)return BIX[key]=bodyG.index;const P=bodyG.attributes.position.array,low=v=>P[v*3+1]<.083,L=[];for(let t=0;t<BD.nf;t++){if(h&&(h[t>>3]>>(t&7)&1))continue;const a=BI[t*3],b=BI[t*3+1],c=BI[t*3+2];if(sk&&low(a)&&low(b)&&low(c))continue;/* 신발 메시 밑에 든 발 면 */L.push(a,b,c);}return BIX[key]=new THREE.BufferAttribute(new Uint16Array(L),1);};
  const BGC={};const bodyGeo=key=>{if(BGC[key])return BGC[key];const g=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])g.setAttribute(k,bodyG.attributes[k]);g.setIndex(bodyIdx(key));return BGC[key]=g;};
- /* v327 신발끈: 발등 비탈 위에 실제로 솟은 끈 2줄(양발). 몸 면에 수직 광선으로 높이를 재서 얹고, 가장 가까운 몸 꼭짓점의 뼈 가중치를 따른다 */
-let LACEG=null;const laceGeo=()=>{if(LACEG)return LACEG;const P=bodyG.attributes.position.array,I=bodyG.index.array,SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array;
- const T=[];for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;if(P[a+1]>.11&&P[b+1]>.11&&P[c+1]>.11)continue;if(Math.abs(P[a])>.22)continue;T.push(a,b,c);}
- const hAt=(x,z)=>{let best=-1;for(let k=0;k<T.length;k+=3){const a=T[k],b=T[k+1],c=T[k+2],x1=P[a],z1=P[a+2],x2=P[b],z2=P[b+2],x3=P[c],z3=P[c+2],d=(z2-z3)*(x1-x3)+(x3-x2)*(z1-z3);if(Math.abs(d)<1e-12)continue;const l1=((z2-z3)*(x-x3)+(x3-x2)*(z-z3))/d,l2=((z3-z1)*(x-x3)+(x1-x3)*(z-z3))/d,l3=1-l1-l2;if(l1<-1e-4||l2<-1e-4||l3<-1e-4)continue;const y=l1*P[a+1]+l2*P[b+1]+l3*P[c+1];if(y<.11&&y>best)best=y;}return best;};
- const near=(x,y,z)=>{let bi=0,bd=1e9;for(let i=0;i<P.length;i+=3){const d=(P[i]-x)**2+(P[i+1]-y)**2+(P[i+2]-z)**2;if(d<bd){bd=d;bi=i/3;}}return bi;};
- const pos=[],nor=[],si=[],sw=[],idx=[],R=.0042,NS=8,NX=11,HW=.027;
- for(const sx of[1,-1])for(const c of[.046,.0615]){const z=.11+c,base=pos.length/3;
-  for(let i=0;i<NX;i++){const u=-1+2*i/(NX-1),xl=u*HW,x=sx*(.095+xl),h=hAt(x,z),r=R*Math.sqrt(Math.max(.15,1-Math.pow(Math.abs(u),6))),cy=h+R*.55,nb=near(x,cy,z);
-   for(let j=0;j<NS;j++){const a=j/NS*Math.PI*2,ny=Math.cos(a),nz=Math.sin(a);pos.push(x,cy+ny*r,z+nz*r*1.15);nor.push(0,ny,nz);for(let q=0;q<4;q++){si.push(SI[nb*4+q]);sw.push(SW[nb*4+q]);}}}
-  for(let i=0;i+1<NX;i++)for(let j=0;j<NS;j++){const a=base+i*NS+j,b=base+i*NS+(j+1)%NS,c2=a+NS,d=b+NS;idx.push(a,c2,b,b,c2,d);}
-  for(const e of[0,NX-1]){const cen=pos.length/3,o=base+e*NS;let mx=0,my=0,mz=0;for(let j=0;j<NS;j++){mx+=pos[(o+j)*3];my+=pos[(o+j)*3+1];mz+=pos[(o+j)*3+2];}pos.push(mx/NS,my/NS,mz/NS);nor.push(e?sx:-sx,0,0);for(let q=0;q<4;q++){si.push(si[(o)*4+q]);sw.push(sw[(o)*4+q]);}for(let j=0;j<NS;j++){const a=o+j,b=o+(j+1)%NS;if(e)idx.push(cen,a,b);else idx.push(cen,b,a);}}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();return LACEG=g;};
+ /* v328 신발 메시: 몸 발에 칠하던 신발을 따로 만든 매끈한 사각형 메시로(발 면은 숨김). 한 발 = 둘레 NU × 길 NS 격자:
+   바닥 테두리(캡슐) → 옆벽 수직 → 둥근 모서리 → (앞) 발목 앞~앞코 위 곧은 비탈 / (옆·뒤) 다리 둘레로 오므라듦 → 발목 입구 말림. 끈 2줄·끈구멍 4개는 같은 메시에 part 값으로 붙인다 */
+let SHOEG=null;const shoeGeo=()=>{if(SHOEG)return SHOEG;const BP=bodyG.attributes.position.array,SI=bodyG.attributes.skinIndex.array,SW=bodyG.attributes.skinWeight.array;
+ const CX=.0945,CZ=.1115,A=.0875,B=.1115,NE=2.5,LXA=.0815,LZA=.066,ZC=.078,YT=.086,ys=z=>.086-(z-.144)*(.028/.068),sp=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+ const NU=36,pos=[],part=[],idx=[];
+ const pathPts=th=>{const sn=Math.sin(th),cs=Math.cos(th),P0=[A*sp(sn,2/NE),CZ+B*sp(cs,2/NE)],P2=[LXA*sn,ZC+LZA*cs],w=Math.max(0,cs),h1=Math.min(YT,Math.max(.056,ys(P0[1]))),hc=.05*(1-w)+(h1-.006)*w,rr=.018+.008*w,L=[],SO=1.03;/* 밑창은 3% 바깥으로(갑피와 턱) */
+  for(const y of[0,.012,.024,.028])L.push([P0[0]*SO,y,CZ+(P0[1]-CZ)*SO]);L.push([P0[0],.0295,P0[1]]);L.push([P0[0],.036,P0[1]]);for(let k=1;k<=3;k++){const yy=.036+(hc-rr-.036)*k/3;L.push([P0[0],yy,P0[1]]);}
+  const dx=P2[0]-P0[0],dz=P2[1]-P0[1],dl=Math.hypot(dx,dz,YT-hc)||1,te=Math.min(.45,rr/dl),E=[P0[0]+dx*te,hc+(YT-hc)*te,P0[1]+dz*te];
+  for(let k=1;k<=4;k++){const t=k/4,a=[P0[0],hc-rr,P0[1]],c=[P0[0],hc,P0[1]];L.push([0,1,2].map(q=>(1-t)*(1-t)*a[q]+2*(1-t)*t*c[q]+t*t*E[q]));}
+  for(let k=1;k<=5;k++){const t=k/5;L.push([E[0]+(P2[0]-E[0])*t,E[1]+(YT-E[1])*t,E[2]+(P2[1]-E[2])*t]);}
+  const nx=sn,nz=cs;L.push([P2[0]+nx*.0015,YT+.004,P2[1]+nz*.0015]);L.push([P2[0]-nx*.003,YT+.004,P2[1]-nz*.003]);L.push([P2[0]-nx*.005,YT-.006,P2[1]-nz*.005]);
+  return L;};
+ const R0=[];for(let i=0;i<NU;i++)R0.push(pathPts(i/NU*Math.PI*2));const NS=R0[0].length;
+ const mk=(sx)=>{const b=pos.length/3;
+  for(let i=0;i<NU;i++)for(let k=0;k<NS;k++){const q=R0[i][k];pos.push(sx*(CX+q[0]),q[1],q[2]);part.push(0);}
+  for(let i=0;i<NU;i++){const i2=(i+1)%NU;for(let k=0;k+1<NS;k++){const a=b+i*NS+k,c=b+i2*NS+k;if(sx<0)idx.push(a,a+1,c+1,a,c+1,c);else idx.push(a,c+1,a+1,a,c,c+1);}}
+  /* 밑바닥: 바닥 테두리를 가운데로 오므린 고리 3개(마지막은 한 점) */
+  let prev=[];for(let i=0;i<NU;i++)prev.push(b+i*NS);for(const f of[.66,.33,0]){const cur=[];for(let i=0;i<NU;i++){const q=R0[i][0];pos.push(sx*(CX+q[0]*f),0,CZ+(q[2]-CZ)*f);part.push(0);cur.push(pos.length/3-1);}
+   for(let i=0;i<NU;i++){const i2=(i+1)%NU,a=prev[i],c=prev[i2],d=cur[i2],e=cur[i];if(sx<0)idx.push(a,c,d,a,d,e);else idx.push(a,d,c,a,e,d);}prev=cur;}};
+ mk(1);mk(-1);const nShoe=pos.length/3,nIdx0=idx.length;
+ const orient=(i0)=>{/* 볼록한 조각(끈·끈구멍): 조각 가운데에서 바깥을 보게 감기 방향을 맞춘다 */const vs=new Set(idx.slice(i0));let m=[0,0,0];for(const v of vs)for(let q=0;q<3;q++)m[q]+=pos[v*3+q]/vs.size;for(let k=i0;k<idx.length;k+=3){const a=idx[k]*3,b=idx[k+1]*3,c=idx[k+2]*3,u=[pos[b]-pos[a],pos[b+1]-pos[a+1],pos[b+2]-pos[a+2]],w=[pos[c]-pos[a],pos[c+1]-pos[a+1],pos[c+2]-pos[a+2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],o=[(pos[a]+pos[b]+pos[c])/3-m[0],(pos[a+1]+pos[b+1]+pos[c+1])/3-m[1],(pos[a+2]+pos[b+2]+pos[c+2])/3-m[2]];if(n[0]*o[0]+n[1]*o[1]+n[2]*o[2]<0){const t=idx[k+1];idx[k+1]=idx[k+2];idx[k+2]=t;}}};
+ /* 겉면 높이 재기(끈·끈구멍 얹기): 위에서 아래로 광선 */
+ const T=idx.slice(),hAt=(x,z)=>{let best=-1;for(let k=0;k<T.length;k+=3){const a=T[k]*3,b=T[k+1]*3,c=T[k+2]*3,x1=pos[a],z1=pos[a+2],x2=pos[b],z2=pos[b+2],x3=pos[c],z3=pos[c+2],d=(z2-z3)*(x1-x3)+(x3-x2)*(z1-z3);if(Math.abs(d)<1e-12)continue;const l1=((z2-z3)*(x-x3)+(x3-x2)*(z-z3))/d,l2=((z3-z1)*(x-x3)+(x1-x3)*(z-z3))/d,l3=1-l1-l2;if(l1<-1e-4||l2<-1e-4||l3<-1e-4)continue;const y=l1*pos[a+1]+l2*pos[b+1]+l3*pos[c+1];if(y>best)best=y;}return best;};
+ const nAt=(x,z)=>{const e=.002,hx=(hAt(x+e,z)-hAt(x-e,z))/(2*e),hz=(hAt(x,z+e)-hAt(x,z-e))/(2*e),l=Math.hypot(hx,1,hz);return [-hx/l,1/l,-hz/l];};
+ const LR=.0036,LNS=8,LNX=11,LHW=.026,LZ=[.157,.172];
+ for(const sx of[1,-1])for(const zc of LZ){const b=pos.length/3,i0=idx.length;
+  for(let i=0;i<LNX;i++){const u=-1+2*i/(LNX-1),x=sx*(CX+u*LHW),h=hAt(x,zc),r=LR*Math.sqrt(Math.max(.2,1-Math.pow(Math.abs(u),6))),cy=h+LR*.5;
+   for(let j=0;j<LNS;j++){const a=j/LNS*Math.PI*2;pos.push(x,cy+Math.cos(a)*r,zc+Math.sin(a)*r*1.1);part.push(1);}}
+  for(let i=0;i+1<LNX;i++)for(let j=0;j<LNS;j++){const a=b+i*LNS+j,c=b+i*LNS+(j+1)%LNS,d=a+LNS,e=c+LNS;if(sx>0)idx.push(a,d,c,c,d,e);else idx.push(a,c,d,c,e,d);}
+  for(const e of[0,LNX-1]){/* 끝 마개: 고리를 한 점으로(사각형 테두리 유지) */const o=b+e*LNS;let m=[0,0,0];for(let j=0;j<LNS;j++)for(let q=0;q<3;q++)m[q]+=pos[(o+j)*3+q]/LNS;m[0]+=(e?1:-1)*sx*LR*.6;pos.push(...m);part.push(1);const cen=pos.length/3-1;for(let j=0;j<LNS;j++){const a=o+j,c=o+(j+1)%LNS;if((e?1:-1)*sx>0)idx.push(cen,a,c);else idx.push(cen,c,a);}}orient(i0);}
+ /* 끈구멍: 끈 양 끝 바깥에 납작한 고리(토러스, 사각형 면) */
+ for(const sx of[1,-1])for(const zc of LZ)for(const sd of[-1,1]){const x=sx*(CX+sd*(LHW+.0075)),h=hAt(x,zc),n=nAt(x,zc),t1=[1,0,0],t2=[n[1]*t1[2]-n[2]*t1[1],n[2]*t1[0]-n[0]*t1[2],n[0]*t1[1]-n[1]*t1[0]],b=pos.length/3,i0=idx.length,RA=.0042,RB=.0014,NA=12,NB=6;
+  for(let i=0;i<NA;i++){const a=i/NA*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<NB;j++){const bb=j/NB*Math.PI*2,rr=RA+RB*Math.cos(bb),hh=RB*Math.sin(bb)+RB*.4;pos.push(x+(t1[0]*ca+t2[0]*sa)*rr+n[0]*hh,h+(t1[1]*ca+t2[1]*sa)*rr+n[1]*hh,zc+(t1[2]*ca+t2[2]*sa)*rr+n[2]*hh);part.push(2);}}
+  for(let i=0;i<NA;i++)for(let j=0;j<NB;j++){const a=b+i*NB+j,c=b+((i+1)%NA)*NB+j,d=b+i*NB+(j+1)%NB,e=b+((i+1)%NA)*NB+(j+1)%NB;idx.push(a,c,e,a,e,d);}orient(i0);}
+ /* 뼈 가중치: 가장 가까운 몸 꼭짓점(발·다리) */
+ const si=[],sw=[];for(let v=0;v<pos.length/3;v++){const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2];let bi=0,bd=1e9;for(let i=0;i<BP.length;i+=3){if(BP[i+1]>.2)continue;const d=(BP[i]-x)**2+(BP[i+1]-y)**2+(BP[i+2]-z)**2;if(d<bd){bd=d;bi=i/3;}}for(let q=0;q<4;q++){si.push(SI[bi*4+q]);sw.push(SW[bi*4+q]);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('part',new THREE.Float32BufferAttribute(part,1));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();g.userData.nShoe=nShoe;return SHOEG=g;};
+/* 신발 재질: 쉬는 자세 위치로 칠한다(밑창 옆벽·가는 줄·회색 테, 앞코 고무 U, 발목 패딩, 뒤꿈치 라벨). part 1 = 끈(흰), 2 = 끈구멍(회색) */
+const SHOE_FS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),sh=uSh,dk=mix(sh,vec3(.06),.55),G=vec3(.74,.73,.71);float ax=abs(fl.x),y=vRp.y;vec3 bc=sh;"
+ +"if(vPart>1.5)bc=G;else if(vPart>.5)bc=W;else{"
+ +"if(y<.028){bc=W;if(y<.0045)bc=G;if(y>.0185&&y<.0215)bc=dk;}"
+ +"else{float cap=fl.y-(.07-ax*ax*3.2);if(cap>0.&&y<.066){bc=W;if(cap<.003)bc=mix(W,G,.8);}"
+ +"if(y>.083)bc=mix(sh,vec3(1.),.16);"
+ +"if(fl.y<-.09&&ax<.013&&y<.05)bc=W;"
+ +"for(int q=0;q<2;q++){float c=(q==0?.157:.172)-.1115,d=fl.y-c;if(y>.05&&ax<.03&&d>.003&&d<.0075)bc*=.7+.3*(d-.003)/.0045;}}}";
+const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:0});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float part;varying float vPart;varying vec3 vRp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRp=position;vPart=part;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vPart;varying vec3 vRp;uniform vec3 uSh;').replace('vec4 diffuseColor = vec4( diffuse, opacity );',SHOE_FS+'vec4 diffuseColor=vec4(bc,opacity);');};
+ m.customProgramCacheKey=()=>'chrS';m.userData.U=U;return m;};
 /* 옷 껍데기 모양(조합끼리 같은 모양은 한 벌) */
  const MG={};const meshGeo=k=>{if(MG[k])return MG[k];const M=PK.meshes[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(legTrim(P16(M.p)),3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(M.j)),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W8(M.w),4));
   const at=M.at||{};if(at.rp)g.setAttribute('rp',new THREE.BufferAttribute(P16(at.rp),3));if(at.armf)g.setAttribute('armf',new THREE.BufferAttribute(Float32Array.from(u8(at.armf),v=>v/255),1));for(const a of['dnk','dcf'])if(at[a])g.setAttribute(a,new THREE.BufferAttribute(D16(at[a],2),1));if(at.k)g.setAttribute('kk',new THREE.BufferAttribute(Float32Array.from(u8(at.k),v=>v/255),1));if(M.i)g.setIndex(new THREE.BufferAttribute(U16(M.i),1));g.computeVertexNormals();return MG[k]=g;};
@@ -101,8 +138,8 @@ let LACEG=null;const laceGeo=()=>{if(LACEG)return LACEG;const P=bodyG.attributes
  /* 옷 입히기: 틀을 복제한 주민(root)에 조합 껍데기를 붙이고 몸 색인·재질을 바꾼다. 다시 부르면 옷을 갈아입는다 */
  const dress=(root,z)=>{const key=keyOf(z),O=PK.outfits[key];let body=null;root.traverse(m=>{if(m.name==='chrBody')body=m;});if(!body||!O)return;
   for(const m of root.userData.chrO||[]){m.removeFromParent();m.material.dispose();}if(body.material.userData.own)body.material.dispose();
-  const zc=z.top==='셔츠'?Object.assign({},z.c,{pat:'무지',art:'없음'}):(PK.printHide||[]).includes(z.c.art)?Object.assign({},z.c,{art:'없음'}):z.c;/* 목록에서 뺀 프린트는 그리지 않음 *//* 셔츠는 무늬·프린트 없음 */const C=ccOf(O.fit)(zc),L=[];body.geometry=bodyGeo(key);body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
+  const zc=z.top==='셔츠'?Object.assign({},z.c,{pat:'무지',art:'없음'}):(PK.printHide||[]).includes(z.c.art)?Object.assign({},z.c,{art:'없음'}):z.c;/* 목록에서 뺀 프린트는 그리지 않음 *//* 셔츠는 무늬·프린트 없음 */const C=ccOf(O.fit)(zc),L=[];body.geometry=bodyGeo(key+(z.shoe!==false?'|s':''));body.material=bodyMat({shoe:z.c.shoe,on:z.shoe!==false});body.material.userData.own=1;
   for(const k of O.m){const M=PK.meshes[k],kind=M.name==='티'?0:1,g=meshGeo(k),pj=/^파자마_/.test(M.name),bt=M.name==='단추',m=new THREE.SkinnedMesh(g,pj?partMat(C.t,!!g.attributes.kk):bt?partMat(z.c.tbtn||'#e9e4d8',!!g.attributes.kk,.55):clothMat(kind,M,C,zc));m.name='chrCloth';m.frustumCulled=false;m.receiveShadow=true;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
-  if(z.shoe!==false){const m=new THREE.SkinnedMesh(laceGeo(),partMat('#f6f4ef',false,.7));m.name='chrLace';m.frustumCulled=false;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
+  if(z.shoe!==false){const m=new THREE.SkinnedMesh(shoeGeo(),shoeMat({shoe:z.c.shoe}));m.name='chrShoe';m.receiveShadow=true;m.frustumCulled=false;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
   root.userData.chrO=L;root.userData.chrZ=z;};
  return {PK,UI,TOPS,BOTS,tpl,dress,rand,monk,artCv,FG,HM,setTop,setBot,botCol,botCols,keyOf,SKIN};})();
