@@ -683,16 +683,15 @@ const mkTransit=()=>{TR2=null;if(!W)return;const N_=N,isR=(x,z)=>x>=0&&z>=0&&x<N
  /* 고가 열차: 기차역(2층 승강장, 선로 높이 = 역 바닥 + 1.15)에서 출발해 차도 위로 가장 먼 차도 칸까지 — 선로는 역보다 높은 땅으로 오르지 않는다(높이 고정).
     끝(종착점)에는 고가 역사(양옆 승강장·지붕·계단탑·차막이)를 세운다 */
  /* 24판(2026-12-15) 지상 철도: 생성 때 예약한 곧은 선로 띠(GS.rail) 위로 — 같은 단은 자갈·침목·레일, 낮은 땅·물은 다리(교각), 길과는 건널목(차단기·경보등, 열차가 오면 내려가고 차가 선다). 역(지상역)에 서고 양 끝에서 되돌아온다 */
- const RG=GS.rail,stG=RG&&(W.BIGP||[]).find(b=>b[0]===2);if(RG&&stG){const [ax,r,a,b,L0,s0,s1]=RG,cel=t=>ax===1?[t,r]:[r,t],hS=W.hT(...cel(s0)),yb=hS+.13,yR=yb+.075,BX={},put=(m,a0,a1,y0,y1,l0,l1)=>{const g=ax===1?new THREE.BoxGeometry(a1-a0,y1-y0,l1-l0):new THREE.BoxGeometry(l1-l0,y1-y0,a1-a0);const ca=(a0+a1)/2,cl=(l0+l1)/2+r+.5;g.translate(ax===1?ca:cl,(y0+y1)/2,ax===1?cl:ca);(BX[m.uuid]||(BX[m.uuid]={m,L:[]})).L.push(g);};
+ const RG=GS.rail,stG=RG&&(W.BIGP||[]).find(b=>b[0]===2);if(RG&&stG){const [ax,r,a,b,L0,s0,s1]=RG,cel=t=>ax===1?[t,r]:[r,t],hS=W.hT(...cel(s0)),yb=hS/* 차도 높이(2026-12-15) */,yR=yb+.075,BX={},put=(m,a0,a1,y0,y1,l0,l1)=>{const g=ax===1?new THREE.BoxGeometry(a1-a0,y1-y0,l1-l0):new THREE.BoxGeometry(l1-l0,y1-y0,a1-a0);const ca=(a0+a1)/2,cl=(l0+l1)/2+r+.5;g.translate(ax===1?ca:cl,(y0+y1)/2,ax===1?cl:ca);(BX[m.uuid]||(BX[m.uuid]={m,L:[]})).L.push(g);};
   const ty=t=>{if(t>=s0&&t<=s1)return 'S';const [x,z]=cel(t);if(isR(x,z))return 'X';if(W.riv(x,z)||W.hT(x,z)<hS-.01)return 'B';return 'G';};
   const mBal=mm('#a39d93',{roughness:1}),mSl=mm('#7a6a58',{roughness:.9}),mRl=mm('#8a8f99',{metalness:.5,roughness:.3}),mDk=mm('#d8d3c8',{roughness:.8}),mPn=mm('#55595f',{roughness:.9}),mRd=mm('#e0444a'),mWh=mm('#f4f4f2',{roughness:.5}),mBk=mm('#26292e',{roughness:.6});
   for(let t=a;t<=b;t++){const k=ty(t);if(k==='S')continue;const [x,z]=cel(t);
    if(k==='G'){put(mBal,t,t+1,yb-.01,yb+.035,-.3,.3);for(let q=0;q<4;q++){const u=t+.125+q*.25;put(mSl,u-.035,u+.035,yb+.035,yb+.05,-.21,.21);}}
    else if(k==='B'){put(mDk,t,t+1,yb-.09,yb+.035,-.34,.34);for(const s of [-1,1])put(mDk,t,t+1,yb+.035,yb+.1,s*.34-.02,s*.34+.02);for(let q=0;q<4;q++){const u=t+.125+q*.25;put(mSl,u-.035,u+.035,yb+.035,yb+.05,-.21,.21);}
     if((t-a)%2===0){const gy=W.riv(x,z)?W.hT(x,z)+W.RT-.05:W.hT(x,z)+.13,h=yb-.09-gy;if(h>.05){const g=new THREE.CylinderGeometry(.09,.11,h,10);g.translate(x+.5,gy+h/2,z+.5);(BX[mDk.uuid]||(BX[mDk.uuid]={m:mDk,L:[]})).L.push(g);}}}
-   else{/* 건널목: 길과 같은 높이의 얇은 판, 레일은 칸 양끝 1/4에서 길 높이로 내려와 판 속에 묻힌다(열차 높이는 그대로) */const rh=roadH(x+.5,z+.5),pA=ty(t-1)==='X',pB=ty(t+1)==='X',f0=pA?t:t+.2,f1=pB?t+1:t+.8;/* 이어진 건널목 칸 사이엔 오르내림 없이 */put(mPn,f0,f1,rh,rh+.012,-.28,.28);
-    for(const o of [-.08,.08]){put(mRl,f0,f1,rh,rh+.02,o-.012,o+.012);for(const [u0,u1,h0,h1] of [...(pA?[]:[[t,t+.2,yR,rh+.02]]),...(pB?[]:[[t+.8,t+1,rh+.02,yR]])]){const L=Math.hypot(u1-u0,h1-h0),g=new THREE.BoxGeometry(L,.025,.024);g.rotateZ(Math.atan2(h1-h0,u1-u0));if(ax===2)g.rotateY(-Math.PI/2);const ca=(u0+u1)/2,cy=(h0+h1)/2-.0125;g.translate(ax===1?ca:r+.5+o,cy,ax===1?r+.5+o:ca);(BX[mRl.uuid]||(BX[mRl.uuid]={m:mRl,L:[]})).L.push(g);}}}
-   if(k==='G'||k==='B'){for(const o of [-.08,.08])put(mRl,t,t+1,yb+.05,yR,o-.012,o+.012);}}
+   else{/* 건널목: 선로와 길이 같은 높이 — 레일 사이·바깥을 길 판으로 채운다 */const rh=roadH(x+.5,z+.5);put(mPn,t+.02,t+.98,rh,yb+.055,-.28,.28);}
+   {for(const o of [-.08,.08])put(mRl,t,t+1,yb+.05,yR,o-.012,o+.012);}}
   for(const t of [a,b]){const s=t===a?-1:1;put(mRd,t+.5+s*.38-.06,t+.5+s*.38+.06,yb+.03,yb+.19,-.2,.2);put(mWh,t+.5+s*.38-.065,t+.5+s*.38+.065,yb+.12,yb+.15,-.21,.21);}/* 양 끝 차막이 */
   for(const k in BX){const {m,L}=BX[k],g=mergeGeometries(L.map(q=>q.index?q.toNonIndexed():q));L.forEach(q=>q.dispose());if(!g)continue;const e=new THREE.Mesh(g,m);e.castShadow=true;e.receiveShadow=true;grp.add(e);}
   /* 건널목 차단기: 길이 들어오는 양쪽 길가(선로 앞 .55칸)에 기둥 + 경보등 + 팔(열려 있을 땐 위로 선다) */
