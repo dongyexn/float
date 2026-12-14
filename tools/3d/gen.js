@@ -365,13 +365,14 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   const SW=true;/* 모든 섬: 길가 한 줄은 인도, 건물은 그 안쪽 줄부터(좁은 블록이면 건물 없이 인도·마당만) *//* 도시: 길가 한 줄은 인도(주민이 걸어 다니고 횡단보도로 건넌다), 건물은 그 안쪽 줄부터 */
   if(SW)for(const i of c)if(nearR(i)&&!bigm[i]&&!kind[i]&&!water(i))pave(i);
   const sideW=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const k=id(x+dx,y+dy);if(blk[k]===blk[i]&&nearR(k)&&pv[k]&&LVL[k]===LVL[i])return [dx,dy];}return null;},fRow=SW?(i=>!nearR(i)&&!pv[i]&&!water(i)&&!!sideW(i)):nearR;
-  let fi=0;for(const i of c){if(!fRow(i)||bigm[i])continue;const x=i%N,y=(i/N)|0;const gap=type==='forest'?R()<.45:((x+y*3)%(z==='res'&&L===1?3:4)===0);if(gap){pave(i);continue;}
+  let fi=0;for(const i of c){if(!fRow(i)||bigm[i])continue;const x=i%N,y=(i/N)|0;const gap=type==='forest'?R()<.45:ver>=21?(z==='res'&&L===1?(x+y*2)%3===0:(x+y*3)%5===0)/* 21판: 틈 사이가 2칸 필지 1~2개로 딱 나뉘게(3칸 간격이면 1칸이 남았다) */:((x+y*3)%(z==='res'&&L===1?3:4)===0);if(gap){pave(i);continue;}
    /* 빈 필지: 앞줄을 다 채우지 않는다 — 바깥으로 갈수록 잔디·나무·쉼터가 늘어난다 */
    {const pE=({metro:z==='com'?.14:.26,city:z==='com'?.16:.3,ind:.16}[type]||0)*(1+Math.max(0,d-.4)*1.5);if(R()<pE){const q=R();if(q<.2)pave(i);else if(q<.82)tree(i);else prop[i]=[1,2,3][(R()*3)|0];continue;}}
    if(kind[i])continue;const kk=z==='pub'&&fi>0?K.RES:kd,ll=z==='pub'&&fi>0?2:L;kind[i]=kk;lvl[i]=ll;fi++;
    /* 사람 크기에 맞게 건물 한 채가 2×2 필지를 쓴다: 길 반대쪽(안쪽)과 옆 칸까지 같은 건물 칸으로 */if(type!=='forest'&&kk!==K.POLICE&&kk!==K.FIRE&&kk!==K.POWER){let ix=0,iy=0;{const sw=SW?sideW(i):null;if(sw){ix=-sw[0];iy=-sw[1];}else for(const [dx,dy] of D4){if(In(x+dx,y+dy)&&isR(id(x+dx,y+dy))){ix=-dx;iy=-dy;break;}}}
     const fr=j=>blk[j]===blk[i]&&!isR(j)&&!kind[j]&&!bigm[j]&&!pv[j]&&LVL[j]===LVL[i]&&!water(j)&&lmkA[j]<0;
-    if(ix||iy){for(const sd of [1,-1]){const sx=iy?sd:0,sy=ix?sd:0;if(!In(x+ix+sx,y+iy+sy))continue;const q=[id(x+ix,y+iy),id(x+sx,y+sy),id(x+ix+sx,y+iy+sy)];if(q.every(fr)){for(const j of q){kind[j]=kk;lvl[j]=ll;}break;}}}}}
+    let got=false;if(ix||iy){for(const sd of [1,-1]){const sx=iy?sd:0,sy=ix?sd:0;if(!In(x+ix+sx,y+iy+sy))continue;const q=[id(x+ix,y+iy),id(x+sx,y+sy),id(x+ix+sx,y+iy+sy)];if(q.every(fr)){for(const j of q){kind[j]=kk;lvl[j]=ll;}got=true;break;}}}
+    /* 21판(2026-12-14): 집·상가는 2×2 필지 모델만 짓는다 — 2×2를 못 잡은 길가 칸은 빈 건물 자리로 두지 않고 마당(포장·나무·쉼터)으로 */if(!got&&ver>=21){kind[i]=0;lvl[i]=0;fi--;const q=R();if(q<.35)pave(i);else if(q<.85)tree(i);else prop[i]=[1,2,3][(R()*3)|0];}}}
   /* metro: apartment complexes as 2×2 groups inside large residential blocks */
   if(type==='metro'&&z!=='com'){for(const i of c){const x=i%N,y=(i/N)|0;if(nearR(i)||kind[i]||bigm[i])continue;{const q3=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)q3.push(i+a*N+b);if(q3.every(k=>blk[k]===blk[i]&&!nearR(k)&&!kind[k]&&!bigm[k]&&LVL[k]===LVL[i])&&R()<.45){for(const k of q3){kind[k]=K.COM;lmkA[k]=i;lvl[k]=2;}continue;}}const q=[i,i+1,i+N,i+N+1];if(q.every(k=>blk[k]===blk[i]&&!nearR(k)&&!kind[k]&&!bigm[k]&&LVL[k]===LVL[i])&&R()<.35){for(const k of q){kind[k]=K.COM;lmkA[k]=i;lvl[k]=2;}}}}
   /* the middle: paved path ring + lawn with a tree or a bench */
@@ -435,6 +436,11 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* 논 사이엔 경사가 없다 — 논 칸의 경사는 없애 계단식 단으로(밭 경사는 밭흙 경사로 남긴다). 섬 가장자리 절벽에 바로 붙은 논은 풀 둔치로 */for(let i=0;i<NN;i++){if(sl[i]&&terr[i]===12&&!isR(i)&&pv[i]!==6)sl[i]=0;}
  for(let i=0;i<NN;i++){if(terr[i]!==12)continue;const x=i%N,y=(i/N)|0;let e=false;for(let a=-1;a<=1&&!e;a++)for(let b=-1;b<=1;b++){if(!In(x+b,y+a)||!land(id(x+b,y+a))){e=true;break;}}if(e){terr[i]=0;lvl[i]=0;}}
  if(shape==='sea'){/* 둥근 섬 테두리 안의 바다는 섬 위의 물(1단)로: 가장자리는 섬 밖으로 쏟아지는 폭포가 된다 */for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const i=id(x,y);if(!ocean[i])continue;if(Math.hypot(x-cx,y-cy)/(44*Sc)+(fbm(x/18/Sc+7,y/18/Sc)-.5)*.3>=1)continue;ocean[i]=0;terr[i]=TWA;LVL[i]=1;if(!(ver>=14&&kind[i]===K.ROAD))kind[i]=0;/* 14판: 섬 사이 다리는 남긴다(길이 끊기지 않게) */deco[i]=0;pv[i]=0;sl[i]=0;prop[i]=0;lvl[i]=0;}}
+ /* 21판(2026-12-14): 집·상가는 2×2 필지 모델만 지으므로, 다 만든 뒤 2×2로 못 묶이는 건물 칸(높이가 갈렸거나 길이 끼어든 칸)은 빈 자리로 두지 않고 마당으로. 짓는 쪽(block3d)과 같은 순서·같은 조건으로 묶어 본다 */
+ if(ver>=21){const dn=new Uint8Array(NN),isB=i=>kind[i]===K.RES||kind[i]===K.COM||kind[i]===K.IND;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=id(x,y);if(dn[i]||!isB(i)||bigm[i]||lmkA[i]>=0)continue;
+   const okT=(xx,yy)=>{if(xx<1||yy<1||xx>=N-1||yy>=N-1)return false;const j=id(xx,yy);if(j===i)return true;if(dn[j]||bigm[j]||lmkA[j]>=0||kind[j]===K.ROAD||LVL[j]!==LVL[i]||sl[j])return false;if(kind[j]===kind[i])return true;return (kind[j]===K.EMPTY||kind[j]===K.PARK)&&!pv[j]&&!deco[j]&&!prop[j];};
+   let mg=false;for(const ay of [y,y-1]){for(const ax of [x,x-1])if(okT(ax,ay)&&okT(ax+1,ay)&&okT(ax,ay+1)&&okT(ax+1,ay+1)){for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]])dn[id(ax+u,ay+v)]=1;mg=true;break;}if(mg)break;}
+   if(!mg){kind[i]=0;lvl[i]=0;const h=((i*2654435761)>>>0)%100;if(!pv[i]){if(h<45&&!sl[i])deco[i]=1+(h%20);else pave(i);}}}}
  /* 벤치는 공원에만: 공원이 아니게 된 칸에 남은 벤치(1)는 치운다. 횡단보도 끝 칸에 놓인 원두막(30)·정류장(31)도 치운다.
     (만드는 도중이 아니라 맨 끝에서 지운다 — 난수 순서가 그대로라 같은 씨앗의 섬 모양은 바뀌지 않는다) */for(let i=0;i<NN;i++){if(prop[i]===1&&kind[i]!==K.PARK)prop[i]=0;const t=(prop[i]&15)|((prop[i]>>7)<<4);if((t===30||t===31)&&nearCW(i))prop[i]=0;}
  return {N,HN,K,TWA,H:b64e(H),terr:b64e(terr),kind:b64e(kind),lvl:b64e(lvl),deco:b64e(deco),ocean:b64e(ocean),LVL:b64e(LVL),lmkA:b64e(new Uint8Array(lmkA.buffer)),gv:ver,pv:b64e(pv),sl:b64e(sl),prop:b64e(prop),big:BIGS,auto:type!=='farm'&&type!=='forest',hmin:0,hmax:FV?7:maxL};};
