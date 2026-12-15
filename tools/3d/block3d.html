@@ -1462,9 +1462,8 @@ const SHOP2=(()=>{const gB=(x0,x1,y0,y1,z)=>bx(x0,x1,y0,y1,z-.003,z+.003,GL,.002
   for(const y of [.3,.58]){bx(-.36,.2,B+y,B+y+.19,.16,.168,mt,.004,false);bx(-.345,.185,B+y+.012,B+y+.178,.166,.172,fr,.003,false);for(const x of [-.17,.01])bx(x-.004,x+.004,B+y+.012,B+y+.178,.17,.176,mt,.001,false);}
   bx(.25,.33,B+.27,B+.84,.16,.2,mt,.01);signZ(.24,.34,B+.5,B+.72,.2,'치과','#3fc1b0','#ffffff','bold 34px sans-serif',.3);
   parapet(-.4,.4,B+.84,-.4,.16,'#e9eeee',.03,.014);acU(-.3,-.3,B+.84);flowerBox(-.38,-.12,.3,['#ffffff','#9fe3d8','#ffd24a']);},
- pianoS(){/* 피아노 학원(2026-12-16): 크림 스터코 2층 — 2층 아래 전면을 건반 띠(흰 건반+검은 건반)가 두르고, 2층 아치창 셋, 1층 유리 너머 검은 그랜드피아노 */paveA(-.45,.45,-.45,.45,'#d9d6cf');const st=MT(T.plaster(),{color:'#f3ead8',roughness:.85}),wd=M('#8a5a3a',{roughness:.6}),bk=M('#16181c',{roughness:.25}),ivo=M('#fbfaf5',{roughness:.35});
+ pianoS(){/* 피아노 학원(2026-12-16): 크림 스터코 2층 — 2층 아래 전면을 건반 띠(흰 건반+검은 건반)가 두르고, 2층 아치창 셋(그랜드피아노는 옥상 조형물로 — 2026-12-16) */paveA(-.45,.45,-.45,.45,'#d9d6cf');const st=MT(T.plaster(),{color:'#f3ead8',roughness:.85}),wd=M('#8a5a3a',{roughness:.6}),bk=M('#16181c',{roughness:.25}),ivo=M('#fbfaf5',{roughness:.35});
   bx(-.4,.4,B,B+.6,-.4,.18,st,.01);gB(-.36,.12,B+.014,B+.22,.184);bx(.18,.32,B+.012,B+.23,.18,.188,wd,.003,false);
-  grp(-.14,B+.014,.24,0,()=>{bx(-.1,.1,.03,.08,-.05,.03,bk,.012);bx(-.09,.09,.08,.09,-.05,.03,bk,.004);const l=add(new THREE.BoxGeometry(.18,.006,.08),bk,0,.13,-.02);l.rotation.x=-.5;for(const x of [-.08,.0,.08])bx(x-.006,x+.006,0,.03,-.01,.01,bk,.002);bx(-.09,.09,.072,.082,.03,.05,ivo,.002);});
   {const n=15,w=.76/n;bx(-.4,.4,B+.225,B+.33,.18,.196,bk,.004);for(let k=0;k<n;k++){const x=-.38+k*w;bx(x+.003,x+w-.003,B+.235,B+.32,.196,.214,ivo,.003);}for(let k=0;k<n-1;k++){if(k%7===2||k%7===6)continue;/* 미·시 다음엔 검은 건반이 없다 */const x=-.38+(k+1)*w;bx(x-w*.28,x+w*.28,B+.272,B+.32,.214,.224,bk,.002);}}
   for(const x of [-.25,0,.25])arch(x,B+.34,.12,.2,.18,M('#ffffff'));signZ(-.1,.1,B+.55,B+.585,.18,'PIANO','#5a3f8a','#ffffff','bold 34px sans-serif',.3);
   parapet(-.4,.4,B+.6,-.4,.18,'#e6dcc8',.03,.014);flowerBox(.2,.4,.3,['#b98ae0','#ffffff','#ffd24a']);},

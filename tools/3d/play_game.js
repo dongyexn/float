@@ -933,6 +933,20 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   pt(new THREE.TorusGeometry(.063,.016,10,32),'#5a3018',0,.287,0,PI/2);pt(SP(.022,12,10),'#5a3018',0,.285,.07);/* 벌어진 주둥이로 삐져나온 금화 셋 */for(const [x,y,z,rx,rz] of [[-.035,.37,.0,.5,.3],[.03,.375,-.02,-.4,-.35],[.0,.385,.03,.9,.05]])pt(LA([[0,-.007],[.044,-.007],[.047,0],[.044,.007],[0,.007]],24,.003),'#f2c23a',x,y,z,rx,0,rz);
   for(const s of [-1,1])pt(TU([[s*.006,.282,.074],[s*.024,.25,.094],[s*.034,.212,.104]],.011,.009,12,8),'#5a3018');
   for(const [a,b] of [[[-.062,.062],[-.034,-.06]],[[-.034,-.06],[0,.03]],[[0,.03],[.034,-.06]],[[.034,-.06],[.062,.062]]])pt(EX(ST(a,b,.019),.018,.004),'#f2c23a',0,.13,.198);for(const dy of [.0,-.03])pt(EX(RR(.17,.016,.007),.018,.003),'#f2c23a',0,.13+dy,.198);}
+ else if(k==='pc'){/* PC방(2026-12-16): 게이밍 PC 한 벌 — 얇은 테 모니터(빛나는 화면)와 받침, 키보드·마우스, 옆에 옆판 유리 속 불빛이 보이는 본체 */
+  pt(RB(.44,.27,.026,.012),'#1c1f25',0,.27,-.04);pt(RB(.41,.24,.004,.002),sm((x,y,z)=>{const c=new THREE.Color('#2f7fe0').lerp(new THREE.Color('#7fe0ff'),Math.min(1,Math.max(0,(y+.12)/.24)));return '#'+c.getHexString();}),0,.272,-.025);
+  pt(TU([[0,.012,-.07],[0,.07,-.075],[0,.15,-.06]],.016,.013,10,8),'#2b2f36');pt(RB(.17,.014,.11,.006),'#2b2f36',0,.007,-.07);
+  pt(RB(.36,.018,.11,.006),'#24282f',-.03,.009,.12);for(let r=0;r<3;r++)for(let c=0;c<11;c++)pt(RB(.024,.008,.024,.003),r===1&&c>3&&c<7?'#3fe3ff':'#4a505a',-.03-.15+c*.03,.022,.09+r*.03);
+  pt(SP(.026,12,10).scale(1,.55,1.4),'#24282f',.22,.012,.13);pt(RB(.012,.004,.02,.002),'#3fe3ff',.22,.026,.12);
+  pt(RB(.13,.32,.3,.012),'#1c1f25',.33,.16,-.03);pt(RB(.004,.26,.24,.002),sm((x,y,z)=>y>.0?'#7a4ab0':'#3fa7ff'),.265,.16,-.03);pt(RB(.012,.26,.006,.002),'#3fe3ff',.33,.16,.122);for(const y of [.07,.25])pt(new THREE.CylinderGeometry(.03,.03,.006,20),'#3a3f48',.33,y,.124,PI/2);}
+ else if(k==='piano'){/* 피아노 학원(2026-12-16): 그랜드피아노 — 꼬리가 휜 검은 몸통(둥근 모서리 판), 오른쪽을 받쳐 연 뚜껑과 받침대, 앞쪽 건반(흰·검은 건반), 다리 셋과 페달 */
+  const shp=fltFil([[-.25,.3,.02],[.25,.3,.02],[.25,.12,.06],[.16,.0,.12],[.08,-.18,.1],[.0,-.29,.08],[-.12,-.31,.06],[-.25,-.3,.03]],.03,4,true),bk='#16181c',yb=.17,th=.09;
+  pt(EX(shp,th,.012),bk,0,yb+th/2,0,PI/2);
+  {const g=EX(shp,.012,.004);g.rotateX(PI/2);g.translate(.25,0,0);g.rotateZ(.5);g.translate(-.25,yb+th+.006,0);pt(g,bk);}
+  pt(TU([[.16,yb+th,.04],[.2,yb+th+.2,.04]],.006,.006,4,6),'#c9a45a');
+  for(const [x,z] of [[-.2,.24],[.2,.24],[-.12,-.22]])pt(LA([[0,0],[.022,0],[.018,.03],[.014,yb-.01],[.02,yb],[0,yb]],14,.004),bk,x,0,z);
+  pt(RB(.48,.035,.09,.008),bk,0,yb+.005,.33);pt(RB(.44,.016,.06,.003),'#fbfaf5',0,yb+.03,.345);for(let k2=0;k2<14;k2++){if(k2%7===2||k2%7===6)continue;pt(RB(.012,.012,.035,.002),bk,-.2+(k2+1)*.0293,yb+.042,.335);}
+  pt(RB(.48,.06,.012,.004),bk,0,yb+.06,.3);pt(RB(.06,.012,.04,.004),'#c9a45a',0,.03,.22);pt(TU([[0,.03,.22],[0,yb-.01,.22]],.006,.006,4,6),bk);}
  else if(k==='shirt'){/* 세탁: 둥근 드럼 세탁기 — 조작부·다이얼, 문은 둥근 고리+볼록 유리 안에 빨래, 옆 세제통(손잡이) */base(.38,.3);pt(RB(.26,.32,.24,.035),'#f4f6f8',-.03,.2,0);pt(RB(.25,.05,.012,.01),'#dfe6ec',-.03,.33,.118);pt(RB(.1,.026,.006,.004),'#2b2f36',-.08,.333,.124);pt(LA([[0,0],[.018,0],[.018,.01],[.012,.016],[0,.016]],16,.004),'#9aa4ae',.05,.333,.122,PI/2);
   pt(new THREE.TorusGeometry(.082,.016,12,36),'#c9cfd6',-.03,.18,.12);{const g=SP(.08,28,14,0,PI*2,0,PI/2);g.scale(1,.18,1);g.rotateX(PI/2);pt(g,(x,y,z)=>{if(Math.hypot(x+.03,y-.03)<.016)return '#eaf6fd';const n=fltNz(x*1.6+.2,y*1.6,0);return y<.01&&n>.15?'#e0453c':y<.0&&n<-.25?'#ffd54f':y<-.03?'#4caf6a':'#a8d8f0';},-.03,.18,.12);}
   pt(RB(.075,.12,.065,.016),'#3e7fd6',.15,.1,.06);pt(LA([[0,0],[.02,0],[.02,.02],[0,.022]],16,.004),'#ffffff',.15,.158,.06);pt(TU([[.125,.13,.06],[.125,.165,.06],[.145,.168,.06]],.006,.006,8,6,false),'#2f6fd0');}
@@ -967,7 +981,8 @@ const mkFloats=()=>{if(FLT.g){W.sc.remove(FLT.g);FLT.g.traverse(o=>{if(o.isInsta
  const A=window.__SGN||[],rc=new THREE.Raycaster(),tg=[],dn=new THREE.Vector3(0,-1,0),o3=new THREE.Vector3(),put=new Map(),all=[],done=[];W.sc.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.renderOrder!==10&&!(o.material&&o.material.transparent))tg.push(o);});
  const FX=window.__FLTX=[];let tgA=null;const hAt=(x,z)=>{o3.set(x,60,z);rc.set(o3,dn);const h=rc.intersectObjects(tg,false)[0];return h?h.point.y:-1e9;};
  /* 2026-12-16: 백화점·서점·PC방·미술관·영화관·안경점·피아노는 건물 모양으로 알 수 있어 조형물을 두지 않는다 — 모형도 폐기(fltGeo에 없으면 건너뜀). 은행은 돈주머니(won) */
- for(const e of A){if(!fltGeo(e.k))continue;const L0=Math.hypot(e.nx,e.nz)||1,ux=e.nx/L0,uz=e.nz/L0,P_=(d,s)=>[e.x-ux*d-uz*s,e.z-uz*d+ux*s],H=(d,s)=>hAt(...P_(d,s));
+ const SNK={pcS:'pc',pianoS:'piano'};/* 2026-12-16: PC방·피아노 학원은 간판 문구 대신 건물로 정한다(일반 상가의 'PC방' 간판엔 올리지 않는다) */
+ for(const e0 of A){const sn=(/"sn":"(\w+)"/.exec(e0.b||'')||[])[1],e=SNK[sn]?Object.assign({},e0,{k:SNK[sn]}):e0;if(e.k==='won'&&(window.__SNF||[])[+((/\|B(\d+)\[/.exec(e.b||'')||[])[1])]==='bankHQ')continue;/* 은행 본점엔 돈주머니를 올리지 않는다 */if(!fltGeo(e.k))continue;const L0=Math.hypot(e.nx,e.nz)||1,ux=e.nx/L0,uz=e.nz/L0,P_=(d,s)=>[e.x-ux*d-uz*s,e.z-uz*d+ux*s],H=(d,s)=>hAt(...P_(d,s));
   if(e.b?all.some(q=>q.b===e.b):all.some(q=>(q.x-e.x)**2+(q.z-e.z)**2<2.2))continue;/* 한 건물(간판 여러 장)엔 하나만 */
   /* 옥상 전면 중앙: 간판 뒤 지붕 높이 → 앞 가장자리(난간 안쪽) → 좌우 끝 → 가운데. 받침이 다 닿지 않으면 조금씩 안쪽으로 */
   let hR=-1e9;{/* 지붕 높이 = 간판 뒤 여러 점에서 가장 흔한 높이(실외기·물탱크 위가 아니라 옥상 바닥) */const cnt=new Map();for(let d=.4;d<1.45;d+=.1)for(const s of [-.3,0,.3]){const h=H(d,s);if(h<e.y-.05)continue;const q=Math.round(h*100);cnt.set(q,(cnt.get(q)||0)+1);}let bn=0;for(const [q,n] of cnt)if(n>bn||(n===bn&&q/100>hR)){bn=n;hR=q/100;}}if(hR<e.y-.05){FX.push([e.k,'h',+e.x.toFixed(1),+e.z.toFixed(1)]);continue;}const on=(d,s)=>Math.abs(H(d,s)-hR)<.015;
