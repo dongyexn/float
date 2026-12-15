@@ -835,19 +835,23 @@ const fltGeo=k=>{let G=FLT.geo.get(k);if(G)return G;const P=[],PI=Math.PI,V2=THR
  else if(k==='tooth'){/* 치과: 통통한 어금니 하나(윤곽선 밀기·두꺼운 둥근 모서리), 뿌리가 민트 쿠션에 박힘 */baseR(.17,'#7fbfcc');pt(LA([[0,.03],[.15,.03],[.13,.075],[0,.09]],36,.02),'#bfe8ef');
   const t=[[-.07,0],[-.1,.09],[-.118,.18],[-.112,.255],[-.085,.295],[-.04,.29],[0,.265],[.04,.29],[.085,.295],[.112,.255],[.118,.18],[.1,.09],[.07,0],[.045,.005],[.025,.06],[0,.075],[-.025,.06],[-.045,.005]];
   pt(EX(fltFil(t,.035,6,true),.15,.04,null,14),'#fbfdff',0,.07,0);}
- else if(k==='pill'){/* 약국: 한 덩어리 캡슐(가운데 이음 홈, 반은 빨강), 받침 기둥 둘이 감싸 받침 */base(.56,.24);const r=.09,L=.46,y=.25,cap=[];
+ else if(k==='pill'){/* 약국: 한 덩어리 캡슐(가운데 이음 홈, 반은 빨강), 받침 기둥 둘이 감싸 받침 */base(.7,.3);const r=.12,L=.62,y=.31,cap=[];
   for(let i=0;i<=8;i++){const a=-PI/2+i/8*PI/2;cap.push([Math.cos(a)*r,-L/2+r+Math.sin(a)*r,0]);}cap.push([r,-.005,0],[r-.006,0,0],[r,.005,0]);for(let i=0;i<=8;i++){const a=i/8*PI/2;cap.push([Math.cos(a)*r,L/2-r+Math.sin(a)*r,0]);}
   pt(new THREE.LatheGeometry(cap.map(p=>new V2(Math.max(0,p[0]),p[1])),32),(x,yy)=>yy<0?'#e8473f':'#ffffff',0,y,0,0,0,PI/2);
-  for(const x of [-.14,.14])post(x,0,.04,y-r*.93,GR,.016);}
+  for(const x of [-.19,.19])post(x,0,.04,y-r*.93,GR,.02);}
  else if(k==='meat'){/* 정육: 뼈와 살이 한 덩어리(회전체), 뼈 끝은 두 갈래 혹, 나무 기둥 둘이 뼈를 받침 */base(.6,.18,'#a07850');const y=.28;
   sub(()=>{pt(LA([[0,-.215],[.022,-.215],[.022,-.165],[.05,-.145,.02],[.11,-.115],[.138,-.06],[.145,0],[.138,.06],[.11,.115],[.05,.145,.02],[.022,.165],[.022,.215],[0,.215]],32,.015,5),(x,yy,z)=>Math.abs(yy)>.15?'#f6efe2':x>.075?'#cf6a4f':x>-.02?'#b84f3a':'#a5432f',0,0,0,0,0,0);
    for(const s of [-1,1])for(const t of [-1,1])pt(SP(.034,16,12),'#f6efe2',t*.026,s*.235,0);},0,y,0,0,0,PI/2);
   for(const s of [-1,1])post(s*.2,0,.04,y-.02,'#8a5a3a',.014);}
- else if(k==='chicken'){/* 치킨: 뼈→살이 이어진 닭다리 하나(튀김옷은 표면을 울퉁불퉁하게), 크게, 뼈 끝을 받침에 대고 45도로 세움(살 아래를 나무 기둥이 받침), 뼈에 흰 종이 장식 */base(.6,.3,'#c99a5c');
-  {const s0=P.length;{const g=LA([[0,.07],[.02,.075],[.02,.2],[.034,.215,.012],[.056,.25],[.078,.3],[.092,.36],[.094,.41],[.082,.455],[.052,.49],[0,.505]],32,.015,5);fltDsp(g,(x,yy,z)=>yy>.21?.006*fltNz(x*.7,yy*.7,z*.7)+.004*fltNz(x*2,yy*2,z*2):0);
-   pt(g,sm((x,yy,z)=>{if(yy<.207)return '#f6efe2';const n=fltNz(x*2+.3,yy*2,z*2);return n>.35?'#e8aa58':n<-.35?'#b8672a':'#cf8136';}));for(const t of [-1,1])pt(SP(.03,14,10),'#f6efe2',t*.022,.07,0);
-   {const g=LA([[.019,.1],[.03,.1],[.036,.112],[.034,.15],[.026,.158],[.019,.155]],32,.003,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z);if(r>.024){const a=Math.atan2(z,x),s=1+.12*Math.sin(a*14)*Math.min(1,(y-.1)/.05);p.setX(i,x*s);p.setZ(i,z*s);}}g.computeVertexNormals();pt(g,'#ffffff');}}for(let i=s0;i<P.length;i++){P[i].scale(1.35,1.35,1.35);fltXf(P[i],-.24,.018,0,0,0,-PI/4);}}post(.239,0,.04,.32,'#8a5a3a',.016);}
- else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치즈는 모서리가 처지고 양상추는 물결 */baseR(.2,'#d6dbe0',.03);const b=.03;
+  else if(k==='chicken'){/* 치킨: 받침 없이 통닭 한 마리 — 바닥이 평평한 몸통(튀김옷은 울퉁불퉁·색 얼룩), 양옆 날개, 앞으로 치켜든 닭다리 둘(뼈 끝에 흰 종이 장식) */
+  const cr=sm((x,y,z)=>{const n=fltNz(x*2+.3,y*2,z*2);return n>.35?'#e8aa58':n<-.35?'#b8672a':'#cf8136';}),bump=(x,y,z)=>.007*fltNz(x*.7,y*.7,z*.7)+.004*fltNz(x*2,y*2,z*2);
+  {const g=SP(.2,36,24),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i)*1.15,y=p.getY(i)*.75,z=p.getZ(i);if(y<-.1)y=-.1+(y+.1)*.15;p.setXYZ(i,x,y+.105,z);}fltDsp(g,(x,y,z)=>y>.02?bump(x,y,z):0);pt(g,cr);}
+  for(const s of [-1,1]){const g=SP(.075,18,12);g.scale(.55,.6,1.15);fltDsp(g,bump);pt(g,cr,s*.205,.12,-.07,0,s*.25,s*.5);}
+  for(const s of [-1,1]){const s0=P.length;{const g=LA([[0,.07],[.02,.075],[.02,.2],[.034,.215,.012],[.056,.25],[.078,.3],[.092,.36],[.094,.41],[.082,.455],[.052,.49],[0,.505]],28,.015,4);fltDsp(g,(x,yy,z)=>yy>.21?bump(x,yy,z):0);
+    pt(g,sm((x,yy,z)=>yy<.207?'#f6efe2':cr(x,yy,z)));for(const tt of [-1,1])pt(SP(.03,14,10),'#f6efe2',tt*.022,.07,0);
+    {const g=LA([[.019,.1],[.03,.1],[.036,.112],[.034,.15],[.026,.158],[.019,.155]],28,.003,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z);if(r>.024){const a=Math.atan2(z,x),k2=1+.12*Math.sin(a*14)*Math.min(1,(y-.1)/.05);p.setX(i,x*k2);p.setZ(i,z*k2);}}g.computeVertexNormals();pt(g,'#ffffff');}}
+   for(let i=s0;i<P.length;i++){const g=P[i];g.scale(.8,.8,.8);g.rotateX(-2.36);g.rotateY(s*.3);g.translate(s*.189,.362,.292);}}}
+else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치즈는 모서리가 처지고 양상추는 물결 */baseR(.2,'#d6dbe0',.03);const b=.03;
   pt(LA([[0,b],[.15,b],[.158,b+.02],[.15,b+.045],[0,b+.045]],32,.012),'#e0a24f');
   {const g=LA([[0,b+.04],[.163,b+.04],[.168,b+.062],[.16,b+.085],[0,b+.085]],32,.012);fltDsp(g,(x,y,z)=>.004*fltNz(x*2,y*2,z*2));pt(g,'#6b3f26');}
   {const g=new THREE.BoxGeometry(.27,.01,.27,14,1,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.max(Math.abs(x),Math.abs(z));p.setY(i,p.getY(i)-Math.max(0,Math.hypot(x,z)-.14)*.9-Math.max(0,d-.12)*.15);}g.computeVertexNormals();pt(g,'#ffc83d',0,b+.09,0,0,PI/4,0);}
