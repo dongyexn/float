@@ -56,8 +56,8 @@ const SHOEG={};/* 신발 종류: sn 스니커즈(v320~) · ss 운동화(v329, �
  /* 청키 아웃솔(ch): 아래가 가장 넓게 퍼진 3단 — 바닥 회색 단(트레드) · 가운데 흰 단 · 위 크림 단, 단 사이 홈. 안쪽(두 발 사이)은 거의 퍼지지 않는다 */
  /* v334 청키 밑창: 워커처럼 네모 블록이 끊어지는 바닥 러그(검회색) + 하나로 된 두툼한 미드솔. 미드솔 옆에는 라이톤처럼 앞 아래에서 뒤꿈치 위로 휘어 오르는 곡선 둔덕이 조각돼 있다(칠 없이 모양만) */
  const NLUG=30,CHN=30,chSole=(th,cs)=>{const o=[];o.push([0,1.0],[.0045,1.03],[.0049,1.084],[.0086,1.084],[.0089,1.064]);/* v336 비브람식: 고무 밑창 위쪽(4~8.6mm)은 이어진 띠, 아래 4.5mm는 따로 붙인 러그 — 러그 사이 홈은 밑에서 안으로 파여 보인다 */
-  const cn=Math.max(0,-cs),cp=Math.max(0,cs),c=.015+.017*Math.pow(cn,1.3)+.015*Math.pow(cp,2),N=CHN-o.length-3;for(let k=0;k<N;k++){const y=.0093+(.047-.0093)*k/(N-1),g=Math.exp(-(((y-c)/.0022)**2))+.8*Math.exp(-(((y-c-.0095)/.0018)**2));o.push([y,(k===0?1.088:1.09)-.024*g-.007*Math.max(0,(y-.041)/.006)**2]);}/* v335 미드솔 옆: 앞·뒤가 휘어 오르는 웃는 곡선으로 파인 홈 */
-  o.push([.0505,1.062],[.0533,1.03],[.0545,1.0]);return o;},CHR=cs=>.008*Math.pow(Math.max(0,-cs),2)+.011*Math.pow(Math.max(0,cs),4)+.0025*Math.sin(Math.acos(Math.max(-1,Math.min(1,cs)))*3)*(1-Math.abs(cs))/* 위 단 물결: 뒤꿈치·앞코 범퍼가 솟고 옆이 출렁 */;
+  const cn=Math.max(0,-cs),cp=Math.max(0,cs),c=.015+.017*Math.pow(cn,1.3),/* v337 앞쪽은 올리지 않고 중간 높이 유지 */N=CHN-o.length-3;for(let k=0;k<N;k++){const y=.0093+(.047-.0093)*k/(N-1),g=Math.exp(-(((y-c)/.0022)**2))+.8*Math.exp(-(((y-c-.0095)/.0018)**2));o.push([y,(k===0?1.088:1.09)-.024*g-.007*Math.max(0,(y-.041)/.006)**2]);}/* v335 미드솔 옆: 앞·뒤가 휘어 오르는 웃는 곡선으로 파인 홈 */
+  o.push([.0505,1.062],[.0533,1.03],[.0545,1.0]);return o;},CHR=cs=>.008*Math.pow(Math.max(0,-cs),2)-.013*Math.pow(Math.max(0,cs),2)/* v337 앞부분 미드솔 윗선을 내려 갑피를 더 드러냄 */+.0025*Math.sin(Math.acos(Math.max(-1,Math.min(1,cs)))*3)*(1-Math.abs(cs))/* 위 단 물결: 뒤꿈치·앞코 범퍼가 솟고 옆이 출렁 */;
  const pathPts=th=>{const sn=Math.sin(th),cs=Math.cos(th),YT=CH?.091+.009*Math.pow(Math.max(0,-cs),1.4)+.001*Math.max(0,cs):AF?.0875+.006*Math.pow(Math.max(0,-cs),1.6)+.0015*Math.max(0,cs)/* ss: 뒤꿈치가 살짝 높은 입구 */:YT0,P0=[A*(1+.05*Math.max(0,cs))*sp(sn,2/NE),CZ+(B+.01*Math.max(0,cs)**2)*sp(cs,2/NE)]/* v333 앞코 통을 넓고 길게 */,P2=[LXA*sn,ZC+(cs>0?LZA+.007:LZA)*cs]/* 앞쪽 입구는 다리 앞면(.144)보다 7mm 앞 */,w=Math.max(0,cs),h1=Math.min(YT,Math.max(CH?.08:.063,ys(P0[1])+(CH?.006:0))),Y0=CH?.0545+CHR(cs):AF?.04:.038,hc=CH?Math.max(.082+CHR(cs)*.6,.078*(1-w)+(Math.max(h1,.082)-.003)*w):AF?.066*(1-w)+(Math.max(h1,.076)-.004)*w:.048*(1-w)+(h1-.005)*w,rr=Math.min(.03+.006*w,hc-Y0-.004),L=[];/* ss: 컵솔 4cm, 그 위 갑피 *//* v334 밑창: 둥글게 부푼 고무(아래·위 모서리 둥글림), 갑피와는 부드러운 턱 */
   for(const[y,so]of(CH?chSole(th,cs):AF?[[0,.994],[.003,1.016],[.008,1.026],[.03,1.03],[.035,1.026],[.0375,1.012],[.039,1.002],[.04,1.0]]:[[0,.99],[.004,1.018],[.011,1.03],[.02,1.03],[.026,1.022],[.0295,1.006],[.033,1.0],[.038,1.0]])){const fz=CH?1+(so-1)*(cs>0?1.15:1.5):so,fx=CH?(sn>0?so:1+(so-1)*.22):so,yy=CH&&y>.0093?y+CHR(cs)*(y-.0093)/.0452:y;L.push([P0[0]*fx,yy,CZ+(P0[1]-CZ)*fz]);}for(let k=1;k<=3;k++){const yy=Y0+(hc-rr-Y0)*k/3;L.push([P0[0],yy,P0[1]]);}
   const dx=P2[0]-P0[0],dz=P2[1]-P0[1],dl=Math.hypot(dx,dz,YT-hc)||1,te=Math.min(.45,rr/dl),E=[P0[0]+dx*te,hc+(YT-hc)*te,P0[1]+dz*te];
@@ -151,12 +151,12 @@ const SHOE_FS_CH="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95
  +"if(pn>=4)bc=up;else if(pn==3)bc=mix(LW,up,.3);else if(pn==2)bc=LW*.985;else bc=LW;if(dd>-.0009)bc*=pn>=4?(Lm>.55?.9:1.2):1.02;"
  +"if(abs(dd+.0025)<.0005&&fract(th*46.+y*120.)<.55)bc*=(pn>=4&&Lm>.55)?.66:.74;"
  +"if((pn<4&&dA>0.&&dA<.0016&&dQ<0.)||(pn<3&&dC>0.&&dC<.0016)||(pn<5&&dB>0.&&dB<.0016))bc*=.8;/* 위 조각이 아래 조각에 지는 그늘 */"
- +"if(pn==1&&dT<-.004){vec2 q=vec2(fl.x,fl.y)/.005;q.x+=.5*mod(floor(q.y),2.);if(length(fract(q)-.5)<.18)bc*=.82;}/* 앞코 숨구멍 */}"
+ +"if(pn==1&&dT<-.004&&y>.068){vec2 q=vec2(fl.x,fl.y)/.005;q.x+=.5*mod(floor(q.y),2.);if(length(fract(q)-.5)<.18)bc*=.82;}/* 앞코 숨구멍 */}"
  +"else if(vPart>2.5){bc=MG*1.06;vec2 lq=abs(vec2(ax,y-.104))-vec2(.0105,.0055);float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.)-.0015;if(ld<0.)bc=up;if(ld<-.0012&&ld>-.0019)bc=ink;}"
  +"else if(vPart>1.75)bc=MG*.6;else if(vPart>.5){float tw=(vPart-1.)/.45;bc=LW*(.82+.18*tw);}else{"
- +"float cz=fl.y/max(length(fl),1e-4),cp=max(0.,cz),cn=max(0.,-cz),rs=.008*cn*cn+.011*cp*cp*cp*cp+.0025*sin(acos(clamp(cz,-1.,1.))*3.)*(1.-abs(cz));"
+ +"float cz=fl.y/max(length(fl),1e-4),cp=max(0.,cz),cn=max(0.,-cz),rs=.008*cn*cn-.013*cp*cp+.0025*sin(acos(clamp(cz,-1.,1.))*3.)*(1.-abs(cz));"
  +"if(y<.0545+rs){if(y<.0089){bc=vec3(.2,.205,.21);if(y<.0006){vec2 g=fract(vRp.xz/.011);if(g.x<.25||g.y<.25)bc*=.5;}/* 고무 밑창: 검회색, 밑면 네모 러그 격자 */}"
- +"else{bc=vec3(.95,.935,.9);float gc=.015+.017*pow(cn,1.3)+.015*cp*cp;float g1=gc+rs*(gc-.0093)/.0452,g2=gc+.0095+rs*(gc+.0095-.0093)/.0452;bc*=1.-.24*exp(-pow((y-g1)/.0017,2.))-.2*exp(-pow((y-g2)/.0015,2.));"
+ +"else{bc=vec3(.95,.935,.9);float gc=.015+.017*pow(cn,1.3);float g1=gc+rs*(gc-.0093)/.0452,g2=gc+.0095+rs*(gc+.0095-.0093)/.0452;bc*=1.-.24*exp(-pow((y-g1)/.0017,2.))-.2*exp(-pow((y-g2)/.0015,2.));"
  +"if(cn>.62&&y>g1+.0022&&y<.045+rs*.8){bc=mix(vec3(.8,.86,.9),up,.35);if(fract(th*40.)<.3)bc*=.88;/* 뒤꿈치 투명 창: 두 홈 사이 */}}}"
  +"else{vec2 m=fract(vec2(th*80.,y*300.));if(m.x<.25||m.y<.25)bc*=.93;/* 메시 결 */if(dO>0.&&dO<.002)bc*=.7;/* 조각 밑 그늘 */"
  +"if(vPart>.1){float rib=.5+.5*cos(th*88.);bc=mix(vec3(.84,.84,.83),vec3(.93,.93,.92),rib);if(y>.1018)bc=vec3(.95,.95,.94);}else if(y>.09)bc=mix(MG,up,.18)*1.05;/* 양말 · 두툼한 패딩 입구 */}}";
