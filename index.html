@@ -468,7 +468,7 @@ body.hopen #bari{opacity:0!important}body.hopen #bar .tcard[aria-pressed="true"]
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="900c432957";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="39bd94a5b5";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -3475,7 +3475,7 @@ const paintY=M('#f2c230',{roughness:.5}),RMK=new Map(),rmk=i=>{let m=RMK.get(i);
   const AR=(t,sg,sl)=>{const hx=a===1?sg:0,hz=a===1?0:sg,rx=-hz,rz=hx,ox=x+.5+(a===1?0:sl*.25)-hx*.06,oz=y+.5+(a===1?sl*.25:0)-hz*.06,S=pts=>m.w.push(()=>{let P=pts.map(([u,v])=>new THREE.Vector2((u*hx+v*rx)*.78,-(u*hz+v*rz)*.78));if(THREE.ShapeUtils.area(P)<0)P=P.reverse();const g=new THREE.ShapeGeometry(new THREE.Shape(P));g.rotateX(-Math.PI/2);g.translate(ox,h+.007,oz);return g;}),T=q=>[[-.3,.03*q],[.06,.03*q],[.06,-.1*q],[.12,-.1*q],[.03,-.22*q],[-.06,-.1*q],[0,-.1*q],[0,-.03*q],[-.3,-.03*q]];
    if(t.includes('S'))S([[-.3,-.03],[-.3,.03],[.08,.03],[.08,.09],[.3,0],[.08,-.09],[.08,-.03]]);if(t.includes('L'))S(T(1));if(t.includes('R'))S(T(-1));};
   /* 정지 칸에서는 세로 줄(중앙선·차선)이 정지선을 넘지 않게 정지선 안쪽 끝에서 끊는다 */const u0=st[1]?-.4:-.5,u1=st[0]?.4:.5,sl_=u1-u0,sc_=(u0+u1)/2;const y0=st[1]?-.48:-.5,y1=st[0]?.48:.5,yl_=y1-y0,yc_=(y0+y1)/2;/* 노란 중앙선은 정지선 바깥 끝까지(정지선이 그 옆에서 멈춰 모서리 빈칸이 없게) */
-  if(2*J+1===W_){if(W_===1){if(la||solid)B(yl_,.05,yc_,0,m.y);/* 2026-12-10: 노란 점선 없이 — 1칸 길 중앙선도 실선 */}else{B(yl_,.035,yc_,-.045,m.y);B(yl_,.035,yc_,.045,m.y);}}else B(solid?sl_:.42,.04,solid?sc_:0,0,m.w);
+  if(2*J+1===W_){if(W_===1){if(la||solid)B(yl_,.05,yc_,0,m.y);/* 2026-12-10: 노란 점선 없이 — 1칸 길 중앙선도 실선 */}else{B(yl_,.035,yc_,-.045,m.y);B(yl_,.035,yc_,.045,m.y);}}else B(solid?yl_:.42,.04,solid?yc_:0,0,m.w);/* 칸 가운데 흰 차선도 정지선 바깥 끝까지(정지선 두 토막 사이를 메움) */
   if(J<W_-1){if(2*(J+1)===W_){B(yl_,.035,yc_,.425,m.y);B(yl_,.035,yc_,.575,m.y);}else B(solid?sl_:.42,.04,solid?sc_:0,.435,m.w);}/* 칸 경계의 선은 홈을 피해 칸 안쪽으로 */
   let ks='';st.forEach((s,q)=>{if(!s)return;const sg=q?-1:1,jb=NET.JB[s[0]],arm=jb.arms[s[1]];for(const sl of [-1,1]){const d=NET.slot(i,sl);if(d.dir!==sg)continue;{/* 정지선: 칸 끝·옆 칸 경계선(노란 두 줄 .425, 흰 선 .44)에서 멈춘다 */let lo=sl*.25-.23,hi=sl*.25+.23;lo=Math.max(lo,-.455);hi=Math.min(hi,.455);if(J<W_-1&&2*(J+1)===W_)hi=Math.min(hi,.4075);if(J>0&&2*J===W_)lo=Math.max(lo,-.4075);if(2*J+1===W_){const yc=W_===1?.025:.0625;if(sl>0)lo=Math.max(lo,yc);else hi=Math.min(hi,-yc);}/* 흰 경계선(.435)은 정지선이 덮고 지나간다 */if(hi>lo)B(.08,hi-lo,sg*.44,(lo+hi)/2,m.w);}if(W_>=2&&jb.arms.length>=3){const t=arm.lm[d.L-1]||[];AR(t,sg,sl);ks+=sg+t.join('');}else ks+=sg;}});
   m.k=[a,W_,J,la,ks,rj?'r':'',Math.round(h*1e4)].join('|');return m;};
