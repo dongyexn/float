@@ -468,7 +468,7 @@ body.hopen #bari{opacity:0!important}body.hopen #bar .tcard[aria-pressed="true"]
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="68b36da065";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="6dbb629bcb";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -3459,7 +3459,7 @@ const cwData=()=>{const T=new Map(),L=[],deg=(x,y)=>(isR(x-1,y)?1:0)+(isR(x+1,y)
  /* 건널목(선로 칸)과 그 바로 옆 칸엔 횡단보도를 두지 않는다(2026-12-15) */if(window.__RAILL){const RL=window.__RAILL,nr=(x,y)=>In(x,y)&&RL[y*N+x];for(let q=L.length-1;q>=0;q--){const [x,y]=L[q];if(nr(x,y)||nr(x+1,y)||nr(x-1,y)||nr(x,y+1)||nr(x,y-1)){T.delete(y*N+x);L.splice(q,1);}}}
  /* 횡단보도 양 끝 칸(건너와서 발 딛는 자리): 건물·소품·나무를 자동으로 놓지 않는다 */const NN=new Uint8Array(N*N);for(const [x,y,h] of L)for(const s of [-1,1]){const lx=h?x:x+s,ly=h?y+s:y;if(In(lx,ly))NN[ly*N+lx]=1;}return {T,L,NN};};
 let CWD=cwData();for(const k of CWD.T.keys())CWT.add(k);window.__CWL.push(...CWD.L);CWN.set(CWD.NN);
-pzMake('cw',paint,{},i=>CWD.T.has(i)?CWD.T.get(i)+'|'+Math.round(hT(i%N,(i/N)|0)*1e4):'',i=>{const ax=i%N,ay=(i/N)|0,hor=CWD.T.get(i),G=[];for(let k=0;k<4;k++){const o=.2+k*.2;const g=hor?new THREE.BoxGeometry(.38,.012,.1):new THREE.BoxGeometry(.1,.012,.38);g.translate(hor?ax+.5:ax+o,.014+hT(ax,ay),hor?ay+o:ay+.5);G.push(g);}return G;});
+pzMake('cw',paint,{},i=>CWD.T.has(i)?CWD.T.get(i)+'|'+Math.round(hT(i%N,(i/N)|0)*1e4):'',i=>{const ax=i%N,ay=(i/N)|0,hor=CWD.T.get(i),G=[];for(let k=0;k<4;k++){const o=.2+k*.2;const g=hor?new THREE.BoxGeometry(.38,.012,.1):new THREE.BoxGeometry(.1,.012,.38);g.translate(hor?ax+.5:ax+o,.0+hT(ax,ay),hor?ay+o:ay+.5);G.push(g);}return G;});
 /* 도로를 고친 뒤: 횡단보도 자료를 다시 계산하고 표시 넷을 열쇠로 비교해 고친다. 돌려주는 값 = 횡단보도 끝 칸 표시(CWN)가 바뀐 칸 */
 window.__PZPATCH=()=>{NET=rnetMake();RMK.clear();sigBuild();const d=cwData();CWD=d;CWT.clear();for(const k of d.T.keys())CWT.add(k);window.__CWL.length=0;window.__CWL.push(...d.L);const chN=[];for(let i=0;i<N*N;i++)if(CWN[i]!==d.NN[i])chN.push(i);CWN.set(d.NN);for(const P of Object.values(PZ))pzDiff(P);return chN;};
 /* contact shadow strip at curb feet (soft AO on asphalt) */
@@ -3469,7 +3469,7 @@ window.__PZPATCH=()=>{NET=rnetMake();RMK.clear();sigBuild();const d=cwData();CWD
    if(isR2(x,y-1))strip(x,y,x+1,y,0,-1);if(isR2(x,y+1))strip(x,y+1,x+1,y+1,0,1);if(isR2(x-1,y))strip(x,y,x,y+1,-1,0);if(isR2(x+1,y))strip(x+1,y,x+1,y+1,1,0);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(AO,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));return [g];});}
 /* lane dashes */
 const runL=(x,y,dx,dy)=>{let n=1;for(const sg of [1,-1])for(let k=1;k<7&&isR(x+dx*k*sg,y+dy*k*sg);k++)n++;return n;},laneAx=(x,y)=>{const a=runL(x,y,1,0),b=runL(x,y,0,1);return a>=4&&b<=3&&isR(x-1,y)&&isR(x+1,y)?1:b>=4&&a<=3&&isR(x,y-1)&&isR(x,y+1)?2:0;};
-const lnH=(x,y)=>(riv(x,y)||!land(x,y)?.05:.012)+hT(x,y);/* 노면 표시(도로 개편): 중앙선은 황색(1칸 길은 점선, 넓은 길은 복선 실선), 같은 방향 차로 사이는 백색 점선(정지선 앞 칸은 실선), 정지선, 차로별 진행 방향 화살표(편도 2차로 이상) */
+const lnH=(x,y)=>(riv(x,y)||!land(x,y)?.044:.0)+hT(x,y)/* 2026-12-16: 선 윗면이 길 위 .006만 나오게(떠 보이지 않게) */;/* 노면 표시(도로 개편): 중앙선은 황색(1칸 길은 점선, 넓은 길은 복선 실선), 같은 방향 차로 사이는 백색 점선(정지선 앞 칸은 실선), 정지선, 차로별 진행 방향 화살표(편도 2차로 이상) */
 const paintY=M('#f2c230',{roughness:.5}),RMK=new Map(),rmk=i=>{let m=RMK.get(i);if(m)return m;m={k:'',w:[],y:[]};RMK.set(i,m);const x=i%N,y=(i/N)|0,rj=NET.A[i]===3&&NET.JI[i]>=0&&NET.JB[NET.JI[i]].rio?NET.JB[NET.JI[i]].arms.find(q=>q.w>=2):null,a=rj?(rj.dx?1:2):NET.A[i];if(!(a===1||a===2)||!isR(x,y)||(land(x,y)&&!flatR(x,y))||CWT.has(i)||(window.__RAILL&&window.__RAILL[i]))return m;/* 건널목 칸엔 노면 표시 없음 */const W_=rj?rj.w:NET.W[i],J=rj?(a===1?y-((rj.cells[0]/N)|0):x-rj.cells[0]%N):NET.J[i],h=lnH(x,y),la=rj?1:laneAx(x,y),
   B=(al,cl,u,v,dst)=>{/* 2026-12-16: 길 블록 사이 홈 위로 선이 떠 보이지 않게 칸 끝 .045 앞에서 끊는다 */const e=.045,a0=Math.max(u-al/2,-.5+e),a1=Math.min(u+al/2,.5-e);if(a1<=a0)return;al=a1-a0;u=(a0+a1)/2;dst.push(()=>{const g=a===1?new THREE.BoxGeometry(al,.012,cl):new THREE.BoxGeometry(cl,.012,al);g.translate(x+.5+(a===1?u:v),h,y+.5+(a===1?v:u));return g;});},st=[1,-1].map(sg=>rj?null:NET.STOP.get(i*4+(a===1?(sg>0?0:2):(sg>0?1:3)))),solid=!!(st[0]||st[1]);
   const AR=(t,sg,sl)=>{const hx=a===1?sg:0,hz=a===1?0:sg,rx=-hz,rz=hx,ox=x+.5+(a===1?0:sl*.25)-hx*.06,oz=y+.5+(a===1?sl*.25:0)-hz*.06,S=pts=>m.w.push(()=>{let P=pts.map(([u,v])=>new THREE.Vector2((u*hx+v*rx)*.78,-(u*hz+v*rz)*.78));if(THREE.ShapeUtils.area(P)<0)P=P.reverse();const g=new THREE.ShapeGeometry(new THREE.Shape(P));g.rotateX(-Math.PI/2);g.translate(ox,h+.007,oz);return g;}),T=q=>[[-.3,.03*q],[.06,.03*q],[.06,-.1*q],[.12,-.1*q],[.03,-.22*q],[-.06,-.1*q],[0,-.1*q],[0,-.03*q],[-.3,-.03*q]];
@@ -3477,7 +3477,7 @@ const paintY=M('#f2c230',{roughness:.5}),RMK=new Map(),rmk=i=>{let m=RMK.get(i);
   /* 정지 칸에서는 세로 줄(중앙선·차선)이 정지선을 넘지 않게 정지선 안쪽 끝에서 끊는다 */const u0=st[1]?-.4:-.5,u1=st[0]?.4:.5,sl_=u1-u0,sc_=(u0+u1)/2;
   if(2*J+1===W_){if(W_===1){if(la||solid)B(sl_,.05,sc_,0,m.y);/* 2026-12-10: 노란 점선 없이 — 1칸 길 중앙선도 실선 */}else{B(sl_,.035,sc_,-.045,m.y);B(sl_,.035,sc_,.045,m.y);}}else B(solid?sl_:.42,.04,solid?sc_:0,0,m.w);
   if(J<W_-1){if(2*(J+1)===W_){B(sl_,.035,sc_,.425,m.y);B(sl_,.035,sc_,.575,m.y);}else B(solid?sl_:.42,.04,solid?sc_:0,.44,m.w);}/* 칸 경계의 선은 홈을 피해 칸 안쪽으로 */
-  let ks='';st.forEach((s,q)=>{if(!s)return;const sg=q?-1:1,jb=NET.JB[s[0]],arm=jb.arms[s[1]];for(const sl of [-1,1]){const d=NET.slot(i,sl);if(d.dir!==sg)continue;B(.08,.46,sg*.44,sl*.25,m.w);if(W_>=2&&jb.arms.length>=3){const t=arm.lm[d.L-1]||[];AR(t,sg,sl);ks+=sg+t.join('');}else ks+=sg;}});
+  let ks='';st.forEach((s,q)=>{if(!s)return;const sg=q?-1:1,jb=NET.JB[s[0]],arm=jb.arms[s[1]];for(const sl of [-1,1]){const d=NET.slot(i,sl);if(d.dir!==sg)continue;{/* 정지선: 칸 끝·옆 칸 경계선(노란 두 줄 .425, 흰 선 .44)에서 멈춘다 */let lo=sl*.25-.23,hi=sl*.25+.23;lo=Math.max(lo,-.455);hi=Math.min(hi,.455);if(J<W_-1)hi=Math.min(hi,2*(J+1)===W_?.4075:.42);if(J>0&&2*J===W_)lo=Math.max(lo,-.4075);if(hi>lo)B(.08,hi-lo,sg*.44,(lo+hi)/2,m.w);}if(W_>=2&&jb.arms.length>=3){const t=arm.lm[d.L-1]||[];AR(t,sg,sl);ks+=sg+t.join('');}else ks+=sg;}});
   m.k=[a,W_,J,la,ks,rj?'r':'',Math.round(h*1e4)].join('|');return m;};
 pzMake('lane',paint,{},i=>{const m=rmk(i);return m.w.length?m.k:'';},i=>rmk(i).w.map(f=>f()));pzMake('laneY',paintY,{},i=>{const m=rmk(i);return m.y.length?m.k:'';},i=>rmk(i).y.map(f=>f()));
 {/* 경사 칸의 차선(평지와 같은 규칙): 중앙선 황색(1칸 길 점선·넓은 길 복선), 같은 방향 차로 사이 백색 점선. 폭 경계 줄은 아래쪽 순번 칸이 그린다 */const drm=paint.clone(),drY=paintY.clone();drm.side=drY.side=THREE.DoubleSide;
