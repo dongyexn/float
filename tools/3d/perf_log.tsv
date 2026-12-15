@@ -106,3 +106,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-16	isle-3d-v335	{"calls":1864,"tris":3318711,"tex":102,"geo":2124,"maxSamplers":16,"note":"청키 밑창: 옆 블록 삭제, 바닥 띠 네모 홈·밑면 러그 격자, 미드솔 웃는 곡선 홈(앞뒤)"}
 2026-12-16	isle-3d-v336	{"calls":1866,"tris":3309185,"tex":102,"geo":2126,"maxSamplers":16,"note":"청키: 비브람식 러그(아래 홈), 곡선 홈 2줄·뒤꿈치 창, 각진 덧댄 조각"}
 2026-12-16	isle-3d-v337	{"calls":1868,"tris":3279631,"tex":102,"geo":2129,"maxSamplers":16,"note":"청키: 곡선 홈 앞쪽 수평 유지, 앞 미드솔 윗선 낮춤"}
+2026-12-16	isle-3d-v338	{"calls":1864,"tris":3336915,"tex":102,"geo":2122,"maxSamplers":16,"note":"청키: 옆면 상어지느러미 물결"}
