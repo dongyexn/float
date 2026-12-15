@@ -4499,12 +4499,13 @@ const SHOEG={};/* 신발 종류: sn 스니커즈(v320~) · ss 운동화(v329, �
   const P=k=>[pos[k*3],pos[k*3+1],pos[k*3+2]],q2=(a,c,d,e,i)=>{const A=P(a),Cc=P(c),D=P(d),u=[Cc[0]-A[0],Cc[1]-A[1],Cc[2]-A[2]],w=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],E=P(e),m=[(A[0]+Cc[0]+D[0]+E[0])/4,(A[1]+Cc[1]+D[1]+E[1])/4,(A[2]+Cc[2]+D[2]+E[2])/4],r=[sx*CX,C[i][1],C[i][0]];if(n[0]*(m[0]-r[0])+n[1]*(m[1]-r[1])+n[2]*(m[2]-r[2])<0)q(a,e,d,c);else q(a,c,d,e);};
   for(let i=0;i<NSg;i++)for(const j of[0,NUg]){const a=b+i*R+j;q2(a,a+R,G+a+R,G+a,i);}
   {const i=NSg;for(let j=0;j<NUg;j++){const a=b+i*R+j;q2(a,a+1,G+a+1,G+a,i-1);}}}
- /* 청키 상어지느러미(v339): 갑피 모양은 그대로 두고, 미드솔 윗선에서 갑피 겉면을 따라 솟는 얇은 미드솔 판(두께 3mm, 윗단 둥글게)을 따로 붙인다. part .05 */
+ /* 청키 상어지느러미(v340): 갑피 모양은 그대로, 미드솔 위쪽(높이 3.4cm~윗단) 단면을 지느러미 높이만큼 늘려 올린 판을 따로 덧댄다 — 두께·불룩함은 미드솔 그대로(v338과 같은 모양), 윗단 안쪽 끝은 갑피 겉면에 닿는다. 지느러미 없는 곳엔 만들지 않는다. part .05 */
  if(CH){const at=(L,y)=>{for(let k=CHN-1;k<L.length-1;k++){const a=L[k],b=L[k+1];if((a[1]-y)*(b[1]-y)<=0&&a[1]!==b[1]){const t=(y-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,y,a[2]+(b[2]-a[2])*t];}}return L[CHN-1];};
-  for(const sx of[1,-1]){const ob=pos.length/3,ROW=[[-1,0],[.12,.0046],[.5,.0044],[.85,.004],[1,.0026],[.96,.0006]];
-   for(let i=0;i<NU;i++){const th=i/NU*Math.PI*2,sn=Math.sin(th),cs=Math.cos(th),L=pathPts(th),y0=L[CHN-1][1]-.0015,f=FIN(sn,cs),c0=[L[CHN-1][0],0,L[CHN-1][2]];
-    for(const[t,o]of ROW){if(t<0){const q=L[CHN-3];pos.push(sx*(CX+q[0]),q[1],q[2]);part.push(.05);continue;}const y=y0+(f+.0015)*t,P=at(L,Math.min(y,L[CHN-1][1]+.03)),nx=P[0],nz=P[2]-ZC,nl=Math.hypot(nx,nz)||1;pos.push(sx*(CX+P[0]+nx/nl*o),y,P[2]+nz/nl*o);part.push(.05);}}
-   const KR=ROW.length;for(let i=0;i<NU;i++){const i2=(i+1)%NU;for(let k=0;k+1<KR;k++){const a=ob+i*KR+k,c=ob+i2*KR+k;if(sx<0)idx.push(a,a+1,c+1,a,c+1,c);else idx.push(a,c+1,a+1,a,c,c+1);}}}}
+  const L0=pathPts(Math.PI/2);let kA=0;while(kA<CHN-1&&L0[kA][1]<.034)kA++;const KR=CHN-kA;
+  for(const sx of[1,-1]){const ob=pos.length/3,F=[];
+   for(let i=0;i<NU;i++){const th=i/NU*Math.PI*2,sn=Math.sin(th),cs=Math.cos(th),L=pathPts(th),f=FIN(sn,cs),yT=L[CHN-1][1];F.push(f);
+    for(let k=kA;k<CHN;k++){const q=L[k],y=q[1]+f*Math.max(0,q[1]-.034)/Math.max(1e-4,yT-.034);let P=k===CHN-1?at(L,y):[q[0],y,q[2]];const nx=P[0],nz=P[2]-ZC,nl=Math.hypot(nx,nz)||1,o=.0006;pos.push(sx*(CX+P[0]+nx/nl*o),y,P[2]+nz/nl*o);part.push(.05);}}
+   for(let i=0;i<NU;i++){const i2=(i+1)%NU;if(F[i]<=0&&F[i2]<=0)continue;for(let k=0;k+1<KR;k++){const a=ob+i*KR+k,c=ob+i2*KR+k;if(sx<0)idx.push(a,a+1,c+1,a,c+1,c);else idx.push(a,c+1,a+1,a,c,c+1);}}}}
  /* 청키 러그(v336, 비브람식): 밑창 아래 4.5mm에 네모 러그를 둘레로 돌려 붙이고, 러그 사이(폭 35%%)는 비워 밑에서 파인 홈이 되게 */
  if(CH){const OL=(th,so)=>{const sn=Math.sin(th),cs=Math.cos(th),x=A*(1+.05*Math.max(0,cs))*sp(sn,2/NE),z=CZ+(B+.01*Math.max(0,cs)**2)*sp(cs,2/NE),fz=1+(so-1)*(cs>0?1.15:1.5),fx=sn>0?so:1+(so-1)*.22;return[x*fx,CZ+(z-CZ)*fz];};
   for(const sx of[1,-1])for(let j=0;j<NLUG;j++){const t0=(j+.175)/NLUG*Math.PI*2,t1=(j+.825)/NLUG*Math.PI*2,H=.0049,b=pos.length/3,K=3;
