@@ -846,6 +846,8 @@ const fltGeo=k=>{let G=FLT.geo.get(k);if(G)return G;const P=[],PI=Math.PI,V2=THR
    else if(k==='chicken'){/* 치킨: 받침 없이 통닭 — 옆에서 보이게 길게 누운 달걀꼴 몸통(윤기, 위는 밝고 아래는 짙은 노릇함), 앞쪽 끝에서 위로 비스듬히 치켜든 닭다리 둘(뼈 끝 흰 종이 장식) */
   const gold=sm((x,y,z)=>{const n=fltNz(x*1.2+.3,y*1.2,z*1.2)*.5+.5,h=Math.min(1,Math.max(0,y/.28));const c=new THREE.Color('#a85a22').lerp(new THREE.Color('#eaa850'),h*.85+n*.15);return '#'+c.getHexString();});
   {const g=SP(.2,40,28),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const tp=x<0?1+x*1.1:1;x*=1.28;y*=.78*tp;z*=.98*tp;if(y<-.1)y=-.1+(y+.1)*.15;p.setXYZ(i,x,y+.105,z);}fltDsp(g,(x,y,z)=>y>.03?.0025*fltNz(x*1.5,y*1.5,z*1.5):0);pt(g,gold);}
+  /* 날개: 몸통 옆구리에 반쯤 묻혀 접힌 물방울꼴 — 몸통과 같은 노릇한 색이라 따로 붙인 티가 덜 나게, 끝은 뒤·아래로 */
+  for(const s of [-1,1]){const g=SP(.1,28,18),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const tp=x<0?1+x*4:1;x*=1.25;y*=.55*tp;z*=.42*tp;p.setXYZ(i,x,y,z);}g.computeVertexNormals();fltDsp(g,(x,y,z)=>.002*fltNz(x*2,y*2+5,z*2));fltXf(g,0,0,0,0,0,.3);g.translate(.03,.125,s*.168);pt(g,gold);}
   const dir=new THREE.Vector3(.5,.85,0).normalize(),q=new THREE.Quaternion();
   for(const s of [-1,1]){const d=dir.clone().setZ(s*.18).normalize(),s0=P.length;{const g=LA([[0,.07],[.02,.075],[.02,.2],[.034,.215,.012],[.056,.25],[.078,.3],[.092,.36],[.094,.41],[.082,.455],[.052,.49],[0,.505]],28,.015,4);fltDsp(g,(x,yy,z)=>yy>.21?.0025*fltNz(x*1.5,yy*1.5,z*1.5):0);
     pt(g,sm((x,yy,z)=>yy<.207?'#f6efe2':'#d98d3c'));for(const tt of [-1,1])pt(SP(.03,14,10),'#f6efe2',tt*.022,.07,0);
