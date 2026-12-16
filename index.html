@@ -468,7 +468,7 @@ body.hopen #bari{opacity:0!important}body.hopen #bar .tcard[aria-pressed="true"]
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="ee17881a95";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="79869ef96f";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -2484,7 +2484,7 @@ bx(-.85,.85,.03,.16,cz0-.4,cz0+.4,M('#e9e4da'),.03);bx(-.5,.5,.16,.2,cz0-.25,cz0
   /* 선로: 자갈 바닥·침목·레일 — 차도 높이(역 밖 선로와 같다, 마당보다 B 낮다) */const Y0=-B;/* 바닥은 선로 칸 자갈 블록(지형) 그대로 — 침목·레일만 얹는다(역 밖과 같은 치수) */for(let x=-3.917;x<=3.92;x+=.1667)bx(x-.03,x+.03,Y0-.004,Y0+.012,TZ-.18,TZ+.18,M('#9d978d',{roughness:.9}),.003,false);for(const o of [-.08,.08]){bx(-4,4,Y0+.006,Y0+.018,TZ+o-.015,TZ+o+.015,M('#6b6f76',{metalness:.4,roughness:.5}),.001,false);bx(-4,4,Y0+.018,Y0+.035,TZ+o-.008,TZ+o+.008,M('#8a8f99',{metalness:.55,roughness:.3}),.002,false);}
   /* 승강장(윗면 = 열차 바닥 .15) + 노란 안전선 */const PH=Y0+.15;for(const [z0,z1] of [[Math.max(TZ-.85,-2.45),TZ-.33],[TZ+.33,TZ+.9]]){bx(-3.7,3.7,Y0,PH,z0,z1,cn,.01);const ze=z0<TZ?z1-.07:z0+.03;bx(-3.7,3.7,PH,PH+.006,ze,ze+.04,M('#f2c94c'),.002,false);
    /* 지붕: 기둥 줄 + 얇은 판(선로 쪽으로 살짝 내민다) */const zc=(z0+z1)/2;for(let x=-3.2;x<=3.21;x+=1.6)C(.025,.025,.62,x,PH,zc,wl,8);bx(-3.5,3.5,PH+.62,PH+.66,z0<TZ?z0-.04:z0-.08,z0<TZ?z1+.08:z1+.04,rf,.01);}
-  /* 건널판: 승강장 끝에서 선로를 건너는 보행 판 */bx(3.72,3.98,Y0+.045,Y0+.07,TZ-.33,TZ+.33,M('#e2ddd3'),.004,false);
+  /* 건널판: 승강장 끝에서 선로를 건너는 보행 판 */{const pm=M('#e2ddd3');for(const [a,b] of [[-.33,-.09],[-.07,.07],[.09,.33]])bx(3.72,3.98,Y0+.012,Y0+.034,TZ+a,TZ+b,pm,.003,false);}/* 2026-12-16: 레일 머리 높이에 맞춰 레일 사이·옆을 메운다(열차가 지나가도록, 레일 자리 홈만 남김) */
   /* 역사(1층, 앞쪽) */hall(-2.4,2.4,TZ+.9,1.0,1,'#eadfce',{dir:'z+',frame:'#2f4f8a'});clockF(0,.62,1.02,'z');
   /* 역 앞 광장 */bx(-4,4,.03,.06,1.0,1.5,M('#e2ddd3'),.004,false);for(const x of [-3.6,3.6])treeC(x,1.25,.75);flag(-1.6,1.25,.9,'#3d7de0');lamp(1.6,1.25);
   });
