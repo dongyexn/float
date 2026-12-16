@@ -125,3 +125,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-16	isle-3d-v354	{"calls":1864,"tris":3336915,"tex":102,"geo":2122,"maxSamplers":16,"note":"삼선 슬리퍼"}
 2026-12-17	isle-3d-v355	{"calls":1864,"tris":3358483,"tex":102,"geo":2122,"maxSamplers":16,"note":"삼선 슬리퍼 띠·바닥 일체형"}
 2026-12-17	isle-3d-v356	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"발 앞쪽 폭 유지, 슬리퍼 띠 두께 일정"}
+2026-12-17	isle-3d-v357	{"calls":1864,"tris":3291817,"tex":102,"maxSamplers":16,"note":"발 살짝 작게, 띠 끝=깔창 외곽(슬리퍼·샌들), 막힌 신발 윤곽 복구"}
