@@ -118,3 +118,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-16	isle-3d-v347	{"calls":1868,"tris":3324041,"tex":102,"geo":2123,"maxSamplers":16,"note":"구두 대표색, 양말·끈 무광, 옥스퍼드 은은한 광"}
 2026-12-16	isle-3d-v348	{"calls":1864,"tris":3315923,"tex":102,"geo":2125,"maxSamplers":16,"note":"슬리퍼·샌들"}
 2026-12-16	isle-3d-v349	{"calls":1864,"tris":3315923,"tex":102,"geo":2125,"maxSamplers":16,"note":"슬리퍼·샌들 띠를 깔창 테에 붙임, 다리 간섭 제거"}
+2026-12-16	isle-3d-v350	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"슬리퍼 일체형, 샌들 띠 감김, 띠 두께·아치"}
