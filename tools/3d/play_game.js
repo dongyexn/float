@@ -844,13 +844,15 @@ const fltGeo=k=>{let G=FLT.geo.get(k);if(G)return G;const P=[],PI=Math.PI,V2=THR
    for(const s of [-1,1])for(const t of [-1,1])pt(SP(.034,16,12),'#f6efe2',t*.026,s*.235,0);},0,y,0,0,0,PI/2);
   for(const s of [-1,1])post(s*.2,0,.04,y-.02,'#8a5a3a',.014);}
  else if(k==='chicken'){/* 치킨(2026-12-16 다시): 묶은 통닭(가슴이 위) — 레퍼런스: 오븐 통닭. 가슴살 두 봉우리와 가운데 골, 뒤쪽 양옆으로 불룩한 넓적다리, 꽁지 쪽으로 모아 위로 치켜든 닭다리 둘(끝에 흰 뼈 마디), 앞 옆구리에 접어 붙인 날개, 앞끝 목 살. 위는 밝고 아래·골은 짙은 노릇함에 구운 얼룩 */
-  const rc=sm((x,y,z)=>{const h=Math.min(1,Math.max(0,(y-.0)/.18)),n=fltNz(x*2.2+.7,y*2.2,z*2.2)*.5+.5,sp=fltNz(x*9,y*9+3,z*9)>.55?.18:0;const c=new THREE.Color('#b0642a').lerp(new THREE.Color('#eaaa58'),Math.max(0,Math.sqrt(h)*.75+n*.25-sp));return '#'+c.getHexString();});
+  const rc=sm((x,y,z)=>{const h=Math.min(1,Math.max(0,(y-.0)/.18)),n=fltNz(x*2.2+.7,y*2.2,z*2.2)*.5+.5,sp=fltNz(x*9,y*9+3,z*9)>.55?.18:0;const c=new THREE.Color('#874014').lerp(new THREE.Color('#e09a44'),Math.max(0,Math.min(1,Math.sqrt(h)*.7+n*.4-.1-sp)));return '#'+c.getHexString();});
   {const g=SP(.19,48,32),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);x*=1.2;y*=.62;z*=.92*(1+.12*x/.228);if(y>0){const f=Math.exp(-x*x/.03);y+=(.03*Math.exp(-((z-.065)**2)/.004)+.03*Math.exp(-((z+.065)**2)/.004)-.014*Math.exp(-z*z/.0012))*f*Math.min(1,y/.06);}if(y<-.06)y=-.06+(y+.06)*.2;p.setXYZ(i,x,y+.072,z);}g.computeVertexNormals();fltDsp(g,(x,y,z)=>.002*fltNz(x*3,y*3,z*3));pt(g,rc);}
-  for(const s of [-1,1]){pt(SP(.088,28,20).scale(1.2,.9,.85),rc,.085,.088,s*.118,0,s*.3,0);
-   pt(TU([[.08,.085,s*.12],[.19,.12,s*.095],[.29,.162,s*.035]],t=>.048*(1-t)+.02*t+.014*Math.sin(Math.PI*Math.min(1,t*1.3)),.02,24,14),rc);
-   pt(TU([[.285,.158,s*.037],[.318,.172,s*.024]],.013,.012,6,10),'#efe3cc');pt(SP(.017,12,10).scale(1.2,1,1),'#efe3cc',.322,.174,s*.022);
-   pt(SP(.062,24,16).scale(1.3,.5,.4),rc,-.1,.095,s*.152,0,s*-.15,-.3);}
-  pt(SP(.05,18,12).scale(.55,.6,.85),rc,-.225,.075,0);pt(new THREE.TorusGeometry(.03,.006,6,18),'#f2ead8',.3,.165,0,0,PI/2,0);
+  /* 다듬기(2026-12-16 2차): 넓적다리·날개를 몸에 묻고(먼저 제자리로 옮긴 뒤 칠해 몸과 같은 높이 색), 닭다리는 짧고 통통하게 위로 치켜 꽁지 쪽에서 모아 묶음, 뼈 끝은 작게 */
+  const at=(g,x,y,z,ry=0,rz=0,rx=0)=>{g.rotateX(rx);g.rotateZ(rz);g.rotateY(ry);g.translate(x,y,z);return g;};
+  for(const s of [-1,1]){pt(at(SP(.1,28,20).scale(1.25,.78,.78),.06,.072,s*.112,s*.25),rc);
+   pt(TU([[.04,.074,s*.118],[.09,.085,s*.115],[.16,.118,s*.092],[.215,.15,s*.064],[.24,.165,s*.05]],t=>t<.82?.023+.042*Math.pow(Math.sin(PI*t/.82),.7)*(t<.36?1:1-.25*(t-.36)/.46):.023,.022,26,16),rc);
+   pt(TU([[.232,.16,s*.052],[.258,.172,s*.04]],.012,.011,6,10),'#efe3cc');pt(SP(.016,12,10).scale(1.15,1,1),'#efe3cc',.262,.174,s*.038);
+   pt(at(SP(.062,24,16).scale(1.3,.4,.3),-.1,.09,s*.148,s*-.15,-.2,s*.4),rc);pt(at(SP(.03,14,10).scale(1.3,.5,.5),-.03,.05,s*.163,s*.2),rc);}
+  pt(SP(.05,18,12).scale(.55,.6,.85),rc,-.225,.075,0);pt(new THREE.TorusGeometry(.03,.0045,6,20).scale(1,.62,1.75),'#e6d8b8',.25,.168,0,0,PI/2,0);
   for(const g of P)g.translate(-.04,0,0);}
 else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치즈는 모서리가 처지고 양상추는 물결 */baseR(.2,'#d6dbe0',.03);const b=.03;
   pt(LA([[0,b],[.15,b],[.158,b+.02],[.15,b+.045],[0,b+.045]],32,.012),'#e0a24f');
@@ -1224,7 +1226,7 @@ window.__sheet=async(names,px=256,cols=6)=>{const B15T_=B15D&&B15D[B15M]?await b
  const fl=new THREE.MeshLambertMaterial({color:'#cfd6dc'}),ln=new THREE.MeshBasicMaterial({color:'#8b96a3'});
  names.forEach((n,i)=>{let key=null,w=1,d=1,ox=.5,oz=.5;const bi=O.BIG.findIndex(e=>e[5]===n||e[0]===n);if(bi>=0){key='B:'+bi+':z+';w=O.BIG[bi][2];d=O.BIG[bi][3];ox=oz=0;}else for(const k in O.CAT){const j=O.CAT[k].findIndex(e=>e[0]===n);if(j>=0){key=k+':'+j+':z+:2';n=O.CAT[k][j][0];w=d=2;ox=oz=1;}/* 필지 건물은 2×2 필지 기준으로 본다 */}
   const X=(i%cols)*px,Y=((i/cols)|0)*(px+24);x2.fillStyle='#1d2630';x2.font='bold 13px sans-serif';if(!key){x2.fillText(n+' ?',X+6,Y+px+16);return;}
-  const g=new THREE.Group(),m=proto(key).clone(true);g.add(m);const bb=new THREE.Box3().setFromObject(m),H=bb.max.y-bb.min.y,W_=Math.ceil(w-.01),D_=Math.ceil(d-.01);
+  /* 시험용: window.__SHS=씨앗 이면 그 자리 씨앗으로 새로 지어 본다(단지마다 다른 얼굴 확인) */const sS=window.__SHS;if(sS){PRO.delete(key);window.__BS=sS;}let m;try{m=proto(key).clone(true);}finally{if(sS){window.__BS=0;PRO.delete(key);}}const g=new THREE.Group();g.add(m);const bb=new THREE.Box3().setFromObject(m),H=bb.max.y-bb.min.y,W_=Math.ceil(w-.01),D_=Math.ceil(d-.01);
   const f=new THREE.Mesh(new THREE.BoxGeometry(W_,.02,D_),fl);f.position.set(ox,.12,oz);g.add(f);for(let k=0;k<=W_;k++){const e=new THREE.Mesh(new THREE.BoxGeometry(.015,.022,D_),ln);e.position.set(ox-W_/2+k,.121,oz);g.add(e);}for(let k=0;k<=D_;k++){const e=new THREE.Mesh(new THREE.BoxGeometry(W_,.022,.015),ln);e.position.set(ox,.121,oz-D_/2+k);g.add(e);}
   let pg;if(B15T_){pg=b15New(B15T_,null,false,0).g;pg.rotation.y=Math.PI/4;pg.position.set(0,0,0);pg.updateMatrixWorld(true);const pb=new THREE.Box3().setFromObject(pg,true);PH_=pb.max.y-pb.min.y;pg.position.set(ox+W_/2+.18,.13-pb.min.y,oz+D_/2+.18);}else{pg=new THREE.Group();o.person(0,0,0,{par:pg,top:'#e0533a'},{rot:-Math.PI/4});const pb=new THREE.Box3().setFromObject(pg);pg.scale.setScalar(.4/(pb.max.y-pb.min.y));pg.position.set(ox+W_/2+.18,.13-pb.min.y*.4/(pb.max.y-pb.min.y),oz+D_/2+.18);PH_=.4;}g.add(pg);
   const b2=new THREE.Box3().setFromObject(g),ce=b2.getCenter(new THREE.Vector3()),sz=b2.getSize(new THREE.Vector3()),hh=Math.max(sz.x*.75+sz.z*.75,sz.y*1.1)*.55+.06;cm.left=-hh;cm.right=hh;cm.top=hh;cm.bottom=-hh;cm.position.copy(ce).add(new THREE.Vector3(6,5.6,6));cm.lookAt(ce);cm.updateProjectionMatrix();sc.add(g);rr.render(sc,cm);sc.remove(g);x2.drawImage(c,X,Y,px,px);
