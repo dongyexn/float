@@ -4526,37 +4526,37 @@ const SHOE_FS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.9
  +"if(fl.y<-.09&&ax<.013&&y<.05)bc=W;"
  +"}}";
 /* 운동화(ss) 칠: 흰 가죽 갑피 + 흰 고무 쉘토(조개처럼 퍼지는 골, 실제로 2mm 올라온 조각) + 색 새들 띠·힐 탭(고른 색, 박음질) + 흰 컵솔. 상표 요소 없음 */
-const SHOE_FS_SS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),up=uSh,LW=vec3(.95,.945,.93);float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 ink=Lm>.55?up*.62:mix(up,vec3(1.),.35),hl=up*(Lm>.55?.9:1.2);vec3 bc=LW;"
+const SHOE_FS_SS="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),up=uSh,LW=vec3(.95,.945,.93);float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 ink=Lm>.55?up*.62:mix(up,vec3(1.),.35),hl=up*(Lm>.55?.9:1.2),wi=mix(LW,up,.5);vec3 bc=up;/* v342: 갑피 전체가 고른 색, 새들 띠·힐 탭은 흰색 */"
  +"float tp=fl.y-(.084-ax*ax*2.6),sc=.018+(y-.04)*.25,sd=abs(fl.y-sc)-.017;bool sad=y>.038&&fl.y<.06;"
  +"vec2 tq=abs(vec2(ax,y-.0755))-vec2(.0095,.019);float tab=max(length(max(tq,0.))+min(max(tq.x,tq.y),0.)-.0035,fl.y+.05);/* 힐 탭: 모서리 둥근 판 */"
  +"float hz=-.034-(y-.04)*.75,dC=max(fl.y-hz,y-.083);/* 뒤꿈치 카운터 */"
  +"float dS=-tp,dD=sad?max(max(sd,-(fl.y+.02)),y>.07?.03-ax:-1.):1.,dB=y>.05?tab:1.,dO=min(min(dS,dC),min(dD,dB));"
  +"if(vPart>3.5){if(dO>0.)discard;if(dS<0.){bc=W;float rb=fract(th*26.);if(tp>.004&&rb<.16)bc=W*.8;if(dS>-.0012)bc=W*1.02;}"
- +"else if(dB<0.||dD<0.){float dd=dB<0.?dB:dD;bc=up;if(dd>-.0008)bc=hl;if(abs(dd+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=ink;if(dB<0.&&dB<-.0045&&abs(dB+.0052)<.0004)bc=up*(Lm>.55?.82:1.25);/* 탭 안쪽 눌린 테 */}"
- +"else{bc=LW;if(dC>-.0008)bc=LW*1.015;if(abs(dC+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=LW*.74;}}"
- +"else if(vPart>2.5){bc=LW*.985;vec2 lq=abs(vec2(ax,y-.1015))-vec2(.0105,.0055);float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.)-.0015;if(ld<0.)bc=up;if(ld<-.0012&&ld>-.0019)bc=ink;/* 혀 꼬리표: 둥근 사각 + 박음질 테(무지) */}"
+ +"else if(dB<0.||dD<0.){float dd=dB<0.?dB:dD;bc=LW;if(dd>-.0008)bc=LW*1.02;if(abs(dd+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=wi;if(dB<0.&&dB<-.0045&&abs(dB+.0052)<.0004)bc=LW*.84;/* 탭 안쪽 눌린 테 */}"
+ +"else{bc=up;if(dC>-.0008)bc=up*(Lm>.55?.95:1.15);if(abs(dC+.0024)<.0005&&fract(th*46.+y*120.)<.55)bc=ink;}}"
+ +"else if(vPart>2.5){bc=up*.97;vec2 lq=abs(vec2(ax,y-.1015))-vec2(.0105,.0055);float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.)-.0015;if(ld<0.)bc=LW;if(ld<-.0012&&ld>-.0019)bc=wi;/* 혀 꼬리표: 둥근 사각 + 박음질 테(무지) */}"
  +"else if(vPart>1.75)bc=LW*.55;else if(vPart>.5){float tw=(vPart-1.)/.45;bc=W*(.82+.18*tw);}else{"
  +"if(y<.04){bc=W;if(y<.004)bc=W*.84;if(y>.0285&&y<.0298)bc=W*.8;}"
- +"else{if(dO>0.&&dO<.0018)bc=LW*.72;/* 조각 밑 그늘 */"
+ +"else{if(dO>0.&&dO<.0018)bc=up*.72;/* 조각 밑 그늘 */"
  +"if(vPart>.1){float rib=.5+.5*cos(th*88.);bc=mix(vec3(.84,.84,.83),vec3(.93,.93,.92),rib);if(y>.1018)bc=vec3(.95,.95,.94);/* 양말: 세로 골 + 접힌 시보리 */}"
- +"else if(y>.087){bc=LW*.93;if(fl.y<-.05&&ax<.0125){bc=up*.94;if(abs(ax-.0095)<.0005&&fract(y*150.)<.55)bc=ink;}/* 패딩 입구 · 탭이 입구를 넘어감 */}}}";
+ +"else if(y>.087){bc=up*.9;if(fl.y<-.05&&ax<.0125){bc=LW*.94;if(abs(ax-.0095)<.0005&&fract(y*150.)<.55)bc=wi;}/* 패딩 입구 · 탭이 입구를 넘어감 */}}}";
 /* 청키(ch) 칠: 3단 아웃솔(바닥 회색 트레드 · 흰 단 · 크림 단, 홈), 갑피는 회색 메시 바탕에 흰 가죽 앞코·뒤꿈치 조각, 옆 색 조각, 끈 띠. 상표 요소 없음 */
-const SHOE_FS_CH="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),up=uSh,LW=vec3(.95,.945,.93),MG=vec3(.76,.76,.75);float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 ink=Lm>.55?up*.62:mix(up,vec3(1.),.35),hl=up*(Lm>.55?.9:1.2);vec3 bc=MG;"
+const SHOE_FS_CH="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 W=vec3(.96,.95,.93),up=uSh,LW=vec3(.95,.945,.93),MG=vec3(.76,.76,.75);float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 ink=Lm>.55?up*.62:mix(up,vec3(1.),.35),hl=up*(Lm>.55?.9:1.2),wi=mix(LW,up,.5);vec3 bc=up*.9;/* v342: 갑피(메시·조각)는 고른 색, 사선 띠·힐 탭은 흰색 */"
  +"float yu=y-.054,dT=(.079-.62*ax)-fl.y,dQ=max(fl.y-(.034-yu*1.15),y-.088),dA=max(abs(fl.y-(.004-yu*1.5))-.0125,max(y-.084,.058-y)),dC=max(fl.y-(-.038-yu*.45),y-.091),es=max(.019-ax,ax-.04),dE=(fl.y>.02&&y>.07)?max(es,fl.y-(.09-max(0.,ax-.019)*.8)):1.;"
  +"vec2 tq=abs(vec2(ax,y-.08))-vec2(.011,.013);float dB=y>.06?max(length(max(tq,0.))+min(max(tq.x,tq.y),0.)-.004,fl.y+.05):1.,dO=min(min(min(dT,dQ),min(dA,dC)),min(dE,dB));"
  +"if(vPart>3.5){if(dO>0.)discard;float dd;int pn;if(dB<0.){dd=dB;pn=5;}else if(dA<0.&&dQ<0.){dd=dA;pn=4;}else if(dC<0.){dd=dC;pn=3;}else if(dQ<0.){dd=dQ;pn=2;}else if(dT<0.){dd=dT;pn=1;}else{dd=dE;pn=0;}"
- +"if(pn>=4)bc=up;else if(pn==3)bc=mix(LW,up,.3);else if(pn==2)bc=LW*.985;else bc=LW;if(dd>-.0009)bc*=pn>=4?(Lm>.55?.9:1.2):1.02;"
- +"if(abs(dd+.0025)<.0005&&fract(th*46.+y*120.)<.55)bc*=(pn>=4&&Lm>.55)?.66:.74;"
+ +"if(pn>=4)bc=LW;else if(pn==3)bc=up*.95;else if(pn==2)bc=up;else bc=up*(Lm>.55?1.02:1.1);if(dd>-.0009)bc*=pn>=4?1.02:(Lm>.55?.95:1.15);"
+ +"if(abs(dd+.0025)<.0005&&fract(th*46.+y*120.)<.55)bc=pn>=4?wi:ink;"
  +"if((pn<4&&dA>0.&&dA<.0016&&dQ<0.)||(pn<3&&dC>0.&&dC<.0016)||(pn<5&&dB>0.&&dB<.0016))bc*=.8;/* 위 조각이 아래 조각에 지는 그늘 */"
  +"if(pn==1&&dT<-.004&&y>.068){vec2 q=vec2(fl.x,fl.y)/.005;q.x+=.5*mod(floor(q.y),2.);if(length(fract(q)-.5)<.18)bc*=.82;}/* 앞코 숨구멍 */}"
- +"else if(vPart>2.5){bc=MG*1.06;vec2 lq=abs(vec2(ax,y-.104))-vec2(.0105,.0055);float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.)-.0015;if(ld<0.)bc=up;if(ld<-.0012&&ld>-.0019)bc=ink;}"
+ +"else if(vPart>2.5){bc=up*.95;vec2 lq=abs(vec2(ax,y-.104))-vec2(.0105,.0055);float ld=length(max(lq,0.))+min(max(lq.x,lq.y),0.)-.0015;if(ld<0.)bc=LW;if(ld<-.0012&&ld>-.0019)bc=wi;}"
  +"else if(vPart>1.75)bc=MG*.6;else if(vPart>.5){float tw=(vPart-1.)/.45;bc=LW*(.82+.18*tw);}else{"
  +"float cz=fl.y/max(length(fl),1e-4),cp=max(0.,cz),cn=max(0.,-cz),rs=.008*cn*cn-.013*cp*cp+.0025*sin(acos(clamp(cz,-1.,1.))*3.)*(1.-abs(cz));"
  +"if((vPart>.02&&vPart<.1)||y<.0089){if(y<.0089){bc=vec3(.2,.205,.21);if(y<.0006){vec2 g=fract(vRp.xz/.011);if(g.x<.25||g.y<.25)bc*=.5;}/* 고무 밑창: 검회색, 밑면 네모 러그 격자 */}"
  +"else{bc=vec3(.95,.935,.9);float gc=.015+.017*pow(cn,1.3);float g1=gc+rs*(gc-.0093)/.0452,g2=gc+.0095+rs*(gc+.0095-.0093)/.0452;bc*=1.-.24*exp(-pow((y-g1)/.0017,2.))-.2*exp(-pow((y-g2)/.0015,2.));"
  +"if(cn>.62&&y>g1+.0022&&y<.045+rs*.8){bc=mix(vec3(.8,.86,.9),up,.35);if(fract(th*40.)<.3)bc*=.88;/* 뒤꿈치 투명 창: 두 홈 사이 */}}}"
  +"else{vec2 m=fract(vec2(th*80.,y*300.));if(m.x<.25||m.y<.25)bc*=.93;/* 메시 결 */if(dO>0.&&dO<.002)bc*=.7;/* 조각 밑 그늘 */"
- +"if(vPart>.1){float rib=.5+.5*cos(th*88.);bc=mix(vec3(.84,.84,.83),vec3(.93,.93,.92),rib);if(y>.1018)bc=vec3(.95,.95,.94);}else if(y>.09)bc=mix(MG,up,.18)*1.05;/* 양말 · 두툼한 패딩 입구 */}}";
+ +"if(vPart>.1){float rib=.5+.5*cos(th*88.);bc=mix(vec3(.84,.84,.83),vec3(.93,.93,.92),rib);if(y>.1018)bc=vec3(.95,.95,.94);}else if(y>.09)bc=up*.92;/* 양말 · 두툼한 패딩 입구 */}}";
 /* 로퍼(lf) 칠: 가죽 한 색, 모카신 앞코 덮개(솟은 이음선+굵은 박음질), 새들 띠와 반달 구멍, 입구 테두리, 뒤 이음선, 짙은 가죽 밑창(윗단 박음질)·굽 */
 const SHOE_FS_LF="vec2 fl=vec2(abs(vRp.x)-.0945,vRp.z-.1115);vec3 up=uSh;float ax=abs(fl.x),y=vRp.y,th=atan(fl.x,fl.y),Lm=dot(up,vec3(.3,.59,.11));vec3 dk=up*.55,ink=Lm>.45?up*.6:mix(up,vec3(1.),.3),bc=up;"
  +"float dAp=(length(vec2(ax/.043,(fl.y-.078)/.05))-1.)*.043;dAp=max(dAp,.06-fl.y);float dSt=max(abs(fl.y-.052)-.0085,.056-y);float dO=min(dAp,dSt);"
