@@ -112,3 +112,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-16	isle-3d-v341	{"calls":1864,"tris":3291817,"tex":102,"geo":2128,"maxSamplers":16,"note":"로퍼 시안"}
 2026-12-16	isle-3d-v342	{"calls":1864,"tris":3291817,"tex":102,"geo":2128,"maxSamplers":16,"note":"코트·청키 색 배치 뒤집기(갑피=고른 색, 띠·탭=흰색)"}
 2026-12-16	isle-3d-v343	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"더비 구두 시안"}
+2026-12-16	isle-3d-v344	{"calls":1864,"tris":3327631,"tex":102,"geo":2122,"maxSamplers":16,"note":"더비 앞코 길고 납작하게"}
