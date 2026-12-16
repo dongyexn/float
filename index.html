@@ -468,7 +468,7 @@ body.hopen #bari{opacity:0!important}body.hopen #bar .tcard[aria-pressed="true"]
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">window.__BV="ac6a6d91cc";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">window.__BV="15d3b7b811";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -3018,7 +3018,7 @@ const mk=(A,m,cast)=>{const g=new THREE.BufferGeometry();g.setAttribute('positio
  const geo=(P,Cc,U)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(Cc)g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));if(U)g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();return g;};
  const add2=(g,m,cast=true)=>{const e=new THREE.Mesh(g,m);e.receiveShadow=true;e.castShadow=cast;sc.add(e);return e;};
  add2(geo(TP,TC,TU),new THREE.MeshStandardMaterial({vertexColors:true,map:topT,roughness:.8,envMapIntensity:.12,side:THREE.DoubleSide}));
- const brgRun=()=>{ if(BRG.length){const dk=new THREE.MeshStandardMaterial({color:'#d8d2c6',roughness:.8,envMapIntensity:.1}),G=[];for(const [x,y,h,c,bd] of BRG){/* 경사 다리: 칸 네 귀 높이(c)가 다르면 상판·난간을 그 기울기대로 밀어 올린다 */const tilt=Math.max(...c)-h>.01,up=(px,pz)=>{const u=px-x,v=pz-y;return (c[0]*(1-u)+c[1]*u)*(1-v)+(c[3]*(1-u)+c[2]*u)*v-h;},sh=g=>{if(tilt){const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,p.getY(k)+up(p.getX(k),p.getZ(k)));}return g;};
+ const brgRun=()=>{ if(BRG.length){const dk=new THREE.MeshStandardMaterial({color:'#d8d2c6',roughness:.8,envMapIntensity:.1}),G=[];for(const [x,y,h,c,bd] of BRG){/* 경사 다리: 칸 네 귀 높이(c)가 다르면 상판·난간을 그 기울기대로 밀어 올린다 */const tilt=Math.max(...c)-Math.min(...c)>.01/* 2026-12-16: 높은 쪽이 h인 경사 다리도 기울인다(전엔 낮은 쪽만 봐서 상판·난간이 높은 쪽 높이로 평평하게 떠 있었다) */,up=(px,pz)=>{const u=px-x,v=pz-y;return (c[0]*(1-u)+c[1]*u)*(1-v)+(c[3]*(1-u)+c[2]*u)*v-h;},sh=g=>{if(tilt){const p=g.attributes.position;for(let k=0;k<p.count;k++)p.setY(k,p.getY(k)+up(p.getX(k),p.getZ(k)));}return g;};
    const g=RBX(1,.14,1,2,.03);g.translate(x+.5,h-.07,y+.5);G.push(sh(g));
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(isR(x+dx,y+dy))continue;const r=RBX(dx?.06:1,.09,dx?1:.06,2,.02);r.translate(x+.5+dx*.47,h+.045,y+.5+dy*.47);G.push(sh(r));}
    /* 2026-12-10: 물 위 도로는 상판 밑 받침(교각) 없이 */}
@@ -3406,11 +3406,7 @@ if(curbs.length){const m=new THREE.Mesh(mergeGeometries(curbs),curbM);m.castShad
   if(TW.length){const m=new THREE.Mesh(window.__WUV(mergeGeometries(TW)),M('#ffffff',{roughness:.5,map:window.__BRTX.wht}));/* 주탑·거더 */m.castShadow=true;m.receiveShadow=true;sc.add(m);}if(CB.length){const m=new THREE.Mesh(mergeGeometries(CB),M('#dfe4ea',{roughness:.4,metalness:.3}));/* 케이블·아치 */m.castShadow=true;sc.add(m);}}}
 
 /* river bridges: white rails where a road tile meets open river */
-const rrRun=()=>{const RR=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isR(x,y)||!riv(x,y))continue;const op=(xx,yy)=>riv(xx,yy)&&!isR(xx,yy);
- const add2=(w,d,cx_,cz_)=>{const g=new THREE.BoxGeometry(w,.1,d);g.translate(cx_,.05,cz_);RR.push(g);};
- if(op(x,y-1))add2(1,.07,x+.5,y+.035);if(op(x,y+1))add2(1,.07,x+.5,y+.965);if(op(x-1,y))add2(.07,1,x+.035,y+.5);if(op(x+1,y))add2(.07,1,x+.965,y+.5);}
- if(RR.length){const m=new THREE.Mesh(mergeGeometries(RR),curbM);m.castShadow=true;sc.add(m);}
- const SD=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!isR(x,y)||!riv(x,y))continue;const g=new THREE.BoxGeometry(1,.22,1);g.translate(x+.5,-.11,y+.5);SD.push(g);}if(SD.length){const m=new THREE.Mesh(mergeGeometries(SD),asph);m.castShadow=true;sc.add(m);}};let RRO=trk(rrRun);window.__RRUP=()=>{untrk(RRO);RRO=trk(rrRun);};
+const rrRun=()=>{/* 2026-12-16: 예전 물 위 도로 난간·밑 상자(높이 0 고정)는 뺐다 — 다리 상판·난간은 brgRun이 다리 높이대로 짓는다. 높이 0에선 상판 윗면과 겹쳐 빗금(z-fighting)이 생기고, 높은 다리에선 밑에 떠 있는 받침으로 보였다 */};let RRO=trk(rrRun);window.__RRUP=()=>{untrk(RRO);RRO=trk(rrRun);};
 /* crosswalks on straight approaches next to junctions */
 /* 칸 단위로 다시 지을 수 있는 도로 표시(횡단보도·차선·경사 점선·도로 옆 그늘): 칸마다 모양을 정하는 값(열쇠)과 그 칸 면의 자리를 기억해, 도로를 고치면 열쇠가 달라진 칸만 옛 면을 감추고 새로 만든다 */
 const PZ=window.__PZ={};const pzMesh=(P,G,GT)=>{if(!G.length)return;const m=new THREE.Mesh(mergeGeometries(G.map(g=>g.index?g.toNonIndexed():g)),P.mat);if(P.ro)m.renderOrder=P.ro;m.castShadow=!!P.cast;m.receiveShadow=!!P.recv;sc.add(m);let off=0;G.forEach((g,k)=>{const n=(g.index?g.index.count:g.attributes.position.count),t=GT[k];if(!P.T.has(t))P.T.set(t,[]);P.T.get(t).push([m,off,n]);off+=n;});};
