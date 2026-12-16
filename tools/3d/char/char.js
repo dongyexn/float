@@ -50,7 +50,16 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  /* v351 맨발이 드러나는 신발: 발(높이 10cm 아래)을 매끈하게 — 이웃 평균으로 8번 다듬기(발바닥 높이는 그대로, 발목으로 갈수록 약하게) */
  const I=bodyG.index.array,N=[...Array(n)].map(()=>new Set());for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];N[a].add(b).add(c);N[b].add(a).add(c);N[c].add(a).add(b);}
  const W=new Float32Array(n);for(let v=0;v<n;v++){const y=P[v*3+1];W[v]=y<.085?1:y<.105?1-(y-.085)/.02:0;}
- for(let it=0;it<8;it++){const Q=new Float32Array(BPL);for(let v=0;v<n;v++){if(!W[v]||!N[v].size)continue;let sx=0,sy=0,sz=0;for(const u of N[v]){sx+=Q[u*3];sy+=Q[u*3+1];sz+=Q[u*3+2];}const k=N[v].size,w=.5*W[v];BPL[v*3]=Q[v*3]+(sx/k-Q[v*3])*w;BPL[v*3+2]=Q[v*3+2]+(sz/k-Q[v*3+2])*w;if(P[v*3+1]>.006)BPL[v*3+1]=Q[v*3+1]+(sy/k-Q[v*3+1])*w;}}
+ const SM=m=>{for(let it=0;it<m;it++){const Q=new Float32Array(BPL);for(let v=0;v<n;v++){if(!W[v]||!N[v].size)continue;let sx=0,sy=0,sz=0;for(const u of N[v]){sx+=Q[u*3];sy+=Q[u*3+1];sz+=Q[u*3+2];}const k=N[v].size,w=.5*W[v];BPL[v*3]=Q[v*3]+(sx/k-Q[v*3])*w;BPL[v*3+2]=Q[v*3+2]+(sz/k-Q[v*3+2])*w;if(P[v*3+1]>.006)BPL[v*3+1]=Q[v*3+1]+(sy/k-Q[v*3+1])*w;}}};SM(8);
+ /* v352 발 모양 정리: 발 = 둥근 사각 덩어리(초이차곡면, 납작한 발바닥) + 발목 원기둥을 부드럽게 합친 모양. 발 안쪽 한 점에서 각 정점 방향으로 그 면까지 옮긴다 */
+ {let y0=9;for(let v=0;v<n;v++)if(W[v])y0=Math.min(y0,BPL[v*3+1]);const FX=.0945,YT=.074,yc=(y0+YT)/2,ay=(YT-y0)/2,ax=.083,z0=.008,z1=.214,zc=(z0+z1)/2,az=(z1-z0)/2,LZ=.08,LX=.0755,LR=.063,K=.03,E=2.5,NN=3.2,
+  fo=(x,y,z)=>{const h=Math.pow(Math.abs(x/ax),E)+Math.pow(Math.abs((z-zc)/az),E),q=Math.pow(Math.pow(h,NN/E)+Math.pow(Math.abs((y-yc)/ay),NN),1/NN);return(q-1)*Math.min(ax,ay);},
+  lg=(x,y,z)=>Math.max(Math.hypot(x/LX,(z-LZ)/LR)-1,0)*LR*(y>yc?1:1)+(y<yc?(yc-y):0),
+  F=(x,y,z)=>{const a=fo(x,y,z),b=lg(x,y,z),h=Math.max(0,Math.min(1,.5+.5*(b-a)/K));return b*(1-h)+a*h-K*h*(1-h);},
+  C=[0,yc,.095];
+  for(let v=0;v<n;v++){if(!W[v])continue;const sg=Math.sign(BPL[v*3])||1,d=[Math.abs(BPL[v*3])-FX-C[0],BPL[v*3+1]-C[1],BPL[v*3+2]-C[2]],L=Math.hypot(...d);if(L<1e-5)continue;const u=d.map(c=>c/L);let lo=0,hi=.3;for(let it=0;it<40;it++){const m=(lo+hi)/2;F(C[0]+u[0]*m,C[1]+u[1]*m,C[2]+u[2]*m)<0?lo=m:hi=m;}
+   const t=L+((lo+hi)/2-L)*W[v];BPL[v*3]=sg*(FX+C[0]+u[0]*t);BPL[v*3+1]=C[1]+u[1]*t;BPL[v*3+2]=C[2]+u[2]*t;}
+  SM(2);}
  BSM=new Float32Array(BPL);for(let i=1;i<P.length;i+=3)BPL[i]+=LIFT(P[i]);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(BPL,3));g.setIndex(bodyG.index);g.computeVertexNormals();const NN=g.attributes.normal.array,NO=bodyG.attributes.normal.array;BNL=new Float32Array(NO);for(let v=0;v<n;v++)if(W[v]>0)for(let q=0;q<3;q++)BNL[v*3+q]=NO[v*3+q]*(1-W[v])+NN[v*3+q]*W[v];return BPL;};
  const bodyGeo=key=>{if(BGC[key])return BGC[key];const g=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])g.setAttribute(k,bodyG.attributes[k]);if(/\|o$/.test(key)){g.setAttribute('position',new THREE.BufferAttribute(bpl(),3));g.setAttribute('normal',new THREE.BufferAttribute(BNL,3));}if(!/\|[so]$/.test(key)){bpl();g.setAttribute('position',new THREE.BufferAttribute(BSM,3));g.setAttribute('normal',new THREE.BufferAttribute(BNL,3));}/* v351 맨발도 매끈한 발 */g.setIndex(bodyIdx(key));return BGC[key]=g;};
