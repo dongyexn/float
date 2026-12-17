@@ -754,7 +754,7 @@ let RLG=null;const mkRail=()=>{if(!W||!TR2)return;if(RLG){W.sc.remove(RLG);RLG.t
  const deck=(cx,cz,L,ang,yb,ox,oz)=>{/* 다리: 콘크리트 상판 + 양옆 강철 거더 + 난간 */ob(mDk,cx,cz,L,.74,yb-.12,yb-.025,ang);for(const s of [-1,1]){ob(mGd,cx+ox*.39*s,cz+oz*.39*s,L,.04,yb-.2,yb+.01,ang);ob(mWh,cx+ox*.4*s,cz+oz*.4*s,L,.02,yb+.13,yb+.15,ang);}};
  const post=(px,pz,yb,ox,oz)=>{for(const s of [-1,1])ob(mWh,px+ox*.4*s,pz+oz*.4*s,.02,.02,yb+.01,yb+.14,0);};
  /* 반 칸 조각: 칸 가운데(높이 yc) → 가장자리(방향 d, 높이 ye) — 철교 앞뒤 비탈은 기울여 그린다 */const half=(x,z,d,yc,kind,ye=yc)=>{const [dx,dz]=DIRS[d],ang=Math.atan2(dz,dx),cx=x+.5+dx*.25,cz=z+.5+dz*.25,ox=-dz,oz=dx,yb=(yc+ye)/2,y0=hT(x,z);PIT=Math.atan2(ye-yc,.5);
-  if(kind==='G'&&yb>y0+.004){/* 비탈 둑: 자갈 판 + 밑 둑(땅에 묻힌다) */ob(mGv,cx,cz,.51,.66,yb-.025,yb,ang);ob(mBal,cx,cz,.51,.74,yb-.13-(yb-y0),yb-.025,ang);}
+  if(kind==='G'&&yb>y0+.004){/* 비탈 둑(2026-12-17): 콘크리트 옹벽(거푸집 무늬, 땅에 묻힌다) + 양쪽 흰 갓돌 + 자갈 바닥 */ob(mGv,cx,cz,.51,.66,yb-.025,yb,ang);ob(mDk,cx,cz,.5,.78,yb-.16-(yb-y0),yb-.03,ang);for(const sd of [-1,1])ob(mVw,cx+ox*.375*sd,cz+oz*.375*sd,.51,.07,yb-.045,yb+.012,ang);}
   if(kind==='V'){ob(mVw,cx,cz,.5,1.02,yb-.275,yb-.025,ang);ob(mGv,cx,cz,.5,.66,yb-.025,yb,ang);for(const s of [-1,1])ob(mVw,cx+ox*.47*s,cz+oz*.47*s,.5,.06,yb-.025,yb+.075,ang);}else 
   if(kind==='B'){deck(cx,cz,.5,ang,yb,ox,oz);post(x+.5+dx*.25,z+.5+dz*.25,yb,ox,oz);}if(kind==='X'){xpan(cx,cz,.5,ang,yb,ox,oz,.045);rails(cx,cz,.5,ang,yb,ox,oz);}else bed(cx,cz,.5,ang,yb,kind,ox,oz);
   if(kind!=='X')for(const u of [.083,.25,.417]){const yu=yc+(ye-yc)*u/.5;ob(mSl,x+.5+dx*u,z+.5+dz*u,.06,.36,yu-.004,yu+.012,ang);}PIT=0;};
