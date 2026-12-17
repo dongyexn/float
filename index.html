@@ -4442,7 +4442,7 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  const SM=m=>{for(let it=0;it<m;it++){const Q=new Float32Array(BPL);for(let v=0;v<n;v++){if(!W[v]||!N[v].size)continue;let sx=0,sy=0,sz=0;for(const u of N[v]){sx+=Q[u*3];sy+=Q[u*3+1];sz+=Q[u*3+2];}const k=N[v].size,w=.5*W[v];BPL[v*3]=Q[v*3]+(sx/k-Q[v*3])*w;BPL[v*3+2]=Q[v*3+2]+(sz/k-Q[v*3+2])*w;if(P[v*3+1]>.006)BPL[v*3+1]=Q[v*3+1]+(sy/k-Q[v*3+1])*w;}}};SM(8);
  /* v352 발 모양 정리: 발 = 둥근 사각 덩어리(초이차곡면, 납작한 발바닥) + 발목 원기둥을 부드럽게 합친 모양. 발 안쪽 한 점에서 각 정점 방향으로 그 면까지 옮긴다 */
  {let y0=9;for(let v=0;v<n;v++)if(W[v])y0=Math.min(y0,BPL[v*3+1]);const FX=.0945,YT=.071,yc=(y0+YT)/2,ay=(YT-y0)/2,ax=.0755,z0=.011,z1=.207,/* v357 발 살짝 작게 */zc=(z0+z1)/2,az=(z1-z0)/2,LZ=.08,LX=.0755,LR=.063,K=.03,E=2.5,NN=3.2,
-  fo=(x,y,z)=>{const e=z>zc?4.5:E;/* v356 앞쪽은 폭을 끝까지 유지 */const h=Math.pow(Math.abs(x/ax),e)+Math.pow(Math.abs((z-zc)/az),e),q=Math.pow(Math.pow(h,NN/E)+Math.pow(Math.abs((y-yc)/ay),NN),1/NN);return(q-1)*Math.min(ax,ay);},
+  fo=(x,y,z)=>{const e=z>zc?4.5:E;/* v356 앞쪽은 폭을 끝까지 유지 */const h=Math.pow(Math.abs(x/ax),e)+Math.pow(Math.abs((z-zc)/az),e),n=y>yc?5.5:NN,q=Math.pow(Math.pow(h,n/e)+Math.pow(Math.abs((y-yc)/ay),n),1/n);/* v363 발등 윗면을 평평하게(가운데만 볼록하지 않게) */return(q-1)*Math.min(ax,ay);},
   lg=(x,y,z)=>Math.max(Math.hypot(x/LX,(z-LZ)/LR)-1,0)*LR*(y>yc?1:1)+(y<yc?(yc-y):0),
   F=(x,y,z)=>{const a=fo(x,y,z),b=lg(x,y,z),h=Math.max(0,Math.min(1,.5+.5*(b-a)/K));return b*(1-h)+a*h-K*h*(1-h);},
   C=[0,yc,.095];FOOTF={F,FX};/* v359 실내화 갑피가 같은 발 모양을 쓴다 */
