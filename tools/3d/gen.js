@@ -485,5 +485,11 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* 24판: 선로 띠 마무리 — 나중 단계(도로망 정리·집 채우기·높이 고르기)가 띠를 건드렸으면 그 칸에서 바깥쪽을 자른다. 땅 위 칸은 풀밭으로 비운다 */
  const railFin=()=>{if(!RAIL||RAIL.length<7)return null;const [ax,r,a0,b0,L0,s0,s1]=RAIL,at=t=>ax===1?id(t,r):id(r,t),pp=(t,k)=>ax===1?id(t,r+k):id(r+k,t),okc=t=>{const j=at(t);if(isR(j))return isR(pp(t,-1))&&isR(pp(t,1))?2:0;/* 건널목: 선로를 직각으로 건너는 길 */if(bigm[j]||lmkA[j]>=0||(kind[j]&&kind[j]!==K.PARK))return 0;if(water(j)||LVL[j]<L0)return 3;return LVL[j]===L0?1:0;};
   let a=a0,b=b0;for(let t=s1+1;t<=b0;t++)if(!okc(t)){b=t-1;break;}for(let t=s0-1;t>=a0;t--)if(!okc(t)){a=t+1;break;}while(b>s1&&okc(b)!==1)b--;while(a<s0&&okc(a)!==1)a++;if(b-s1<4)b=s1;if(s0-a<4)a=s0;if(b-s1+s0-a<8)return null;
-  for(let t=a;t<=b;t++){if(t>=s0&&t<=s1)continue;const j=at(t),v=okc(t);if(v===1){deco[j]=0;prop[j]=0;pv[j]=0;kind[j]=0;if(terr[j]!==TWA)terr[j]=0;lvl[j]=0;}else if(v===3){deco[j]=0;prop[j]=0;}}return [ax,r,a,b,L0,s0,s1];};
- return {N,HN,K,TWA,H:b64e(H),terr:b64e(terr),kind:b64e(kind),lvl:b64e(lvl),deco:b64e(deco),ocean:b64e(ocean),LVL:b64e(LVL),lmkA:b64e(new Uint8Array(lmkA.buffer)),gv:ver,pv:b64e(pv),sl:b64e(sl),prop:b64e(prop),big:BIGS,rail:railFin(),auto:type!=='farm'&&type!=='forest',hmin:0,hmax:FV?7:maxL};};
+  for(let t=a;t<=b;t++){if(t>=s0&&t<=s1)continue;const j=at(t),v=okc(t);if(v===1){deco[j]=0;prop[j]=0;pv[j]=0;kind[j]=0;if(terr[j]!==TWA)terr[j]=0;lvl[j]=0;}else if(v===3){deco[j]=0;prop[j]=0;}}if(ver>=27&&L0>=2){/* 27판(2026-12-17) 지하차도: 같은 단에서 길이 선로를 곧게 건너는 곳은 길을 한 단 내려 선로 밑으로 지나가게 한다 — 건널목 칸과 그 앞뒤 한 칸(비탈)을 한 단 낮추고, 비탈 다음 칸은 원래 단의 길이어야 한다. 선로는 그 칸에서 낮은 땅 위 다리가 되고(놀이 쪽 철교 규칙), 앞뒤 선로 칸이 비어 있어야 철교가 차 높이만큼 오른다 */
+   const rd=j=>j>=0&&isR(j)&&LVL[j]===L0,plain=t=>t>=a&&t<=b&&okc(t)===1&&!(t>=s0&&t<=s1);
+   for(let t=a;t<=b;t++){if(okc(t)!==2||LVL[at(t)]!==L0)continue;let q=t;while(q+1<=b&&okc(q+1)===2&&LVL[at(q+1)]===L0)q++;
+    let ok=plain(t-1)&&plain(q+1);for(let k=t;k<=q&&ok;k++)for(const sg of [-1,1]){if(!rd(pp(k,sg))||!rd(pp(k,2*sg)))ok=false;}
+    for(const sg of [-1,1])for(const e of [t-1,q+1])if(ok&&isR(pp(e,sg)))ok=false;/* 비탈 칸 옆(선로 방향)에 다른 길이 붙으면 교차로라 못 내린다 */
+    if(ok)for(let k=t;k<=q;k++){LVL[at(k)]=L0-1;for(const sg of [-1,1])LVL[pp(k,sg)]=L0-1;}t=q;}}
+  return [ax,r,a,b,L0,s0,s1];};
+ const RF_=ver>=27?railFin():undefined;/* 27판: 지하차도가 LVL을 바꾸므로 내보내기(b64e) 전에(26판 이전은 예전 순서 그대로) */return {N,HN,K,TWA,H:b64e(H),terr:b64e(terr),kind:b64e(kind),lvl:b64e(lvl),deco:b64e(deco),ocean:b64e(ocean),LVL:b64e(LVL),lmkA:b64e(new Uint8Array(lmkA.buffer)),gv:ver,pv:b64e(pv),sl:b64e(sl),prop:b64e(prop),big:BIGS,rail:ver>=27?RF_:railFin(),auto:type!=='farm'&&type!=='forest',hmin:0,hmax:FV?7:maxL};};
