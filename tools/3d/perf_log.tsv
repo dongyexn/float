@@ -129,3 +129,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-17	isle-3d-v358	{"calls":1868,"tris":3310361,"tex":102,"maxSamplers":16,"note":"띠 곧게(발등 굴곡 안 탐)"}
 2026-12-17	isle-3d-v359	{"calls":1864,"tris":3336915,"tex":102,"maxSamplers":16,"note":"슬리퍼 → 앞을 감싸는 실내화"}
 2026-12-17	isle-3d-v360	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"슬리퍼 → 넓은 띠 삼선 슬라이드(레퍼런스)"}
+2026-12-17	isle-3d-v361	{"calls":1864,"tris":3291817,"tex":102,"maxSamplers":16,"note":"슬리퍼 띠 두껍게·앞으로 경사"}
