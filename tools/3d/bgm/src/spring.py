@@ -126,6 +126,7 @@ def _tailfade(b, ms=0.04):   # 봄 3판: 짧게 잘린 샘플(G1 0.96초 등)이
 CBPZ = _tailfade(CBPZ, 0.15)   # 17판 수정: 짧은 저음 샘플(G1 0.96초) 끝 40ms 페이드로는 뚝 → 150ms
 OSN = {v: [one(p) for p in sorted(glob.glob(SN + f'/Snare Drum, Modern 1/Snare2_HitSN_v{v}_rr*_Mid.wav'))] for v in (3, 5)}   # 봄 4판: 탬버린 대신 오케스트라 스네어(여리게)
 TAMB = [one(p) for p in sorted(glob.glob(ID + '/Tambourine 1/Tamb1_Hit_v1_rr*_Mid.wav'))]
+HARP = gm_bank('orchestral_harp')   # 봄 18판: VCSL KSHarp는 녹음이 아주 작아(피크 0.03) 키우면 잡음이 거칠게 깨짐 → FluidR3 하프(고역 잡음 약 10dB 적음, 반음마다 샘플)
 vib, mar, HARP = _tailfade(vib), _tailfade(mar), _tailfade(HARP)   # 봄 3판: 샘플 끝 뚝 방지
 def hp(m, ring, v):
     x = filt(HARP.note(m, ring + 0.8), 'low', 2400 + 2600 * v).astype(np.float32) * v
@@ -152,7 +153,9 @@ def epn(m, vel, dur):
     t = np.arange(len(x)) / SR
     x = np.tanh(x * 1.6 * vel ** 1.2 / (np.abs(x).max() + 1e-9) * 1.2) * 0.6 * vel ** 1.2
     return (x * (np.clip(t / 0.006, 0, 1) * np.clip((dur + 0.25 - t) / 0.25, 0, 1))[:, None]).astype(np.float32)
-SW = 0.57                                    # 15판: 가벼운 스윙(8분 뒷박을 0.59박에)
+SW = 0.60                                    # 15판: 가벼운 스윙(8분 뒷박을 0.59박에)
+def bacc(bt):   # 봄 18판: 박마다 강약 — 1박 또렷, 3박 조금, 2·4박 여리게, 뒷박 8분은 더 여리게
+    return {0: 1.0, 2: 0.93, 1: 0.86, 3: 0.86}.get(bt, 0.74)
 def sw(beat):
     w = np.floor(beat); f = beat - w
     return w + (f / 0.5 * SW if f <= 0.5 else SW + (f - 0.5) / 0.5 * (1 - SW))
@@ -207,7 +210,9 @@ def epn(m, vel, dur):
     t = np.arange(len(x)) / SR
     x = np.tanh(x * 1.6 * vel ** 1.2 / (np.abs(x).max() + 1e-9) * 1.2) * 0.6 * vel ** 1.2
     return (x * (np.clip(t / 0.006, 0, 1) * np.clip((dur + 0.25 - t) / 0.25, 0, 1))[:, None]).astype(np.float32)
-SW = 0.57                                    # 15판: 가벼운 스윙(8분 뒷박을 0.59박에)
+SW = 0.60                                    # 15판: 가벼운 스윙(8분 뒷박을 0.59박에)
+def bacc(bt):   # 봄 18판: 박마다 강약 — 1박 또렷, 3박 조금, 2·4박 여리게, 뒷박 8분은 더 여리게
+    return {0: 1.0, 2: 0.93, 1: 0.86, 3: 0.86}.get(bt, 0.74)
 def sw(beat):
     w = np.floor(beat); f = beat - w
     return w + (f / 0.5 * SW if f <= 0.5 else SW + (f - 0.5) / 0.5 * (1 - SW))
@@ -320,7 +325,7 @@ def lay(mx, bars, T):
             else:
               for i in range(8):
                 bt = i * 0.5; voi = CH[chord_at(sb, bt)][1]; m = voi[ARP8[i % 8]]
-                mx.add('hrp', hp(m, 1.2 * BEAT, 0.3 if bt % 1 else 0.36), T(sb, bt) + J(0.004), pan=-0.2, rev=0.3)   # 봄: 하프 8분 분산화음
+                mx.add('hrp', hp(m, 1.2 * BEAT, 0.38 * bacc(bt)), T(sb, bt) + J(0.004), pan=-0.2, rev=0.3)   # 봄: 하프 8분 분산화음(18판: 박 강약)
         elif s != 'B':
             # 빠르기 단계: 인트로 앞 두 마디 4분 → 인트로 뒤·A1 8분 → 마지막 A 16분
             fast = False; sub = 0.25 if fast else 0.5; pat = ARP16 if fast else ARP8
@@ -340,7 +345,8 @@ def lay(mx, bars, T):
             notes = [(0, r0, .9), (1, third, .9), (2, FIFTH[c0] if len(SONG[sb]) == 1 else CH[c1][0], .9), (3, nxt - 1, .9)]
         else:
             notes = [(0, r0, 1.5), (2, CH[c1][0] if len(SONG[sb]) > 1 else FIFTH[c0], 1.5)]
-            if s == 'A2' or (s == 'A1' and sb % 2): notes.append((3.5, nxt - 1, .4))
+            if s == 'A2': notes.append((3.5, nxt, .6))   # 18판: A2 베이스는 다음 화음 근음을 4박 뒷박에서 먼저 짚음(당김)
+            elif s == 'A1' and sb % 2: notes.append((3.5, nxt - 1, .4))
         if sb < 0: notes = []                                      # 인트로 앞 네 마디는 피아노만
         for bt, m, d in notes:
             while m > 48: m -= 12
@@ -349,9 +355,11 @@ def lay(mx, bars, T):
             mx.add('bas', env(x, d * BEAT + 0.15, 0.12), T(sb, bt) + J(0.003), rev=0.1)   # 봄 3판: 1.6초에서 잘리던 끝(뚝) → 다음 음 전에 페이드
         # 타악 — 셰이커 8분(인트로 셋째 마디부터), 킥 1·3박(B는 1박만), B 끝 넘김 자리는 비움
         if sb >= 12 and s != 'B' and not NIGHT:                    # 셰이커는 A2부터, B(쉬는 구간)·밤은 쉼
-            for i in range(8):
-                if sb == 27 and i >= 6: continue
-                mx.add('shk', SHK[i % len(SHK)][:int(.18 * SR)] * ((1.0 if i % 2 else 0.6) + J(0.05)), T(sb, i * .5) + J(0.004), pan=0.35, rev=0.3)
+            for i in range(16):   # 18판: 16분으로 깔고 8분 뒷박에 힘(1.0), 박 위 0.55, 16분 사이 0.3
+                if sb == 27 and i >= 12: continue
+                g = 1.0 if i % 4 == 2 else (0.55 if i % 4 == 0 else 0.3)
+                x = SHK[i % len(SHK)][:int(.16 * SR)]; n_ = len(x); x = x * np.clip((n_ - np.arange(n_)) / (0.03 * SR), 0, 1)[:, None] if np.ndim(x) > 1 else x * np.clip((n_ - np.arange(n_)) / (0.03 * SR), 0, 1)
+                mx.add('shk', x * (g + J(0.05)), T(sb, i * .25) + J(0.004), pan=0.35, rev=0.3)
         # 스네어 역할 림샷 — A2·A3 2·4박. 스틱 소리를 0.7배로 낮추고 줄 푼 스네어 몸통을 섞어 낮게, 로우파이로 거칠게
         hits = [(1, 1.0), (3, 1.0)] if s in ('A2', 'A3') else []
         if NIGHT: hits = []
@@ -384,7 +392,7 @@ def lay(mx, bars, T):
             if b not in bars: continue
             st = T(b, bt) + J(0.004); dur = d * BEAT
             x = bank.note(m, dur + damp + 0.3)
-            vel = (0.62 if float(bt).is_integer() else 0.52) + 0.07 * np.sin(np.pi * ((b % 4) + bt / 4) / 4) + J(0.02)
+            vel = 0.62 * bacc(bt) + 0.07 * np.sin(np.pi * ((b % 4) + bt / 4) / 4) + J(0.02)   # 18판: 박 강약
             x = filt(x, 'low', lp * (0.45 + 0.6 * vel)).astype(np.float32) * g * vel * (gb.get(b, 1.0) if gb else 1.0)
             mx.add(tag, env(x, dur, damp), st, pan=pan, rev=rev)
     mel('vib', vib, VIB, 1.0, 0.15, 0.35, 0.4, 3800 if NIGHT else 5000)   # 봄: B 선율은 비브라폰
@@ -402,11 +410,11 @@ def lay(mx, bars, T):
         mx.add('pzm', env(x, dur, 1.1), T(b, bt) - 0.005 + J(0.003), pan=0.1, rev=0.36)   # 14판: 정렬로 생긴 6ms 앞여백만큼 당김
     for b, bt, m, d in LEAD:
         if b in bars:   # 25판: 리드는 테너 리코더(관악기, 은은하게 — 느린 어택, 고역·찌르는 대역 깎음, 잔향 넉넉히)
-            dur = d * BEAT * (0.95 if d >= 1 else 0.85)
+            dur = d * BEAT * (0.95 if d >= 1 else (0.7 if bt % 1 else 0.85))   # 18판: 뒷박 8분은 짧게 끊어 통통 튀게
             xr = snote(ALT, m, dur, att=0.06, rel=0.3, swell=0.05)
             xc = snote(CLA, m, dur, att=0.09, rel=0.3, swell=0.05) if b >= 28 else xr * 0   # 봄: A2는 알토 리코더만, A3는 클라리넷을 겹쳐 두껍게
             n_ = min(len(xr), len(xc)); x = xr[:n_] / (np.abs(xr).max() + 1e-9) + 0.7 * xc[:n_] / (np.abs(xc).max() + 1e-9)
-            x = peak_eq(peak_eq(filt(x, 'low', 3800 if NIGHT else 4600, 2), 2800, -3.5, 1.0), 550, 2.5, 0.8) * (0.92 + 0.08 * (bt == 0))   # 26판: 550Hz +2.5dB로 몸통
+            x = peak_eq(peak_eq(filt(x, 'low', 3800 if NIGHT else 4600, 2), 2800, -3.5, 1.0), 550, 2.5, 0.8) * (0.78 + 0.22 * bacc(bt))   # 18판 박 강약 / 26판: 550Hz +2.5dB로 몸통
             mx.add('lead', x, T(b, bt) + 0.02 + J(0.004), pan=0.12, rev=0.5)
     for b, bt, m, d in GRACE:                                   # 반음 아래 꾸밈음(짧게 미끄러져 들어감)
         if b in bars:
