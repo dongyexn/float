@@ -18,7 +18,8 @@
 | 효과음 27종(동물의 숲 풍, 2026-12-12) | `sfx/*.wav` → index.html `#sfx` | 직접 제작(외부 재료) | `sfx/mksfx.py`로 VCSL(Versilian Community Sample Library) 실연주 샘플 — 자일로폰·마림바·칼림바·우드블록·슬릿드럼·클라베스·봉고·래칫·글로켄슈필·핸드차임 — 을 자르고 음높이를 바꿔 합성음과 섞음 | VCSL은 CC0(출처 표기 의무 없음) |
 | 주민 발소리(풀·포장·눈·흙/자갈·나무 각 5, 모래·돌 각 6) | `sfx/step*.wav` → index.html `#sfx` | Kenney Impact Sounds(kenney.nl, footstep_grass·concrete·snow·wood) / Fantozzi Footsteps(freesound 팩 10338, OpenGameArt 'Fantozzi's Footsteps', Sand·Stone) | `sfx/mksfx.py`로 앞 침묵 자르기·저역통과·디딤 둥글게(흙/자갈은 snow를 3반음 낮춤) | 둘 다 CC0 |
 | 첨벙·헤엄 4 | `sfx/splash.wav`·`swim*.wav`(`sfx/mkctl.py`) | wyzowl SFX Kit props-splash | 통째로 / 물방울 꼬리를 잘라 낮게 | CC0 |
-| UI·편집 효과음 15종(버튼·창·도구·항목·켜기/끄기·저장·칠하기·건물·회전·불가·되돌리기·다시하기, 2026-12-13) | `sfx/*.wav`(`sfx/mkesm.py`) → index.html `#sfx` | Epic Stock Media 'Hyper Casual Game UI' 팩(사용자 보유) / 사진 셔터만 wyzowl SFX Kit | 잔향·딜레이·음높이·자르기 후 0.5배, 24kHz 모노 | Epic Stock Media 상용 라이선스(사용자 구매) — 원본 팩은 저장소에 두지 않음 / SFX Kit CC0 |
+| UI·편집·착지 효과음 21종(버튼·창·도구·항목·켜기/끄기·사진·저장·칠하기·지형·도로·나무·건물·철거·회전·불가·되돌리기·다시하기·높이·착지, 2026-12-18 사용자 배치) | `sfx/*.wav`(`sfx/mkpack96.py`) → index.html `#sfx` | HYOSIN(@designer_hyosin, https://x.com/designer_hyosin) 공유 효과음 96종 팩 | 앞 무음 정리·끝 페이드 후 0.5배, 24kHz 모노 | 제작자 안내로 상업 이용 가능(별도 라이선스 파일 없음) — 원본 팩은 저장소에 두지 않음 |
+| (2026-12-18까지) UI·편집 효과음 15종(버튼·창·도구·항목·켜기/끄기·저장·칠하기·건물·회전·불가·되돌리기·다시하기, 2026-12-13) | `sfx/*.wav`(`sfx/mkesm.py`) → index.html `#sfx` | Epic Stock Media 'Hyper Casual Game UI' 팩(사용자 보유) / 사진 셔터만 wyzowl SFX Kit | 잔향·딜레이·음높이·자르기 후 0.5배, 24kHz 모노 | Epic Stock Media 상용 라이선스(사용자 구매) — 원본 팩은 저장소에 두지 않음 / SFX Kit CC0 |
 | 조작 효과음 4종(점프·첨벙·헤엄 2, 2026-12-12) | `sfx/{jump,splash,swim0,swim1}.wav` | 직접 제작 | `sfx/mkctl.py`로 사인 스윕·노이즈만 합성(샘플 안 씀) | 해당 없음 |
 | 커서 | `float-cursor.js` | 직접 제작 | float-cursor | 우리 것 |
 | 아이콘 | `icons/` | 미확인 | 기록 없음 | 확인 필요 |
