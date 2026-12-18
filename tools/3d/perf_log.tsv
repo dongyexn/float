@@ -144,3 +144,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-18	isle-3d-v373	{"calls":1864,"tris":3308585,"tex":102,"maxSamplers":16,"note":"슬리퍼·샌들 완료: 옷 밑단도 올림, 발목 이음 K .02, 샌들 띠 앞으로"}
 2026-12-18	isle-3d-v374	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"맨발·슬리퍼·샌들 긴바지 밑단 정리"}
 2026-12-18	isle-3d-v375	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"맨발·열린 신발 밑단 앞 튀어나옴 제거"}
+2026-12-18	isle-3d-v376	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"막힌 신발 긴바지 밑단 간섭 정리"}
