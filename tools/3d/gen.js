@@ -40,6 +40,10 @@ const roadNet=(E,P)=>{const N=E.N,NN=N*N,isR=E.isR,D4=[[1,0],[-1,0],[0,1],[0,-1]
    else{const T=[];let i=tip,pv=-1;for(;;){const x=i%N,y=(i/N)|0;let nx=-1,n=0;for(const [dx,dy] of D4){const k=id(x+dx,y+dy);if(In(x+dx,y+dy)&&isR(k)){n++;if(k!==pv)nx=k;}}if(n>2)break;/* 갈림길은 남긴다 */T.push(i);if(nx<0)break;pv=i;i=nx;}
     if(E.canTrim&&!E.canTrim(T)){/* 걷으면 길을 잃는 건물이 있는 토막: 조금 멀어도(capKeep) 이어 보고, 안 되면 그대로 둔다 */const P2=P.capKeep>0?link([tip],k=>!gd.has(k),P.capKeep,false,tip):null;if(P2){for(const k of P2)E.put(k);st.loop++;}else{skip[tip]=1;st.kept++;}}else{for(const k of T)E.del(k);st.trim++;}}}}
  return st;};
+/* 시설 안의 진짜 물 칸(2026-12-18): 시설 틀 좌표 [열(왼→오른), 줄(뒤→앞)] — 새 섬(29판~)은 생성 때, 편집으로 놓을 땐 놓는 순간 그 칸을 물 블록으로 만든다. block3d의 FCG(잔디·물 칸 그림)와 같은 자리여야 한다 */
+const FWC={botanic:{W:12,D:9,c:[[8,5],[9,5],[10,5],[7,6],[8,6],[9,6],[10,6],[7,7],[8,7],[9,7]]}};
+const fwCells=(f,x0,y0,w,d,dir,N)=>{const T=FWC[f];if(!T)return [];const sw=dir==='x+'||dir==='x-';if((sw?d:w)!==T.W||(sw?w:d)!==T.D)return [];const sa={'z+':0,'x+':Math.PI/2,'z-':Math.PI,'x-':-Math.PI/2}[dir||'z+'],cs=Math.round(Math.cos(sa)),sn=Math.round(Math.sin(sa)),ox=x0+w/2,oz=y0+d/2;return T.c.map(([c,r])=>{const lx=c+.5-T.W/2,lz=r+.5-T.D/2;return Math.floor(oz-lx*sn+lz*cs)*N+Math.floor(ox+lx*cs+lz*sn);});};
+if(typeof window!=='undefined'){window.__FWC=FWC;window.__fwCells=fwCells;}
 const genIsland=(type,shape,num,NS=128,ver=1)=>{
  /* ver 2: 실제 섬처럼 해안선을 비틀고(도메인 워프 + 잔 굴곡), 큰 시설 자리를 길 격자보다 먼저 잡는다.
     ver 3(새로 만드는 섬): 섬을 화면 끝까지 키우고, 도시는 다핵·비정형(동네마다 다른 블록, 꺾이고 끊기는 골목, 땅을 따라 굽는 간선), 바닷가는 덜 빽빽하게, 떨어진 섬은 대교로 잇는다. 항구도시·휴양섬은 도시 규칙 + 바닷가 시설.
@@ -295,7 +299,7 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   tow:'tw2 2 2|tw3 2 2|tw5 2 2|tw8 2 2|tw17 2 2|twinTower 2 2|roundTower 2 2|mixedTower 2 2',
   farm:'barn 2 1|farmhouse 2 2|riceMill 1 1|flourMill 2 2|greenhouseFarm 4 3|silo 2 2|wind 2 2|dairy 2 1|equestrian 4 3|waterTower 1 1',vil:'hanok 2 2|cabin 1 1|country 1 1|peanut 1 1|farmhouse 2 2',wild:'campsite 3 2|observatory 1 1|lighthouse 1 1'};
  const BIGS=[],bigm=new Uint8Array(NN),used={};
- for(const [f,x0,y0,w,d,dr] of RSL){for(let yy=y0;yy<y0+d;yy++)for(let xx=x0;xx<x0+w;xx++){const j=id(xx,yy);bigm[j]=1;pv[j]=0;deco[j]=0;prop[j]=0;}BIGS.push([f,x0,y0,w,d,dr||'z+']);}
+ for(const [f,x0,y0,w,d,dr] of RSL){for(let yy=y0;yy<y0+d;yy++)for(let xx=x0;xx<x0+w;xx++){const j=id(xx,yy);bigm[j]=1;pv[j]=0;deco[j]=0;prop[j]=0;}BIGS.push([f,x0,y0,w,d,dr||'z+']);if(ver>=29)for(const j of fwCells(f,x0,y0,w,d,dr||'z+',N))terr[j]=TWA;/* 29판: 시설 안 연못은 진짜 물 칸 */}
  /* v2: 실제 크기 비율로 커진 건물 — 자리를 따로 잡은 것(마트·극장·아레나·차 공장)은 블록 목록에서 빼고, 커진 것은 크기를 고친다 */
  if(V2){const rep={hypermarket:'',driveIn:'',arena:'',carPlant:'',fab:'',hotel:'4 2',cityHome:'2 2',policeBox:'2 2',campsite:'8 5'};for(const k in GB)GB[k]=GB[k].split('|').map(e=>{const f=e.split(' ')[0];return f in rep?(rep[f]?f+' '+rep[f]:''):e;}).filter(Boolean).join('|');}
  if(V5){const rep={container:'2 1',country:'3 3',penthouse:'2 2',karaoke:'2 2',pocha:'3 2',cowork:'2 2',broadcast:'2 2',lab:'3 3',datacenter:'4 2',setback:'3 3',bankHQ:'3 2',twinTower:'4 4',roundTower:'4 4',policeBox:'2 2',fireStation:'2 2',kinder:'2 2',lectureHall:'3 2',observatory:'2 2',church:'2 3',lighthouse:'2 2',miniGolf:'4 4',festival:'4 4',
