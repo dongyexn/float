@@ -1,7 +1,7 @@
 # FLOAT 효과음 만들기 — 동물의 숲처럼 나무·건반 타악기 위주의 부드럽고 통통 튀는 소리
 # 재료: VCSL(Versilian Community Sample Library, CC0) 실연주 샘플 + 짧은 합성(노이즈·사인 스윕)
 # 출력: tools/3d/sfx/*.wav (24kHz 모노 16비트) — mkplay.py가 base64로 index.html에 싣는다
-# ※ 버튼·창·도구·항목·켜기/끄기·사진·저장·칠하기·건물·회전·불가·되돌리기·다시하기는 2026-12-12부터 mkesm.py가 덮어쓴다 — 이 스크립트 뒤에 mkesm.py를 돌릴 것
+# ※ 2026-12-18부터 UI·편집·착지 21종은 mkpack96.py가 덮어쓴다(HYOSIN 96종 팩, 사용자 배치) — 이 스크립트 뒤에 mkpack96.py를 돌릴 것(mkesm.py는 쓰지 않음)
 # python3 tools/3d/sfx/mksfx.py [VCSL 경로]   (VCSL: https://github.com/sgossner/VCSL, 필요한 폴더만 sparse checkout)
 import os, sys, glob, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, resample_poly
@@ -150,21 +150,22 @@ save('save', kit('notification-message-out-soft'), -27)
 KEN = os.environ.get('KENNEY_IMPACT', '/home/claude/ext/wm/audio/sfx/footsteps')
 FZ = os.environ.get('FANTOZZI', '/home/claude/ext/fz/Assets/Audio/Fantozzi-footsteps/flac')
 def foot(p, length, semis=0.0, hpf=100, lpf=3200):
-    x = load(p); x = shift(x, semis); x = hp(lp(x, lpf, 4), hpf, 2)
+    x = load(p); x = shift(x, semis); x = hp(lp(x, lpf, 2), hpf, 2)
     k = int(0.008 * SR); x[:k] *= np.linspace(0, 1, k) ** 1.5   # 디딤 순간을 둥글게(날카로운 딸깍 제거)
     n = int(length * SR); x = np.pad(x, (0, max(0, n - len(x))))[:n]
     x *= np.exp(-np.clip(np.arange(n) / SR - length * 0.45, 0, None) / (length * 0.18))   # 꼬리를 빨리 접는다
     return fit(x, length, 0.02)
+# 2026-12-18 사용자: 로우필터가 과도 → 4차 2.2~3.4kHz를 2차 4.6~6.5kHz로 풀고 저장 저역통과 9kHz(디딤 어택 둥글게는 유지)
 for k in range(5):
-    save(f'stepg{k}', foot(f'{KEN}/footstep_grass_00{k}.ogg', 0.24, 0, 100, 3400), -31, 4000)
-    save(f'steph{k}', foot(f'{KEN}/footstep_concrete_00{k}.ogg', 0.16, -1, 100, 2600), -32, 4000)
-    save(f'stepw{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.26, 0, 100, 3200), -31, 4000)
+    save(f'stepg{k}', foot(f'{KEN}/footstep_grass_00{k}.ogg', 0.24, 0, 100, 6500), -31, 9000)
+    save(f'steph{k}', foot(f'{KEN}/footstep_concrete_00{k}.ogg', 0.16, -1, 100, 5200), -32, 9000)
+    save(f'stepw{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.26, 0, 100, 6200), -31, 9000)
 for k, nm in enumerate(['SandL1', 'SandR1', 'SandL2', 'SandR2', 'SandL3', 'SandR3']):
-    save(f'steps{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.24, 0, 100, 2200), -33, 3500)
+    save(f'steps{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.24, 0, 100, 4600), -33, 9000)
 # 마크풍 재질 추가(2026-12-13): 흙·자갈·밭 = d(Kenney snow를 3반음 낮춰 사각사각), 돌·포장 = r(Fantozzi Stone), 나무 데크 = k(Kenney wood)
 for k in range(5):
-    save(f'stepd{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.24, -3, 100, 2800), -32, 3500)
-    save(f'stepk{k}', foot(f'{KEN}/footstep_wood_00{k}.ogg', 0.2, 0, 100, 3200), -31, 4000)
+    save(f'stepd{k}', foot(f'{KEN}/footstep_snow_00{k}.ogg', 0.24, -3, 100, 5500), -32, 9000)
+    save(f'stepk{k}', foot(f'{KEN}/footstep_wood_00{k}.ogg', 0.2, 0, 100, 6200), -31, 9000)
 for k, nm in enumerate(['StoneL1', 'StoneR1', 'StoneL2', 'StoneR2', 'StoneL3', 'StoneR3']):
-    save(f'stepr{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.2, 0, 100, 3000), -32, 3800)
+    save(f'stepr{k}', foot(f'{FZ}/Fantozzi-{nm}.flac', 0.2, 0, 100, 6000), -32, 9000)
 save('land', mix((lp(BGL(1), 900), 0, 1.0), (noise(0.06, 900, 3500, 0.002, 0.015), 0, 0.3), length=0.18), -27)
