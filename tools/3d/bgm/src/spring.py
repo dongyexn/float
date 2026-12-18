@@ -38,7 +38,7 @@ CLAP = [one(ID + f'/Claps/SoloClap_vl{k}.wav') for k in (2, 3)]
 HAT = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_HitC_v1_rr*_Mid.wav'))]
 HATO = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_HitO_rr*_Mid.wav'))]       # 19판: 열린 하이햇
 HATP = [one(p) for p in sorted(glob.glob(ID + '/Hi-Hat Cymbal/HiHat_Close_rr*_Mid.wav'))]      # 19판: 페달 하이햇
-HARP = Bank(V + '/Chordophones/Composite Chordophones/Concert Harp/KSHarp_*.wav', r'KSHarp_([A-G]#?\d)_mf\d')
+HARP = Bank(os.environ.get('HARP_DN', '/home/claude/mc/src/harp_dn') + '/KSHarp_*.wav', r'KSHarp_([A-G]#?\d)_mf\d')   # 봄 20판: VCSL KSHarp를 잡음 제거한 사본(끝 1초를 잡음 견본으로 스펙트럼 게이트, 꼬리 잡음 12~18dB↓, harp_denoise.py)
 HARP.files = {k - 12: p for k, p in HARP.files.items()}          # 하프 폴더만 표준 옥타브 표기
 def _autotune(bank, lo=50, hi=100):
     import librosa
@@ -128,6 +128,7 @@ OSN = {v: [one(p) for p in sorted(glob.glob(SN + f'/Snare Drum, Modern 1/Snare2_
 TAMB = [one(p) for p in sorted(glob.glob(ID + '/Tambourine 1/Tamb1_Hit_v1_rr*_Mid.wav'))]
 vib, mar, HARP = _tailfade(vib), _tailfade(mar), _tailfade(HARP)   # 봄 3판: 샘플 끝 뚝 방지
 def hp(m, ring, v):
+    v = v * 0.8   # 봄 20판: 하프 세기 낮춤(여리게 뜯은 소리)
     x = filt(HARP.note(m, ring + 0.8), 'low', 2400 + 2600 * v).astype(np.float32) * v
     return env(x, ring, 0.5)
 SHK = [one(p) for p in sorted(glob.glob(ID + '/Shaker, Small/*Hit*rr*Mid*.wav'))] or [one(p) for p in sorted(glob.glob(ID + '/Shaker, Large/LShaker_Hit_rr*_Mid.wav'))]
@@ -185,6 +186,7 @@ MA = [(0, 0, 72, .5), (0, .5, 74, .5), (0, 1, 77, .5), (0, 1.5, 81, 1.5), (0, 3,
       (7, 0, 72, 1.5), (7, 1.5, 74, .5), (7, 2, 76, 1), (7, 3, 79, 1)]
 MB = [one(p) for p in sorted(glob.glob(ID + '/Tambourine 1/Tamb1_Hit_v1_rr*_Mid.wav'))]
 def hp(m, ring, v):
+    v = v * 0.8   # 봄 20판: 하프 세기 낮춤(여리게 뜯은 소리)
     x = filt(HARP.note(m, ring + 0.8), 'low', 2400 + 2600 * v).astype(np.float32) * v
     return env(x, ring, 0.5)
 SHK = [one(p) for p in sorted(glob.glob(ID + '/Shaker, Small/*Hit*rr*Mid*.wav'))] or [one(p) for p in sorted(glob.glob(ID + '/Shaker, Large/LShaker_Hit_rr*_Mid.wav'))]
@@ -396,7 +398,7 @@ def lay(mx, bars, T):
     mel('vib', vib, ITOP, 0.7, 0.15, 0.32, 0.4, 3800 if NIGHT else 5000)   # 23판: 인트로 비브라폰 -0.5dB
     # 봄 7판: 피치카토 벨로시티 — 마디마다 조금씩 커지는 오름 선율(4→7마디), 박 위는 또렷하게, 못갖춘 8분·뒷박은 여리게.
     # 여린 음일수록 고역도 닫혀 실제로 약하게 뜯은 소리처럼. 릴리즈는 0.7 → 1.1초
-    PZB = {4: 0.50, 5: 0.52, 6: 0.55, 7: 0.57}                 # 봄 8판: 벨로시티 전체를 약하게 — 오름 폭·강약 차이 줄임
+    PZB = {4: 0.43, 5: 0.44, 6: 0.47, 7: 0.48}   # 봄 20판: 피치카토 세기 ×0.85 /                 # 봄 8판: 벨로시티 전체를 약하게 — 오름 폭·강약 차이 줄임
     PZA = {0: 1.0, .5: 0.85, 1: 0.97, 2: 0.9, 2.5: 0.94, 3: 0.88, 3.5: 0.9}
     for b, bt, m, d in A1CM:
         if b not in bars: continue
@@ -427,7 +429,7 @@ def lay(mx, bars, T):
         else:
             mx.add('pno', epn(m, 0.4, d * BEAT * 0.9), T(b, bt) + 0.01 + J(0.004), pan=-0.12, rev=0.18)
 
-TARGET = {'vib': 0, 'mar': -2, 'hrp': -7, 'pzz': -8, 'pzm': -4, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -22, 'hat': -28, 'hatp': -25, 'hato': -22.5, 'lead': -1}
+TARGET = {'vib': 0, 'mar': -2, 'hrp': -8, 'pzz': -8, 'pzm': -4, 'bas': -5, 'kick': -17, 'shk': -26, 'rim': -22, 'hat': -28, 'hatp': -25, 'hato': -22.5, 'lead': -1}
 
 def room_ir(rt=1.1, pre=0.012, seed=4):
     r = np.random.default_rng(seed); n = int((rt + 0.2) * SR); t = np.arange(n) / SR
