@@ -157,7 +157,7 @@ def sw(beat):
     w = np.floor(beat); f = beat - w
     return w + (f / 0.5 * SW if f <= 0.5 else SW + (f - 0.5) / 0.5 * (1 - SW))
 # ---------- 곡 ----------
-BPM = 98.0; BEAT = 60 / BPM; BPB = 4
+BPM = 90.0; BEAT = 60 / BPM; BPB = 4
 IB = 8; LB = 28; OFF = 0.5             # 인트로 8마디(곡 마디 -4~3, 처음 한 번만) + 본편 28마디(반복). 25판: A1 뒤 네 마디(8~11) 뺌
 CUT = (8, 9, 10, 11)
 tb = lambda sb: sb - 4 if sb >= 12 else sb   # 뺀 마디만큼 뒤 마디를 당겨 놓는 시간축 마디 번호
@@ -212,7 +212,7 @@ def sw(beat):
     w = np.floor(beat); f = beat - w
     return w + (f / 0.5 * SW if f <= 0.5 else SW + (f - 0.5) / 0.5 * (1 - SW))
 # ---------- 곡 ----------
-BPM = 98.0; BEAT = 60 / BPM; BPB = 4
+BPM = 90.0; BEAT = 60 / BPM; BPB = 4
 IB = 8; LB = 28; OFF = 0.5             # 인트로 8마디(곡 마디 -4~3, 처음 한 번만) + 본편 28마디(반복). 25판: A1 뒤 네 마디(8~11) 뺌
 CUT = (8, 9, 10, 11)
 tb = lambda sb: sb - 4 if sb >= 12 else sb   # 뺀 마디만큼 뒤 마디를 당겨 놓는 시간축 마디 번호
@@ -284,8 +284,8 @@ def gv(sb, bt, base, rng):
     """기타 세기: 박 강약(1박 > 3박 > 2·4박 > 뒷박) + 4마디 단위로 부풀었다 가라앉음 + 손 떨림."""
     acc = 0.06 if bt % 4 == 0 else 0.03 if bt % 4 == 2 else 0.0 if bt % 1 == 0 else -0.03
     return max(0.12, base + acc + 0.05 * np.sin(np.pi * (((sb - 4) % 4) * 4 + bt) / 16) + rng.normal(0, 0.035))
-# 봄 16판(2026-12-18): 104 → 98BPM으로 살짝 느리게, 악기마다 잔향을 조금씩 더(선율·하프·피치카토·비브라폰·마림바 +25%, 베이스·셰이커·스네어 +15%, 킥 그대로)
-_REVK = {'lead': 1.25, 'vib': 1.25, 'mar': 1.25, 'hrp': 1.25, 'pzm': 1.25, 'pzz': 1.25, 'bas': 1.15, 'shk': 1.15, 'rim': 1.15}
+# 봄 17판(2026-12-18): 98 → 90BPM, 피치카토 잔향 1.25 → 1.5배, 전체 따뜻하게(아래 마스터 EQ) / 16판: 104 → 98BPM, 악기마다 잔향을 조금씩 더(선율·하프·피치카토·비브라폰·마림바 +25%, 베이스·셰이커·스네어 +15%, 킥 그대로)
+_REVK = {'lead': 1.25, 'vib': 1.25, 'mar': 1.25, 'hrp': 1.25, 'pzm': 1.5, 'pzz': 1.25, 'bas': 1.15, 'shk': 1.15, 'rim': 1.15}
 _add0 = M.Mix.add
 def _add(s, tag, x, t0, g=1.0, pan=0.0, rev=0.3, **k): return _add0(s, tag, x, t0, g=g, pan=pan, rev=min(0.9, rev * _REVK.get(tag, 1.0)), **k)
 M.Mix.add = _add
@@ -453,9 +453,10 @@ def render(bars, first, nbars, tail, trim):
     out = mx.dry + wet * 0.6
     if False:   # 봄 6판: 전용 홀 안 씀 (5판: 피치카토 전용 홀 잔향
         out = out + 0.42 * np.stack([fftconvolve(mx.stem['pzm'][:, c], IRP[:, c])[:n] for c in range(2)], axis=1)
-    out = filt(filt(out, 'low', 5500 if NIGHT else 8000), 'high', 40, 4)
+    out = filt(filt(out, 'low', 5000 if NIGHT else 7000), 'high', 40, 4)   # 17판: 8 → 7kHz
     out = peak_eq(out, 220, 1.0, 0.8)                         # 13판: 온화하게 — 저중역 살짝 채우고
-    out = out - 0.25 * filt(out, 'high', 4500)                 # 4.5kHz 위 약 2.5dB 내림
+    out = peak_eq(out, 380, 1.5, 0.9)                         # 17판: 더 따뜻하게 — 380Hz 몸통 +1.5dB
+    out = out - 0.4 * filt(out, 'high', 4000)                  # 17판: 4kHz 위 약 4.4dB 내림(16판 4.5kHz 위 2.5dB)
     out = peak_eq(out, 3500, -4.0, 0.9)
     m = out.mean(1, keepdims=True); out = m + (out - m) * 0.8
     return out, mx.stem
