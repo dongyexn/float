@@ -123,7 +123,7 @@ def _tailfade(b, ms=0.04):   # 봄 3판: 짧게 잘린 샘플(G1 0.96초 등)이
         x = np.array(f(m, dur), dtype=np.float32); n = min(len(x), int(ms * SR))
         x[-n:] *= np.linspace(1, 0, n, dtype=np.float32)[:, None]; return x
     b.note = note; return b
-CBPZ = _tailfade(CBPZ)
+CBPZ = _tailfade(CBPZ, 0.15)   # 17판 수정: 짧은 저음 샘플(G1 0.96초) 끝 40ms 페이드로는 뚝 → 150ms
 OSN = {v: [one(p) for p in sorted(glob.glob(SN + f'/Snare Drum, Modern 1/Snare2_HitSN_v{v}_rr*_Mid.wav'))] for v in (3, 5)}   # 봄 4판: 탬버린 대신 오케스트라 스네어(여리게)
 TAMB = [one(p) for p in sorted(glob.glob(ID + '/Tambourine 1/Tamb1_Hit_v1_rr*_Mid.wav'))]
 vib, mar, HARP = _tailfade(vib), _tailfade(mar), _tailfade(HARP)   # 봄 3판: 샘플 끝 뚝 방지
@@ -378,7 +378,7 @@ def lay(mx, bars, T):
             mx.add('rim', x * g * (0.9 + J(0.05)), T(sb, bt) + J(0.004), pan=0.12, rev=0.45)
         if sb >= 4 and not NIGHT:
             for bt in ((0,) if s == 'B' or sb == 35 else (0, 2)):
-                mx.add('kick', filt(KICK[:int(.45 * SR)], 'low', 800).astype(np.float32) * (1.0 if bt == 0 else 0.7), T(sb, bt), rev=0.04)
+                mx.add('kick', env(np.repeat(filt(KICK[:int(.5 * SR)], 'low', 800).astype(np.float32)[:, None], 2, 1) if np.ndim(KICK) == 1 else filt(KICK[:int(.5 * SR)], 'low', 800).astype(np.float32), 0.33, 0.12) * (1.0 if bt == 0 else 0.7), T(sb, bt), rev=0.04)   # 17판 수정: 0.45초에서 뚝 잘리던 킥 끝(깨지는 소리) → 페이드
     def mel(tag, bank, seq, g, pan, rev, damp, lp, gb=None):
         for b, bt, m, d in seq:
             if b not in bars: continue

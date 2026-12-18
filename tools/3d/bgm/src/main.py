@@ -260,7 +260,7 @@ def lay(mx, bars, T):
             mx.add('rim', np.repeat(x[:, None], 2, 1).astype(np.float32) * g * (0.9 + J(0.05)), T(sb, bt) + J(0.004), pan=0.12, rev=0.2)
         if sb >= 4 and not NIGHT:
             for bt in ((0,) if s == 'B' or sb == 35 else (0, 2)):
-                mx.add('kick', filt(KICK[:int(.45 * SR)], 'low', 800).astype(np.float32) * (1.0 if bt == 0 else 0.7), T(sb, bt), rev=0.04)
+                mx.add('kick', env(np.repeat(filt(KICK[:int(.5 * SR)], 'low', 800).astype(np.float32)[:, None], 2, 1) if np.ndim(KICK) == 1 else filt(KICK[:int(.5 * SR)], 'low', 800).astype(np.float32), 0.33, 0.12) * (1.0 if bt == 0 else 0.7), T(sb, bt), rev=0.04)   # 2026-12-18 수정: 0.45초에서 뚝 잘리던 킥 끝 → 페이드
     def mel(tag, bank, seq, g, pan, rev, damp, lp, gb=None):
         for b, bt, m, d in seq:
             if b not in bars: continue
