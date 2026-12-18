@@ -147,3 +147,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-18	isle-3d-v376	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"막힌 신발 긴바지 밑단 간섭 정리"}
 2026-12-18	isle-3d-v377	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"프린트 물고기 숨김·민소매 겨드랑이·베레모 앞머리·미리보기 속옷·신발 미리보기 칸·반바지 밑단"}
 2026-12-18	isle-3d-v378	{"calls":1868,"tris":3305855,"tex":102,"maxSamplers":16,"note":"옥스퍼드 삭제·민소매 진동(어깨 열림)·베레모 앞머리 이마 파묻힘·하의/민소매 미리보기"}
+2026-12-19	isle-3d-v379	{"calls":1864,"tris":3336915,"tex":102,"maxSamplers":16,"note":"민소매 진동 바닥을 팔/몸통 거리 차로 매끈하게(옆 톱니 제거)"}
