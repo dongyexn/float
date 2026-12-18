@@ -126,7 +126,6 @@ def _tailfade(b, ms=0.04):   # 봄 3판: 짧게 잘린 샘플(G1 0.96초 등)이
 CBPZ = _tailfade(CBPZ, 0.15)   # 17판 수정: 짧은 저음 샘플(G1 0.96초) 끝 40ms 페이드로는 뚝 → 150ms
 OSN = {v: [one(p) for p in sorted(glob.glob(SN + f'/Snare Drum, Modern 1/Snare2_HitSN_v{v}_rr*_Mid.wav'))] for v in (3, 5)}   # 봄 4판: 탬버린 대신 오케스트라 스네어(여리게)
 TAMB = [one(p) for p in sorted(glob.glob(ID + '/Tambourine 1/Tamb1_Hit_v1_rr*_Mid.wav'))]
-HARP = gm_bank('orchestral_harp')   # 봄 18판: VCSL KSHarp는 녹음이 아주 작아(피크 0.03) 키우면 잡음이 거칠게 깨짐 → FluidR3 하프(고역 잡음 약 10dB 적음, 반음마다 샘플)
 vib, mar, HARP = _tailfade(vib), _tailfade(mar), _tailfade(HARP)   # 봄 3판: 샘플 끝 뚝 방지
 def hp(m, ring, v):
     x = filt(HARP.note(m, ring + 0.8), 'low', 2400 + 2600 * v).astype(np.float32) * v
@@ -355,11 +354,9 @@ def lay(mx, bars, T):
             mx.add('bas', env(x, d * BEAT + 0.15, 0.12), T(sb, bt) + J(0.003), rev=0.1)   # 봄 3판: 1.6초에서 잘리던 끝(뚝) → 다음 음 전에 페이드
         # 타악 — 셰이커 8분(인트로 셋째 마디부터), 킥 1·3박(B는 1박만), B 끝 넘김 자리는 비움
         if sb >= 12 and s != 'B' and not NIGHT:                    # 셰이커는 A2부터, B(쉬는 구간)·밤은 쉼
-            for i in range(16):   # 18판: 16분으로 깔고 8분 뒷박에 힘(1.0), 박 위 0.55, 16분 사이 0.3
-                if sb == 27 and i >= 12: continue
-                g = 1.0 if i % 4 == 2 else (0.55 if i % 4 == 0 else 0.3)
-                x = SHK[i % len(SHK)][:int(.16 * SR)]; n_ = len(x); x = x * np.clip((n_ - np.arange(n_)) / (0.03 * SR), 0, 1)[:, None] if np.ndim(x) > 1 else x * np.clip((n_ - np.arange(n_)) / (0.03 * SR), 0, 1)
-                mx.add('shk', x * (g + J(0.05)), T(sb, i * .25) + J(0.004), pan=0.35, rev=0.3)
+            for i in range(8):   # 19판: 18판 16분 셰이커는 되돌림(사용자)
+                if sb == 27 and i >= 6: continue
+                mx.add('shk', SHK[i % len(SHK)][:int(.18 * SR)] * ((1.0 if i % 2 else 0.6) + J(0.05)), T(sb, i * .5) + J(0.004), pan=0.35, rev=0.3)
         # 스네어 역할 림샷 — A2·A3 2·4박. 스틱 소리를 0.7배로 낮추고 줄 푼 스네어 몸통을 섞어 낮게, 로우파이로 거칠게
         hits = [(1, 1.0), (3, 1.0)] if s in ('A2', 'A3') else []
         if NIGHT: hits = []
@@ -392,7 +389,7 @@ def lay(mx, bars, T):
             if b not in bars: continue
             st = T(b, bt) + J(0.004); dur = d * BEAT
             x = bank.note(m, dur + damp + 0.3)
-            vel = 0.62 * bacc(bt) + 0.07 * np.sin(np.pi * ((b % 4) + bt / 4) / 4) + J(0.02)   # 18판: 박 강약
+            vel = (0.62 * bacc(bt) + 0.07 * np.sin(np.pi * ((b % 4) + bt / 4) / 4)) * 0.88 + J(0.02)   # 18판: 박 강약 / 19판: 윗선율 세기 살짝(×0.88)
             x = filt(x, 'low', lp * (0.45 + 0.6 * vel)).astype(np.float32) * g * vel * (gb.get(b, 1.0) if gb else 1.0)
             mx.add(tag, env(x, dur, damp), st, pan=pan, rev=rev)
     mel('vib', vib, VIB, 1.0, 0.15, 0.35, 0.4, 3800 if NIGHT else 5000)   # 봄: B 선율은 비브라폰
