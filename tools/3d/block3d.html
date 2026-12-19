@@ -139,7 +139,7 @@ const RB=(w,h,d,r=.02)=>RBX(w,h,d,r<.012?1:2,Math.max(.001,Math.min(r,w/2-.001,h
 const bx=(x0,x1,y0,y1,z0,z1,m,r=.012,sh=true)=>add(RB((x1-x0)*GX,(y1-y0)*GY,(z1-z0)*GZ,r),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,sh,true);
 const box=(x0,x1,y0,y1,z0,z1,m,sh=true)=>add(new THREE.BoxGeometry((x1-x0)*GX,(y1-y0)*GY,(z1-z0)*GZ),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,sh,true);
 const cyl=(r0,r1,h,x,y,z,m,seg=16,sh=true)=>add(new THREE.CylinderGeometry(r0*GR(),r1*GR(),h*GY,seg),m,x,y+h/2,z,sh,true);
-const sph=(r,x,y,z,m,sx=1,sy=1,sz=1)=>{const e=add(new THREE.SphereGeometry(r,20,14),m,x,y,z);e.scale.set(sx,sy,sz);return e;};
+const sph=(r,x,y,z,m,sx=1,sy=1,sz=1)=>{const big=r*Math.max(sx,sy,sz)*(typeof GX==='number'?Math.max(GX,1):1),e=add(window.__SPHHI||big>=.07?new THREE.SphereGeometry(r,20,14):big>=.03?new THREE.SphereGeometry(r,12,8):new THREE.SphereGeometry(r,8,6),m,x,y,z);/* 2026-12-19 디테일 걷어내기 A: 작은 공(전구·장식·열매)은 크기에 맞는 면 수로 — 지름 2cm 장식도 520면이었다(스케이트장 트리 한 그루에 공만 13만 면) */e.scale.set(sx,sy,sz);return e;};
 const grp=(x,y,z,ry=0,fn)=>{const g=new THREE.Group();g.position.set(x*GX,gyy(y),z*GZ);g.rotation.y=ry;const p=cur;p.add(g);cur=g;GD++;try{fn();}finally{GD--;cur=p;}return g;};
 const lathe=(pts,seg=20)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
 /* ---------- textures ---------- */
