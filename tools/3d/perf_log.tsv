@@ -162,3 +162,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-19	isle-3d-v399	{"calls": 183, "tris": 1827715, "tex": 65, "geo": 1444, "progs": 123, "maxSamplers": 16, "tickMs": 5.2, "rendMs": 3.1, "note": "기본 섬 기본 화면(헤드리스 __dbg.perf(3), 한 장 찍은 뒤). 앞 줄들과 재는 법·화면이 달라 직접 비교 불가. 여객선 터미널 12×6·식물원 템플릿 30×24(튤립 약 800포기)·밤 조명 추가 — 식물원이 있는 섬 화면의 수치는 미측정"}
 2026-12-19	isle-3d-v403	{"calls": 257, "tris": 1832842, "tex": 65, "geo": 1435, "progs": 123, "maxSamplers": 16, "tickMs": 6, "rendMs": 1.7, "note": "기본 섬 기본 화면(헤드리스 __dbg.perf(3), 한 장 찍은 뒤) — v399(1827715 삼각형·tex 65)와 거의 같다. draw call은 마지막 패스 값이라 비교 불가. 주민 테두리 빛 끔·조끼·밑단·모자 머리 수정"}
 2026-12-19	isle-3d-v405	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"신발 3종 추가(메리제인 통굽·겨울 부츠·장화)"}
+2026-12-19	isle-3d-v406	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"단화(메리제인) 무광·굽·발등 앞판·넓은 띠"}
