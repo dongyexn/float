@@ -8,7 +8,7 @@ D=os.path.dirname(os.path.abspath(__file__))
 SHEET=[['cross','tooth','pill','meat','chicken','burger'],['icecream','cup','milk','bread','grain','pencil'],['tv','fist','tools','bowl','lotus','ball8'],
        ['won','pc','guitar','shirt','phone','heart'],['cart','flower','sandwich','toy','tee','shoe'],['pizza','donut','realty','book','game','fruit']]
 K=re.search(r"const FLTK_=\[([^\]]*)\]",open(os.path.join(D,'play_game.js')).read()).group(1).replace("'","").split(',')
-C,COLS=256,6;HOLES={'donut'};ROWS=(len(K)+COLS-1)//COLS
+C,COLS=256,6;OW=7;HOLES={'donut'};ROWS=(len(K)+COLS-1)//COLS
 # 카트 격자 칸은 흰색 그대로 둔다(사용자 결정)
 src=Image.open(os.path.join(D,'flt','sheet_src.png')).convert('RGB');W,H=src.size;cw,ch=W/6,H/6
 out=Image.new('RGBA',(COLS*C,ROWS*C),(0,0,0,0))
@@ -29,6 +29,9 @@ for r,row in enumerate(SHEET):
         if k=='fruit':hh,ww=a.shape;yy,xx=np.mgrid[0:hh,0:ww];a[(yy<hh*.32)&(xx<ww*.4)&(im.min(-1)>200)]=0  # 사과 왼쪽 위 반짝임 표시 지움
         rgb=im.copy();m=ring&(a>0);rgb[m]=np.clip((im[m]-(1-a[m,None])*bg)/a[m,None],0,255)
         tile=Image.fromarray(np.dstack([rgb,a*255]).astype(np.uint8),'RGBA')
-        bb=tile.getbbox();tile=tile.crop(bb);s=(C*.92)/max(tile.size);tile=tile.resize((max(1,round(tile.size[0]*s)),max(1,round(tile.size[1]*s))),Image.LANCZOS)
+        bb=tile.getbbox();tile=tile.crop(bb);s=(C*.92-2*OW)/max(tile.size);tile=tile.resize((max(1,round(tile.size[0]*s)),max(1,round(tile.size[1]*s))),Image.LANCZOS)
+        ta=np.array(tile).astype(float);P=OW+2;ta=np.pad(ta,((P,P),(P,P),(0,0)))
+        dist=ndimage.distance_transform_edt(ta[...,3]<128);oa=np.clip(OW+.5-dist,0,1)  # 흰 테두리(스티커처럼): 누끼 가장자리 정리, 옆면도 흰색이 된다
+        al=ta[...,3:]/255;ta[...,:3]=ta[...,:3]*al+255*(1-al);ta[...,3]=np.maximum(ta[...,3],oa*255);tile=Image.fromarray(ta.astype(np.uint8),'RGBA')
         i=K.index(k);x0=(i%COLS)*C+(C-tile.size[0])//2;y0=(i//COLS)*C+(C-tile.size[1])//2;out.alpha_composite(tile,(x0,y0))
 p=os.path.join(D,'flt','atlas.webp');out.save(p,'WEBP',quality=92,method=6);print(p,out.size,os.path.getsize(p))
