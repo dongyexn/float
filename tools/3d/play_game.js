@@ -284,7 +284,8 @@ const emoTex=k=>{if(EMTX[k])return EMTX[k];const c=document.createElement('canva
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return EMTX[k]=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false});};
 /* 말풍선이 뜨면 그 주민 목소리로(화면에 보일 때만, 가까울수록·가운데일수록 크게, 동시에 둘까지) */const VXP=new WeakMap();let VXT=[];
 const voxP=o=>{let P=VXP.get(o);if(P)return P;let h=2166136261;const id=String(o.nm||o.name||o.id||PPL.P.indexOf(o));for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);h=h>>>0;h=(h^(h>>>13))>>>0;
- const E=nbAx(o,'E'),Fe=nbAx(o,'F');P={seed:id,f0:265+(h%9)*21,rate:(E===null?1.1+(h%5)*.06:E?1.3:1.05),span:(Fe===null?2+(h>>4)%4:Fe?5:3)};VXP.set(o,P);return P;};
+ const E=nbAx(o,'E'),Fe=nbAx(o,'F');/* 결: 이웃은 기질(NF 맑음·NT 뿌우·SJ 둥긂·SP 통통), 나머지는 이름 해시. 높이는 성별(남 240~360, 여 310~430Hz) */const ax=o.nb&&o.nb.a,ty=ax?(ax.includes('N')?(ax.includes('F')?'clear':'reed'):(ax.includes('J')?'round':'bop')):['round','clear','reed','bop'][(h>>>7)%4];
+ P={seed:id,ty,f0:(o.sex==='f'?310:240)+(h%7)*20,rate:(E===null?1.1+(h%5)*.06:E?1.3:1.05),span:(Fe===null?2+(h>>>4)%4:Fe?5:3)};VXP.set(o,P);return P;};
 const voxSay=(o,k)=>{if(!SND||!SND.vox||V.k>22||typeof PPL==='undefined'||!PPL||!PPL.P.includes(o))return;const G=o.b15?o.b15.g:o.g;if(!G||!G.visible||o.hid||o.away>0||o.gone)return;
  const x=G.position.x,z=G.position.z,R=Math.max(6,V.k*.75),d=T3.on?Math.hypot(x-T3.x,z-T3.z):Math.hypot(x-V.tx,z-V.tz);if(d>(T3.on?9:R))return;
  const now=performance.now();VXT=VXT.filter(t=>now-t<900);if(VXT.length>=2)return;VXT.push(now);
@@ -1703,7 +1704,9 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
  const VJ='a e a e eo e eo e o a e e o u eo e i u eu i i'.split(' '),VF={a:[850,1350,2800],e:[520,2000,2750],i:[330,2600,3300],o:[480,900,2600],u:[370,850,2450],eo:[640,1150,2650],eu:[380,1500,2550]};
  /* 부드럽게(2026-12-19 사용자: 억세고 먹먹함): 공명(포먼트)을 빼고 사인에 가까운 기음 + 여린 2·3·4배음만 — 모음은 밝기만(ㅣ·ㅔ 조금 밝게, ㅗ·ㅜ 둥글게). 저역통과도 6kHz로 올려 답답하지 않게 */
  const VB={a:.7,e:.85,i:1,o:.35,u:.25,eo:.55,eu:.5};
- const vwave=(a,vw)=>{if(VW[vw])return VW[vw];const b=VB[vw]??.6;return VW[vw]=a.createPeriodicWave(new Float32Array(5),new Float32Array([0,1,.1+.22*b,.03+.1*b,.035*b]));};
+ /* 목소리 결 넷(2026-12-19, 매트한 허밍 기준): 둥긂=거의 사인, 맑음=2배음 또렷, 뿌우=홀수 배음(살짝 코맹맹), 통통=짧게 끊어 튐. 모음 밝기는 2배음 위에만 곱한다 */
+ const VTY={round:{h:[1,.1,.03,.015],d:1.08,g:1},clear:{h:[1,.36,.12,.06],d:.95,g:1},reed:{h:[1,0,.3,0,.11,0,.045],d:1,g:1},bop:{h:[1,.24,.07,.03],d:.74,g:2.3}};
+ const vwave=(a,vw,ty='round')=>{const key=ty+vw;if(VW[key])return VW[key];const b=VB[vw]??.6,H=VTY[ty].h,im=new Float32Array(H.length+1);H.forEach((v,i)=>{im[i+1]=v*(i?.55+.65*b:1);});return VW[key]=a.createPeriodicWave(new Float32Array(H.length+1),im);};
 
  const vox=(txt,P,pan=0,g=1,A=null)=>{if(UIP.mute||!(UIP.sfx>0))return;const a=A||ac;if(!a||(!A&&a.state!=='running'))return;const S=[];
   for(const ch of txt){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)S.push([ch,VJ[(c%588)/28|0],c%28!==0]);}
@@ -1714,11 +1717,11 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
   let t=a.currentTime+.03,pf=0;
   S.forEach(([ch,br,coda],k)=>{const pos=k/Math.max(1,N-1);let h=7;for(const c of ch+P.seed)h=(h*31+c.charCodeAt(0))|0;
    let st=VSC[Math.abs(h)%Math.min(VSC.length,2+P.span)]+(q==='q'?7*Math.max(0,pos-.65)/.35:q==='up'?3*pos*pos:2-3*pos);
-   const f=P.f0*2**(st/12),d=(coda?.085:.068)/P.rate*(k===N-1?1.35:1);   /* 앞 음에서 살짝 미끄러져 들어옴 */
-   const o=a.createOscillator(),e=a.createGain(),pk=k%2?.88:1;o.setPeriodicWave(vwave(a,br));
+   const f=P.f0*2**(st/12),d=(coda?.085:.068)/P.rate*(k===N-1?1.35:1)*(VTY[P.ty||'round'].d);   /* 앞 음에서 살짝 미끄러져 들어옴 */
+   const o=a.createOscillator(),e=a.createGain(),pk=k%2?.88:1;o.setPeriodicWave(vwave(a,br,P.ty||'round'));
    /* 매트하게(2026-12-19 사용자: 공간감 없이): 떨림·미끄럼 없이 한 음씩, 꼬리 짧게(시간상수 10ms), 음절 사이 짧은 틈 — 울림처럼 번지지 않게 */o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.985,t+d);
    e.gain.setValueAtTime(0,t);e.gain.setTargetAtTime(pk,t,.008);e.gain.setTargetAtTime(0,t+d,.01);
-   o.connect(e);e.connect(lp);o.start(t);o.stop(t+d+.07);t+=d+.022/P.rate;});
+   o.connect(e);e.connect(lp);o.start(t);o.stop(t+d+.07);t+=d+.022/P.rate*VTY[P.ty||'round'].g;});
   if(!A)setTimeout(()=>{try{out.disconnect();}catch(_){}},(t-a.currentTime+.3)*1000);return t;};
  return {vox,mat:k=>{const M={wood:'mat_wood',glass:'mat_glass',metal:'mat_metal',water:'mat_water'};if(M[k])pl(M[k],.96+Math.random()*.08,.5);else if(k==='stone')pl(stepK('r'),1.18,.55);else if(k==='soft')pl(stepK('g'),1.1,.5);else if(k==='dirt')pl(stepK('d'),1.1,.5);else if(k==='sand')pl(stepK('s'),1.1,.5);},spark:n=>pl('spark',pn(Math.min(n,8)),.3),wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:()=>pl('block'),road:()=>pl('road'),tree:()=>pl('tree'),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('no'),undo:()=>pl('undo'),redo:()=>pl('redo'),
   height:d=>pl('height',2**(Math.max(-9,Math.min(9,d))*2/12)),paint:n=>pl('paint',pn(Math.min(n,6))),pick:i=>pl('pick')/* 노멀 UI(2026-12-12): 도구마다 음높이 바꾸지 않음 */,ui:k=>pl(k,1,k==='tap'?.8:1),step:(sf,i,g=.45,r=1)=>{/* 2026-12-12 발소리 줄임 */pl(stepK(sf),r,g);},/* 마크처럼: 캐는 중 톡톡 = 그 재질 발소리를 한 옥타브 낮게·작게, 부수기·쌓기 = 그 재질 소리를 조금 낮게 */hit:sf=>pl(stepK(sf),.5,.32),dig:(sf,r=.78)=>pl(stepK(sf),r,.85),land:()=>pl('land'),jump:()=>pl('jump'),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),has:k=>!!RAW[k]};})();
