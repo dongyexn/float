@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLOAT 직업 모델 미리보기</title>
+<meta name="claude:search" content="FLOAT 게임의 주민 직업 모델을 돌려 보는 3D 미리보기. 경찰관·역무원·집배원·환경미화원·농부·정원사·어부·화가·버스커·상인 주민이 새 모자, 조끼, 손에 든 소품과 함께 서 있고, 끌어서 돌리고 확대해 볼 수 있다. 위쪽 단추로 직업을 고른다. 모델 뷰어, 캐릭터 턴테이블.">
+<style>
+:root{--bg:#e9edf2;--fg:#1d2430;--mut:#5d6878;--chip:#ffffffcc;--on:#2f6fd0;--line:#00000014}
+@media (prefers-color-scheme:dark){:root{--bg:#1b2028;--fg:#eef1f5;--mut:#a3adba;--chip:#2a313ccc;--on:#6ea4ff;--line:#ffffff1a}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:500 14px/1.4 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:10px 10px 0;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:4px}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;padding:7px 12px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px)}
+#chips button[aria-pressed=true]{background:var(--on);color:#fff;border-color:transparent}
+#info{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;text-align:center}
+#info b{font-size:17px}#info span{display:block;color:var(--mut);font-size:13px}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
+</style>
+<div id="top"><div id="chips" role="toolbar" aria-label="직업"></div></div>
+<div id="info"><b id="nm"></b><span id="nt"></span><span>끌어서 돌리기 · 두 손가락/휠로 확대 · 정지 자세(동작은 게임에서)</span></div>
+<div id="load">불러오는 중…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const bin=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;};
+const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+const rnd=new THREE.WebGLRenderer({antialias:true});rnd.setPixelRatio(Math.min(2,devicePixelRatio));rnd.shadowMap.enabled=true;rnd.shadowMap.type=THREE.PCFSoftShadowMap;rnd.toneMapping=THREE.ACESFilmicToneMapping;rnd.toneMappingExposure=1.05;document.body.appendChild(rnd.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(dark?0x1b2028:0xe9edf2);
+const cam=new THREE.PerspectiveCamera(32,1,.05,80);
+scene.add(new THREE.HemisphereLight(0xffffff,dark?0x39404c:0xb9c2cf,1.5));
+const sun=new THREE.DirectionalLight(0xfff3e0,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.01;scene.add(sun);scene.add(sun.target);
+const ctl=new OrbitControls(cam,rnd.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=1.2;ctl.maxDistance=9;ctl.maxPolarAngle=Math.PI*.62;
+
+/* 게임 재질에서 셰이더로 칠하던 것(조끼 반사띠, 밀짚 결)을 여기서도 같은 식으로 */
+const patch=(m,kind)=>{m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 vr;varying vec3 vVR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvVR=vr;');
+  const body=kind==='vest'?'{float ax=abs(vVR.x),bd=step(.298,vVR.y)*step(vVR.y,.33),st=step(.33,vVR.y)*step(.066,ax)*step(ax,.098);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.92,.94),max(bd,st));if(ax<.0035&&vVR.z>.1)diffuseColor.rgb*=.62;}'
+   :'{vec2 q=vec2(vVR.x,vVR.z-.03);float rr=(length(q)+vVR.y)*30.,ri=floor(rr),rf=fract(rr),an=atan(q.x,q.y)/6.2832*56.+ri*.5,w=abs(fract(an+(rf-.5)*.9)-.5)*2.;diffuseColor.rgb*=mix(.8,1.,smoothstep(0.,.22,rf)*smoothstep(1.,.78,rf))*mix(.86,1.05,smoothstep(.15,.6,w));}';
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vVR;').replace('#include <color_fragment>','#include <color_fragment>\n'+body);};m.customProgramCacheKey=()=>'p'+kind;};
+const texC=new Map(),texOf=d=>{let t=texC.get(d.u);if(!t){t=new THREE.TextureLoader().load(d.u);t.colorSpace=THREE.SRGBColorSpace;t.flipY=d.fy;t.repeat.set(d.rep[0],d.rep[1]);t.offset.set(d.off[0],d.off[1]);t.wrapS=t.wrapT=THREE.RepeatWrapping;texC.set(d.u,t);}return t;};
+const matOf=(d,kind)=>{const m=new THREE.MeshStandardMaterial({color:d.c,roughness:d.r,metalness:d.m,emissive:d.e,emissiveIntensity:d.ei,vertexColors:d.vc,transparent:d.tr,opacity:d.op,side:d.ds?THREE.DoubleSide:THREE.FrontSide,alphaTest:d.at});if(d.map)m.map=texOf(d.map);if(d.tr)m.depthWrite=false;if(kind)patch(m,kind);return m;};
+const build=c=>{const G=new THREE.Group();for(const e of c.M){let g=new THREE.BufferGeometry();const p=new Int16Array(bin(e.p)),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]/8000;g.setAttribute('position',new THREE.BufferAttribute(P,3));
+  if(e.i)g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin(e.i)),1));if(e.col)g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(bin(e.col)),3,true));if(e.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(bin(e.uv)),2));
+  if(e.vr){const v=new Int16Array(bin(e.vr)),V=new Float32Array(v.length);for(let i=0;i<v.length;i++)V[i]=v[i]/8000;g.setAttribute('vr',new THREE.BufferAttribute(V,3));}
+  if(e.gr)for(const q of e.gr)g.addGroup(q[0],q[1],q[2]);
+  const face=e.n==='face01';if(face)g.computeVertexNormals();else g=toCreasedNormals(g,1.0);
+  const ms=e.mt.map(d=>matOf(d,e.k)),m=new THREE.Mesh(g,ms.length>1&&e.gr?ms:ms[0]);m.castShadow=!face&&!e.mt[0].tr;m.receiveShadow=!face;m.renderOrder=e.ro;G.add(m);}return G;};
+
+const chips=document.getElementById('chips'),nm=document.getElementById('nm'),nt=document.getElementById('nt');let L=[],cur=0;const GAP=2.4;
+const focus=(i,jump)=>{cur=i;[...chips.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));const c=L[i],x=i*GAP;nm.textContent=c.label;nt.textContent=c.note;const off=cam.position.clone().sub(ctl.target);ctl.target.set(x,.62,.1);cam.position.copy(ctl.target).add(jump?new THREE.Vector3(2.0,1.9,4.6):off);sun.position.set(x+3,6,4);sun.target.position.set(x,0,0);const s=sun.shadow.camera;s.left=-2;s.right=2;s.top=2.5;s.bottom=-1.5;s.near=1;s.far=14;s.updateProjectionMatrix();chips.children[i].scrollIntoView({block:'nearest',inline:'center'});};
+const size=()=>{const w=innerWidth,h=innerHeight;rnd.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?40:32;cam.updateProjectionMatrix();};addEventListener('resize',size);size();
+addEventListener('keydown',e=>{if(!L.length)return;if(e.key==='ArrowRight')focus((cur+1)%L.length);if(e.key==='ArrowLeft')focus((cur+L.length-1)%L.length);});
+
+fetch('chars.json').then(r=>r.json()).then(A=>{L=A;const gm=new THREE.MeshStandardMaterial({color:dark?0x2b323d:0xf6f8fa,roughness:1});
+ A.forEach((c,i)=>{const g=build(c);g.position.x=i*GAP;scene.add(g);const d=new THREE.Mesh(new THREE.CircleGeometry(1.15,48),gm);d.rotation.x=-Math.PI/2;d.position.set(i*GAP,-.002,.15);d.receiveShadow=true;scene.add(d);
+  const b=document.createElement('button');b.type='button';b.textContent=c.label;b.onclick=()=>focus(i);chips.appendChild(b);});
+ document.getElementById('load').remove();focus(0,true);window.__ready=1;}).catch(e=>{document.getElementById('load').textContent='모델을 불러오지 못했어요';console.error(e);});
+(function loop(){requestAnimationFrame(loop);ctl.update();rnd.render(scene,cam);})();
+</script>
+</body>
+</html>
