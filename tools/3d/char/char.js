@@ -47,7 +47,7 @@ const dqs=sh=>{rimFx(sh);sh.vertexShader=sh.vertexShader.replace('#include <skin
  const BD=PK.body,BI=U16(BD.i),bodyG=new THREE.BufferGeometry();bodyG.setAttribute('position',new THREE.BufferAttribute(legTrim(P16(BD.p)),3));bodyG.setAttribute('normal',new THREE.BufferAttribute(N8(BD.n),3));
  bodyG.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(u8(BD.j)),4));bodyG.setAttribute('skinWeight',new THREE.BufferAttribute(W8(BD.w),4));bodyG.setIndex(new THREE.BufferAttribute(BI,1));
  /* v421 어깨 가중치 부드럽게: 옷·몸의 팔/몸통 가중치가 0·1로 딱 갈려 팔을 들면 겨드랑이·어깨가 꺾여 깨져 보였다 — 어깨 관절 둘레(7.5cm)만 메시 이웃끼리 가중치를 섞어 서서히 넘어가게. 같은 자리 점(이음매)은 하나로 묶어 갈라지지 않게 */
- const smW=(g,R=.075,IT=10)=>{const P=g.attributes.position.array,J=g.attributes.skinIndex.array,Wt=g.attributes.skinWeight.array,I=g.index&&g.index.array,n=P.length/3;if(!I)return;
+ const smW=(g,R=.09,IT=18)=>{const P=g.attributes.position.array,J=g.attributes.skinIndex.array,Wt=g.attributes.skinWeight.array,I=g.index&&g.index.array,n=P.length/3;if(!I)return;
   const JL=[.1627,.4188,.0917],near=v=>{const x=Math.abs(P[v*3]),y=P[v*3+1],z=P[v*3+2];return Math.hypot(x-JL[0],y-JL[1],z-JL[2]);};
   const wid=new Int32Array(n),M=new Map();let G=0;for(let v=0;v<n;v++){const k=Math.round(P[v*3]*1e4)+','+Math.round(P[v*3+1]*1e4)+','+Math.round(P[v*3+2]*1e4);let i=M.get(k);if(i===undefined){i=G++;M.set(k,i);}wid[v]=i;}
   const NB=24,W=new Float32Array(G*NB),cnt=new Float32Array(G),dist=new Float32Array(G).fill(9);for(let v=0;v<n;v++){const i=wid[v];cnt[i]++;for(let k=0;k<4;k++)W[i*NB+J[v*4+k]]+=Wt[v*4+k];dist[i]=Math.min(dist[i],near(v));}
