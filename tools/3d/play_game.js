@@ -1231,7 +1231,9 @@ const fltGeo=k=>{let G=FLT.geo.get(k);if(G)return G;FLQ=window.__FLQ0??FLQK[k]??
  baseR=(r,c=GR,h=.04)=>IC||pt(LA([[0,0],[r,0],[r,h],[0,h]],36,.012),c),
  /* 기둥: 아래·위가 나팔처럼 벌어져 받침과 물체에 이어진다 */
  post=(x,z,y0,y1,c=GR,r=.011)=>IC||pt(LA([[0,y0],[r*2.8,y0],[r*1.15,y0+.03,.012],[r,y0+.045],[r,y1-.035],[r*1.15,y1-.02,.01],[r*2.4,y1],[0,y1]],14,.006),c,x,0,z);
- if(k==='cross'){/* 병원: 둥근 모서리 흰 십자 안에 빨간 십자가 양면으로 살짝 솟음, 기둥 하나 */base(.28,.16);
+ if(k==='cross'&&IC){/* 그림 간판(2026-12-19 시안 맞춤): 빨간 십자 하나(흰 테 없이, 두툼하고 둥근 모서리) */
+  const cr=(a,L,r)=>fltFil([[-a,-L],[a,-L],[a,-a],[L,-a],[L,a],[a,a],[a,L],[-a,L],[-a,a],[-L,a],[-L,-a],[-a,-a]],r,4,true);pt(EX(cr(.075,.21,.035),.09,.03),'#ec4a3e',0,.22,0);}
+ else if(k==='cross'){/* 병원: 둥근 모서리 흰 십자 안에 빨간 십자가 양면으로 살짝 솟음, 기둥 하나 */base(.28,.16);
   const cr=(a,L,r)=>fltFil([[-a,-L],[a,-L],[a,-a],[L,-a],[L,a],[a,a],[a,L],[-a,L],[-a,a],[-L,a],[-L,-a],[-a,-a]],r,4,true),y=.33;
   pt(EX(cr(.07,.2,.03),.06,.02),'#ffffff',0,y,0);pt(EX(cr(.043,.172,.018),.07,.006),'#e8473f',0,y,0);post(0,0,.04,y-.2,GR,.016);}
  else if(k==='tooth'){/* 치과: 통통한 어금니 하나(윤곽선 밀기·두꺼운 둥근 모서리), 뿌리가 민트 쿠션에 박힘 */baseR(.17,'#7fbfcc');IC||pt(LA([[0,.03],[.15,.03],[.13,.075],[0,.09]],36,.02),'#bfe8ef');
@@ -1241,16 +1243,17 @@ const fltGeo=k=>{let G=FLT.geo.get(k);if(G)return G;FLQ=window.__FLQ0??FLQK[k]??
   for(let i=0;i<=8;i++){const a=-PI/2+i/8*PI/2;cap.push([Math.cos(a)*r,-L/2+r+Math.sin(a)*r,0]);}cap.push([r,-.005,0],[r-.006,0,0],[r,.005,0]);for(let i=0;i<=8;i++){const a=i/8*PI/2;cap.push([Math.cos(a)*r,L/2-r+Math.sin(a)*r,0]);}
   pt(new THREE.LatheGeometry(cap.map(p=>new V2(Math.max(0,p[0]),p[1])),32),(x,yy)=>yy<0?'#e8473f':'#ffffff',0,y,0,0,0,PI/2);
   for(const x of [-.19,.19])post(x,0,.04,y-r*.93,GR,.02);}
- else if(k==='meat'&&IC){/* 그림 간판: 만화 고기 — 매끈한 타원 살덩이를 굵은 뼈가 꿰뚫고 양 끝에 혹 둘 */
-  {const s=SP(.5,48,32);s.scale(.34,.25,.22);pt(s,sm((x,y,z)=>{const c=new THREE.Color('#b9472f').lerp(new THREE.Color('#e6765a'),Math.max(0,Math.min(1,.5+y*4)));return '#'+c.getHexString();}),0,.2,0);}
-  {const b=new THREE.CylinderGeometry(.026,.026,.46,32);b.rotateZ(PI/2);pt(b,'#f6efe2',0,.2,0);for(const s of [-1,1])for(const t of [-1,1])pt(SP(.036,32,24),'#f6efe2',s*.245,.2+t*.028,0);}}
+ else if(k==='meat'&&IC){/* 그림 간판(2026-12-19 시안 맞춤): 티본 스테이크 — 둥근 살덩이 윗면(붉은 살·흰 마블링), 둘레 지방 테, 가운데 T자 뼈. 앞으로 기울임 */
+  const ol=new THREE.SplineCurve([[-.2,-.04],[-.14,-.13],[.02,-.155],[.17,-.1],[.22,.02],[.17,.12],[.03,.15],[-.12,.13],[-.2,-.04]].map(p=>new V2(p[0],p[1]))).getPoints(40).slice(0,-1).map(p=>[p.x,p.y]),pip=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;},inn=ol.map(p=>[p[0]*.84+.005,p[1]*.8]);
+  sub(()=>{const s=EX(ol,.06,.014,null,12);s.rotateX(-PI/2);pt(s,'#f3e4cf');const f=EX(inn,.064,.01,null,12);f.rotateX(-PI/2);pt(f,(x,y,z)=>y>.03?'#9e231b':'#b23a2c',0,.003,0);/* 살(붉은 판)을 지방 테 판 위에 한 장 더 */
+   for(const [a,b,w] of [[[.02,-.13],[.02,.06],.026],[[-.06,.075],[.1,.075],.03]]){const t=EX(ST(a,b,w),.064,.008);t.rotateX(-PI/2);pt(t,'#f5ecdc',0,.002,0);}},0,.15,0,.95,0,0);}/* 뼈: 세로 막대와 위쪽 가로 막대(T자) */
  else if(k==='meat'){/* 정육: 뼈와 살이 한 덩어리(회전체), 뼈 끝은 두 갈래 혹, 나무 기둥 둘이 뼈를 받침 */base(.6,.18,'#a07850');const y=.28;
   sub(()=>{pt(LA([[0,-.215],[.022,-.215],[.022,-.165],[.05,-.145,.02],[.11,-.115],[.138,-.06],[.145,0],[.138,.06],[.11,.115],[.05,.145,.02],[.022,.165],[.022,.215],[0,.215]],32,.015,5),(x,yy,z)=>Math.abs(yy)>.15?'#f6efe2':IC?'#c9553d':x>.075?'#cf6a4f':x>-.02?'#b84f3a':'#a5432f',0,0,0,0,0,0);
    for(const s of [-1,1])for(const t of [-1,1])pt(SP(.034,16,12),'#f6efe2',t*.026,s*.235,0);},0,y,0,0,0,PI/2);
   for(const s of [-1,1])post(s*.2,0,.04,y-.02,'#8a5a3a',.014);}
  else if(k==='chicken'&&IC){/* 그림 간판: 닭다리 — 매끈한 달걀꼴 살(부드러운 노릇한 색), 뼈와 끝 혹 둘, 45도로 */
   const LS=(pts,seg=64,n=48)=>new FQ3.__T.LatheGeometry(new THREE.SplineCurve(pts.map(p=>new V2(p[0],p[1]))).getPoints(n).map(p=>new V2(Math.max(0,p.x),p.y)),seg);
-  sub(()=>{pt(LS([[0,0],[.075,.008],[.122,.05],[.135,.11],[.12,.17],[.085,.225],[.05,.262],[.032,.282],[0,.29]]),sm((x,y,z)=>{const c=new THREE.Color('#bd6a2c').lerp(new THREE.Color('#efb45c'),Math.max(0,Math.min(1,.2+y/.24+x*1.2)));return '#'+c.getHexString();}));
+  sub(()=>{pt(LS([[0,0],[.075,.008],[.122,.05],[.135,.11],[.12,.17],[.085,.225],[.05,.262],[.032,.282],[0,.29]]),sm((x,y,z)=>{const c=new THREE.Color('#a8501c').lerp(new THREE.Color('#e48a3a'),Math.max(0,Math.min(1,.2+y/.24+x*1.2)));return '#'+c.getHexString();}));
    pt(new THREE.CylinderGeometry(.021,.021,.14,32),'#f6efe2',0,.34,0);for(const s of [-1,1])pt(SP(.03,32,24),'#f6efe2',s*.022,.415,0);},.1,.045,0,0,0,PI/4);}
  else if(k==='chicken'){/* 치킨(2026-12-16 3차): 통닭 대신 큰 닭다리 하나를 45도로 비스듬히 세움 — 둥근 살 쪽이 옥상에 닿고 뼈 끝(두 갈래 마디)이 위. 살은 노릇한 튀김 결(울퉁불퉁)·구운 얼룩, 살 끝은 뼈를 감싸며 오므라듦 */
   const rc=IC?sm((x,y,z)=>{const c=new THREE.Color('#b8642a').lerp(new THREE.Color('#eaa94e'),Math.max(0,Math.min(1,.25+y/.28)));return '#'+c.getHexString();}):sm((x,y,z)=>{const n=fltNz(x*3+.7,y*3,z*3)*.5+.5,sp=Math.max(0,fltNz(x*6,y*6+3,z*6)-.35)*.5,h=Math.min(1,y/.3);const c=new THREE.Color('#a4531c').lerp(new THREE.Color('#e8a64c'),Math.max(0,Math.min(1,.35+n*.5+h*.15-sp)));return '#'+c.getHexString();});
@@ -1259,6 +1262,7 @@ const fltGeo=k=>{let G=FLT.geo.get(k);if(G)return G;FLQ=window.__FLQ0??FLQK[k]??
 else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치즈는 모서리가 처지고 양상추는 물결 */baseR(.2,'#d6dbe0',.03);const b=.03;
   pt(LA([[0,b],[.15,b],[.158,b+.02],[.15,b+.045],[0,b+.045]],32,.012),'#e0a24f');
   {const g=LA([[0,b+.04],[.163,b+.04],[.168,b+.062],[.16,b+.085],[0,b+.085]],32,.012);fltDsp(g,(x,y,z)=>.004*fltNz(x*2,y*2,z*2));pt(g,'#6b3f26');}
+  if(IC)pt(LA([[0,b+.086],[.172,b+.086],[.175,b+.092],[.17,b+.097],[0,b+.097]],48,.003),'#ffc83d');/* 그림 간판: 치즈는 패티 위 얇은 층(삐져나온 모서리 없이) */
   if(!IC){const g=new THREE.BoxGeometry(.27,.01,.27,14,1,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.max(Math.abs(x),Math.abs(z));p.setY(i,p.getY(i)-Math.max(0,Math.hypot(x,z)-.14)*.9-Math.max(0,d-.12)*.15);}g.computeVertexNormals();pt(g,'#ffc83d',0,b+.09,0,0,PI/4,0);}
   {const g=new THREE.CylinderGeometry(.176,.17,.014,48,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z);if(r>.1){const s=1+.06*Math.sin(a*9)*(r/.176);p.setXYZ(i,x*s,p.getY(i)+.008*Math.sin(a*9+1)*(r/.176),z*s);}}g.computeVertexNormals();pt(g,'#6cbf57',0,b+.1,0);}
   pt(LA([[0,b+.104],[.15,b+.104],[.152,b+.126],[0,b+.126]],32,.008),'#e0453c');
@@ -1273,11 +1277,11 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   for(let i=0;i<9;i++){const a=i*2.3,r=.03+.045*((i*.41)%1),h=.488+.12*Math.sqrt(Math.max(0,1-(r/.094)**2))-.002;pt(new THREE.CapsuleGeometry(.0045,.014,3,6),['#e0453c','#ffd54f','#3e7fd6','#ffffff'][i%4],Math.cos(a)*r,h,Math.sin(a)*r,PI/2,a,0);}
   pt(SP(.026,16,12),'#d8333a',0,.628,0);pt(TU([[0,.648,0],[.01,.67,0],[.028,.69,0]],.003,.0025,8,5),'#4f8f3f');}
  else if(k==='cup'){/* 카페: 받침접시·컵(띠)·라떼아트(하트를 커피면에 칠함), 손잡이는 컵 벽에서 나와 다시 들어감, 김 */
-  IC||pt(LA([[0,0],[.19,0],[.215,.018,.01],[.205,.026],[.13,.018],[0,.02]],32,.006),'#ffffff');
+  pt(LA([[0,0],[.19,0],[.215,.018,.01],[.205,.026],[.13,.018],[0,.02]],32,.006),'#ffffff');
   const hp=(x,z)=>{const u=x/.06,v=(-z+.01)/.06;return (u*u+v*v-1)**3-u*u*v*v*v<0;};
-  pt(LA([[0,.018],[.085,.018],[.095,.034],[.12,.17],[.14,.238],[.133,.244],[.118,.226],[.1,.225,0],[.08,.225,0],[.06,.225,0],[.04,.225,0],[.02,.225,0],[0,.225]],32,.008),(x,y,z)=>{const r=Math.hypot(x,z);if(y>.22&&r<.119)return hp(x,z)?'#f5ead8':'#9a6438';return y>.085&&y<.165?'#3e7f6e':'#ffffff';});
+  pt(LA([[0,.018],[.085,.018],[.095,.034],[.12,.17],[.14,.238],[.133,.244],[.118,.226],[.1,.225,0],[.08,.225,0],[.06,.225,0],[.04,.225,0],[.02,.225,0],[0,.225]],32,.008),(x,y,z)=>{const r=Math.hypot(x,z);if(y>.22&&r<.119)return IC?'#5a3520':hp(x,z)?'#f5ead8':'#9a6438';return !IC&&y>.085&&y<.165?'#3e7f6e':'#ffffff';});
   pt(TU([[.112,.195,0],[.17,.205,0],[.196,.155,0],[.17,.1,0],[.1,.085,0]],.016,.016,24,10,false),'#ffffff');
-  pt(TU([[0,.25,0],[.025,.3,0],[-.015,.35,0],[.015,.4,0]],.013,.004,24,8),'#eef3f7');}
+  IC||pt(TU([[0,.25,0],[.025,.3,0],[-.015,.35,0],[.015,.4,0]],.013,.004,24,8),'#eef3f7');}
  else if(k==='milk'){/* 우유: 집 모양 단면을 민 한 덩어리 우유팩(파란 띠·물방울은 칠함), 위 접합 날개 */base(.26,.26);const w=.17,h=.24,b=.04;
   pt(new THREE.BoxGeometry(w,h,w,16,32,16),(x,y,z)=>{const yy=y+h/2,fr=z>w/2-.001;if(yy<.06)return '#3e7fd6';if(yy<.068)return '#ffffff';if(fr){const dy=yy-.115;if(dy<.02&&Math.hypot(x,dy)<.026||dy>=.0&&dy<.05&&Math.abs(x)<.026*(1-dy/.05))return '#3e7fd6';if(yy>.19&&yy<.2&&Math.abs(x)<.055)return '#9fc3ee';}return '#ffffff';},0,b+h/2,0);
   pt(EX([[-w/2,0],[w/2,0],[0,.07]],w,0),'#ffffff',0,b+h,0);pt(new THREE.BoxGeometry(w+.003,.012,w+.003),'#3e7fd6',0,b+h-.006,0);
@@ -1355,12 +1359,12 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   for(const [a,b] of [[[-.062,.062],[-.034,-.06]],[[-.034,-.06],[0,.03]],[[0,.03],[.034,-.06]],[[.034,-.06],[.062,.062]]])pt(EX(ST(a,b,.019),.018,.004),'#f2c23a',0,.13,.198);for(const dy of [.0,-.03])pt(EX(RR(.17,.016,.007),.018,.003),'#f2c23a',0,.13+dy,.198);}
  else if(k==='pc'&&IC){/* 그림 간판(2026-12-19 사용자 레퍼런스): 노트북 — 회색 본체(검은 키보드·터치패드), 뒤로 젖힌 화면(검은 유리·회색 테두리), 비스듬히 */
   sub(()=>{pt(RB(.42,.024,.28,.012),'#b9bec5',0,.012,0);for(let r=0;r<4;r++)for(let c=0;c<10;c++)pt(RB(.03,.006,.028,.004),'#2b2f36',-.162+c*.036,.026,-.11+r*.034);pt(RB(.13,.003,.07,.006),'#a6abb2',0,.025,.085);
-   sub(()=>{pt(RB(.42,.28,.016,.012),'#b9bec5',0,.14,0);pt(RB(.39,.25,.004,.006),sm((x,y,z)=>new THREE.Color('#1c1f25').lerp(new THREE.Color('#3a4250'),Math.max(0,Math.min(1,(y+.125)/.25+x))).getStyle()),0,.14,.009);},0,.012,-.14,-.3,0,0);},0,0,0,0,-.45,0);}
+   sub(()=>{pt(RB(.42,.28,.016,.012),'#b9bec5',0,.14,0);pt(RB(.39,.25,.004,.006),sm((x,y,z)=>new THREE.Color('#2f6fc4').lerp(new THREE.Color('#9bd6f7'),Math.max(0,Math.min(1,(y+.125)/.25*.8+x*.6))).getStyle()),0,.14,.009);},0,.012,-.14,-.22,0,0);},0,0,0,0,-.15,0);}
  else if(k==='sandwich'){/* 샌드위치(2026-12-19 그림 간판): 세모 샌드위치 — 식빵 두 장 사이 상추(물결)·토마토·치즈(삐져나옴)·햄, 자른 면이 앞을 봄 */
-  const PS_=P.length,tri=(s)=>[[-.2*s,.0],[.2*s,.0],[0,.26*s]].map(p=>[p[0],p[1]]),lay=(y0,h,s,c,bev=.006,wave=0)=>{let pts=fltFil(tri(s),.03*s,5,true);if(wave){const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];for(let t=0;t<4;t++){const x=a[0]+(b[0]-a[0])*t/4,z=a[1]+(b[1]-a[1])*t/4;o.push([x,z]);}}pts=o.map((p,i)=>[p[0]*(1+.04*Math.sin(i*1.7)),p[1]*(1+.04*Math.sin(i*1.7))]);}const g2=EX(pts,h,bev);g2.rotateX(-PI/2);pt(g2,c,0,y0+h/2,-.08);};
-  lay(0,.045,1,(x,y,z)=>z>-.07&&Math.abs(y-.0225)<.018&&z>.0?'#fbf3df':'#e3b66c');lay(.045,.012,1.08,'#6cbf57',.004,1);lay(.057,.016,.95,'#e0453c',.004);lay(.073,.008,1.1,'#ffd23d',.003);lay(.081,.016,1,'#f4a6a6',.004);lay(.097,.045,1,(x,y,z)=>y>.13?'#f0d49c':'#e3b66c');P.forEach((q,i)=>{if(i>=PS_)fltXf(q,0,0,0,.55,0,0);});}/* 위에서 보이게 앞으로 눕힘 */
+  const PS_=P.length,tri=(s)=>IC?[[-.15*s,-.03],[.15*s,-.03],[.15*s,.15*s],[.17*s,.17*s],[.15*s,.24*s],[0,.26*s],[-.15*s,.24*s],[-.17*s,.17*s],[-.15*s,.15*s]]:[[-.2*s,.0],[.2*s,.0],[0,.26*s]].map(p=>[p[0],p[1]]),lay=(y0,h,s,c,bev=.006,wave=0)=>{let pts=fltFil(tri(s),.03*s,5,true);if(wave){const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];for(let t=0;t<4;t++){const x=a[0]+(b[0]-a[0])*t/4,z=a[1]+(b[1]-a[1])*t/4;o.push([x,z]);}}pts=o.map((p,i)=>[p[0]*(1+.04*Math.sin(i*1.7)),p[1]*(1+.04*Math.sin(i*1.7))]);}const g2=EX(pts,h,bev);g2.rotateX(-PI/2);pt(g2,c,0,y0+h/2,-.08);};
+  lay(0,.04,1,'#e9c07a');lay(.04,.018,1.1,'#6cbf57',.004,1);lay(.058,.02,1.02,'#e0453c',.004);lay(.078,.012,1.08,'#ffd23d',.003);lay(.09,.02,1.03,'#f4a6a6',.004);lay(.11,.04,1,(x,y,z)=>y>.145?'#f6e7c4':'#e9c07a');P.forEach((q,i)=>{if(i>=PS_)fltXf(q,0,0,0,IC?.38:.55,0,0);});}/* 위에서 보이게 앞으로 눕힘 */
  else if(k==='toy'){/* 장난감(2026-12-19 그림 간판): 곰 인형 — 둥근 머리·귀·주둥이·몸통·팔다리, 목에 빨간 리본 */
-  const br='#c78b52',lt='#ecd2a8';pt(SP(.15,32,24).scale(1,1.08,.9),br,0,.15,0);pt(SP(.12,32,24),br,0,.36,0);for(const s of [-1,1]){pt(SP(.045,20,16),br,s*.09,.46,0);pt(SP(.025,16,12).scale(1,1,.5),lt,s*.09,.46,.03);pt(SP(.05,20,16).scale(1,1.3,1),br,s*.14,.2,.03);pt(SP(.055,20,16).scale(1,1,1.2),br,s*.08,.04,.05);pt(SP(.033,16,12).scale(1,1,.4),lt,s*.08,.04,.11);pt(SP(.012,12,8),'#2b2f36',s*.045,.385,.105);}
+  const br='#a96b3d',lt='#e8c49a';pt(SP(.15,32,24).scale(1,1.08,.9),br,0,.15,0);pt(SP(.12,32,24),br,0,.36,0);for(const s of [-1,1]){pt(SP(.045,20,16),br,s*.09,.46,0);pt(SP(.025,16,12).scale(1,1,.5),lt,s*.09,.46,.03);pt(SP(.05,20,16).scale(1,1.3,1),br,s*.14,.2,.03);pt(SP(.055,20,16).scale(1,1,1.2),br,s*.08,.04,.05);pt(SP(.033,16,12).scale(1,1,.4),lt,s*.08,.04,.11);pt(SP(.012,12,8),'#2b2f36',s*.045,.385,.105);}
   pt(SP(.055,24,16).scale(1.1,.8,.8),lt,0,.33,.09);pt(SP(.018,16,12).scale(1.3,1,1),'#3a2a20',0,.345,.135);pt(SP(.06,24,16).scale(1,1,.5),lt,0,.15,.1);
   for(const s of [-1,1])pt(new THREE.ConeGeometry(.035,.06,16),'#e0453c',s*.035,.25,.12,0,0,s*PI/2);pt(SP(.018,16,12),'#c8302a',0,.25,.125);}
  else if(k==='tee'){/* 옷가게(2026-12-19 그림 간판): 반팔 티셔츠 — 둥근 목둘레(흰 테두리), 가슴 줄무늬 */
@@ -1368,16 +1372,33 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   pt(EX(fltFil(t,.015,4,true),.05,.016,null,10),(x,y,z)=>y>.272&&Math.abs(x)<.07?'#ffffff':'#3e8fd6');}
  else if(k==='shoe'){/* 신발가게(2026-12-19 그림 간판): 운동화 옆모습(상표 없음) — 흰 밑창, 색 갑피(앞코·뒤꿈치 흰 덧댐), 위로 열린 발목 입구, 흰 끈 */
   sub(()=>{pt(EX(fltFil([[-.22,0],[.2,0],[.24,.025,.02],[.235,.05],[-.225,.05,.02]],.012,3,true),.14,.012),'#f6f6f4');
-   const up=[[-.215,.045],[.22,.045],[.235,.07,.03],[.18,.105,.04],[.06,.135,.03],[-.02,.175,.02],[-.08,.165,.02],[-.14,.17,.02],[-.2,.19,.02],[-.235,.12,.03]];
+   const up=[[-.215,.045],[.22,.045],[.24,.08,.04],[.19,.125,.04],[.07,.16,.03],[-.01,.215,.02],[-.07,.2,.02],[-.14,.205,.02],[-.2,.225,.02],[-.235,.14,.03]];
    pt(EX(fltFil(up,.012,4,true),.13,.022,null,10),(x,y,z)=>x>.15&&y<.1?'#ffffff':x<-.175&&y<.17?'#ffffff':y<.075?'#c93a32':'#e0453c');
-   {const g2=SP(.5,24,12).scale(.14,.035,.095);pt(g2,'#3a3f47',-.11,.19,0);}/* 발목 입구 */
-   for(let i=0;i<4;i++){const x0=.08-i*.033,y0=.14+i*.011;pt(EX(ST([x0-.016,y0-.004],[x0+.016,y0+.014],.012),.12,.003),'#ffffff');}},0,0,0,0,-.25,0);}
+   for(const zz of [-.088,.088])pt(EX(ST([-.14,.075],[.06,.14],.032),.012,.004),'#ffffff',0,0,zz);/* 옆면 흰 띠(상표 모양 아님) */
+   for(let i=0;i<4;i++){const x0=.09-i*.033,y0=.16+i*.014;pt(EX(ST([x0-.016,y0-.004],[x0+.016,y0+.014],.012),.12,.003),'#ffffff');}},0,0,0,0,-.08,0);}
  else if(k==='pizza'){/* 피자(2026-12-19 그림 간판): 끝이 아래로 향한 피자 조각 — 노란 치즈(흘러내림), 굵은 테두리 빵, 페퍼로니 */
   pt(EX(fltFil([[-.16,.3],[.16,.3],[0,-.02]],.02,4,true),.025,.006),'#ffd04a');pt(TU([[-.175,.31,0],[0,.33,0],[.175,.31,0]],.034,.034,16,10),'#d48a3a');
   for(const [x,y] of [[-.06,.22],[.06,.2],[0,.11]])pt(new THREE.CylinderGeometry(.033,.033,.01,24),'#d84436',x,y,.016,PI/2);pt(TU([[.08,.17,.014],[.085,.13,.016],[.08,.1,.016]],.012,.008,8,6),'#ffd04a');}
  else if(k==='donut'){/* 도넛(2026-12-19 그림 간판): 분홍 글레이즈(물결 가장자리)와 알록달록 스프링클 — 비스듬히 세움 */
   sub(()=>{pt(new THREE.TorusGeometry(.13,.065,24,48),'#d9a25a');const gl=new THREE.TorusGeometry(.13,.069,24,48),p=gl.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(y,x),lim=.012+.012*Math.sin(a*9);if(z<lim)p.setZ(i,lim-.001);}gl.computeVertexNormals();pt(gl,'#f48fb1');
    for(let i=0;i<22;i++){const a=i*2.4,r=.1+((i*.37)%1)*.06;pt(new THREE.CapsuleGeometry(.006,.02,3,6),['#ffffff','#ffd54f','#4caf6a','#59b6ef','#e0453c'][i%5],Math.cos(a)*r,Math.sin(a)*r,.066,0,0,a*1.7);}},0,.2,0,-.5,0,0);}
+ else if(k==='tools'){/* 철물점(2026-12-19 그림 간판): 엇갈린 렌치와 망치 — 렌치는 은색 고리 머리, 망치는 주황 자루·회색 머리 */
+  sub(()=>{pt(EX(RR(.045,.34,.022),.03,.008),'#b9c0c8',0,0,0);for(const y of [.19,-.19])pt(EX(CI(.07,40,0,0),.03,.008,[CI(.034,6,0,0)]),'#b9c0c8',0,y,0);},0,.24,-.02,0,0,-.7);
+  sub(()=>{pt(EX(RR(.05,.36,.025),.04,.012),'#e0622f',0,-.04,0);pt(RB(.2,.075,.07,.02),'#8d949c',0,.17,0);pt(RB(.05,.08,.072,.012),'#6b7178',.1,.17,0);},0,.22,.03,0,0,.7);}
+ else if(k==='guitar'){/* 악기점(2026-12-19 그림 간판): 통기타 — 아래가 큰 두 원 몸통(앞판 밝게·옆판 짙게), 울림 구멍, 줄받침, 긴 목·머리, 줄 넷. 비스듬히 */
+  const c0=[0,0,.13],c1=[0,.16,.1],cc=.07,ol=[];for(let i=0;i<64;i++){const a=i/64*PI*2,dx=Math.cos(a),dy=Math.sin(a);let best=0;for(const [cx,cy,r] of [c0,c1]){const ox=-cx,oy=cc-cy,bq=ox*dx+oy*dy,cq=ox*ox+oy*oy-r*r,d=bq*bq-cq;if(d>=0)best=Math.max(best,-bq+Math.sqrt(d));}ol.push([dx*best,cc+dy*best]);}
+  sub(()=>{pt(EX(ol,.07,.018,null,12),(x,y,z)=>z>.03?'#dca15a':'#8a5a30');pt(new THREE.CircleGeometry(.042,40),'#3a2a20',0,.13,.045);pt(RB(.09,.022,.012,.006),'#4a3020',0,-.05,.042);
+   pt(RB(.045,.34,.03,.012),'#6b4226',0,.38,.01);pt(RB(.065,.1,.03,.015),'#5a3520',0,.59,.005);for(let i=0;i<4;i++)pt(TU([[-.0135+i*.009,-.05,.05],[-.0135+i*.009,.54,.03]],.0018,.0018,2,4,false),'#e8e8e8');},0,0,0,0,0,-.55);}
+ else if(k==='book'){/* 서점(2026-12-19 그림 간판): 펼친 책 — 파란 표지 위 두 쪽(가운데로 휘어 내려감), 쪽 가장자리 여러 색. 앞으로 기울임 */
+  sub(()=>{pt(RB(.46,.02,.3,.008),'#3e7fd6',0,0,0);for(const s of [-1,1]){const g2=new THREE.BoxGeometry(.21,.04,.27,20,1,1),p=g2.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),u=(x*s+.105)/.21;if(p.getY(i)>0)p.setY(i,p.getY(i)+.035*Math.sin(PI*Math.pow(u,.6))-.01);}g2.computeVertexNormals();pt(g2,(x,y,z)=>y>.02?'#fbf3df':['#f48fb1','#ffd54f','#4caf6a','#59b6ef'][Math.abs(Math.floor(y*300))%4],s*.108,.03,0);}},0,.12,0,.75,0,0);}
+ else if(k==='game'){/* 게임(2026-12-19 그림 간판): 게임 패드(상표 없음) — 흰 몸통·양쪽 손잡이, 왼쪽 십자 키, 오른쪽 색 단추 넷, 가운데 스틱 둘 */
+  const ol=[[-.24,.08],[-.17,.13],[.17,.13],[.24,.08],[.27,-.05],[.22,-.16],[.15,-.15],[.09,-.07],[-.09,-.07],[-.15,-.15],[-.22,-.16],[-.27,-.05]];
+  pt(EX(fltFil(ol,.05,6,true),.07,.03,null,12),'#e9ebef',0,.2,0);pt(RB(.09,.028,.012,.008),'#3a3f47',-.15,.23,.05);pt(RB(.028,.09,.012,.008),'#3a3f47',-.15,.23,.05);
+  for(const [x,y,c] of [[.15,.27,'#4caf6a'],[.19,.23,'#e0453c'],[.11,.23,'#59b6ef'],[.15,.19,'#ffd54f']])pt(new THREE.CylinderGeometry(.019,.019,.016,24),c,x,y,.05,PI/2);for(const x of [-.06,.06])pt(new THREE.CylinderGeometry(.03,.034,.02,24),'#3a3f47',x,.16,.05,PI/2);}
+ else if(k==='fruit'){/* 과일가게(2026-12-19 그림 간판): 빨간 사과 — 위가 오목한 둥근 몸통, 갈색 꼭지, 초록 잎 하나 */
+  const LS=(pts,seg=64,n=48)=>new FQ3.__T.LatheGeometry(new THREE.SplineCurve(pts.map(p=>new V2(p[0],p[1]))).getPoints(n).map(p=>new V2(Math.max(0,p.x),p.y)),seg);
+  pt(LS([[0,.02],[.07,0],[.13,.035],[.155,.11],[.148,.18],[.115,.235],[.065,.252],[.025,.235],[0,.222]]),sm((x,y,z)=>new THREE.Color('#b8201c').lerp(new THREE.Color('#f0453a'),Math.max(0,Math.min(1,y/.22*.7+z*1.5))).getStyle()));
+  pt(TU([[0,.22,0],[.01,.27,0],[.022,.3,0]],.009,.007,8,6),'#6b4226');{const l=SP(.5,20,12);l.scale(.09,.012,.045);pt(l,'#4caf50',.06,.29,.0,0,-.3,.45);}}
  else if(k==='realty'){/* 부동산(2026-12-19 그림 간판): 작은 집 — 흰 벽, 빨간 박공지붕, 문·창, 굴뚝 */
   pt(RB(.3,.2,.2,.012),'#f6f3ee',0,.1,0);const rf=new THREE.Shape();rf.moveTo(-.19,0);rf.lineTo(.19,0);rf.lineTo(0,.16);rf.closePath();const r=fltSmooth(new THREE.ExtrudeGeometry(rf,{depth:.24,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2}));r.translate(0,0,-.12);pt(r,'#e0533a',0,.2,0);
   pt(RB(.06,.1,.01,.008),'#8a5a3a',-.06,.05,.1);pt(RB(.07,.06,.01,.006),'#9cc6e8',.07,.11,.1);pt(RB(.04,.08,.04,.006),'#8a5a3a',.1,.33,-.03);}
@@ -1397,8 +1418,8 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   if(!IC){pt(RB(.075,.12,.065,.016),'#3e7fd6',.15,.1,.06);pt(LA([[0,0],[.02,0],[.02,.02],[0,.022]],16,.004),'#ffffff',.15,.158,.06);pt(TU([[.125,.13,.06],[.125,.165,.06],[.145,.168,.06]],.006,.006,8,6,false),'#2f6fd0');}}
  else if(k==='phone'&&IC){/* 그림 간판: 아이폰 6s 느낌의 휴대폰(상표 없음) — 둥근 모서리 흰 앞판, 위 스피커 틈·카메라, 아래 둥근 홈 버튼, 화면엔 앱 */
   pt(RB(.2,.4,.02,.035),'#c9cdd2',0,.2,-.004);pt(RB(.192,.392,.012,.032),'#f6f6f4',0,.2,.004);
-  pt(new THREE.PlaneGeometry(.17,.27,1,8),sm((x,y)=>new THREE.Color('#7fc0ef').lerp(new THREE.Color('#2f6fc4'),(y+.135)/.27).getStyle()),0,.21,.0105);for(let i=0;i<4;i++)for(let j=0;j<5;j++)pt(RB(.028,.028,.003,.007),['#ffd54f','#f48fb1','#4caf6a','#ffffff','#f39a2b','#b39ddb'][(i+j*4)%6],-.06+i*.04,.305-j*.046,.012);
-  pt(RB(.04,.007,.004,.0035),'#3a3f47',0,.374,.011);pt(new THREE.CircleGeometry(.0055,20),'#3a3f47',-.035,.374,.0112);
+  pt(new THREE.PlaneGeometry(.17,.27,1,8),sm((x,y)=>new THREE.Color('#7fc0ef').lerp(new THREE.Color('#2f6fc4'),(y+.135)/.27).getStyle()),0,.21,.0105);for(let i=0;i<4;i++)for(let j=0;j<4;j++)pt(RB(.028,.028,.003,.007),['#ffd54f','#f48fb1','#4caf6a','#ffffff','#f39a2b','#b39ddb'][(i+j*4)%6],-.06+i*.04,.305-j*.046,.012);
+  pt(RB(.164,.04,.003,.008),'#dfe9f3',0,.1,.0115);for(let i=0;i<4;i++)pt(RB(.028,.028,.003,.007),['#4caf6a','#59b6ef','#ffffff','#f39a2b'][i],-.06+i*.04,.1,.0125);/* 아래 줄(독) */pt(RB(.04,.007,.004,.0035),'#3a3f47',0,.374,.011);pt(new THREE.CircleGeometry(.0055,20),'#3a3f47',-.035,.374,.0112);
   pt(new THREE.CircleGeometry(.019,40),'#f6f6f4',0,.04,.0112);pt(new FQ3.__T.TorusGeometry(.019,.0025,8,40),'#b8bcc2',0,.04,.011);}/* 홈 버튼은 아래 테두리 가운데 */
  else if(k==='phone'){/* 휴대폰: 옆에서 본 단면을 민 거치대(한 판)에 기댄 스마트폰(카메라 섬·앱 아이콘·홈 바) */base(.28,.2);
   if(!IC){const g=EX(fltFil([[-.06,0],[.06,0],[.06,.012],[-.02,.02],[-.045,.11],[-.06,.11]],.008,3,true),.1,.006);g.rotateY(-PI/2);pt(g,'#3a3f47',0,.04,0);}
@@ -1420,7 +1441,7 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   IC||pt(LA([[0,.04],[.085,.04],[.12,.175],[.135,.18],[.135,.205],[.12,.208],[.11,.195],[0,.195]],36,.006),(x,y,z)=>y>.193&&Math.hypot(x,z)<.111?'#6b4a33':'#c96f4a');
   const lf=(len,wd)=>{const g=SP(.5,14,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)+.5,x=p.getX(i)*wd*2*Math.sin(PI*Math.pow(t,.8)),z=p.getZ(i)*wd*.35+x*x*3;p.setXYZ(i,x,t*len,z);}g.computeVertexNormals();return g;};
   if(!IC){pt(TU([[0,.19,0],[.01,.3,.01],[-.005,.39,0],[0,.43,0]],.011,.008,16,8),'#4f8f3f');for(const [s,y] of [[1,.26],[-1,.31]]){const g=lf(.13,.035);g.rotateZ(-s*1.05);pt(g,'#5aaa48',s*.005,y,.005);}}
-  const y=.45;for(let i=0;i<6;i++){const a=i/6*PI*2;pt(SP(.062,16,12).scale(1,1,.4),i%2?'#f48fb1':'#f7a8c4',Math.cos(a)*.075,y+Math.sin(a)*.075,0);}
+  const y=.45,NP=IC?5:6;for(let i=0;i<NP;i++){const a=i/NP*PI*2+PI/2;pt(SP(IC?.07:.062,16,12).scale(1,1,.4),IC?'#f7a8c4':i%2?'#f48fb1':'#f7a8c4',Math.cos(a)*(IC?.08:.075),y+Math.sin(a)*(IC?.08:.075),0);}
   pt(SP(.045,16,12).scale(1,1,.6),'#ffd54f',0,y,.02);if(!IC)for(let i=0;i<6;i++){const a=i/6*PI*2;pt(SP(.006,6,4),'#c98a1f',Math.cos(a)*.022,y+Math.sin(a)*.022,.045);}
   }
  else return null;
@@ -1450,7 +1471,7 @@ const fltRoof=(e,H,P_,ux,uz,FX)=>{let hR=-1e9;{/* 지붕 높이 = 간판 뒤 여
 const FLTFS=.55,FLTKS={cross:.82,flower:1,cup:1.15};/* 업종별 그림 크기 보정(2026-12-19 사용자) *//* 그림 간판 한 변(칸) */
 const FLTA={tex:null,cell:new Map(),geo:new Map(),m:null};
 /* 그림 묶음은 빌드 때 구워 둔 파일(flt/atlas.webp, flt_bake.py)을 그대로 붙인다 — 섬을 열 때 모형 26개를 빚고 찍던 일(약 1초)을 하지 않는다. 구울 때(window.__FLTBAKE)만 아래에서 직접 찍는다 */
-const FLTK_=['cross','tooth','pill','meat','chicken','burger','icecream','cup','milk','bread','grain','pencil','tv','fist','scissors','bowl','lotus','ball8','won','pc','piano','shirt','phone','heart','cart','flower','sandwich','toy','tee','shoe','pizza','donut','realty'],FLTC=256,FLTCOLS=6;
+const FLTK_=['cross','tooth','pill','meat','chicken','burger','icecream','cup','milk','bread','grain','pencil','tv','fist','scissors','bowl','lotus','ball8','won','pc','piano','shirt','phone','heart','cart','flower','sandwich','toy','tee','shoe','pizza','donut','realty','tools','guitar','book','game','fruit'],FLTC=256,FLTCOLS=6;
 const fltAtlas=()=>{if(FLTA.tex)return FLTA.tex;const K=FLTK_,C=FLTC,cols=FLTCOLS,rows=Math.ceil(K.length/cols),W_=cols*C,H_=rows*C;
  {const el=!window.__FLTBAKE&&document.getElementById('fltA');if(el){K.forEach((k,i)=>FLTA.cell.set(k,[(i%cols)*C/W_,1-(((i/cols)|0)*C+C)/H_,C/W_,C/H_]));const t=new THREE.TextureLoader().load('data:image/webp;base64,'+JSON.parse(el.textContent),()=>{need=true;});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return FLTA.tex=t;}}
  const t0_=performance.now(),cv=document.createElement('canvas');cv.width=cols*C;cv.height=rows*C;const x2=cv.getContext('2d');
@@ -1467,7 +1488,7 @@ const fltFlat=k=>{if(FLTA.geo.has(k))return FLTA.geo.get(k);fltAtlas();const cl=
  const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));ge.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));ge.computeVertexNormals();ge.computeBoundingSphere();FLTA.geo.set(k,ge);return ge;};
 window.__FLTPUT=(g,sg,key)=>{if(!sg||!sg.length)return;const SNK={pcS:'pc',pianoS:'piano'},sn=(/"sn":"(\w+)"/.exec(key||'')||[])[1];g.updateMatrixWorld(true);const ms=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.renderOrder!==10&&!(o.material&&o.material.transparent))ms.push(o);});let hA=null;
  for(const e0 of sg){const e=Object.assign({},e0,SNK[sn]?{k:SNK[sn]}:{});if(e.k==='won'&&(window.__SNF||[])[+((/\|B(\d+)\[/.exec(key||'')||[])[1])]==='bankHQ')continue;if(!fltGeo(e.k))continue;hA=hA||fltBins(ms,sg);const L0=Math.hypot(e.nx,e.nz)||1,ux=e.nx/L0,uz=e.nz/L0,P_=(d,s)=>[e.x-ux*d-uz*s,e.z-uz*d+ux*s],H=(d,s)=>hA(...P_(d,s));
-  if(window.__FLTFLAT!==0){if(sg.some(q=>q.fd&&Math.hypot(q.x-e0.x,q.z-e0.z)<.3&&Math.abs(q.y-e0.y)<.2))continue;e0.fd=1;/* 가게(간판)마다 하나 — 간판 앞뒤 두 면은 하나로 *//* 평면 그림 간판(2026-12-19 시안): 옥상 조형물 대신 같은 모형을 정면에서 찍은 그림을 두께 있는 판으로 오려 간판 자리 위에 붙인다 */if(e.k==='piano'||e.k==='scissors')continue;/* 미용실은 바버폴로 알 수 있어 그림을 달지 않는다 *//* 피아노 학원은 건물이 건반 모양이라 그림을 달지 않는다 */const fb=fltFlat(e.k);if(!fb)continue;const m=new THREE.Mesh(fb,fltFlatM()),S=Math.max(FLTFS,Math.min(1.1,(e.sw||0)*1.25))*(FLTKS[e.k]||1),/* 간판 폭에 맞춰(작은 가게 .55칸 ~ 큰 건물 1.1칸) */y=e.y-(e.sh||.06)/2,wq=new THREE.Quaternion(),ws=new THREE.Vector3();g.getWorldQuaternion(wq);g.getWorldScale(ws);m.position.copy(g.worldToLocal(new THREE.Vector3(e.x+ux*.03,y,e.z+uz*.03)));m.quaternion.copy(wq.invert()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(ux,uz)));m.scale.set(S/ws.x,S/ws.y,S/ws.z);m.castShadow=false;m.receiveShadow=true;m.userData.flt=e.k;g.add(m);for(const q of sg)q.fl=1;window.__FLTI=(window.__FLTI||0)+1;continue;}
+  if(window.__FLTFLAT!==0){if(sg.some(q=>q.fd&&Math.hypot(q.x-e0.x,q.z-e0.z)<.3&&Math.abs(q.y-e0.y)<.2))continue;e0.fd=1;/* 가게(간판)마다 하나 — 간판 앞뒤 두 면은 하나로 *//* 평면 그림 간판(2026-12-19 시안): 옥상 조형물 대신 같은 모형을 정면에서 찍은 그림을 두께 있는 판으로 오려 간판 자리 위에 붙인다 */if(e.k==='piano'||e.k==='scissors'||e.k==='book')continue;/* 서점은 건물 디자인으로 알 수 있어 그림 보류(2026-12-16 결정) *//* 미용실은 바버폴로 알 수 있어 그림을 달지 않는다 *//* 피아노 학원은 건물이 건반 모양이라 그림을 달지 않는다 */const fb=fltFlat(e.k);if(!fb)continue;const m=new THREE.Mesh(fb,fltFlatM()),S=Math.max(FLTFS,Math.min(1.1,(e.sw||0)*1.25))*(FLTKS[e.k]||1),/* 간판 폭에 맞춰(작은 가게 .55칸 ~ 큰 건물 1.1칸) */y=e.y-(e.sh||.06)/2,wq=new THREE.Quaternion(),ws=new THREE.Vector3();g.getWorldQuaternion(wq);g.getWorldScale(ws);m.position.copy(g.worldToLocal(new THREE.Vector3(e.x+ux*.03,y,e.z+uz*.03)));m.quaternion.copy(wq.invert()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(ux,uz)));m.scale.set(S/ws.x,S/ws.y,S/ws.z);m.castShadow=false;m.receiveShadow=true;m.userData.flt=e.k;g.add(m);for(const q of sg)q.fl=1;window.__FLTI=(window.__FLTI||0)+1;continue;}
   const best=fltRoof(e,H,P_,ux,uz,window.__FLTX||(window.__FLTX=[]));if(!best)continue;const m=new THREE.Mesh(fltGeo(e.k).clone(),fltMat());const wq=new THREE.Quaternion(),ws=new THREE.Vector3();g.getWorldQuaternion(wq);g.getWorldScale(ws);m.position.copy(g.worldToLocal(new THREE.Vector3(best.x,best.y,best.z)));m.quaternion.copy(wq.invert()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),best.a));m.scale.set((best.s||1)/ws.x,(best.s||1)/ws.y,(best.s||1)/ws.z);m.castShadow=m.receiveShadow=true;m.userData.flt=e.k;g.add(m);for(const q of sg)q.fl=1;window.__FLTI=(window.__FLTI||0)+1;break;}};
 const mkFloats=()=>{if(FLT.g){W.sc.remove(FLT.g);FLT.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();});FLT.g=null;}
  const A=window.__SGN||[],rc=new THREE.Raycaster(),tg=[],dn=new THREE.Vector3(0,-1,0),o3=new THREE.Vector3(),put=new Map(),all=[],done=[];W.sc.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.renderOrder!==10&&!(o.material&&o.material.transparent))tg.push(o);});
