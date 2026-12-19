@@ -284,7 +284,7 @@ const emoTex=k=>{if(EMTX[k])return EMTX[k];const c=document.createElement('canva
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return EMTX[k]=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false});};
 /* 말풍선이 뜨면 그 주민 목소리로(화면에 보일 때만, 가까울수록·가운데일수록 크게, 동시에 둘까지) */const VXP=new WeakMap();let VXT=[];
 const voxP=o=>{let P=VXP.get(o);if(P)return P;let h=2166136261;const id=String(o.nm||o.name||o.id||PPL.P.indexOf(o));for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);h=h>>>0;h=(h^(h>>>13))>>>0;
- const E=nbAx(o,'E'),Fe=nbAx(o,'F');P={seed:id,f0:330+(h%9)*26,rate:(E===null?1.1+(h%5)*.06:E?1.3:1.05),span:(Fe===null?2+(h>>4)%4:Fe?5:3)};VXP.set(o,P);return P;};
+ const E=nbAx(o,'E'),Fe=nbAx(o,'F');P={seed:id,f0:265+(h%9)*21,rate:(E===null?1.1+(h%5)*.06:E?1.3:1.05),span:(Fe===null?2+(h>>4)%4:Fe?5:3)};VXP.set(o,P);return P;};
 const voxSay=(o,k)=>{if(!SND||!SND.vox||V.k>22||typeof PPL==='undefined'||!PPL||!PPL.P.includes(o))return;const G=o.b15?o.b15.g:o.g;if(!G||!G.visible||o.hid||o.away>0||o.gone)return;
  const x=G.position.x,z=G.position.z,R=Math.max(6,V.k*.75),d=T3.on?Math.hypot(x-T3.x,z-T3.z):Math.hypot(x-V.tx,z-V.tz);if(d>(T3.on?9:R))return;
  const now=performance.now();VXT=VXT.filter(t=>now-t<900);if(VXT.length>=2)return;VXT.push(now);
@@ -1704,12 +1704,12 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
  /* 부드럽게(2026-12-19 사용자: 억세고 먹먹함): 공명(포먼트)을 빼고 사인에 가까운 기음 + 여린 2·3·4배음만 — 모음은 밝기만(ㅣ·ㅔ 조금 밝게, ㅗ·ㅜ 둥글게). 저역통과도 6kHz로 올려 답답하지 않게 */
  const VB={a:.7,e:.85,i:1,o:.35,u:.25,eo:.55,eu:.5};
  const vwave=(a,vw)=>{if(VW[vw])return VW[vw];const b=VB[vw]??.6;return VW[vw]=a.createPeriodicWave(new Float32Array(5),new Float32Array([0,1,.1+.22*b,.03+.1*b,.035*b]));};
- /* 작은 방 울림(0.7초) — 소리를 감싸 부드럽게 */let VRV=null;const vrev=a=>{if(VRV&&VRV._a===a)return VRV;const L=(.7*a.sampleRate)|0,ir=a.createBuffer(2,L,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<L;i++){const t=i/L;lp+=(Math.random()*2-1-lp)*.25;d[i]=lp*Math.exp(-6*t)*Math.min(1,i/(.006*a.sampleRate));}}const cv=a.createConvolver();cv.buffer=ir;const g=a.createGain();g.gain.value=.35;cv.connect(g);g.connect(a.destination);VRV=cv;VRV._a=a;return cv;};
+
  const vox=(txt,P,pan=0,g=1,A=null)=>{if(UIP.mute||!(UIP.sfx>0))return;const a=A||ac;if(!a||(!A&&a.state!=='running'))return;const S=[];
   for(const ch of txt){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)S.push([ch,VJ[(c%588)/28|0],c%28!==0]);}
   if(!S.length){if(/♪/.test(txt))S.push(['음','eu',0],['으','eu',0],['음','u',1]);else if(/♥/.test(txt))S.push(['음','eu',0],['응','u',1]);}
   if(!S.length)return;if(S.length>7)S.length=7;const N=S.length,tt=txt.trim(),q=/[?？]$/.test(tt)?'q':/[!~♪]$/.test(tt)?'up':'down';
-  const out=a.createGain();out.gain.value=g*UIP.sfx*.075;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;lp.Q.value=.3;lp.connect(out);try{out.connect(vrev(a));}catch(_){}
+  const out=a.createGain();out.gain.value=g*UIP.sfx*.075;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;lp.Q.value=.3;lp.connect(out);
   if(a.createStereoPanner){const sp=a.createStereoPanner();sp.pan.value=Math.max(-.8,Math.min(.8,pan));out.connect(sp);sp.connect(a.destination);}else out.connect(a.destination);
   let t=a.currentTime+.03,pf=0;
   S.forEach(([ch,br,coda],k)=>{const pos=k/Math.max(1,N-1);let h=7;for(const c of ch+P.seed)h=(h*31+c.charCodeAt(0))|0;
