@@ -183,3 +183,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-19	isle-3d-v423	{"calls":935,"tris":2904186,"tex":65,"maxSamplers":16,"note":"인사·박수 토글, 인사 팔 각도"}
 2026-12-19	isle-3d-v424	{"calls":938,"tris":2698610,"tex":66,"maxSamplers":16,"note":"어깨뼈 사용·인사 팔 낮춤, main(그림 간판) 병합"}
 2026-12-20	isle-3d-v425	{"calls":934,"tris":2701158,"tex":66,"maxSamplers":16,"note":"인사 팔 낮춤, main 병합"}
+2026-12-20	isle-3d-v426	{"calls":104,"tris":1568578,"tex":64,"maxSamplers":16,"note":"조거·트레이닝 앞통 넓힘, 수정 끝내면 화면 가운데 주민. 시험 서버 기본 화면이라 전 줄과 calls 기준 다름"}
