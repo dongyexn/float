@@ -845,7 +845,7 @@ const shRoots=()=>{const o=[];for(const g of SHD){let x=g;while(x.parent)x=x.par
   const m=L.shadow.map;if(!m){SM.needsUpdate=false;return;}if(!SHC.rt||SHC.rt.width!==m.width||SHC.rt.height!==m.height){if(SHC.rt)SHC.rt.dispose();SHC.rt=new THREE.WebGLRenderTarget(m.width,m.height,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});}shBlit(m,SHC.rt);SHC.map=m;SHC.ok=true;SHC.fresh=true;SHC.dyn=true;SHC.ns=(SHC.ns||0)+1;did=true;}
  if(SHC.ok&&SHC.dyn&&(R.length||SHC.had)){if(!SHC.fresh)shBlit(SHC.rt,L.shadow.map);/* 지난 프레임의 움직이는 그림자를 지운다 */SHC.had=R.length>0;
   if(R.length){for(const g of R)g.traverse(o=>{if(o.isMesh)o.layers.enable(7);});const c=r.clear;r.clear=()=>{};try{SM.needsUpdate=true;L.shadow.needsUpdate=true;SHO.call(SM,lights,scene,SHC.cam);}finally{r.clear=c;}}SHC.nd=(SHC.nd||0)+1;did=true;}
- SHC.dyn=false;SHC.fresh=false;SM.needsUpdate=false;if(did)r.setRenderTarget(cur,cf,cm);};}
+ SHC.dyn=false;SHC.fresh=false;SM.needsUpdate=false;if(did)r.setRenderTarget(cur,cf,cm);};}{const SM=r.shadowMap,SR3=SM.render;SM.render=function(lights,scene,camera){/* 지형 그림자 전용 상자(층 3, 2026-12-20): 그림자 단계에서만 카메라가 층 3을 본다 — 본 화면 목록은 이미 만들어진 뒤라 본 화면엔 안 그린다 */const h=camera.layers.isEnabled(3);camera.layers.enable(3);try{return SR3.call(this,lights,scene,camera);}finally{if(!h)camera.layers.disable(3);}};}
 /* 나무 화면 골라 그리기(2026-12-18): 잎·줄기는 섬 전체가 인스턴스 하나라 화면에 몇 그루만 보여도 전부 그렸다(삼각형 약 90만).
    본 화면을 그릴 때만 화면 안(+여유) 나무를 거울 인스턴스에 모아 그리고 원래 것은 숨긴다. 그림자(보관본)는 원래 것 전부로 그대로, 사진·미리보기 등 다른 그리기도 원래 것 그대로 */
 const TRM={L:[],ref:null,fr:new THREE.Frustum(),pm:new THREE.Matrix4(),sp:new THREE.Sphere(new THREE.Vector3(),1.3),on:false};
