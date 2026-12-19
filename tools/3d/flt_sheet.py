@@ -59,4 +59,5 @@ for k,bi in zip(SHEET2,big):
     dist=ndimage.distance_transform_edt(ta[...,3]<128);oa=np.clip(OW+.5-dist,0,1)
     al=ta[...,3:]/255;ta[...,:3]=ta[...,:3]*al+255*(1-al);ta[...,3]=np.maximum(ta[...,3],oa*255);tile=Image.fromarray(ta.astype(np.uint8),'RGBA')
     i=K.index(k);x0=(i%COLS)*C+(C-tile.size[0])//2;y0=(i//COLS)*C+(C-tile.size[1])//2;out.alpha_composite(tile,(x0,y0))
+out=out.resize((out.size[0]//2,out.size[1]//2),Image.LANCZOS)  # 2026-12-20 메모리: 칸 256 → 128(간판은 화면에서 작다, GPU 16MB → 4MB)
 p=os.path.join(D,'flt','atlas.webp');out.save(p,'WEBP',quality=92,method=6);print(p,out.size,os.path.getsize(p))
