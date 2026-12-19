@@ -294,7 +294,10 @@ body.hopen #bari{opacity:0!important}body.hopen #bar .tcard[aria-pressed="true"]
 #coord .czp{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin;padding:0 10px 12px 6px;display:flex;flex-direction:column;gap:8px}#coord .czp>*{flex:none}
 #coord .czp .ig{grid-template-columns:repeat(3,1fr);gap:6px;padding:0}#coord .czp .fg,#coord .czp .pg{padding:0}
 #coord .czp .sw{padding:4px 2px}#coord .swr{justify-content:space-between;gap:4px}
-#coord .czp .sw.mc{order:9;margin-top:auto;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}
+#coord .czp .sw.mc{order:-1;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}/* v418 색은 위 */
+#coord .off{opacity:.35;pointer-events:none}#coord .sg button:disabled{opacity:.35;cursor:default;background:transparent}
+#coord .ppr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#coord .ppr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border-radius:12px;background:rgba(255,255,255,.06)}#coord .ppr svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}#coord .ppr .dt{fill:#ffcf5a;stroke:none}#coord .ppr i{font:500 11px var(--font);font-style:normal}
+#coord .prs{grid-column:1/-1;display:flex;align-items:center;gap:8px}#coord .prs input[type=range]{flex:1;margin:0}#coord .prs .rv{font:600 11.5px var(--font);color:var(--mut);min-width:38px;text-align:right}
 #coord .czp .sc{padding:4px 2px 0}#coord .czp input[type=range]{width:100%;margin:0}
 #coord .czem{padding:28px 0;text-align:center;font:500 13px var(--font);color:var(--mut)}
 #coord .ig.lg button{position:relative}#coord .ig.lg .lh{position:absolute;top:4px;left:4px;width:38%;aspect-ratio:1}
