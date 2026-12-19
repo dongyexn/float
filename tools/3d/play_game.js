@@ -2430,13 +2430,14 @@ const BGM=(()=>{
 /* ---- 환경음(2026-12-19): ① 가끔·작게 — 시간·계절·날씨에 맞는 자연음 한 발(새·매미·귀뚜라미·바람·비)이 25~70초마다 하나, 멀리 볼수록 높은 하늘 바람
    ② 줌을 당길수록 화면 안 작은 것들의 소리 — 파도·개울·분수·열차 바퀴·건널목 종·차 엔진·나무 잎(가까울수록 크게, 화면 왼쪽·오른쪽에 맞춰 좌우로)
    ③ 마을 시계탑 차임 — 시간이 흐를 때 6·18시(네 음)·12시(두 음). 소리 파일은 amb/(tools/3d/sfx/mkamb.py), 음량은 설정의 환경음(UIP.amb) ---- */
-const AMB=(()=>{let ac=null,out=null,on=true,nx=0,prevT=null,acc=0;let tr0=null;const buf={},LP={waves:8,stream:6,fountain:5,clatter:1.6,engine:2,xbell:.84},LS={};
+const AMB=(()=>{let ac=null,out=null,rv=null,rvG=null,on=true,nx=0,prevT=null,acc=0;let tr0=null;const buf={},LP={waves:8,stream:6,fountain:5,clatter:1.6,engine:2,xbell:.84},LS={};
  const lv=()=>{const v=typeof UIP.amb==='number'?UIP.amb:.5;return v*v*1.6;};
  const init=()=>{if(ac)return ac;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ac=new A();}catch(e){return null;}out=ac.createGain();out.gain.value=lv();out.connect(ac.destination);
+  /* 한 발은 긴 잔향(4.5초) 속으로 — 멀리서 작게 들리게(2026-12-19 사용자: 리버브 걸고 진짜 작게, 잔향 길게) */const L=(4.5*ac.sampleRate)|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<L;i++){const t=i/L;lp+=(Math.random()*2-1-lp)*(.5-.42*t);d[i]=lp*Math.exp(-5.2*t)*Math.min(1,i/(.02*ac.sampleRate));}}rv=ac.createConvolver();rv.buffer=ir;rvG=ac.createGain();rvG.gain.value=1.1;rv.connect(rvG);rvG.connect(out);
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume();});return ac;};
  const load=k=>buf[k]||(buf[k]=fetch('amb/'+k+'.mp3').then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[k];throw e;}));
  const pan1=(g,p)=>{if(!ac.createStereoPanner)return g;const s=ac.createStereoPanner();s.pan.value=Math.max(-1,Math.min(1,p));s.connect(g);return s;};
- /* 한 발 */const one=(k,g,p=0,rate=1)=>{if(!ac||lv()<=0)return;load(k).then(b=>{const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.playbackRate.value=rate;v.gain.value=g;v.connect(out);s.connect(pan1(v,p));s.start();}).catch(()=>{});};
+ /* 한 발: 마른 소리는 조금(.22), 나머지는 잔향으로 — 전체도 절반 가까이 작게 */const one=(k,g,p=0,rate=1)=>{if(!ac||lv()<=0)return;load(k).then(b=>{const s=ac.createBufferSource(),v=ac.createGain(),dry=ac.createGain();s.buffer=b;s.playbackRate.value=rate;v.gain.value=g*.45;dry.gain.value=.22;v.connect(dry);dry.connect(out);if(rv)v.connect(rv);s.connect(pan1(v,p));s.start();}).catch(()=>{});};
  /* 고리: 목표 음량으로 천천히 따라간다. 조용해진 지 8초면 멈춤 */
  const loopTo=(k,g,p)=>{let L=LS[k];if(g<.002&&!L)return;if(!L){L=LS[k]={g:ac.createGain(),p:ac.createStereoPanner?ac.createStereoPanner():null,s:null,q:0};L.g.gain.value=0;if(L.p){L.p.connect(L.g);}L.g.connect(out);
    load(k).then(b=>{if(L.s||!LS[k])return;const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=LP[k];s.loopEnd=2*LP[k];s.connect(L.p||L.g);s.start(0,LP[k]+Math.random()*LP[k]);L.s=s;}).catch(()=>{});}
