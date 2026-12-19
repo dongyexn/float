@@ -284,7 +284,7 @@ const emoTex=k=>{if(EMTX[k])return EMTX[k];const c=document.createElement('canva
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return EMTX[k]=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false});};
 /* 말풍선이 뜨면 그 주민 목소리로(화면에 보일 때만, 가까울수록·가운데일수록 크게, 동시에 둘까지) */const VXP=new WeakMap();let VXT=[];
 const voxP=o=>{let P=VXP.get(o);if(P)return P;let h=2166136261;const id=String(o.nm||o.name||o.id||PPL.P.indexOf(o));for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);h=h>>>0;h=(h^(h>>>13))>>>0;
- const E=nbAx(o,'E'),Fe=nbAx(o,'F');P={seed:id,f0:250+(h%9)*24,rate:(E===null?.95+(h%5)*.06:E?1.15:.9),span:(Fe===null?2+(h>>4)%4:Fe?5:3)};VXP.set(o,P);return P;};
+ const E=nbAx(o,'E'),Fe=nbAx(o,'F');P={seed:id,f0:330+(h%9)*26,rate:(E===null?1.1+(h%5)*.06:E?1.3:1.05),span:(Fe===null?2+(h>>4)%4:Fe?5:3)};VXP.set(o,P);return P;};
 const voxSay=(o,k)=>{if(!SND||!SND.vox||V.k>22||typeof PPL==='undefined'||!PPL||!PPL.P.includes(o))return;const G=o.b15?o.b15.g:o.g;if(!G||!G.visible||o.hid||o.away>0||o.gone)return;
  const x=G.position.x,z=G.position.z,R=Math.max(6,V.k*.75),d=T3.on?Math.hypot(x-T3.x,z-T3.z):Math.hypot(x-V.tx,z-V.tz);if(d>(T3.on?9:R))return;
  const now=performance.now();VXT=VXT.filter(t=>now-t<900);if(VXT.length>=2)return;VXT.push(now);
@@ -1697,20 +1697,20 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
  /* 주민 말소리(2026-12-19, '허밍' 시안 채택): 말풍선 글의 한글 글자마다 부드러운 '음~' 한 음. 모음이 밝을수록(ㅣ·ㅔ) 배음을 더해 밝게, ㅗ·ㅜ는 둥글게.
     같은 글자는 주민마다 늘 같은 음(말버릇), 끝 억양은 ?는 올리고 !·~·♪는 살짝 올리고 나머지는 내림. 잡음·자음 없이 사인 배음만 → 틱 소리 없음 */
  const VSC=[0,2,4,7,9,12,14],VW={};
- /* 사람 목소리처럼(2026-12-19): 성대 배음(1/n^1.1, 64개·15kHz까지)에 모음 포먼트 세 개를 씌운 파형 — 모음·높이(20Hz 단위)마다 한 번 만들어 둔다. 잡음·필터 없음 */
+ /* 귀여운 허밍(2026-12-19): 배음(1/n^1.6, 10개·3.6kHz까지)에 모음 공명을 은은하게 씌운 파형 — 모음·높이(20Hz 단위)마다 한 번 만들어 둔다. 잡음·필터 없음 */
  const VJ='a e a e eo e eo e o a e e o u eo e i u eu i i'.split(' '),VF={a:[850,1350,2800],e:[520,2000,2750],i:[330,2600,3300],o:[480,900,2600],u:[370,850,2450],eo:[640,1150,2650],eu:[380,1500,2550]};
- const vwave=(a,vw,f)=>{const fq=Math.round(f/20)*20,key=vw+fq;if(VW[key])return VW[key];const F=VF[vw].concat([3500,4500]),n=Math.max(2,Math.min(64,Math.floor(15000/fq))),im=new Float32Array(n+1);   /* 배음 64개까지(15kHz) — 사람 목소리처럼 들리는 결. 위쪽 포먼트 둘(3.5·4.5kHz)을 더해 숨결 같은 윤기 */
-  for(let h=1;h<=n;h++){const x=h*fq;let g=.03;F.forEach((c,k)=>{const bw=[90,120,170,260,320][k];g+=[1,.6,.3,.16,.09][k]/(1+((x-c)/bw)**2);});im[h]=g/h**1.1;}return VW[key]=a.createPeriodicWave(new Float32Array(n+1),im);};
+ const vwave=(a,vw,f)=>{const fq=Math.round(f/20)*20,key=vw+fq;if(VW[key])return VW[key];const F=VF[vw],n=Math.max(2,Math.min(10,Math.floor(3600/fq))),im=new Float32Array(n+1);   /* 동숲처럼 귀엽게(2026-12-19 사용자: 리얼 말고 귀엽게): 배음은 3.6kHz·10개까지만, 모음 색은 은은하게 — 기음이 주인공인 둥근 허밍 */
+  for(let h=1;h<=n;h++){const x=h*fq;let g=.35;F.forEach((c,k)=>{const bw=[110,150,200][k];g+=[.8,.45,.2][k]/(1+((x-c)/bw)**2);});im[h]=g/h**1.6;}return VW[key]=a.createPeriodicWave(new Float32Array(n+1),im);};
  const vox=(txt,P,pan=0,g=1,A=null)=>{if(UIP.mute||!(UIP.sfx>0))return;const a=A||ac;if(!a||(!A&&a.state!=='running'))return;const S=[];
   for(const ch of txt){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172)S.push([ch,VJ[(c%588)/28|0],c%28!==0]);}
   if(!S.length){if(/♪/.test(txt))S.push(['음','eu',0],['으','eu',0],['음','u',1]);else if(/♥/.test(txt))S.push(['음','eu',0],['응','u',1]);}
   if(!S.length)return;if(S.length>7)S.length=7;const N=S.length,tt=txt.trim(),q=/[?？]$/.test(tt)?'q':/[!~♪]$/.test(tt)?'up':'down';
-  const out=a.createGain();out.gain.value=g*UIP.sfx*.07;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=10000;lp.Q.value=.4;lp.connect(out);
+  const out=a.createGain();out.gain.value=g*UIP.sfx*.07;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.4;lp.connect(out);
   if(a.createStereoPanner){const sp=a.createStereoPanner();sp.pan.value=Math.max(-.8,Math.min(.8,pan));out.connect(sp);sp.connect(a.destination);}else out.connect(a.destination);
   let t=a.currentTime+.03,pf=0;
   S.forEach(([ch,br,coda],k)=>{const pos=k/Math.max(1,N-1);let h=7;for(const c of ch+P.seed)h=(h*31+c.charCodeAt(0))|0;
    let st=VSC[Math.abs(h)%Math.min(VSC.length,2+P.span)]+(q==='q'?7*Math.max(0,pos-.65)/.35:q==='up'?3*pos*pos:2-3*pos);
-   const f=P.f0*2**(st/12),d=(coda?.095:.075)/P.rate*(k===N-1?1.6:1),f1=pf?Math.sqrt(pf*f):f*1.03;pf=f;   /* 앞 음에서 살짝 미끄러져 들어옴 */
+   const f=P.f0*2**(st/12),d=(coda?.08:.062)/P.rate*(k===N-1?1.35:1),f1=pf?Math.sqrt(pf*f):f*1.03;pf=f;   /* 앞 음에서 살짝 미끄러져 들어옴 */
    const o=a.createOscillator(),lf=a.createOscillator(),lg=a.createGain(),e=a.createGain(),pk=k%2?.88:1;o.setPeriodicWave(vwave(a,br,f));
    o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f*1.01,t+.03);o.frequency.linearRampToValueAtTime(f*.975,t+d+.05);
    lf.frequency.value=6.5;lg.gain.value=f*.011;lf.connect(lg);lg.connect(o.frequency);
