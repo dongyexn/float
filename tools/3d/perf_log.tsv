@@ -186,3 +186,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-20	isle-3d-v426	{"calls":104,"tris":1568578,"tex":64,"maxSamplers":16,"note":"조거·트레이닝 앞통 넓힘, 수정 끝내면 화면 가운데 주민. 시험 서버 기본 화면이라 전 줄과 calls 기준 다름"}
 2026-12-20	isle-3d-v427	{"calls":174,"tris":1640270,"tex":64,"maxSamplers":16,"note":"조거·트레이닝 앞면을 배와 일직선으로(시험 서버 기본 화면, 주민 움직임에 따라 calls 변동)"}
 2026-12-20	isle-3d-v428	{"calls":104,"tris":1568578,"tex":64,"maxSamplers":16,"note":"조거·트레이닝 앞통 .24까지, 높이 칸 배율 이어서(가로 줄 음영 제거)"}
+2026-12-20	isle-3d-v426	{"calls": 922, "tris": 2081624, "tex": 66, "geo": 1154, "maxSamplers": 16, "note": "기본 섬 기본 화면(본 화면 전체 패스, 움직임 끔, v425 병합 전 측정) — v418 2216112 → 2081624. 침엽수 가까운 모형 24각·나무 밑동/보호판 그냥 상자·물가 돌 80면+그림자 끔, 구름 두께 .9→1.6"}
