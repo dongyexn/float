@@ -166,6 +166,7 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-19	isle-3d-v414	{"calls": 923, "tris": 3162736, "shadowTris": 2501500, "shadowCalls": 614, "tex": 65, "geo": 1154, "maxSamplers": 16, "note": "기본 섬 기본 화면(본 화면 전체 패스, v413과 같은 방법) — v413 1059콜·676 그림자콜 → 923·614, 삼각형은 같다. 성능 시안 4: 정류장·건널목 차단기·잔교 단색 부품 묶기(vcMerge)"}
 2026-12-19	isle-3d-v415	{"calls": 923, "tris": 2932008, "shadowTris": 2269780, "shadowCalls": 614, "tex": 65, "geo": 1156, "maxSamplers": 16, "note": "기본 섬 기본 화면(본 화면 전체 패스, 움직임 끔 — 구름 빼고) — v414 3162736·그림자 2501500 → 2932008·2269780. 디테일 걷어내기 A(작은 공 면 수) + 구름 모양 바꿈(둥근 판 하나·깊이 먼저)"}
 2026-12-19	isle-3d-v416	{"calls": 923, "tris": 2425418, "shadowTris": 1939206, "shadowCalls": 614, "tex": 65, "geo": 1162, "maxSamplers": 16, "note": "기본 섬 기본 화면(본 화면 전체 패스, 움직임 끔) — v415 2932008·그림자 2269780 → 2425418·1939206. 디테일 걷어내기 B(둥근 상자 면 수 규칙·화분 꽃잎·벤치) — 건물·시설 합계 174만 → 115만"}
+2026-12-19	isle-3d-v417m	{"calls": 926, "tris": 2155834, "tex": 66, "geo": 1167, "maxSamplers": 16, "note": "기본 섬 기본 화면(본 화면 전체 패스, 움직임 끔) — v416 2425418 → 2155834. 옥상 조형물을 가게 앞 그림 간판(사용자 아이콘 시트를 잘라 구운 묶음 1장, 판 18면)으로 바꿈. 그림자 삼각형은 이번엔 안 잼"}
 2026-12-19	isle-3d-v411a	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"신발 3종 추가(메리제인 통굽·겨울 부츠·장화)"}
 2026-12-19	isle-3d-v411	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"단화(메리제인) 무광·굽·발등 앞판·넓은 띠"}
 2026-12-19	isle-3d-v413	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"단화 삭제·래글런 소매 경계·맨발/슬리퍼/샌들 긴바지 밑단"}
@@ -178,3 +179,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-19	isle-3d-v421	{"calls":935,"tris":2892758,"tex":65,"maxSamplers":16,"note":"어깨 가중치 부드럽게, 달리기·점프 자세, 얼굴 미리보기 각도"}
 2026-12-19	isle-3d-v422	{"calls":935,"tris":2903880,"tex":65,"maxSamplers":16,"note":"인사·박수 홀드, 얼굴 미리보기 확대, 어깨 가중치 범위"}
 2026-12-19	isle-3d-v423	{"calls":935,"tris":2904186,"tex":65,"maxSamplers":16,"note":"인사·박수 토글, 인사 팔 각도"}
+2026-12-19	isle-3d-v424	{"calls":938,"tris":2698610,"tex":66,"maxSamplers":16,"note":"어깨뼈 사용·인사 팔 낮춤, main(그림 간판) 병합"}
