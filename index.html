@@ -7068,12 +7068,11 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
   let t=a.currentTime+.03,pf=0;
   S.forEach(([ch,br,coda],k)=>{const pos=k/Math.max(1,N-1);let h=7;for(const c of ch+P.seed)h=(h*31+c.charCodeAt(0))|0;
    let st=VSC[Math.abs(h)%Math.min(VSC.length,2+P.span)]+(q==='q'?7*Math.max(0,pos-.65)/.35:q==='up'?3*pos*pos:2-3*pos);
-   const f=P.f0*2**(st/12),d=(coda?.085:.068)/P.rate*(k===N-1?1.35:1),pf0=pf;pf=f;   /* 앞 음에서 살짝 미끄러져 들어옴 */
-   const o=a.createOscillator(),lf=a.createOscillator(),lg=a.createGain(),e=a.createGain(),pk=k%2?.88:1;o.setPeriodicWave(vwave(a,br));
-   o.frequency.setValueAtTime(pf0?Math.sqrt(pf0*f):f,t);o.frequency.setTargetAtTime(f,t,.025);o.frequency.setTargetAtTime(f*.985,t+d*.6,.06);
-   lf.frequency.value=5.5;lg.gain.value=f*.005;lf.connect(lg);lg.connect(o.frequency);
-   e.gain.setValueAtTime(0,t);e.gain.setTargetAtTime(pk,t,.016);e.gain.setTargetAtTime(0,t+d,.03);
-   o.connect(e);e.connect(lp);o.start(t);lf.start(t);o.stop(t+d+.2);lf.stop(t+d+.2);t+=d+.004/P.rate;});
+   const f=P.f0*2**(st/12),d=(coda?.085:.068)/P.rate*(k===N-1?1.35:1);   /* 앞 음에서 살짝 미끄러져 들어옴 */
+   const o=a.createOscillator(),e=a.createGain(),pk=k%2?.88:1;o.setPeriodicWave(vwave(a,br));
+   /* 매트하게(2026-12-19 사용자: 공간감 없이): 떨림·미끄럼 없이 한 음씩, 꼬리 짧게(시간상수 10ms), 음절 사이 짧은 틈 — 울림처럼 번지지 않게 */o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.985,t+d);
+   e.gain.setValueAtTime(0,t);e.gain.setTargetAtTime(pk,t,.008);e.gain.setTargetAtTime(0,t+d,.01);
+   o.connect(e);e.connect(lp);o.start(t);o.stop(t+d+.07);t+=d+.022/P.rate;});
   if(!A)setTimeout(()=>{try{out.disconnect();}catch(_){}},(t-a.currentTime+.3)*1000);return t;};
  return {vox,mat:k=>{const M={wood:'mat_wood',glass:'mat_glass',metal:'mat_metal',water:'mat_water'};if(M[k])pl(M[k],.96+Math.random()*.08,.5);else if(k==='stone')pl(stepK('r'),1.18,.55);else if(k==='soft')pl(stepK('g'),1.1,.5);else if(k==='dirt')pl(stepK('d'),1.1,.5);else if(k==='sand')pl(stepK('s'),1.1,.5);},spark:n=>pl('spark',pn(Math.min(n,8)),.3),wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:()=>pl('block'),road:()=>pl('road'),tree:()=>pl('tree'),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('no'),undo:()=>pl('undo'),redo:()=>pl('redo'),
   height:d=>pl('height',2**(Math.max(-9,Math.min(9,d))*2/12)),paint:n=>pl('paint',pn(Math.min(n,6))),pick:i=>pl('pick')/* 노멀 UI(2026-12-12): 도구마다 음높이 바꾸지 않음 */,ui:k=>pl(k,1,k==='tap'?.8:1),step:(sf,i,g=.45,r=1)=>{/* 2026-12-12 발소리 줄임 */pl(stepK(sf),r,g);},/* 마크처럼: 캐는 중 톡톡 = 그 재질 발소리를 한 옥타브 낮게·작게, 부수기·쌓기 = 그 재질 소리를 조금 낮게 */hit:sf=>pl(stepK(sf),.5,.32),dig:(sf,r=.78)=>pl(stepK(sf),r,.85),land:()=>pl('land'),jump:()=>pl('jump'),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),has:k=>!!RAW[k]};})();
