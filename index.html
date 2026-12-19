@@ -7782,7 +7782,7 @@ const BGM=(()=>{
 /* ---- 환경음(2026-12-19): ① 가끔·작게 — 시간·계절·날씨에 맞는 자연음 한 발(새·매미·귀뚜라미·바람·비)이 25~70초마다 하나, 멀리 볼수록 높은 하늘 바람
    ② 줌을 당길수록 화면 안 작은 것들의 소리 — 파도·개울·분수·열차 바퀴·건널목 종·차 엔진·나무 잎(가까울수록 크게, 화면 왼쪽·오른쪽에 맞춰 좌우로)
    ③ 마을 시계탑 차임 — 시간이 흐를 때 6·18시(네 음)·12시(두 음). 소리 파일은 amb/(tools/3d/sfx/mkamb.py), 음량은 설정의 환경음(UIP.amb) ---- */
-const AMB=(()=>{let ac=null,out=null,rv=null,rvG=null,on=true,nx=0,prevT=null,acc=0;let tr0=null;const buf={},LP={waves:8,stream:6,fountain:5,clatter:1.6,engine:2,xbell:.84},LS={};
+const AMB=(()=>{let ac=null,out=null,rv=null,rvG=null,on=true,nx=0,prevT=null,acc=0;let tr0=null;const buf={},LP={waves:8,stream:6,fountain:5,clatter:1.6,engine:2,xbell:.84,rainl:6},LS={};
  const lv=()=>{const v=typeof UIP.amb==='number'?UIP.amb:.5;return v*v*1.6;};
  const init=()=>{if(ac)return ac;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ac=new A();}catch(e){return null;}out=ac.createGain();out.gain.value=lv();out.connect(ac.destination);
   /* 한 발은 긴 잔향(4.5초) 속으로 — 멀리서 작게 들리게(2026-12-19 사용자: 리버브 걸고 진짜 작게, 잔향 길게) */const L=(4.5*ac.sampleRate)|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<L;i++){const t=i/L;lp+=(Math.random()*2-1-lp)*(.5-.42*t);d[i]=lp*Math.exp(-5.2*t)*Math.min(1,i/(.02*ac.sampleRate));}}rv=ac.createConvolver();rv.buffer=ir;rvG=ac.createGain();rvG.gain.value=1.1;rv.connect(rvG);rvG.connect(out);
@@ -7816,13 +7816,14 @@ const AMB=(()=>{let ac=null,out=null,rv=null,rvG=null,on=true,nx=0,prevT=null,ac
    const T=typeof TR2!=='undefined'&&TR2&&TR2.train;if(T&&T.tr&&T.tr.visible!==false){const mv=tr0!=null&&Math.abs(T.u-tr0)>.01;tr0=T.u;if(mv)for(const c of (T.tr.userData.cars||[])){c.getWorldPosition(V3);const d=Math.hypot(V3.x-cx,V3.z-cz);if(d<R+3){const w=Math.max(0,1-d/(R+3))*.9;if(w>tgt.clatter){tgt.clatter=w;pn.clatter=w*scrX(V3.x,V3.y,V3.z);}}}/* 섰던 열차가 다시 떠날 때 가까우면 기적 한 번 */if(mv&&T._mv===false&&tgt.clatter>.15)one('whistle',.3*zm,pn.clatter/(tgt.clatter||1));T._mv=mv;}
    const X=window.__XING;if(X&&X.closed&&X.closed.length)for(const [x,z] of X.closed){const d=Math.hypot(x+.5-cx,z+.5-cz);if(d<R+2){const w=Math.max(0,1-d/(R+2));if(w>tgt.xbell){tgt.xbell=w;pn.xbell=w*scrX(x+.5,W.hT(x,z)+.5,z+.5);}}}
    if(typeof CARS!=='undefined')for(const c of CARS){if(!c.visible)continue;const d=Math.hypot(c.position.x-cx,c.position.z-cz);if(d<R){const w=(1-d/R)*.6;tgt.engine+=w*w;pn.engine+=w*w*scrX(c.position.x,c.position.y,c.position.z);}}}
-  const G={waves:.55,stream:.45,fountain:.5,clatter:.6,engine:.35,xbell:.4};
-  for(const n in tgt){const v=Math.min(1,tgt[n]),p=tgt[n]>0?pn[n]/tgt[n]:0;loopTo(n,v*zm*G[n],p);}
-  /* 나무가 많으면 가끔 잎 바스락·새가 그 쪽에서 */if(zm>.3&&trees[0]>3&&ENV.wx!=='rain'&&Math.random()<.06*zm){const p=trees[1]/trees[0],h=+ENV.t;if(h>=6&&h<18&&(ENV.sea||0)!==3&&Math.random()<.5)one('bird'+((Math.random()*5)|0),.22*zm,p,.95+Math.random()*.1);else one('leaves',.25*zm,p);}};
+  const G={waves:0,stream:0,fountain:0,clatter:0,engine:0,xbell:0};/* 2026-12-19 사용자: 산만해서 물체 소리는 끔(코드는 남김) */
+  for(const n in tgt){if(!G[n]&&!LS[n])continue;const v=Math.min(1,tgt[n]),p=tgt[n]>0?pn[n]/tgt[n]:0;loopTo(n,v*zm*G[n],p);}
+  /* 빗소리만 남김: 비 올 때, 화면을 당길수록(줌 30→8) 아주 작게 차오름 */loopTo('rainl',ENV.wx==='rain'?zm*zm*.09:0,0);
+  /* 나무 쪽 새·잎(꺼 둠) */if(false&&zm>.3&&trees[0]>3&&ENV.wx!=='rain'&&Math.random()<.06*zm){const p=trees[1]/trees[0],h=+ENV.t;if(h>=6&&h<18&&(ENV.sea||0)!==3&&Math.random()<.5)one('bird'+((Math.random()*5)|0),.22*zm,p,.95+Math.random()*.1);else one('leaves',.25*zm,p);}};
  const tick=dt=>{if(!ac||!on)return;const v=lv(),t=ac.currentTime;out.gain.setTargetAtTime(v,t,.2);if(v<=0)return;acc+=dt;
-  /* 정각 차임(시간이 흐를 때만) */const h=+ENV.t;if(prevT!=null&&ENV.auto){const a=Math.floor(prevT),b=Math.floor(h);if(a!==b&&[6,12,18].includes(b%24))one(b===12?'chime2':'chime4',.42,.15);}prevT=h;
+  /* 정각 차임(시간이 흐를 때만) */const h=+ENV.t;if(prevT!=null&&ENV.auto){const a=Math.floor(prevT),b=Math.floor(h);if(false&&a!==b&&[6,12,18].includes(b%24))one(b===12?'chime2':'chime4',.42,.15);}prevT=h;
   if(acc<.25)return;const st=acc;acc=0;scan();
-  nx-=st;if(nx<=0){nx=25+Math.random()*45;pickAmb();}};
+  /* 가끔 한 발(새·매미·귀뚜라미·바람)은 꺼 둠 — 2026-12-19 사용자: 빗소리 말곤 산만 */};
  nx=8+Math.random()*12;window.__AMBT=tick;
  return window.__AMB={wake:()=>{init();if(ac&&ac.state==='suspended')ac.resume();},get ac(){return ac;},one,state:()=>Object.fromEntries(Object.entries(LS).map(([k,L])=>[k,+L.g.gain.value.toFixed(3)]))};})();
 {const L=$('blist'),syncBgm=()=>{for(const b of L.children)b.setAttribute('aria-pressed',BGM.on&&+b.dataset.k===BGM.cur?'true':'false');const p=$('bplay');p.setAttribute('aria-pressed',BGM.on?'true':'false');p.querySelector('svg').innerHTML=BGM.on?'<path d="M9 5v14"/><path d="M15 5v14"/>':'<path d="M7 4.5v15l12-7.5z"/>';p.title=p.ariaLabel=BGM.on?'멈춤':'재생';$('bvol').value=BGM.vol;$('bgmb').classList.toggle('playing',BGM.on);const sh=$('bshuf');if(sh)sh.setAttribute('aria-pressed',BGM.shuf?'true':'false');};window.__BGMSYNC=()=>syncBgm();

@@ -158,4 +158,11 @@ wav('mat_glass', nrm(fade(ld(HY + '/Foley/089 Glass Clink.mp3')[:int(.34 * SR)],
 wav('mat_metal', nrm(fade(ld(VC + '/Idiophones/Struck Idiophones/Triangles/Triangle1_HitM_v1_rr2_Mid.wav')[:int(.35 * SR)], .001, .2), .8))
 wav('mat_water', nrm(fade(ld(HY + '/Vlog Mood/069 Water Drop.mp3')[:int(.6 * SR)], .001, .2), .8))
 mk = ld(VC + '/Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav'); wav('spark', nrm(fade(hp(mk, 2500)[:int(1.1 * SR)], .005, .5), .7))
+def rainl(L=6.0):   # 빗소리 고리(2026-12-19): 부드러운 쏴 + 잔 물방울, 원형
+    n = int(L * SR); out = pnoise(n, 500, 4000, 0.8) * .5
+    for k in range(int(L * 80)):
+        i = rng.integers(0, n); m = rng.integers(80, 240); f = rng.uniform(1800, 5000)
+        out[(i + np.arange(m)) % n] += np.sin(2 * np.pi * f * np.arange(m) / SR) * np.exp(-np.arange(m) / (m / 4)) * rng.uniform(.08, .35)
+    return out
+LOOPS['rainl'] = loop3('rainl', rainl())
 print('LOOPS', LOOPS)
