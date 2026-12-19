@@ -2333,7 +2333,7 @@ $('tval').oninput=e=>{ENV.t=+e.target.value;ENV.auto=false;applyEnv();saveEnv();
    2026-12-14: 밤(19~6시)엔 밤 편곡(ns, 같은 길이·같은 반복 구간)으로 같은 자리에서 4초 겹치며 바꾸고, 비·눈 오는 날엔 먹먹하게(저역통과) ---- */
 const BGM=(()=>{
  /* 파일: 인트로(처음 한 번) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다 */
- const TR=[{n:'떠 있는 섬',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:22.45,le:89.65},{n:'봄',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',ls:24.58,le:99.25},{n:'여름',sea:1,src:'bgm/summer.mp3',ns:'bgm/summer_night.mp3',ls:29.92,le:123.25},{n:'가을',sea:2,src:'bgm/autumn.mp3',ns:'bgm/autumn_night.mp3',ls:28.51,le:116.93},{n:'겨울',sea:3,src:'bgm/winter.mp3',ns:'bgm/winter_night.mp3',ls:20.39,le:80.39}];/* 메인 테마 + 계절 곡(sea=계절 번호). 여름·가을·겨울이 여기에 붙는다 */
+ const TR=[{n:'떠다니는 구름 사이로',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:23.25,le:93.25},{n:'꽃의 행진',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',ls:24.5833,le:99.25},{n:'여름',sea:1,src:'bgm/summer.mp3',ns:'bgm/summer_night.mp3',ls:29.92,le:123.25},{n:'가을',sea:2,src:'bgm/autumn.mp3',ns:'bgm/autumn_night.mp3',ls:28.51,le:116.93},{n:'겨울',sea:3,src:'bgm/winter.mp3',ns:'bgm/winter_night.mp3',ls:20.39,le:80.39}];/* 메인 테마 + 계절 곡(sea=계절 번호). 여름·가을·겨울이 여기에 붙는다 */
  const REST=[30,60],FI=3,FO=4,XF=4;/* 약 3분 듣고 30~60초 쉼, 낮↔밤 4초 겹침 */
  let ac=null,out=null,duck=null,wxf=null,cur=-1,on=false,shuf=false,vol=.5,P=null,buf={},tm=null,gen=0,wxNow='';
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=!!o.s;}}catch(_){}

@@ -462,12 +462,7 @@ FILL = [(27, 2.5, 76, .5), (27, 3, 73, .5), (27, 3.5, 70, .5)]
 ITOP = []; TEASE = []; MAR = []
 EP = _tailfade(gm_bank('electric_piano_1'))
 SNAP = one(R + '/vsco/Perc/snap.mp3')   # 핑거 스냅(HYOSIN 96종 팩 068, 상업 이용 가능)
-_cr = one(R + '/vsco/Perc/susp_hit_softmall_roll2_cresc.wav')   # VSCO 1 서스펜디드 심벌 부드러운 말렛 크레셴도 롤
-_cr = np.asarray(_cr, dtype=np.float32); _cr = _cr.mean(1) if _cr.ndim > 1 else _cr
-_k = int(0.02 * SR); _e = np.convolve(np.abs(_cr), np.ones(_k) / _k, 'same'); CYMR_PK = int(np.argmax(_e))
-_cr = _cr[max(0, CYMR_PK - int(2.6 * SR)):CYMR_PK + int(1.8 * SR)]; CYMR_PK = min(CYMR_PK, int(2.6 * SR))
-_n = len(_cr); _cr = _cr * np.clip(np.arange(_n) / (0.5 * SR), 0, 1) * np.clip((_n - np.arange(_n)) / (1.2 * SR), 0, 1)
-CYMR = np.repeat(filt(_cr, 'high', 300)[:, None], 2, 1).astype(np.float32)
+CYMR = np.asarray(one(R + '/revcym.wav'), dtype=np.float32); CYMR_PK = int(3.2 * SR)   # 리버스 심벌(tools/revcym.py, 모든 브금 공용) — 끝이 다음 구간 첫 박
 TPTV = _tailfade(Bank(R + '/vsco/Brass/Trumpet/susvib/*_v1_rr1.wav', r'susvib_([A-G]#?\d)_v1_rr1'))   # 4판: 열린 트럼펫 비브라토 녹음(실제 떨림) — 고역을 닫아 플뤼겔혼처럼 따뜻하게 겹침
 VLNS = Bank(R + '/vsco/Strings/Violin Section/susVib/*.wav', r'_([A-G]#?\d)_')
 KMU = [one(p) for p in sorted(glob.glob(R + '/vsco/Perc/bdrum_muted_pp_*.wav'))]   # VSCO 1 뮤트 베이스드럼 pp
@@ -582,7 +577,7 @@ def lay(mx, bars, T0):
                 x = filt(x, 'low', 4000 if NIGHT else 5200).astype(np.float32) / (np.abs(x).max() + 1e-9) * 0.5
                 mx.add('str', st2(x), T(sb, 0) + 0.06, pan=(-0.4, 0.4)[k], rev=0.6)
         if sb in (7, 19, 27, 35):   # 다음 구간 첫 박에 꼭대기
-            mx.add('cym', CYMR * 0.7, T(sb, 4) - CYMR_PK / SR, pan=0.2, rev=0.5)
+            pass   # 리버스 심벌 뺌(2026-12-19 사용자 결정)
     # 트럼펫(A2·A3) — 숨처럼 부풀었다 가라앉는 긴 음, 뒷박 짧게, 악구 아치. 악구 꼭대기의 긴 음엔 센 테이크(v3)를 살짝 섞어 밝게
     for b, bt, m, d in LEAD:
         if b not in bars: continue
@@ -618,7 +613,7 @@ def lay(mx, bars, T0):
             c = SONG[b][-1]
             for j, m in enumerate(CH[c][1]):
                 mx.add('pno', pf(m + 12, 0.22 * arch(b, 3.5) + J(0.012), 1.2 * BEAT), T(b, 3.5) + j * 0.035 + J(0.004), pan=0.15, rev=0.48)
-TARGET = {'pno': 0, 'sax': -3, 'gt': -8, 'pad': -13, 'shk': -28, 'gst': -26, 'cym': -24, 'str': -17, 'hat': -27, 'rim': -19, 'kick': -20, 'ep': -5.5, 'bas': -4}
+TARGET = {'pno': 0, 'sax': -5.5, 'gt': -8, 'pad': -13, 'shk': -28, 'gst': -26, 'str': -17, 'hat': -27, 'rim': -19, 'kick': -20, 'ep': -5.5, 'bas': -4}
 
 
 def room_ir(rt=1.1, pre=0.012, seed=4):
