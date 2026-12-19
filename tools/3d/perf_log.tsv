@@ -103,3 +103,59 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-18	isle-3d-v382	{"tex": 89, "geo": 1485, "progs": 196, "maxSamplers": 16, "note": "헤드리스 r.info(28판 시험 섬, 밤 촬영 뒤). draw call·삼각형은 마지막 패스 값만 잡혀 비교 불가(93·1677634) — 프레임 시간 미측정. 상업 옥상 조형물·시설 개편·야시장 템플릿·밤 시설 조명 추가"}
 2026-12-18	isle-3d-v382	{"calls":1166,"tris":3050571,"tex":111,"geo":1346,"progs":118,"texMB":"271→~210(창 지도 2048→512)","note":"기본 섬 기본 화면(줌 43.75) r.info. 삼각형 내역: 나무 잎 871k·건물 607k·지형 블록 479k·기타 인스턴스 345k·외곽선 243k(줌 18 밖은 안 그림). 나무 줌 단계가 계절 바뀔 때만 불리던 것 → 줌할 때마다"}
 2026-12-18	isle-3d-v384	{"calls":672,"tris":3086312,"trisNoCull":5279048,"loadSec":"262→100(헤드리스)","note":"줌 12 화면: 나무 화면 골라 그리기로 삼각형 528만→309만. 섬 열기: 상점 옥상 조형물 지붕 높이 찾기(mkFloats)가 장면 전체 광선 검사로 175초 → 칸별 삼각형 모음으로 2초, 배치 결과 같음(65개·실패 38)"}
+2026-12-14	isle-3d-v329	{"calls":1868,"tris":3279631,"tex":102,"geo":2129,"maxSamplers":16,"note":"운동화(ss, 쉘토) 시안 — 신발 브랜치"}
+2026-12-15	isle-3d-v330	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"운동화: 혀 넓고 도톰하게(베개 단면), 힐 탭 둥근 판·입구 넘김, 뒤꿈치 카운터, 양말 골"}
+2026-12-15	isle-3d-v331	{"calls":1864,"tris":3315923,"tex":102,"geo":2125,"maxSamplers":16,"note":"운동화 혀: 옆면 방향 바로잡음(뚫림), 끈 밑 얇고 좁게, 길이 5mm 줄임"}
+2026-12-15	isle-3d-v332	{"calls":1864,"tris":3304079,"tex":102,"geo":2127,"maxSamplers":16,"note":"청키 스니커즈 시안(3단 아웃솔), 신발 이름 캔버스·코트·청키"}
+2026-12-16	isle-3d-v333	{"calls":1864,"tris":3304079,"tex":102,"geo":2127,"maxSamplers":16,"note":"청키 아웃솔 가운데 단 디자인(파인 홈 띠+물결)"}
+2026-12-16	isle-3d-v334	{"calls":1864,"tris":3321071,"tex":102,"geo":2124,"maxSamplers":16,"note":"청키 밑창: 띠 무늬 빼고 곡선 단차 미드솔 + 네모 러그 블록"}
+2026-12-16	isle-3d-v335	{"calls":1864,"tris":3318711,"tex":102,"geo":2124,"maxSamplers":16,"note":"청키 밑창: 옆 블록 삭제, 바닥 띠 네모 홈·밑면 러그 격자, 미드솔 웃는 곡선 홈(앞뒤)"}
+2026-12-16	isle-3d-v336	{"calls":1866,"tris":3309185,"tex":102,"geo":2126,"maxSamplers":16,"note":"청키: 비브람식 러그(아래 홈), 곡선 홈 2줄·뒤꿈치 창, 각진 덧댄 조각"}
+2026-12-16	isle-3d-v337	{"calls":1868,"tris":3279631,"tex":102,"geo":2129,"maxSamplers":16,"note":"청키: 곡선 홈 앞쪽 수평 유지, 앞 미드솔 윗선 낮춤"}
+2026-12-16	isle-3d-v338	{"calls":1864,"tris":3336915,"tex":102,"geo":2122,"maxSamplers":16,"note":"청키: 옆면 상어지느러미 물결"}
+2026-12-16	isle-3d-v339	{"calls":1864,"tris":3339351,"tex":102,"geo":2122,"maxSamplers":16,"note":"청키: 지느러미를 미드솔 판으로 분리, 갑피 원래대로"}
+2026-12-16	isle-3d-v340	{"calls":1864,"tris":3327631,"tex":102,"geo":2122,"maxSamplers":16,"note":"청키: 지느러미 미드솔 두께 그대로(갑피 불변)"}
+2026-12-16	isle-3d-v341	{"calls":1864,"tris":3291817,"tex":102,"geo":2128,"maxSamplers":16,"note":"로퍼 시안"}
+2026-12-16	isle-3d-v342	{"calls":1864,"tris":3291817,"tex":102,"geo":2128,"maxSamplers":16,"note":"코트·청키 색 배치 뒤집기(갑피=고른 색, 띠·탭=흰색)"}
+2026-12-16	isle-3d-v343	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"더비 구두 시안"}
+2026-12-16	isle-3d-v344	{"calls":1864,"tris":3327631,"tex":102,"geo":2122,"maxSamplers":16,"note":"더비 앞코 길고 납작하게"}
+2026-12-16	isle-3d-v345	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"로퍼 다시(위전스 참고)"}
+2026-12-16	isle-3d-v346	{"calls":1864,"tris":3304079,"tex":102,"geo":2127,"maxSamplers":16,"note":"로퍼 삭제, 광택 옥스퍼드"}
+2026-12-16	isle-3d-v347	{"calls":1868,"tris":3324041,"tex":102,"geo":2123,"maxSamplers":16,"note":"구두 대표색, 양말·끈 무광, 옥스퍼드 은은한 광"}
+2026-12-16	isle-3d-v348	{"calls":1864,"tris":3315923,"tex":102,"geo":2125,"maxSamplers":16,"note":"슬리퍼·샌들"}
+2026-12-16	isle-3d-v349	{"calls":1864,"tris":3315923,"tex":102,"geo":2125,"maxSamplers":16,"note":"슬리퍼·샌들 띠를 깔창 테에 붙임, 다리 간섭 제거"}
+2026-12-16	isle-3d-v350	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"슬리퍼 일체형, 샌들 띠 감김, 띠 두께·아치"}
+2026-12-16	isle-3d-v351	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"발 매끈(맨발·슬리퍼·샌들), 슬리퍼 리커버리 슬라이드형 테"}
+2026-12-16	isle-3d-v352	{"calls":1864,"tris":3322265,"tex":102,"geo":2123,"maxSamplers":16,"note":"발 모양 정리(둥근 사각 덩어리+발목 원기둥 부드러운 합)"}
+2026-12-16	isle-3d-v353	{"calls":1868,"tris":3324041,"tex":102,"geo":2123,"maxSamplers":16,"note":"발 폭=다리 폭, 슬리퍼·샌들 깔창 폭 맞춤"}
+2026-12-16	isle-3d-v354	{"calls":1864,"tris":3336915,"tex":102,"geo":2122,"maxSamplers":16,"note":"삼선 슬리퍼"}
+2026-12-17	isle-3d-v355	{"calls":1864,"tris":3358483,"tex":102,"geo":2122,"maxSamplers":16,"note":"삼선 슬리퍼 띠·바닥 일체형"}
+2026-12-17	isle-3d-v356	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"발 앞쪽 폭 유지, 슬리퍼 띠 두께 일정"}
+2026-12-17	isle-3d-v357	{"calls":1864,"tris":3291817,"tex":102,"maxSamplers":16,"note":"발 살짝 작게, 띠 끝=깔창 외곽(슬리퍼·샌들), 막힌 신발 윤곽 복구"}
+2026-12-17	isle-3d-v358	{"calls":1868,"tris":3310361,"tex":102,"maxSamplers":16,"note":"띠 곧게(발등 굴곡 안 탐)"}
+2026-12-17	isle-3d-v359	{"calls":1864,"tris":3336915,"tex":102,"maxSamplers":16,"note":"슬리퍼 → 앞을 감싸는 실내화"}
+2026-12-17	isle-3d-v360	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"슬리퍼 → 넓은 띠 삼선 슬라이드(레퍼런스)"}
+2026-12-17	isle-3d-v361	{"calls":1864,"tris":3291817,"tex":102,"maxSamplers":16,"note":"슬리퍼 띠 두껍게·앞으로 경사"}
+2026-12-17	isle-3d-v362	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"슬리퍼 띠 발등 기울기·7.5mm"}
+2026-12-17	isle-3d-v363	{"calls":1864,"tris":3308585,"tex":102,"maxSamplers":16,"note":"발등 평평"}
+2026-12-17	isle-3d-v364	{"calls":1868,"tris":3324041,"tex":102,"maxSamplers":16,"note":"발끝 둥글게·뒤꿈치 축소·띠 윗면 평평"}
+2026-12-17	isle-3d-v365	{"calls":1864,"tris":3354357,"tex":102,"maxSamplers":16,"note":"뒤꿈치=다리 뒷면, 띠 경사 균일"}
+2026-12-17	isle-3d-v366	{"calls":1868,"tris":3279631,"tex":102,"maxSamplers":16,"note":"발 시안 C+뒤꿈치 좁게, 슬리퍼 띠 매끈한 아치"}
+2026-12-17	isle-3d-v367	{"calls":1864,"tris":3291817,"tex":102,"maxSamplers":16,"note":"발등 폭 좁게"}
+2026-12-17	isle-3d-v368	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"슬리퍼 띠 안쪽 채움, 샌들 스트랩샌들(레퍼런스)"}
+2026-12-17	isle-3d-v369	{"calls":1868,"tris":3279631,"tex":102,"maxSamplers":16,"note":"띠 두께 일정·뒤꿈치 띠 버클 결합·밑창 두껍게"}
+2026-12-17	isle-3d-v370	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"샌들 뒤꿈치 띠 이음부(발등 띠 위로 올라타 버클 밑)"}
+2026-12-17	isle-3d-v371	{"calls":1868,"tris":3279631,"tex":102,"maxSamplers":16,"note":"샌들 띠 넓게·버클 개선"}
+2026-12-18	isle-3d-v372	{"calls":1864,"tris":3308585,"tex":102,"maxSamplers":16,"note":"샌들 뒤꿈치 띠 안쪽 끝은 발등 띠 밑으로"}
+2026-12-18	isle-3d-v373	{"calls":1864,"tris":3308585,"tex":102,"maxSamplers":16,"note":"슬리퍼·샌들 완료: 옷 밑단도 올림, 발목 이음 K .02, 샌들 띠 앞으로"}
+2026-12-18	isle-3d-v374	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"맨발·슬리퍼·샌들 긴바지 밑단 정리"}
+2026-12-18	isle-3d-v375	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"맨발·열린 신발 밑단 앞 튀어나옴 제거"}
+2026-12-18	isle-3d-v376	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"막힌 신발 긴바지 밑단 간섭 정리"}
+2026-12-18	isle-3d-v377	{"calls":1864,"tris":3322265,"tex":102,"maxSamplers":16,"note":"프린트 물고기 숨김·민소매 겨드랑이·베레모 앞머리·미리보기 속옷·신발 미리보기 칸·반바지 밑단"}
+2026-12-18	isle-3d-v378	{"calls":1868,"tris":3305855,"tex":102,"maxSamplers":16,"note":"옥스퍼드 삭제·민소매 진동(어깨 열림)·베레모 앞머리 이마 파묻힘·하의/민소매 미리보기"}
+2026-12-19	isle-3d-v379	{"calls":1864,"tris":3336915,"tex":102,"maxSamplers":16,"note":"민소매 진동 바닥을 팔/몸통 거리 차로 매끈하게(옆 톱니 제거)"}
+2026-12-19	isle-3d-v380	{"calls":1864,"tris":3308585,"tex":102,"maxSamplers":16,"note":"민소매 처음 완성본 모양(어깨 덮고 팔 뿌리에서 끊음) 복원·베레모 앞머리 이마 파묻힘(옆 누름 29°부터·테두리 밑 누름 1.5cm)"}
+2026-12-19	isle-3d-v381	{"calls":1864,"tris":3308585,"tex":102,"maxSamplers":16,"note":"베레모 살짝 들어 씀(tl .07→.035, dy -.035→-.012)"}
+2026-12-19	isle-3d-v382	{"calls":1864,"maxSamplers":16,"note":"베레모 높이 중간(tl .05, dy -.024): 테두리가 앞머리 이음새 가림"}
+2026-12-19	isle-3d-v383	{"calls":1866,"maxSamplers":16,"note":"베레모 tl .04, 정면 테두리 밑 누름 제거(이마 틈)"}
+2026-12-19	isle-3d-v395	{"calls":1064,"tris":3671728,"tex":65,"maxSamplers":16,"note":"sneakers2(v373~v383 신발·민소매·베레모·미리보기) main 반영"}
