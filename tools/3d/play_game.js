@@ -1311,6 +1311,13 @@ else if(k==='burger'){/* 버거: 층마다 회전체(둥근 가장자리), 치�
   const sh=[[-.035,.405],[-.13,.385],[-.22,.25,.03],[-.19,.225],[-.12,.3],[-.115,.08,.02],[.115,.08,.02],[.12,.3],[.19,.225],[.22,.25,.03],[.13,.385],[.035,.405],[0,.36]];
   pt(EX(fltFil(sh,.025,4,true),.09,.028,null,10),'#f8f9fa',0,0,-.01);for(const s of [-1,1])pt(EX(ST([s*.046,.398],[s*.004,.25],.026),.012,.004),'#1f2329',0,0,.03+(s>0?.002:0));
   pt(RB(.3,.036,.15,.016),'#1f2329',0,.205,-.01);pt(RB(.05,.044,.03,.012),'#1f2329',0,.205,.068);for(const s of [-1,1]){const L=TU([[s*.008,.2,.072],[s*.025,.15,.078],[s*.04,.09,.08]],.013,.011,10,8);pt(L,(x,y)=>y<.115&&y>.1?'#e9b82e':'#1f2329');}}
+ else if(k==='scissors'&&IC){/* 그림 간판(2026-12-19): 미용 가위 — 길고 가는 두 날이 나사에서 엇갈려 살짝 벌어지고(날 끝이 위), 아래로 짧은 목과 손가락 고리 둘(하나는 둥글고 하나는 길쭉, 새끼손가락 걸이) */
+  const half=(s,oval)=>{/* 날: 안쪽 날은 곧고 바깥은 둥글게 가늘어짐 */pt(EX(fltFil([[0,-.006],[s*.026,0,.01],[s*.022,.12],[s*.012,.26],[s*.002,.33],[0,.33],[-s*.003,.2],[-s*.004,0]],.004,3,true),.01,.003),'#dfe4ea');
+   pt(EX(fltFil([[-s*.008,.004],[s*.012,.004],[s*.02,-.07],[s*.034,-.11],[s*.006,-.11],[-s*.006,-.07]],.006,3,true),.012,.003),'#c9cfd6');
+   const cx=s*.03,cy=oval?-.16:-.15,ry=oval?1.35:1;pt(EX(CI(.05,40,cx,cy,ry),.02,.008,[CI(.033,36,cx,cy,ry*1.05)]),'#e0453c');
+   if(oval)pt(EX(ST([cx+s*.03,cy-.06],[cx+s*.075,cy-.105],.018),.016,.005),'#e0453c');/* 새끼손가락 걸이 */};
+  for(const s of [1,-1])sub(()=>half(s,s<0),0,.2,s*.007,0,0,s*.16);
+  pt(LA([[0,-.016],[.013,-.016],[.017,-.008],[.017,.008],[.013,.016],[0,.016]],24,.004).rotateX(PI/2),'#9aa4ae',0,.2,0);}
  else if(k==='scissors'){/* 미용실: 벌린 가위를 가로로 눕혀 세움(날 끝이 옆을 향함) — 날+몸통은 한 판, 손잡이 고리는 몸통을 감싼 빨간 고리, 가운데 나사, 기둥이 나사로 받침 */base(.46,.2);const yp=.24;
   sub(()=>{for(const s of [-1,1])sub(()=>{pt(EX(fltFil(IC?[[.004,.25,.003],[-.014,.02],[-.012,-.085],[.012,-.085],[.016,.02],[.016,.11]]:[[.004,.25,.003],[-.013,.02],[-.016,-.025],[.012,-.08],[.035,-.108],[.05,-.092],[.026,-.045],[.022,.01],[.016,.11]],.006,3,true),.012,.003),'#d8dde3');pt(EX(CI(.046,28,IC?0:.052,-.13,.86),.022,.008,[CI(.03,24,IC?0:.052,-.13,.8)]),'#e0453c');/* 그림 간판: 날·몸통·손잡이 고리가 한 줄로 */},0,0,s*.009,0,s<0?PI:0,s*.3);
    pt(LA([[0,-.024],[.014,-.024],[.019,-.014],[.019,.014],[.014,.024],[0,.024]],18,.004).rotateX(PI/2),'#9aa4ae');
@@ -1414,7 +1421,11 @@ const fltRoof=(e,H,P_,ux,uz,FX)=>{let hR=-1e9;{/* 지붕 높이 = 간판 뒤 여
    앞판은 그림 그대로, 뒤로 갈수록 어둡게 — 옆에서 보면 오린 판의 옆면처럼 보인다. 판 하나 2삼각형 × 9장 = 18삼각형(모형은 1,300~10,000) */
 const FLTFS=.55,FLTKS={cross:.82,flower:1,cup:1.15};/* 업종별 그림 크기 보정(2026-12-19 사용자) *//* 그림 간판 한 변(칸) */
 const FLTA={tex:null,cell:new Map(),geo:new Map(),m:null};
-const fltAtlas=()=>{if(FLTA.tex)return FLTA.tex;const t0_=performance.now();const K=['cross','tooth','pill','meat','chicken','burger','icecream','cup','milk','bread','grain','pencil','tv','fist','scissors','bowl','lotus','ball8','won','pc','piano','shirt','phone','heart','cart','flower'],C=256,cols=6,rows=Math.ceil(K.length/cols),cv=document.createElement('canvas');cv.width=cols*C;cv.height=rows*C;const x2=cv.getContext('2d');
+/* 그림 묶음은 빌드 때 구워 둔 파일(flt/atlas.webp, flt_bake.py)을 그대로 붙인다 — 섬을 열 때 모형 26개를 빚고 찍던 일(약 1초)을 하지 않는다. 구울 때(window.__FLTBAKE)만 아래에서 직접 찍는다 */
+const FLTK_=['cross','tooth','pill','meat','chicken','burger','icecream','cup','milk','bread','grain','pencil','tv','fist','scissors','bowl','lotus','ball8','won','pc','piano','shirt','phone','heart','cart','flower'],FLTC=256,FLTCOLS=6;
+const fltAtlas=()=>{if(FLTA.tex)return FLTA.tex;const K=FLTK_,C=FLTC,cols=FLTCOLS,rows=Math.ceil(K.length/cols),W_=cols*C,H_=rows*C;
+ {const el=!window.__FLTBAKE&&document.getElementById('fltA');if(el){K.forEach((k,i)=>FLTA.cell.set(k,[(i%cols)*C/W_,1-(((i/cols)|0)*C+C)/H_,C/W_,C/H_]));const t=new THREE.TextureLoader().load('data:image/webp;base64,'+JSON.parse(el.textContent),()=>{need=true;});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return FLTA.tex=t;}}
+ const t0_=performance.now(),cv=document.createElement('canvas');cv.width=cols*C;cv.height=rows*C;const x2=cv.getContext('2d');
  const {rr,sc,cm,c}=thumbR();rr.setSize(C,C,false);
  const sv=window.__FLQ0;/* 받침·기둥·곁들이를 뺀 그림용 모양(__FLTIC)을 원래 분할로 찍는다 */
  K.forEach((k,i)=>{const old=FLT.geo.get(k);FLT.geo.delete(k);window.__FLQ0=1;window.__FLTIC=1;let G;try{G=fltGeo(k);}finally{window.__FLQ0=sv;window.__FLTIC=0;FLT.geo.delete(k);if(old)FLT.geo.set(k,old);}if(!G)return;const m=new THREE.Mesh(G,fltMat());sc.add(m);if(!G.boundingBox)G.computeBoundingBox();const b=G.boundingBox,ce=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),d=new THREE.Vector3(0,.3,1).normalize();/* 살짝 위에서(17°) 정면으로 */
