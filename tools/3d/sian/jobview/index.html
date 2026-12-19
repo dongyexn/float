@@ -64,7 +64,7 @@ addEventListener('keydown',e=>{if(!L.length)return;if(e.key==='ArrowRight')focus
 fetch('chars.json').then(r=>r.json()).then(A=>{L=A;const gm=new THREE.MeshStandardMaterial({color:dark?0x2b323d:0xf6f8fa,roughness:1});
  A.forEach((c,i)=>{const g=build(c);g.position.x=i*GAP;scene.add(g);const d=new THREE.Mesh(new THREE.CircleGeometry(1.15,48),gm);d.rotation.x=-Math.PI/2;d.position.set(i*GAP,-.002,.15);d.receiveShadow=true;scene.add(d);
   const b=document.createElement('button');b.type='button';b.textContent=c.label;b.onclick=()=>focus(i);chips.appendChild(b);});
- document.getElementById('load').remove();focus(0,true);window.__ready=1;}).catch(e=>{document.getElementById('load').textContent='모델을 불러오지 못했어요';console.error(e);});
+ document.getElementById('load').remove();focus(0,true);window.__ready=1;window.__v={cam,ctl};}).catch(e=>{document.getElementById('load').textContent='모델을 불러오지 못했어요';console.error(e);});
 (function loop(){requestAnimationFrame(loop);ctl.update();rnd.render(scene,cam);})();
 </script>
 </body>
