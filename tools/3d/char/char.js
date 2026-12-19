@@ -147,12 +147,14 @@ const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshS
  /* 옷 입히기: 틀을 복제한 주민(root)에 조합 껍데기를 붙이고 몸 색인·재질을 바꾼다. 다시 부르면 옷을 갈아입는다 */
 /* 조끼(2026-12-19, 따로 모델링): 옷 위에 덧입는 안전조끼. 몸통 단면(높이·방향별 반지름, 팔·머리 제외)을 재서 그 바깥에 격자로 짠다 — 바깥 겹과 안 겹(두께 12mm) + 밑단·목·진동 둘레의 마감 면.
    앞은 브이넥, 옆은 팔이 나오는 타원 진동(그 위로 어깨끈). 열마다 줄 높이를 진동·목선 곡선에 맞춰 끝선이 계단 없이 매끈하다. 상의는 몸보다 12mm까지 크므로 안 겹을 14mm 띄운다. 뼈 가중치는 가장 가까운 몸통 점에서 */
- let VESTG=null;const vestGeo=()=>{if(VESTG)return VESTG;const A=bodyG.attributes,P=A.position.array,SI=A.skinIndex.array,SW=A.skinWeight.array,nv=P.length/3,ZC=.095,NB=32,Y0=.24,DY=.02,NR=15,S=[],TV=[];for(let j=0;j<NR;j++)S.push(new Float32Array(NB));
+ let TSEC=null;const torsoSec=()=>{if(TSEC)return TSEC;const A=bodyG.attributes,P=A.position.array,SI=A.skinIndex.array,SW=A.skinWeight.array,nv=P.length/3,ZC=.095,NB=32,Y0=.24,DY=.02,NR=15,S=[],TV=[];for(let j=0;j<NR;j++)S.push(new Float32Array(NB));
   for(let v=0;v<nv;v++){const y=P[v*3+1];if(y<.22||y>.54)continue;let out=0;for(let k=0;k<4;k++)if(/arm|hand|head/.test(BN[SI[v*4+k]]||''))out+=SW[v*4+k];if(out>.5)continue;TV.push(v);const x=P[v*3],z=P[v*3+2]-ZC,r=Math.hypot(x,z),b=((Math.round(Math.atan2(x,z)/(Math.PI*2)*NB)%NB)+NB)%NB;for(let j=0;j<NR;j++)if(Math.abs(y-(Y0+j*DY))<.016&&r>S[j][b]&&r<.2)S[j][b]=r;}
   for(let j=0;j<NR;j++)for(let b=1;b<NB/2;b++){const m=Math.max(S[j][b],S[j][NB-b]);S[j][b]=S[j][NB-b]=m;}/* 좌우 대칭 */
   for(let b=0;b<NB;b++)for(let j=0;j<NR;j++){if(S[j][b])continue;let lo=-1,hi=-1;for(let k=j-1;k>=0;k--)if(S[k][b]){lo=k;break;}for(let k=j+1;k<NR;k++)if(S[k][b]){hi=k;break;}S[j][b]=lo>=0&&hi>=0?S[lo][b]+(S[hi][b]-S[lo][b])*(j-lo)/(hi-lo):lo>=0?S[lo][b]:hi>=0?S[hi][b]:.13;}/* 팔이 붙는 자리(빈 칸)는 위아래 줄로 메운다 */
   for(let it=0;it<2;it++)for(let j=0;j<NR;j++){const T=new Float32Array(NB);for(let b=0;b<NB;b++)T[b]=Math.max(S[j][b]*.97,(S[j][(b+NB-1)%NB]+2*S[j][b]+S[j][(b+1)%NB])/4);S[j]=T;}
   const Rf=(y,th)=>{const fj=Math.min(NR-1.001,Math.max(0,(y-Y0)/DY)),j=Math.floor(fj),tj=fj-j,fb=((th/(Math.PI*2))*NB%NB+NB)%NB,b=Math.floor(fb),tb=fb-b,q=(jj,bb)=>S[jj][bb%NB];return (q(j,b)*(1-tb)+q(j,b+1)*tb)*(1-tj)+(q(j+1,b)*(1-tb)+q(j+1,b+1)*tb)*tj;};
+  return TSEC={Rf,TV,ZC};};
+ let VESTP=null;const vestGeoP=()=>{if(VESTP)return VESTP;const {Rf,TV,ZC}=torsoSec(),A=bodyG.attributes,P=A.position.array,SI=A.skinIndex.array,SW=A.skinWeight.array;
   const NU=72,N1=9,N2=5,YH=.262,YT=.497,YC=.428,AW=.5,AH=.05,VN=.78,VY=.445,D=.014,TH=.012,NVR=N1+N2,pos=[],idx=[];
   const cut=th=>{const t=((th%(Math.PI*2))+Math.PI*2)%(Math.PI*2),da=Math.min(Math.abs(t-Math.PI/2),Math.abs(t-Math.PI*1.5)),h=da<AW?AH*Math.sqrt(1-(da/AW)**2):0,fr=Math.min(t,Math.PI*2-t),top=fr<VN?VY+(YT-VY)*Math.pow(fr/VN,1.25):YT;return [YC-h,YC+h,top,h>0];};
   const put=(th,y,d)=>{const r=Rf(y,th),g=(Rf(y+.006,th)-Rf(y-.006,th))/.012,L=Math.hypot(1,g),rr=r+d/L,yy=y-d*g/L*.6;pos.push(rr*Math.sin(th),yy,ZC+rr*Math.cos(th));};/* 면에 수직으로 띄운다(어깨처럼 누운 면에서도 두께 유지) */
@@ -163,7 +165,19 @@ const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshS
    if(hole){quad(id(0,u,N1-1),id(0,u+1,N1-1),id(1,u+1,N1-1),id(1,u,N1-1));quad(id(0,u,N1),id(1,u,N1),id(1,u+1,N1),id(0,u+1,N1));}/* 진동 둘레 */
    else{quad(id(0,u,N1-1),id(0,u+1,N1-1),id(0,u+1,N1),id(0,u,N1));quad(id(1,u,N1-1),id(1,u,N1),id(1,u+1,N1),id(1,u+1,N1-1));}}
   const n=pos.length/3,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){let bv=TV[0],bd=1e9;for(const v of TV){const dx=P[v*3]-pos[i*3],dy=P[v*3+1]-pos[i*3+1],dz=P[v*3+2]-pos[i*3+2],d2=dx*dx+dy*dy*2+dz*dz;if(d2<bd){bd=d2;bv=v;}}for(let k=0;k<4;k++){si[i*4+k]=SI[bv*4+k];sw[i*4+k]=SW[bv*4+k];}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();return VESTG=g;};
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();return VESTP=g;};
+ /* 조끼 모양(2026-12-19 고침): 민소매 상의의 판(어깨·진동·목선이 이미 옷으로 다듬어진 모양)을 바깥으로 띄워 두 겹(두께 11mm)으로 만들고 열린 끝(목·진동·밑단)을 마감 면으로 잇는다. 민소매 판이 없으면 위의 단면 격자 조끼 */
+ let VESTG=null;const vestGeo=()=>{if(VESTG)return VESTG;const ok=Object.keys(PK.outfits).find(k=>/^민소매\//.test(k)),mk=ok&&PK.outfits[ok].m.find(k=>PK.meshes[k].name==='티');if(!mk||!meshGeo(mk).index)return VESTG=vestGeoP();
+  const g0=meshGeo(mk),P=g0.attributes.position.array,SI=g0.attributes.skinIndex.array,SW=g0.attributes.skinWeight.array,I0=g0.index.array,n=P.length/3,D=.012,TH=.011,ZC=.095;
+  const wid=new Int32Array(n),wm=new Map();let nw=0;for(let v=0;v<n;v++){const k=Math.round(P[v*3]*4000)+','+Math.round(P[v*3+1]*4000)+','+Math.round(P[v*3+2]*4000);let w=wm.get(k);if(w===undefined){w=nw++;wm.set(k,w);}wid[v]=w;}
+  /* 밑단 안쪽 접힘(아래를 보는 면)은 뺀다 — 띄우면 뒤집힌다 */const I=[],fn=(a,b,c)=>{const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vy=P[c*3+1]-P[a*3+1],vz=P[c*3+2]-P[a*3+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1;return [x/l,y/l,z/l];};
+  for(let t=0;t<I0.length;t+=3){const a=I0[t],b=I0[t+1],c=I0[t+2],N_=fn(a,b,c),cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3-ZC,rl=Math.hypot(cx,cz)||1;if(N_[1]<-.75||(N_[0]*cx+N_[2]*cz)/rl<-.3)continue;I.push(a,b,c);}
+  const WN=new Float32Array(nw*3);for(let t=0;t<I.length;t+=3){const N_=fn(I[t],I[t+1],I[t+2]);for(let k=0;k<3;k++){const w=wid[I[t+k]];WN[w*3]+=N_[0];WN[w*3+1]+=N_[1];WN[w*3+2]+=N_[2];}}
+  const pos=new Float32Array(n*6),si=new Uint16Array(n*8),sw=new Float32Array(n*8);for(let v=0;v<n;v++){const w=wid[v],l=Math.hypot(WN[w*3],WN[w*3+1],WN[w*3+2])||1;for(let L=0;L<2;L++){const d=L?D:D+TH,o=(L*n+v)*3;for(let k=0;k<3;k++)pos[o+k]=P[v*3+k]+WN[w*3+k]/l*d;for(let k=0;k<4;k++){si[(L*n+v)*4+k]=SI[v*4+k];sw[(L*n+v)*4+k]=SW[v*4+k];}}}
+  const idx=[],ec=new Map(),ek=(a,b)=>{const x=wid[a],y=wid[b];return x<y?x+'|'+y:y+'|'+x;};for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const e=ek(I[t+k],I[t+(k+1)%3]);ec.set(e,(ec.get(e)||0)+1);}
+  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];idx.push(a,b,c,n+a,n+c,n+b);for(let k=0;k<3;k++){const p=I[t+k],q=I[t+(k+1)%3];if(ec.get(ek(p,q))===1)idx.push(q,p,n+p,q,n+p,n+q);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();return VESTG=g;};
+
  const vestMat=h=>{const m=new THREE.MeshStandardMaterial({color:col(h),roughness:.7,metalness:0,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vVR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvVR=position;');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vVR;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, opacity );{float ax=abs(vVR.x),bd=step(.298,vVR.y)*step(vVR.y,.33),st=step(.33,vVR.y)*step(.066,ax)*step(ax,.098);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.92,.94),max(bd,st));if(ax<.0035&&vVR.z>.1)diffuseColor.rgb*=.62;}');};m.customProgramCacheKey=()=>'chrV';return m;};
  const dress=(root,z)=>{const key=keyOf(z),O=PK.outfits[key];let body=null;root.traverse(m=>{if(m.name==='chrBody')body=m;});if(!body||!O)return;
@@ -173,4 +187,4 @@ const shoeMat=c=>{const U={uSh:{value:col(c.shoe||'#2f3640')}},m=new THREE.MeshS
   if(z.vest&&z.vest!=='없음'){const m=new THREE.SkinnedMesh(vestGeo(),vestMat((z.c&&z.c.vest)||'#c9dc4a'));m.name='chrCloth';m.frustumCulled=false;m.receiveShadow=true;m.userData.keep=1;m.userData.vest=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
   if(z.shoe!==false){const m=new THREE.SkinnedMesh(shoeGeo(),shoeMat({shoe:z.c.shoe}));m.name='chrShoe';m.receiveShadow=true;m.frustumCulled=false;m.userData.keep=1;root.add(m);m.bind(body.skeleton,new THREE.Matrix4());L.push(m);}
   root.userData.chrO=L;root.userData.chrZ=z;};
- return {PK,UI,TOPS,BOTS,tpl,dress,rand,monk,artCv,FG,HM,setTop,setBot,botCol,botCols,keyOf,SKIN};})();
+ return {PK,UI,TOPS,BOTS,torso:(y,th)=>torsoSec().Rf(y,th),tpl,dress,rand,monk,artCv,FG,HM,setTop,setBot,botCol,botCols,keyOf,SKIN};})();
