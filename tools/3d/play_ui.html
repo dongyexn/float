@@ -188,7 +188,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 #coord .sw .cd.more.cur::after{content:"";}
 #coord .sw .cd.more::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--font);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 #coord .hg{grid-template-columns:repeat(3,1fr)}
-#coord .hg img,#coord .ig img{background:#4e5666}
+/* v415 미리보기 그림 뒤 회색 판 없앰 */
 #ptip{position:fixed;z-index:40;pointer-events:none;padding:5px 9px;border-radius:9px;background:rgba(26,29,38,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 12px "Pretendard","Noto Sans KR",system-ui,sans-serif;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.3);white-space:nowrap}
 #ptip[hidden]{display:none}
 #ctlb{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;padding:5px;border-radius:16px;background:rgba(26,29,38,.82);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);font:500 12.5px "Pretendard","Noto Sans KR",system-ui,sans-serif;color:rgba(255,255,255,.85);white-space:nowrap}
@@ -282,6 +282,39 @@ body.hopen #bari{opacity:0!important}body.hopen #bar .tcard[aria-pressed="true"]
 #isl .snm{all:unset;cursor:text;font:inherit;font-weight:700;border-radius:6px;padding:0 2px;margin-left:-2px}#isl .snm:hover{background:var(--hov)}#isl .snmi{width:120px;padding:3px 6px;border-radius:7px;border:0;background:rgba(255,255,255,.14);color:inherit;font:700 13px var(--font)}
 #isl .st{min-width:0}#isl .st span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#isl .sdel{display:inline-flex;align-items:center;gap:4px;padding:8px;flex:none}#isl .sdel span:empty{display:none}#isl .sdel.arm{background:#d9534f;color:#fff}#isl .sdel.arm span{font:600 12px var(--font)}
 .card .ic[data-wait]{background:linear-gradient(100deg,rgba(255,255,255,.06) 30%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.06) 70%) 0 0/300% 100%;animation:thsh 1.2s linear infinite;border-radius:10px}@keyframes thsh{from{background-position:100% 0}to{background-position:0 0}}
+
+/* v415 캐릭터 수정 창(시안 A·C): PC 오른쪽 판 = 부위 탭(세로) + 부위 칸, 폰 = 위 머리줄 + 아래 판(색·옷·가로 탭) */
+#coord{top:14px;bottom:14px;right:14px;width:min(392px,calc(100% - 28px));max-height:none;overflow:visible;padding:0}
+#coord .ofcard{height:100%;box-sizing:border-box;padding:10px 0 0;gap:0}
+#coord .ch{padding:0 8px 8px 12px;gap:2px}#coord .ch b{flex:1;font:500 12px var(--font);color:var(--mut)}#coord .ch .ib:disabled{opacity:.35;cursor:default;background:transparent}
+#coord .czb{flex:1;min-height:0;display:flex}
+#coord .czr{flex:none;display:flex;flex-direction:column;gap:2px;padding:0 4px 10px 8px;overflow-y:auto;scrollbar-width:none}#coord .czr::-webkit-scrollbar{display:none}
+#coord .czr button{flex:none;width:52px;height:50px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px}
+#coord .czr span{font:500 10.5px var(--font)}#coord .czr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#coord .czp{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin;padding:0 10px 12px 6px;display:flex;flex-direction:column;gap:8px}#coord .czp>*{flex:none}
+#coord .czp .ig{grid-template-columns:repeat(3,1fr);gap:6px;padding:0}#coord .czp .fg,#coord .czp .pg{padding:0}
+#coord .czp .sw{padding:4px 2px}#coord .swr{justify-content:space-between;gap:4px}
+#coord .czp .sw.mc{order:9;margin-top:auto;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}
+#coord .czp .sc{padding:4px 2px 0}#coord .czp input[type=range]{width:100%;margin:0}
+#coord .czem{padding:28px 0;text-align:center;font:500 13px var(--font);color:var(--mut)}
+#coord .ig.lg button{position:relative}#coord .ig.lg .lh{position:absolute;top:4px;left:4px;width:38%;aspect-ratio:1}
+#coord .ig.lg .lx{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 10px/20px var(--font);text-align:center;opacity:0;transition:opacity .12s}
+#coord .ig.lg button:hover .lx,#coord .ig.lg button:focus-visible .lx{opacity:1}#coord .ig.lg button[aria-pressed="true"]::after{display:none}
+#coord .ig .lsv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed rgba(255,255,255,.28);background:transparent;aspect-ratio:.82;white-space:normal}#coord .ig .lsv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}#coord .ig .lsv i{font:500 11px var(--font);font-style:normal}
+#coord .czhd{display:none}
+@media(max-width:700px){
+ #coord{top:auto;bottom:6px;left:6px;right:6px;width:auto;max-height:none}
+ #coord .ofcard{height:auto;padding:10px 0 6px;border-radius:22px}
+ #coord .czhd{display:block;position:fixed;top:10px;left:10px;right:10px;padding:5px 4px}#coord .czhd .ch{padding:0 0 0 10px}
+ #coord .czb{flex-direction:column-reverse}
+ #coord .czr{flex-direction:row;gap:4px;padding:8px 10px 0;margin-top:6px;border-top:1px solid rgba(255,255,255,.08);overflow-x:auto;overflow-y:hidden}
+ #coord .czr button{width:56px;height:54px}
+ #coord .czp{max-height:min(34vh,280px);padding:0 10px 4px}
+ #coord .czp .sw.mc{order:-1;margin:0;padding:2px 0;background:none}
+ #coord .czp .ig,#coord .czp .ig.hg{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:76px;overflow-x:auto;scrollbar-width:none}
+ #coord .czp .fg,#coord .czp .pg{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-columns:52px;overflow-x:auto;scrollbar-width:none}
+ #coord .ig.lg .lx{opacity:1}
+}
 </style>
 <div id="stars" aria-hidden="true"></div><div id="sun" aria-hidden="true"></div><div id="moon" aria-hidden="true"></div><canvas id="cv" tabindex="0" aria-label="도시"></canvas><div id="haze" aria-hidden="true"></div>
 <div id="msg" class="glass" role="status">불러오는 중</div><div id="htip" role="tooltip"></div>
