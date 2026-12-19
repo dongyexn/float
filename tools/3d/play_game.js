@@ -1705,7 +1705,7 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
  /* 부드럽게(2026-12-19 사용자: 억세고 먹먹함): 공명(포먼트)을 빼고 사인에 가까운 기음 + 여린 2·3·4배음만 — 모음은 밝기만(ㅣ·ㅔ 조금 밝게, ㅗ·ㅜ 둥글게). 저역통과도 6kHz로 올려 답답하지 않게 */
  const VB={a:.7,e:.85,i:1,o:.35,u:.25,eo:.55,eu:.5};
  /* 목소리 결 넷(2026-12-19, 매트한 허밍 기준): 둥긂=거의 사인, 맑음=2배음 또렷, 뿌우=홀수 배음(살짝 코맹맹), 통통=짧게 끊어 튐. 모음 밝기는 2배음 위에만 곱한다 */
- const VTY={round:{h:[1,.1,.03,.015],d:1.08,g:1},clear:{h:[1,.36,.12,.06],d:.95,g:1},reed:{h:[1,0,.3,0,.11,0,.045],d:1,g:1},bop:{h:[1,.24,.07,.03],d:.74,g:2.3}};
+ const VTY={round:{h:[1,.1,.03,.015],d:1.08,g:1},clear:{h:[1,.36,.12,.06],d:.95,g:1},reed:{h:[1,.05,.13,0,.035],d:1.04,g:1}/* 뿌우 다듬음(2026-12-19): 홀수 배음을 절반 아래로 줄이고 5배음까지만 — 코맹맹·부저 같던 결을 오카리나처럼 */,bop:{h:[1,.24,.07,.03],d:.74,g:2.3}};
  const vwave=(a,vw,ty='round')=>{const key=ty+vw;if(VW[key])return VW[key];const b=VB[vw]??.6,H=VTY[ty].h,im=new Float32Array(H.length+1);H.forEach((v,i)=>{im[i+1]=v*(i?.55+.65*b:1);});return VW[key]=a.createPeriodicWave(new Float32Array(H.length+1),im);};
 
  const vox=(txt,P,pan=0,g=1,A=null)=>{if(UIP.mute||!(UIP.sfx>0))return;const a=A||ac;if(!a||(!A&&a.state!=='running'))return;const S=[];
