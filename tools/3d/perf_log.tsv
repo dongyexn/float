@@ -173,3 +173,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-19	isle-3d-v415b	{"calls":927,"tris":3628606,"tex":65,"maxSamplers":16,"note":"캐릭터 수정 창 개편(부위 탭·코디 저장·되돌리기), main v414 성능 병합"}
 2026-12-19	isle-3d-v417	{"calls":935,"tris":2931632,"tex":65,"maxSamplers":16,"note":"수정 창: 바디+헤어·우클릭 세로각·선택 막기·미리보기 점선 몸·볼캡/버킷 프린트·제모 마크, main v416 병합"}
 2026-12-19	isle-3d-v418	{"calls":935,"tris":2903022,"tex":65,"maxSamplers":16,"note":"수정 창: 색 줄 위·탭 고정·무늬 미리보기·프린트 자리 단추·확대 한계"}
+2026-12-19	isle-3d-v419	{"calls":935,"tris":2902980,"tex":65,"maxSamplers":16,"note":"수정 창: 코디·얼굴 미리보기, 동작 카드, 카모 칸"}
