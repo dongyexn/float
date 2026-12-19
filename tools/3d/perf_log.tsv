@@ -164,3 +164,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-19	isle-3d-v410	{"calls": 106, "tris": 1614108, "tex": 65, "geo": 1444, "progs": 123, "maxSamplers": 16, "tickMs": 8.4, "rendMs": 3, "note": "기본 섬 기본 화면(헤드리스 __dbg.perf(3), 한 장 찍은 뒤 — v408 위에 캠핑장을 합친 빌드에서 잼) — v403(1832842 삼각형·tex 65)과 같은 수준(삼각형 차이의 원인 미확인). 캠핑장 템플릿 22×15 추가 — 캠핑장이 있는 휴양섬 화면은 tex 73·삼각형 약 212만(화면이 달라 비교 불가)"}
 2026-12-19	isle-3d-v411a	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"신발 3종 추가(메리제인 통굽·겨울 부츠·장화)"}
 2026-12-19	isle-3d-v411	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"단화(메리제인) 무광·굽·발등 앞판·넓은 띠"}
+2026-12-19	isle-3d-v412	{"calls":1064,"tris":3676948,"tex":65,"maxSamplers":16,"note":"단화 삭제·래글런 소매 경계·맨발/슬리퍼/샌들 긴바지 밑단"}
