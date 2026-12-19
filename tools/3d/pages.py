@@ -9,4 +9,7 @@ out=head+body[:t]+'\n</head>\n<body>\n'+body[t:]+"<script>if('serviceWorker' in 
 import shutil;os.makedirs(os.path.join(R,'bgm'),exist_ok=True)
 for f in os.listdir(os.path.join(D,'bgm')):
     if f.endswith('.mp3'):shutil.copy(os.path.join(D,'bgm',f),os.path.join(R,'bgm',f))   # 배경음 파일은 index.html 옆 bgm/에
+os.makedirs(os.path.join(R,'amb'),exist_ok=True)
+for f in os.listdir(os.path.join(D,'amb')):
+    if f.endswith('.mp3'):shutil.copy(os.path.join(D,'amb',f),os.path.join(R,'amb',f))   # 환경음(2026-12-19, sfx/mkamb.py)도 index.html 옆 amb/에
 open(os.path.join(R,'index.html'),'w').write(out);os.remove(os.path.join(D,'play.html'));print('index.html',len(out))
