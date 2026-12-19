@@ -21,6 +21,10 @@ for r,row in enumerate(SHEET):
         bgm=np.isin(lab,list(edge))  # 테두리에 닿은 배경만(흰 물건 속 연한 그늘은 배경색과 비슷해 남긴다)
         if k in HOLES:  # 안에 갇힌 배경은 구멍이 있는 것만: 거의 같은 색(d<7)이고 충분히 큰 덩어리
             tight=d<7;lt,nt=ndimage.label(tight);szt=ndimage.sum(tight,lt,range(nt+1));bgm|=(szt[lt]>25)&tight
+        if k=='cart':  # 카트 격자 칸: 바구니 안쪽의 연한 푸른 흰색(물건이 없는 칸)은 모두 비운다 — 노랑·주황·초록·베이지 물건은 남김
+            f=im.astype(int);mx=f.max(-1);mn=f.min(-1);pale=(mn>165)&(f[...,2]>=f[...,0]-2)&(mx-mn<48)
+            blue=(f[...,2]>f[...,0]+45)&(f[...,2]>150);bas=ndimage.binary_fill_holes(ndimage.binary_closing(blue,iterations=4));pale&=ndimage.binary_erosion(bas,iterations=1)  # 파란 바구니 안쪽만(은색 손잡이·바퀴대는 남김)
+            lp,npl=ndimage.label(pale);szp=ndimage.sum(pale,lp,range(npl+1));bgm|=(szp[lp]>12)&pale
         bgm=ndimage.binary_opening(bgm,iterations=1)|(bgm&~ndimage.binary_dilation(~bgm,iterations=1))  # 배경 가장자리 잡티 정리
         ring=ndimage.binary_dilation(bgm,iterations=1)&~bgm
         a=np.ones(d.shape);a[bgm]=0;a[ring]=np.clip((d[ring]-5)/14,0,1)  # 가장자리 한 픽셀만 반투명(흰 물건 테두리가 배경색으로 물들지 않게)
