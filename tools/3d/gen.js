@@ -119,7 +119,8 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
  if(V3&&(type==='city'||type==='metro'||type==='ind')&&!MULTI.has(shape)){const ns=type==='metro'?2:type==='city'?(R()<.6?2:1):1;for(let k=0;k<ns;k++){let best=-1,bs=-1e9;for(let t=0;t<700;t++){const i=(R()*NN)|0;if(!land(i)||cd[i]<9*Sc)continue;const x=i%N,y=(i/N)|0;let dm=1e9;for(const [a,b] of centres)dm=Math.min(dm,Math.hypot(a-x,b-y));if(dm<20*Sc||dm>42*Sc)continue;const sc=cd[i]*.5+R()*4-Math.abs(dm-28*Sc)*.3;if(sc>bs){bs=sc;best=i;}}if(best>=0){centres.push([best%N,(best/N)|0]);CW.push(.6);}}}
  const cdist=(x,y)=>{let m=1e9;for(let k=0;k<centres.length;k++)m=Math.min(m,Math.hypot(x-centres[k][0],y-centres[k][1])/CW[k]);return m;};
  const RAD={metro:60,city:34,ind:38,farm:44,forest:24}[type]*(shape==='archi'||shape==='sea'?.55:shape==='twin'?.8:1)*Sc*(V3&&type!=='farm'&&type!=='forest'?(T0==='resort'?(V4?1.45:1.05):1.3):1);/* v3: 섬이 1.2배라 시가지도 넓게 */
- let CAMPH=null;/* 31판: 캠핑장 둘레 숲 — 이 칸들은 시가지로 치지 않는다(집·상가가 들어서지 않고 끝에 나무를 심는다) */const dev=(x,y)=>{const i=id(x,y);if(CAMPH&&CAMPH[i])return false;if(!land(i)||cd[i]<(V3?4:2))return false;return cdist(x,y)/RAD+(fbm(x/14+40,y/14)-.5)*.6+(V3?Math.max(0,(10*Sc-cd[i])/(10*Sc))*.5:0)<1;};/* v3: 바닷가로 갈수록 시가지가 성글어진다 */
+ const D33=ver>=33&&T0==='city';const RAD33=D33?RAD*1.3:RAD;/* 33판(2026-12-20) 도시 섬: 시가지를 섬 끝까지 넓혀 바깥 숲·풀밭 띠를 줄인다 */
+ let CAMPH=null;/* 31판: 캠핑장 둘레 숲 — 이 칸들은 시가지로 치지 않는다(집·상가가 들어서지 않고 끝에 나무를 심는다) */const dev=(x,y)=>{const i=id(x,y);if(CAMPH&&CAMPH[i])return false;if(!land(i)||cd[i]<(D33?3:V3?4:2))return false;return cdist(x,y)/RAD33+(fbm(x/14+40,y/14)-.5)*.6+(V3?Math.max(0,(10*Sc-cd[i])/(10*Sc))*(D33?.2:.5):0)<1;};/* v3: 바닷가로 갈수록 시가지가 성글어진다 */
  /* 4. river (not on the small archipelago pieces) */
  const terr=new Uint8Array(NN),kind=new Uint8Array(NN),lvl=new Uint8Array(NN),deco=new Uint8Array(NN),pv=new Uint8Array(NN),sl=new Uint8Array(NN),prop=new Uint8Array(NN),lmkA=new Int32Array(NN).fill(-1);
  /* 물: 호수(산속 분지) → 그 출구에서 시작해 바다로 굽이쳐 흐르는 강(하류로 갈수록 넓어짐) + 강으로 합류하는 실개천 + 작은 연못 */
@@ -371,9 +372,9 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   else if(type==='ind'){const side=(mx-cx)*ca+(my-cy)*sa;if(side>0&&d>.15){z='ind';}else if(d<.3){z='com';L=r<.5?2:1;}else{z=r<.1?'park':'res';L=r<.5?2:1;}}
   else if(type==='farm'){if(d<.22){z=r<.3?'com':'res';L=1;}else if(r<.12){z='res';L=1;}else{z='field';}}
   else{z=d<.55?'res':'wild';L=1;}
-  if(ver>=23&&type==='city'&&T0==='city'&&z==='park'&&R()<.5){z='res';L=1;}/* 23판(2026-12-14): 도시 섬은 공원 블록을 절반으로 — 시설 사이를 집·상가로 채운다 */
+  if(ver>=23&&type==='city'&&T0==='city'&&z==='park'&&R()<(ver>=33?.8:.5)){z='res';L=1;}/* 33판(2026-12-20): 공원 블록을 더 줄인다(작고 빽빽한 섬) *//* 23판(2026-12-14): 도시 섬은 공원 블록을 절반으로 — 시설 사이를 집·상가로 채운다 */
   if(V3&&T0==='resort'){z=V4?(d<.3?(r<.4?'com':'park'):r<.5?'park':'res'):d<.3?(r<.55?'com':'park'):r<.32?'park':'res';L=1;}/* v4: 공원 비율을 높여 한적하게 */
-  /* v3: 바닷가(평균 바다 거리 8칸 미만) 블록은 낮은 집·공원만 */if(V3&&mcd<8*Sc&&(z==='com'||z==='pub'||(z==='res'&&L>1))){z=R()<.3?'park':'res';L=1;}
+  /* v3: 바닷가(평균 바다 거리 8칸 미만) 블록은 낮은 집·공원만(33판부터 도시 섬은 바닷가도 그대로) */if(V3&&!(ver>=33&&type==='city')&&mcd<8*Sc&&(z==='com'||z==='pub'||(z==='res'&&L>1))){z=R()<.3?'park':'res';L=1;}
   /* plazas: a square block big enough for a fountain */
   const w=x1-x0+1,h=y1-y0+1;
   if((type==='city'||type==='metro')&&w>=5&&h>=5&&c.length>=w*h-2&&R()<(nPlaza<3?.22:.06)){nPlaza++;const s=w>=7&&h>=7?6:4,ax=x0+((w-s)>>1),ay=y0+((h-s)>>1),a=id(ax,ay),L0=LVL[a];
@@ -401,16 +402,16 @@ const genIsland=(type,shape,num,NS=128,ver=1)=>{
   const SW=true;/* 모든 섬: 길가 한 줄은 인도, 건물은 그 안쪽 줄부터(좁은 블록이면 건물 없이 인도·마당만) *//* 도시: 길가 한 줄은 인도(주민이 걸어 다니고 횡단보도로 건넌다), 건물은 그 안쪽 줄부터 */
   if(SW)for(const i of c)if(nearR(i)&&!bigm[i]&&!kind[i]&&!water(i))pave(i);
   const sideW=i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of D4){if(!In(x+dx,y+dy))continue;const k=id(x+dx,y+dy);if(blk[k]===blk[i]&&nearR(k)&&pv[k]&&LVL[k]===LVL[i])return [dx,dy];}return null;},fRow=SW?(i=>!nearR(i)&&!pv[i]&&!water(i)&&!!sideW(i)):nearR;
-  let fi=0;for(const i of c){if(!fRow(i)||bigm[i])continue;const x=i%N,y=(i/N)|0;const gap=type==='forest'?R()<.45:ver>=23?(z==='res'&&L===1?(x+y*2)%5===0:(x+y*3)%7===0)/* 23판: 틈은 2칸 필지 두세 채마다 하나(오밀조밀하게) */:ver>=21?(z==='res'&&L===1?(x+y*2)%3===0:(x+y*3)%5===0)/* 21판: 틈 사이가 2칸 필지 1~2개로 딱 나뉘게(3칸 간격이면 1칸이 남았다) */:((x+y*3)%(z==='res'&&L===1?3:4)===0);if(gap){pave(i);continue;}
+  let fi=0;for(const i of c){if(!fRow(i)||bigm[i])continue;const x=i%N,y=(i/N)|0;const gap=type==='forest'?R()<.45:ver>=33?(z==='res'&&L===1?(x+y*2)%9===0:(x+y*3)%11===0)/* 33판: 틈을 더 드물게 */:ver>=23?(z==='res'&&L===1?(x+y*2)%5===0:(x+y*3)%7===0)/* 23판: 틈은 2칸 필지 두세 채마다 하나(오밀조밀하게) */:ver>=21?(z==='res'&&L===1?(x+y*2)%3===0:(x+y*3)%5===0)/* 21판: 틈 사이가 2칸 필지 1~2개로 딱 나뉘게(3칸 간격이면 1칸이 남았다) */:((x+y*3)%(z==='res'&&L===1?3:4)===0);if(gap){pave(i);continue;}
    /* 빈 필지: 앞줄을 다 채우지 않는다 — 바깥으로 갈수록 잔디·나무·쉼터가 늘어난다 */
-   {const pE=({metro:z==='com'?.14:.26,city:z==='com'?.16:.3,ind:.16}[type]||0)*(1+Math.max(0,d-.4)*1.5)*(ver>=23?.35:1)/* 23판: 빈 필지를 줄인다 */;if(R()<pE){const q=R();if(q<.2)pave(i);else if(q<.82)tree(i);else prop[i]=[1,2,3][(R()*3)|0];continue;}}
+   {const pE=({metro:z==='com'?.14:.26,city:z==='com'?.16:.3,ind:.16}[type]||0)*(1+Math.max(0,d-.4)*1.5)*(ver>=33?.1:ver>=23?.35:1)/* 23판: 빈 필지를 줄인다, 33판: 더 */;if(R()<pE){const q=R();if(q<.2)pave(i);else if(q<.82)tree(i);else prop[i]=[1,2,3][(R()*3)|0];continue;}}
    if(kind[i])continue;const kk=z==='pub'&&fi>0?K.RES:kd,ll=z==='pub'&&fi>0?2:L;kind[i]=kk;lvl[i]=ll;fi++;
    /* 사람 크기에 맞게 건물 한 채가 2×2 필지를 쓴다: 길 반대쪽(안쪽)과 옆 칸까지 같은 건물 칸으로 */if(type!=='forest'&&kk!==K.POLICE&&kk!==K.FIRE&&kk!==K.POWER){let ix=0,iy=0;{const sw=SW?sideW(i):null;if(sw){ix=-sw[0];iy=-sw[1];}else for(const [dx,dy] of D4){if(In(x+dx,y+dy)&&isR(id(x+dx,y+dy))){ix=-dx;iy=-dy;break;}}}
     const fr=j=>blk[j]===blk[i]&&!isR(j)&&!kind[j]&&!bigm[j]&&!pv[j]&&LVL[j]===LVL[i]&&!water(j)&&lmkA[j]<0;
     let got=false;if(ix||iy){for(const sd of [1,-1]){const sx=iy?sd:0,sy=ix?sd:0;if(!In(x+ix+sx,y+iy+sy))continue;const q=[id(x+ix,y+iy),id(x+sx,y+sy),id(x+ix+sx,y+iy+sy)];if(q.every(fr)){for(const j of q){kind[j]=kk;lvl[j]=ll;}got=true;break;}}}
     /* 21판(2026-12-14): 집·상가는 2×2 필지 모델만 짓는다 — 2×2를 못 잡은 길가 칸은 빈 건물 자리로 두지 않고 마당(포장·나무·쉼터)으로 */if(!got&&ver>=21){kind[i]=0;lvl[i]=0;fi--;const q=R();if(q<.35)pave(i);else if(q<.85)tree(i);else prop[i]=[1,2,3][(R()*3)|0];}}}
   /* metro: apartment complexes as 2×2 groups inside large residential blocks */
-  if(type==='metro'&&z!=='com'){for(const i of c){const x=i%N,y=(i/N)|0;if(nearR(i)||kind[i]||bigm[i])continue;{const q3=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)q3.push(i+a*N+b);if(q3.every(k=>blk[k]===blk[i]&&!nearR(k)&&!kind[k]&&!bigm[k]&&LVL[k]===LVL[i])&&R()<.45){for(const k of q3){kind[k]=K.COM;lmkA[k]=i;lvl[k]=2;}continue;}}const q=[i,i+1,i+N,i+N+1];if(q.every(k=>blk[k]===blk[i]&&!nearR(k)&&!kind[k]&&!bigm[k]&&LVL[k]===LVL[i])&&R()<.35){for(const k of q){kind[k]=K.COM;lmkA[k]=i;lvl[k]=2;}}}}
+  if(type==='metro'&&z!=='com'){for(const i of c){const x=i%N,y=(i/N)|0;if(nearR(i)||kind[i]||bigm[i])continue;{const q3=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)q3.push(i+a*N+b);if(q3.every(k=>blk[k]===blk[i]&&!nearR(k)&&!kind[k]&&!bigm[k]&&LVL[k]===LVL[i])&&R()<(ver>=33?.85:.45)){for(const k of q3){kind[k]=K.COM;lmkA[k]=i;lvl[k]=2;}continue;}}const q=[i,i+1,i+N,i+N+1];if(q.every(k=>blk[k]===blk[i]&&!nearR(k)&&!kind[k]&&!bigm[k]&&LVL[k]===LVL[i])&&R()<(ver>=33?.85:.35)){for(const k of q){kind[k]=K.COM;lmkA[k]=i;lvl[k]=2;}}}}
   /* 23판(2026-12-14): 블록 안쪽도 짓는다 — 앞줄 뒤에 남은 2×2 자리(골목·보도에 닿는 곳)에 같은 용도 건물을 등을 맞대고 앉힌다 */
   if(ver>=23&&(z==='res'||z==='com')&&type!=='forest'){const kd2=z==='com'?K.COM:K.RES,fr2=j=>blk[j]===blk[c[0]]&&!isR(j)&&!kind[j]&&!bigm[j]&&!pv[j]&&!water(j)&&lmkA[j]<0&&!deco[j]&&!prop[j];
    for(const i of c){const x=i%N,y=(i/N)|0;if(!In(x+1,y+1))continue;const q=[i,id(x+1,y),id(x,y+1),id(x+1,y+1)];if(!q.every(j=>fr2(j)&&LVL[j]===LVL[i]))continue;let acc=false;for(const [ax,ay] of [[-1,0],[-1,1],[2,0],[2,1],[0,-1],[1,-1],[0,2],[1,2]]){if(!In(x+ax,y+ay))continue;const j=id(x+ax,y+ay);if(pv[j]&&LVL[j]===LVL[i]&&!kind[j]){acc=true;break;}}if(!acc||R()<.15)continue;for(const j of q){kind[j]=kd2;lvl[j]=L;}}}
