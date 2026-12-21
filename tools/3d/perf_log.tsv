@@ -220,3 +220,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-21	isle-3d-v459	{"maxSamplers":16,"note":"긴바지 가랑이 안쪽 법선에서 안쪽·아래 성분 제거 — 앞뒤에서 다리 사이 음영 없앰(조거·트레이닝 제외)"}
 2026-12-21	isle-3d-v460	{"maxSamplers":16,"note":"v459 음영 제거 되돌림 — 앞판 가랑이 위 법선의 아래 성분만 줄여 앞도 뒤처럼(조거·트레이닝 제외)"}
 2026-12-21	isle-3d-v461	{"maxSamplers":16,"note":"캐릭터 보기(window.__CV) 추가 — 본편 동작 변화 없음, 몸·바지 값을 TUNE으로"}
+2026-12-22	isle-3d-v462	{"maxSamplers":16,"tris_nosub":2609744,"tris":2593844,"note":"하체 폭 92%(허리 밑 몸·옷 x, 신발 제외) — 옆구리 선과 다리 옆선 일자 / 몸·옷 4분할(법선으로 휜 중점)+옷 단 접단 4mm. 기본 화면 삼각형 차이는 측정 잡음 안"}
