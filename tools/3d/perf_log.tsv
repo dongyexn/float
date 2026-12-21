@@ -197,3 +197,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-20	isle-3d-v437	{"calls": 1229, "tris": 2884250, "tex": 61, "geo": 736, "maxSamplers": 16, "note": "소리(배경음 기본 켬, 보도 발소리)·숄더뷰 하늘 빛줄기 삭제 — 기본 화면 그리기 변화 없음. 사용자 Claude 앱이 RTX 4060 사용 확인"}
 2026-12-20	isle-3d-v438	{"calls": 1236, "tris": 2875866, "tex": 61, "geo": 745, "maxSamplers": 16, "note": "은행 돈주머니 간판 삭제·시간·소리만 — 그리기 거의 같음"}
 2026-12-20	isle-3d-v439	{"calls": 1236, "tris": 2875866, "tex": 61, "geo": 745, "maxSamplers": 16, "note": "불러오기만 바꿈. 처음 불러올 때 compileAsync로 셰이더 미리(프로그램 253개 — 숨은 재질 포함)"}
+2026-12-21	isle-3d-v440	{"calls":101,"tris":746164,"tex":59,"maxSamplers":16,"note":"배 앞 1.2cm 들임(몸·옷 같이), 맨발 뒤꿈치 좁힘 없앰, 인사를 박수처럼 앞으로 든 팔로"}
