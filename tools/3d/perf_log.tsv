@@ -202,3 +202,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-21	isle-3d-v440	{"calls": 1236, "tris": 2875866, "tex": 61, "geo": 745, "maxSamplers": 16, "note": "그림자 상자·색·밉 제한·높이만 — 그리기 수 같음. 아틀라스 여백 P 4→8"}
 2026-12-21	isle-3d-v442	{"calls":101,"tex":59,"maxSamplers":16,"note":"가슴도 배에 맞춰 들임, 등 1cm(몸·옷 함께) — 몸 모양만 바뀜"}
 2026-12-21	isle-3d-v443	{"maxSamplers":16,"note":"몸통을 뒤로 2.5cm·배 3cm — 옆에서 배가 다리 앞선과 일직선(몸·옷 함께, 몸 모양만 바뀜)"}
+2026-12-21	isle-3d-v444	{"maxSamplers":16,"note":"몸통 뒤로 1cm·배 2.5cm — 다리가 몸통 앞뒤 가운데(거북목 느낌 없앰)"}
