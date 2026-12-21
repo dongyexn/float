@@ -227,3 +227,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 >>>>>>> origin/main
 2026-12-22	isle-3d-v463	{"maxSamplers":16,"note":"손 75%·신발 밑창 92%(발 축을 하체 폭만큼 안으로)·긴바지 밑단 한 높이로 곧게·셔츠 어깨~겨드랑이 구김 펴기(Taubin, 안으로 1.5mm까지만)"}
 2026-12-22	isle-3d-v464	{"maxSamplers":16,"note":"손 다시(길이 그대로 굵기만 80%)·신발 통째 92%(발 축 이동)·긴바지 밑단 신발 무관(밑단 손대지 않고 신발 입구를 바지 통 안으로)·소매 통 112%"}
+2026-12-22	isle-3d-v465	{"maxSamplers":16,"note":"손=구(나눈 뒤 손 중심 구로, 80%)·손목=아래팔 단면·손목 골 펴기 / 긴바지 다리 가로 자국·뒤 가랑이 접힘 펴기(Taubin, 가랑이 안쪽 제외) / 옷 결 무늬 앨리어싱 줄임(aaS)"}
