@@ -212,3 +212,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-21	isle-3d-v451	{"maxSamplers":16,"note":"엉덩이 뒤: 다리 옮김을 높이로 매끈하게 맞추고 골·밑을 다듬음, 힙업 0.7cm"}
 2026-12-21	isle-3d-v452	{"maxSamplers":16,"note":"v448 몸으로 되돌림+뒷허리 오목 위쪽 끝만 올림, 밑단 뒤 밀어내기를 위로 부드럽게"}
 2026-12-21	isle-3d-v453	{"maxSamplers":16,"note":"긴바지(조거·트레이닝 제외) 밑단 뒤 밀어내기를 무릎 아래까지 그대로 올려 일자로, 조거는 원래대로"}
+2026-12-21	isle-3d-v454	{"maxSamplers":16,"note":"긴바지 뒤를 엉덩이에서 일자로(다리 옮김 반영), 밑단은 무릎 아래 곧은 통, 조거·트레이닝 제외"}
