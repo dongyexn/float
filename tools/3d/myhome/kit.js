@@ -327,7 +327,7 @@ const acc_=(H,skip)=>{fit(H);const A=new Acc(),V=H.V,has=(x,y,z)=>V[key(x,y,z)]!
    if(!done.has(ck)&&top(x,z)){const e=(a,c,s)=>{const a2=a+tx*s,c2=c+tz*s;if(has(a2,y+1,c2)||has(a2+nx,y+1,c2+nz))return 'f';if(has(a2+nx,y,c2+nz))return 'c';if(!has(a2,y,c2))return 'v';return 'f';},nxt=(a,c,s)=>e(a,c,s)==='f'&&top(a+tx*s,c+tz*s);let a=x,c=z;while(nxt(a,c,-1)){a-=tx;c-=tz;}let n=1,a1=a,c1=c;done.add(key(a,y,c)+',T'+di);while(nxt(a1,c1,1)){a1+=tx;c1+=tz;n++;done.add(key(a1,y,c1)+',T'+di);}
     sweep(A,'cop:'+(H.cop||'#f3f0e8'),D,faceOrg(a,0,c,D,yb),n*U,yb+(y+1)*U,e(a,c,-1),e(a1,c1,1),[[[-.016,0],[-.014,.018]],[[-.014,.018],[.03,.018],[.038,.010]],[[.038,.010],[.038,-.042]],[[.038,-.042],[.03,-.05],[0,-.05]]],2,.016);}
   });
-  const x0=OX+x*U,z0=OZ+z*U,y1=yb+(y+1)*U+.001,q=(yy,s)=>{const P=s>0?[[x0,yy,z0+U],[x0+U,yy,z0+U],[x0+U,yy,z0],[x0,yy,z0]]:[[x0,yy,z0],[x0+U,yy,z0],[x0+U,yy,z0+U],[x0,yy,z0+U]];A.quad(s>0?'roof':'soffit',P,P.map(()=>[0,s,0]),P.map(p=>[p[0]*2,p[2]*2]));};
+  const x0=OX+x*U,z0=OZ+z*U,y1=yb+(y+1)*U+.001,q=(yy,s)=>{const P=s>0?[[x0,yy,z0+U],[x0+U,yy,z0+U],[x0+U,yy,z0],[x0,yy,z0]]:[[x0,yy,z0],[x0+U,yy,z0],[x0+U,yy,z0+U],[x0,yy,z0+U]];A.quad(s>0?H.rf||'roof':'soffit',P,P.map(()=>[0,s,0]),P.map(p=>[p[0]*2,p[2]*2]));};
   if(!has(x,y+1,z))q(y1,1);if(y>0&&!has(x,y-1,z))q(yb+y*U+.001,-1);
   if(y===0&&!padAt(H,x,z)&&yb>0)A.geo('stoneB',rbox(U-.002,yb+.02,U-.002,.004),M4(x0+U/2,yb/2-.01,z0+U/2),null,2);}
  H.P.forEach((P,i)=>{if(i===skip)return;A.id=i;inst(A,P,H,(x,z)=>P.f?surfY(H,x,z):groundY(H,x,z));});return A;};
