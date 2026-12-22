@@ -106,7 +106,7 @@ def finish(out='h.npz',ao=True):
         for _ in range(12):   # 파묻힌 점은 이웃한 보이는 점의 값을 이어받는다
             w=A@ok;m=(ok==0)&(w>0);val[m]=(A@val)[m]/w[m];ok[m]=1
         val[ok==0]=.9;dg=np.asarray(A.sum(1)).ravel()
-        for _ in range(3):val=.5*val+.5*(A@val)/np.maximum(dg,1)
+        for _ in range(9):val=.5*val+.5*(A@val)/np.maximum(dg,1)
         AO=val
     if ao:   # 완전히 파묻힌 면은 버린다
         hid=hidden[F].all(1);print('hidden',hid.sum());F=F[~hid]

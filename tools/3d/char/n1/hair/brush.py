@@ -21,7 +21,7 @@ def pt(q,l,mir):
     d=dirv(q[1],q[2]) if q[0]=='D' else unp(q[0],q[1],q[2],l)
     if mir:d=d*[-1,1,1]
     return d
-def brush(pts,w,L=None,mir=False,th=.034,up=.006,clr=.004,tt=.52,tp=1.9,tq=.85,nt=48,nu=19,arch=2.1,root=.2,rootw=.55,thp=.35,te=.28,rootfree=.10,crease=(),born=0,grp=0,dx=0,dy=0,ws=1.):
+def brush(pts,w,L=None,mir=False,th=.034,up=.006,clr=.004,tt=.52,tp=1.9,tq=.85,nt=48,nu=19,arch=2.1,root=.2,rootw=.55,thp=.35,te=.28,rootfree=.10,ride=0,tipup=0,crease=(),born=0,grp=0,dx=0,dy=0,ws=1.):
     """w: 가운데 반폭(px). L: 점마다 띄움"""
     n=len(pts);L=np.array(L if L is not None else np.interp(np.linspace(0,1,n),[0,.35,.75,1],[.026,.062,.050,.040]))
     pts=[(q[0],q[1]+dx,q[2]+dy) if q[0] in 'FSB' and i>=n-2 else q for i,q in enumerate(pts)]
@@ -36,10 +36,11 @@ def brush(pts,w,L=None,mir=False,th=.034,up=.006,clr=.004,tt=.52,tp=1.9,tq=.85,n
     u=np.sin(np.linspace(-1,1,nu)*np.pi/2*.92)/np.sin(np.pi/2*.92);d=nrm(c[:,None]+b[:,None]*(hw*W[:,None]*u)[...,None])
     h=th*np.interp(t,[0,thp,.68,1],[root,1,.85,te]);A=np.maximum(1-np.abs(u)**arch,0)**.62;top=h[:,None]*A*(.35+.65*np.sqrt(W/W.max()))[:,None]
     for cu,cw,cd in crease:top-=cd*np.exp(-((u-cu)/cw)**2)[None]*(ss(.05,.3,t)*(1-ss(.78,1,t)))[:,None]
-    emit(d,l[:,None]+up+0*top,top,h,A,W,u,t,clr=clr,born=born,rootfree=rootfree,grp=grp)
-def emit(d,base,top,h,A,w,u,t,clr=.004,born=0,rootfree=0,grp=0):
+    emit(d,l[:,None]+up+0*top,top,h,A,W,u,t,clr=clr,born=born,rootfree=rootfree,grp=grp,ride=ride,tipup=tipup)
+def emit(d,base,top,h,A,w,u,t,clr=.004,born=0,rootfree=0,grp=0,ride=0,tipup=0):
     nt,nu=top.shape;r=R(d);own=r+np.maximum(base+top,.004);M=gf(under(d,r),(1.6,1.2),mode='nearest');soft=.006;k0=own-M
     own=M+clr+soft*np.log1p(np.exp(np.clip((k0-clr)/soft,-30,30)))
+    if ride:own=gf(M,(3.2,3.2),mode='nearest')+clr+top*ride+tipup*ss(.55,1,t)[:,None]**1.4;base=own-top-r
     if rootfree:g_=ss(.02,rootfree,t)[:,None];own=(r+np.maximum(base+top*.6,.004)+.0008*(len(PT)%5))*(1-g_)+own*g_
     own=np.maximum(own,r+.004)
     for j in(0,-1):
@@ -52,7 +53,7 @@ def emit(d,base,top,h,A,w,u,t,clr=.004,born=0,rootfree=0,grp=0):
     LK.append(dict(V=V.reshape(-1,3),Q=np.array(Q),t=np.repeat(t[:,None],m,1).ravel(),u=np.tile(np.r_[u,uB[::-1]],nt),bot=np.tile(np.r_[np.zeros(nu),np.ones(k)],nt)>0,grp=grp,name='',nt=nt,m=m))
 def base(hl,lift,na=288,ne=30):
     """두께 있는 바탕(짧게 친 옆·뒷머리). hl(방위)=밑선 고도, lift(방위,밑선에서 올라온 정도)"""
-    na=int(na*(.4+.6*flow.QL))//2*2;ne=int(ne*(.4+.6*flow.QL));az=np.linspace(-180,180,na,endpoint=False);h=hl(az);V=[];own=[];ds=[];g=np.r_[0,0,np.linspace(0,1,ne)[1:]**1.5]
+    na=int(na*(.4+.6*flow.QL))//2*2;ne=int(ne*(.4+.6*flow.QL));x_=np.linspace(-180,180,4001);w_=1+7*np.exp(-((np.abs(x_)-83)/15)**2)+1.5*(np.abs(x_)>105)+5*(np.abs(x_)<32);c_=np.r_[0,np.cumsum((w_[1:]+w_[:-1])/2)];az=np.interp(np.arange(na)/na*c_[-1],c_,x_);h=hl(az);V=[];own=[];ds=[];g=np.r_[0,0,np.linspace(0,1,ne)[1:]**1.5]
     for i,k in enumerate(g):
         e=h+(89.5-h)*k;d=dirv(az,e);l=(-.006 if i==0 else lift(az,(e-h)));r=R(d)+l;V.append(hd.HO+d*r[:,None]);ds.append(d);own.append(r)
     V=np.array(V);n=len(g);idx=np.arange(n*na).reshape(n,na);Q=[[idx[i,j],idx[i,(j+1)%na],idx[i+1,(j+1)%na],idx[i+1,j]] for i in range(n-1) for j in range(na)]
