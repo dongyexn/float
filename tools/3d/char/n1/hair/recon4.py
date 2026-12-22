@@ -68,7 +68,8 @@ print('윤곽 오차(px)',round(float(np.mean(e)),2),round(float(np.percentile(e
 def Hh(a,e):
     o=np.zeros(len(a))
     for i in range(0,len(a),80000):o[i:i+80000]=np.exp(YB(a[i:i+80000],np.clip(e[i:i+80000],-50,89.9))[0]@co)
-    return o
+    b=np.abs((np.asarray(a)+180)%360-180);return o+LIFT*ss(74,46,b)*ss(52,24,np.asarray(e))      # 앞머리는 이마에서 띄운다
+LIFT=float(os.environ.get('LIFT','.030'))
 # ---------- 2) 면마다 결 높이
 from skimage.segmentation import watershed
 def region(k,lowb,upb):   # 짧게 친 밑부분: 아래 씨앗과 위 씨앗이 골(다발 끝 선)에서 만나게 한다
@@ -94,18 +95,19 @@ def _ln(c,n=60):c=np.array(c,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis
 def _nr(q,c,lim=20):
     w=np.cos(np.radians(q[1]));z=np.hypot((c[:,0]-q[0])*w,c[:,1]-q[1]);i=z.argmin()
     return c[i] if z[i]<lim and (0<i<len(c)-1 or z[i]<5) else None
-CT={k:[] for k in 'FST'}
+CT={k:[] for k in 'FST'};BG={}
 for n_,g_ in GR.items():
     L_={k:_ln([_loc(k,q) for q in c]) for k,c in g_.items()};B0=[]
     for q in L_['T'][::6]:
         f_=_nr(q,L_['F']);B0.append(q if f_ is None else .6*q+.4*f_)
-    B0=_ln(B0)
+    B0=_ln(B0);BG[n_]=B0
     for q in B0[::5]:
         for k in 'FST':
             v_=_nr(q,L_[k])
             if v_ is not None:CT[k].append(np.r_[q,v_-q])
+TD_={}
 for n_,g_ in TP.items():
-    l_={k:_loc(k,q) for k,q in g_.items()};w_=dict(L1=(.35,.45,.2),L2=(.35,.4,.25),L3=(.35,.35,.3),L4=(.0,.3,.7),L5=(0,0,1))[n_];q=sum(w*l_[k] for w,k in zip(w_,'TFS'))
+    l_={k:_loc(k,q) for k,q in g_.items()};w_=dict(L1=(.35,.45,.2),L2=(.35,.4,.25),L3=(.35,.35,.3),L4=(.0,.3,.7),L5=(0,0,1))[n_];q=sum(w*l_[k] for w,k in zip(w_,'TFS'));TD_[n_]=q
     for k,w in zip('TFS',w_):
         if w>0 or k=='S':CT[k]+=[np.r_[q,l_[k]-q]]*2
 from scipy.interpolate import RBFInterpolator
@@ -141,7 +143,7 @@ M_={k:G(MP[k]['m'].astype('f4'),1.5) for k in 'FSBT'};det=samp(EK,W,X);wu={q:(w 
 W2,X2=mix(RR+.012,wp=False);hb=samp(M_,W2,X2)
 HL=np.array([[0,31],[5,32],[12,32],[24,30],[38,24],[52,14],[60,7],[90,-90],[180,-90]],float);hl=PC(HL[:,0],HL[:,1]);az=np.abs(A2.ravel());el=E2.ravel();fr=ss(66,58,az)
 base_ok=np.where(az<62,el>hl(az),(hb>.5));_ed=edt(base_ok.reshape(ne,na)).ravel()*.229;low=RR+.004+.011*np.clip(_ed/3.,0,1)+.010*ss(0,5,_ed)*ss(50,60,az)*ss(100,90,az)*ss(8,-2,el)
-hair=np.where((el>45)|((el>22)&(az>50)),1,hair);und=ss(.36,.64,G(und.reshape(ne,na),3.,mode=('nearest','wrap'))).ravel();ud_=edt((und.reshape(ne,na)<.5)).ravel()*.23;thk=(.014+.016*ss(0,22,ud_))*(1-ss(.05,.9,und))*ss(-40,-20,el)*ss(50,80,az)*ss(48,22,el);H0=RR+.012+(lambda x,m:m+.006*np.log1p(np.exp(np.clip((x-m)/.006,-30,30))))(H0-RR-.012,thk);H0=H0-(H0-RR-.012)*.55*(1-ss(0,20,ud_))*(1-und)*ss(60,95,az);H0=H0-.010*ss(22,2,el)*ss(58,28,az)      # 앞머리 끝은 이마 쪽으로 감긴다
+hair=np.where((el>45)|((el>22)&(az>50)),1,hair);und=ss(.36,.64,G(und.reshape(ne,na),3.,mode=('nearest','wrap'))).ravel();ud_=edt((und.reshape(ne,na)<.5)).ravel()*.23;thk=(.014+.016*ss(0,22,ud_))*(1-ss(.05,.9,und))*ss(-40,-20,el)*ss(50,80,az)*ss(48,22,el);H0=RR+.012+(lambda x,m:m+.006*np.log1p(np.exp(np.clip((x-m)/.006,-30,30))))(H0-RR-.012,thk);H0=H0-(H0-RR-.012)*.55*(1-ss(0,20,ud_))*(1-und)*ss(60,95,az);H0=H0-.004*ss(22,2,el)*ss(58,28,az)      # 앞머리 끝은 이마 쪽으로 감긴다
 sx=np.abs((D*H0[:,None])[:,0]);pt_=ss(34,48,el)*np.where(az>90,ss(38,62,el),1);H0=H0+pt_*(.007*np.exp(-((sx-.13)/.085)**2)-.030*np.exp(-(sx/.030)**1.5));top=H0+det*(1+1.5*ss(75,55,az)*ss(62,45,el));top=top*(1-und*ss(40,70,az))+(RR+.010+.25*det)*und*ss(40,70,az);top=np.where(arch>.0,top*(1-ss(.2,.8,arch))+(RR+.030+det*.5)*ss(.2,.8,arch),top)
 np.savez('/tmp/r4.npz',det=det.reshape(ne,na),hair=hair.reshape(ne,na),hb=hb.reshape(ne,na),und=und.reshape(ne,na),arch=arch.reshape(ne,na),H0=H0.reshape(ne,na),RR=RR.reshape(ne,na),top=top.reshape(ne,na))
 sg=lambda ok:G((edt(~ok.reshape(ne,na))-edt(ok.reshape(ne,na))),2.3)*np.radians(EL[1]-EL[0])*.45
@@ -154,13 +156,17 @@ def field(p,rr,dd):
     fill=np.maximum(np.maximum(sT,sB)+.004,np.maximum(rr-hh+.03,l-.03-rr));return clay.smin(clay.smin(ft,fb,.006),fill,.004)
 flow.LK.clear()
 if os.path.exists('tips4.py') and os.environ.get('TIPS','1')=='1':exec(open('tips4.py').read())
-OUT=os.environ.get('OUT','/tmp/perm.npz');clay.clay(OUT,None,None,field=field,kc=.008)
-# 촘촘히 뜬 뒤 줄인다: 끝선은 매끈하게, 면 수는 적게
-import fast_simplification as fs_
-z=dict(np.load(OUT));NT=int(os.environ.get('NT','42000'));V2,F2=fs_.simplify(z['V'].astype('f4'),z['F'].astype('i4'),target_count=NT,agg=3)
-V2=V2.astype(float);_d,_i=KT_(z['V']).query(V2,k=4);_w=1/(_d+1e-5);_w/=_w.sum(1)[:,None];bl_=lambda A:(A[_i]*(_w[...,None] if A.ndim==2 else _w)).sum(1)
-N2=bl_(z['N']);N2/=np.linalg.norm(N2,axis=1)[:,None]+1e-9
-z.update(V=V2,F=F2,Q=np.c_[F2,F2[:,2]],N=N2,**{k:bl_(z[k]) for k in('T','U','AO','cv')},**{k:z[k][_i[:,0]] for k in('G','K')});np.savez(OUT,**z);print('줄인 뒤 점',len(V2),'삼각형',len(F2))
+OUT=os.environ.get('OUT','/tmp/perm.npz')
+if os.environ.get('QUAD','1')=='1':exec(open('quad.py').read())
+else:
+    clay.clay(OUT,None,None,field=field,kc=.008)
+    # 촘촘히 뜬 뒤 줄인다: 끝선은 매끈하게, 면 수는 적게
+    import fast_simplification as fs_
+    z=dict(np.load(OUT));NT=int(os.environ.get('NT','42000'));V2,F2=fs_.simplify(z['V'].astype('f4'),z['F'].astype('i4'),target_count=NT,agg=3)
+    V2=V2.astype(float);_d,_i=KT_(z['V']).query(V2,k=4);_w=1/(_d+1e-5);_w/=_w.sum(1)[:,None];bl_=lambda A:(A[_i]*(_w[...,None] if A.ndim==2 else _w)).sum(1)
+    N2=bl_(z['N']);N2/=np.linalg.norm(N2,axis=1)[:,None]+1e-9
+    z.update(V=V2,F=F2,Q=np.c_[F2,F2[:,2]],N=N2,**{k:bl_(z[k]) for k in('T','U','AO','cv')},**{k:z[k][_i[:,0]] for k in('G','K')});np.savez(OUT,**z);print('줄인 뒤 점',len(V2),'삼각형',len(F2))
+
 # ---------- 4) 결은 그림으로: 시안의 명암을 두상 위에서 내려다본 원판(정수리가 가운데)으로 펴서 칠한다
 PM={}
 for k in 'FSBT':
