@@ -21,7 +21,7 @@ def fw(u,v,k):sv,su=WP[k];u0,v0=V0[k];return u0+(u-u0)*su,np.where(v<v0,v0-(v0-v
 def smp(I,u,v,o=1):return mc(I.astype('f4'),[np.clip(v,0,I.shape[0]-1),np.clip(u,0,I.shape[1]-1)],order=o)
 # ---------- 1) 윤곽 → 매끈한 부피
 for k in 'FBS':V0[k]=tuple(float(x[0]) for x in pr(HOx[None],k))
-WP['F']=(.97,1.);WP['B']=(.955,1.);WP['S']=(1.11,1.);WT=float(os.environ.get('WT','1'))
+WP['F']=(.935,1.);WP['B']=(.92,1.);WP['S']=(1.055,1.);WT=float(os.environ.get('WT','1'))
 ga,ge=np.meshgrid(np.arange(-180,180,3.),np.arange(-60,90,3.));gd=dirv(ga.ravel(),ge.ravel());gR=R(gd);r=gR+.05;tg={}
 for k in 'FSBT':
     m=MP[k]['m'];a=np.asarray(Image.open(f'ref/h{k}.png').convert('RGB').resize((1728,2304)));bg=(a.min(2)>190)&(a[...,2].astype(int)>=a[...,0]-4);c=[float(x[0]) for x in pj(HOx[None],k)];th=np.arange(0,360,3.);o=[]
@@ -68,8 +68,8 @@ print('윤곽 오차(px)',round(float(np.mean(e)),2),round(float(np.percentile(e
 def Hh(a,e):
     o=np.zeros(len(a))
     for i in range(0,len(a),80000):o[i:i+80000]=np.exp(YB(a[i:i+80000],np.clip(e[i:i+80000],-50,89.9))[0]@co)
-    b=np.abs((np.asarray(a)+180)%360-180);return o+LIFT*ss(74,46,b)*ss(52,24,np.asarray(e))      # 앞머리는 이마에서 띄운다
-LIFT=float(os.environ.get('LIFT','.030'))
+    b=np.abs((np.asarray(a)+180)%360-180);e_=np.asarray(e);return o+LIFT*ss(74,44,b)*(.15+.85*ss(5,21,b))*ss(56,30,e_)*(1-.55*ss(14,-7,e_))-.009*ss(46,76,e_)      # 앞머리: 뿌리는 붙고 가운데가 앞으로 솟았다가 끝은 다시 이마 쪽으로
+LIFT=float(os.environ.get('LIFT','.034'))
 # ---------- 2) 면마다 결 높이
 from skimage.segmentation import watershed
 def region(k,lowb,upb):   # 짧게 친 밑부분: 아래 씨앗과 위 씨앗이 골(다발 끝 선)에서 만나게 한다

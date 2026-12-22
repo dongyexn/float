@@ -14,6 +14,9 @@ t1=near(TD_['L1']);t2=near(TD_['L2'],t1+5);t3=near(TD_['L3'],t2+5);t4=near((80,-
 def low_(a,b,q):   # 끝은 가장 낮은 자리로 다시 잡는다
     I=np.arange(max(a,0),min(b,len(C)));return I[np.argmin(C[I,1]-.15*C[I,0])]
 t1=low_(t1-12,t1+12,0);t2=low_(t2-12,t2+12,0);n1=t1+int(np.argmax(C[t1:t2,1]));n2=t2+int(np.argmax(C[t2:t3,1]-.3*np.abs(C[t2:t3,0]-C[t2,0]-6)))
+for ta,nb,kk in((t1,n1,.30),(t2,n2,.55)):      # 다발 사이 홈을 얕고 비스듬하게
+    j=nb+int(np.argmax(C[nb:,1]<C[ta,1]+.8));I=np.arange(ta,j+1);f_=(I-ta)/(j-ta);ln=C[ta]*(1-f_)[:,None]+C[j]*f_[:,None];C[I]=C[I]*(1-kk)+ln*kk
+C=np.stack([g1(C[:,i],3,mode='nearest') for i in range(2)],1);CD=dirv(C[:,0],C[:,1]);CD[0,0]=0;CD[-1,0]=0;CD=un(CD);C=ae(CD);C[-1,0]=180;cl_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(CD,axis=0),axis=1))]
 print('끝·홈',{k:C[i].round(1).tolist() for k,i in dict(L1=t1,N1=n1,L2=t2,N2=n2,L3=t3,E=t4).items()})
 mid=lambda f:np.array([0.,np.sin(np.radians(f)),np.cos(np.radians(f))])      # 가운데 선 위의 점(앞 0도 → 정수리 90도 → 뒤 180도)
 fV=C[0,1]
@@ -41,9 +44,9 @@ for (ua,ia_),(ub,ib_) in zip([(u[k],GU[k][2]) for k in range(len(GU)-1)],[(u[k],
     if (ia_,ib_)==(n1,n2):ks=[(ua,ia_),((ua+ub)//2,t2),(ub,ib_)]
     for (a_,x_),(b_,y_) in zip(ks[:-1],ks[1:]):en[a_:b_+1]=np.linspace(cl_[x_],cl_[y_],b_-a_+1)
 E_=un(np.stack([np.interp(en,cl_,CD[:,i]) for i in range(3)],1));
-for kt,ti,pa,pe in((1,t1,1.6,-1.7),(None,t2,2.4,-1.5)):      # 다발 끝을 한 점으로 뽑는다
+for kt,ti,pa,pe in((1,t1,.7,-.8),(None,t2,1.1,-.8)):      # 다발 끝을 한 점으로 뽑는다
     kt=0 if kt==1 else (u[1]+u[2])//2 if kt is None else kt;e0=ae(E_[kt:kt+1])[0];tg_=dirv(np.array([e0[0]+pa]),np.array([e0[1]+pe]))[0];E_[kt]=tg_
-    for j,wj in((1,.50),(-1,.42),(2,.16),(-2,.12)):
+    for j,wj in((1,.60),(-1,.55),(2,.28),(-2,.25),(3,.08),(-3,.08)):
         if 0<=kt+j<nc:E_[kt+j]=un(E_[kt+j]*(1-wj)+tg_*wj)
 if True:L_e=un(CD[t1]);W0[0]=un(W0[0]+(E_[0]-L_e)[None]*(tt**6)[:,None])
 d_=E_-W0[:,-1];W0=un(W0+d_[:,None]*(tt**2.2)[None,:,None]);W0[:,0,0]=0;W0[-1,:,0]=0
@@ -52,7 +55,7 @@ for _ in range(14):   # 안쪽만 고르게 편다(결 선은 약하게 유지)
     nb=(W0[:-2,1:-1]+W0[2:,1:-1])*.5;X_=W0.copy();X_[1:-1,1:-1]=un(.7*W0[1:-1,1:-1]+.3*nb);W0=np.where(fix[...,None],W0,X_)
 hd_=lambda d:rl(h,*ae(d.reshape(-1,3)).T).reshape(d.shape[:-1]);RD=lambda d:R(d.reshape(-1,3)).reshape(d.shape[:-1])
 Hr=hd_(W0);Rr=RD(W0);azc=np.abs(ae(W0[:,-1])[:,0]);thn=ss(68,88,azc)      # 옆·뒤 밑단은 얇게
-Hr[:,-1]-=.010*(1-thn)+.004*thn;Hr[:,-2]-=.0025*(1-thn);Hr=np.maximum(Hr,Rr+.006)
+Hr[:,-1]-=.010*(1-thn)+.004*thn;Hr[:,-2]-=.0025*(1-thn);wl_=np.ones(nr);wl_[-2:]=[.7,.45];Hr=np.maximum(Hr,Rr+.006+.010*wl_[None]*ss(95,110,ae(W0)[...,0]))
 if True:      # 이마 아치 변도 둥글게
     Hr[0]-=.009*ss(0,.15,tt);Hr[1]-=.002*ss(0,.15,tt)
 lay=[(W0,Hr)]
@@ -68,8 +71,10 @@ I0=add(W0,Hr);q4=lambda I:np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1)
 ring=np.concatenate([I0[0,:],I0[1:,-1]]);rd=np.concatenate([W0[0],W0[1:,-1]]);k3=min(4,nc-1)
 ri=np.concatenate([W0[k3,:],np.stack([W0[c,-1-4] for c in range(1,nc)])]);ri=np.stack([g1(ri[:,i],1.2,mode='nearest') for i in range(3)],1);ri[0,0]=0;ri[-1,0]=0;ri=un(ri)
 rt=np.concatenate([np.zeros(nr),thn[1:]]);pv=ring
+cc_=np.arange(nc);tw=np.maximum(np.exp(-(cc_/2.2)**2),np.exp(-((cc_-(u[1]+u[2])//2)/2.4)**2));tw=np.concatenate([ss(.72,1,tt)*tw[0],tw[1:]])      # 끝일수록 얇게
+root=np.concatenate([ss(.42,.16,tt),np.zeros(nc-1)])      # 가르마 앞 뿌리: 안쪽 면이 이마 헤어라인까지 내려가 붙는다
 for f_,dp in((.06,.020),(.35,.032),(1.,.046)):
-    d=un(rd*(1-f_)+ri*f_);r_=np.maximum(hd_(d)-dp*(1-.4*rt),RD(d)+.0015-.006*rt);J=add(d,r_);Q_.append(np.stack([pv[:-1],pv[1:],J[1:],J[:-1]],-1));pv=J
+    d=un(rd*(1-f_)+ri*f_);r_=np.maximum(hd_(d)-dp*(1-.4*rt)*(1-.6*tw),RD(d)+.0015-.006*rt);kr=root*{.06:.30,.35:.72,1.:1.}[f_];r_=r_*(1-kr)+(RD(d)-.002)*kr;J=add(d,r_);Q_.append(np.stack([pv[:-1],pv[1:],J[1:],J[:-1]],-1));pv=J
 def mirror(V,Q,seam):
     n=len(V);on=np.abs(V[:,0])<1e-7;on&=seam;mp=np.arange(n)+n;mp[on]=np.nonzero(on)[0];V2=np.concatenate([V,V*[-1,1,1]]);Q2=np.concatenate([Q,mp[Q][:,::-1]]);us=np.zeros(2*n,bool);us[Q2.ravel()]=1;m_=np.cumsum(us)-1;return V2[us],m_[Q2]
 V1,Q1=np.concatenate(V_),np.concatenate(Q_)
@@ -116,7 +121,7 @@ ED=np.concatenate([Q[:,[i,(i+1)%4]] for i in range(4)])
 def smo(x,m):
     for _ in range(m):y=np.zeros(len(V));k=np.zeros(len(V));np.add.at(y,ED[:,0],x[ED[:,1]]);np.add.at(y,ED[:,1],x[ED[:,0]]);np.add.at(k,ED[:,0],1);np.add.at(k,ED[:,1],1);x=.5*x+.5*y/np.maximum(k,1)
     return x
-AO=smo(AO,2);out_=np.arange(len(V));I1=np.nonzero((K==1)&((N*un(V-HOx)).sum(1)>.35))[0];kd_=KT_(V[I1])
+AO=smo(AO,2);kin=(K==1)&((N*un(V-HOx)).sum(1)<-.1);AO[kin]=np.maximum(AO[kin],.95);out_=np.arange(len(V));I1=np.nonzero((K==1)&((N*un(V-HOx)).sum(1)>.35))[0];kd_=KT_(V[I1])
 for i_ in range(2,len(names_)):
     I=np.nonzero(K==i_)[0];nn_=HN[1]*2-2;row=np.arange(len(I))//nn_;up_=(np.arange(len(I))%nn_)<HN[1];dd_,jj_=kd_.query(V[I],k=4);w_=1/(dd_+1e-4);w_/=w_.sum(1)[:,None];ne_=(AO[I1][jj_]*w_).sum(1);f_=np.where(up_,ss(.75,1,row/(HN[0]-1))*.5,ss(.6,.95,row/(HN[0]-1))*.6);AO[I]=ne_*(1-f_)+AO[I]*f_
 q1_=np.einsum('ij,ij->i',np.cross(V[Q[:,1]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,0]]),fn);q2_=np.einsum('ij,ij->i',np.cross(V[Q[:,3]]-V[Q[:,2]],V[Q[:,1]]-V[Q[:,2]]),fn)
