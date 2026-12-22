@@ -18,7 +18,7 @@ def Rf(y,th):
 def torso(p):
     y=p[...,1];th=np.arctan2(p[...,0],p[...,2]);r=np.hypot(p[...,0],p[...,2]);yy=np.clip(y,.235,.70);R=Rf(yy,th);g=(Rf(np.clip(yy+.004,.235,.70),th)-Rf(np.clip(yy-.004,.235,.70),th))/.008
     return np.maximum((r-R)/np.sqrt(1+g*g),.248-y)
-AX0=np.array([.1235,.5085,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0745;RW=.0425;TW=TH-np.sqrt(HR**2-RW**2)
+AX0=np.array([.1235,.5105,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0745;RW=.0425;TW=TH-np.sqrt(HR**2-RW**2)
 LX=.0665
 def limb(q):   # 다리: 허벅지에서 발목으로 가늘어지는 기둥
     return rcone(q*[1,1,.90],[.0650,.262,.006*.9],[.0680,.070,.003*.9],.0635,.0530)
@@ -27,7 +27,7 @@ def foot(q):   # 발: 앞이 넓고 둥근 콩
     e=(np.abs(d[...,0]/w)**2.5+np.abs(d[...,1]/h)**2.5+np.abs(d[...,2]/l)**2.5)**(1/2.5);return np.maximum((e-1)*.045,-q[...,1])
 def body_f(p):
     q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso(q)
-    yoke=rcone(q,[.028,.532,-.002],[.1115,.508,0.],.034,.0425)
+    yoke=rcone(q,[.028,.532,-.002],[.1115,.5125,0.],.034,.0435)
     arm=rcone(q,AX0,HC,.0445,RW)
     L=smin(limb(q),foot(q),.035);L=np.where(p[...,0]<-.02,1,L)
     up=smin(smin(t,yoke,.034),arm,.022);return smin(up,L,.045)
@@ -127,7 +127,7 @@ def build():
 # ================= 뼈
 BN=['hips','spine','chest','neck','head','shoulderL','upper_armL','forearmL','handL','shoulderR','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','pitL','pitR','delL','delR']
 BP=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,0,16,17,2,2,2,2]
-GJ=AX0+np.array([.008,-.022,0]);EL=AX0+AD*.118;WR=AX0+AD*TW
+GJ=AX0+np.array([.004,-.007,0]);EL=AX0+AD*.118;WR=AX0+AD*TW
 BOh={'hips':[0,.275,0],'spine':[0,.345,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.612,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0605,.258,0],'shinL':[.0620,.160,-.002],'footL':[.0635,.066,-.004],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.1475,.520,0]}
 def bones():
     o=[]
@@ -137,11 +137,11 @@ def bones():
     return np.array(o)
 BO=bones();IX={n:i for i,n in enumerate(BN)};NB=len(BN)
 UPV=np.array([-AD[1],AD[0],0])
-DELD=np.array([.15,.9887,0]);DELA=.075;PITD=np.array([-.60,.80,0]);PITA=.12;PK0=.18
+DELD=np.array([.15,.9887,0]);DELA=.115;PITD=np.array([-.60,.80,0]);PITA=.12;PK0=.18
 ARMW=lambda u:.05+.95*ss(-.05,1.32,u)
 import prev
 prev.BO=BO;prev.BPa=BP;prev.BN=BN;prev.AD0=AD;prev.AUTO=True;prev.DELA=DELA
-import hd;prev.HB=(GJ,EL,HC,np.array([0,hd.Y0+.425*hd.H,hd.ZO-.01]),np.array([.462*hd.H,.425*hd.H,.485*hd.H])+HR+.004)
+import hd;prev.HB=(GJ,EL,HC,np.array([0,hd.Y0+.44*hd.H,hd.ZO-.02]),np.array([.445*hd.H,.44*hd.H,.49*hd.H])+HR+.004)
 prev.L.ras.argtypes=prev.L.ras.argtypes
 def pack4(A):
     ix=np.argsort(-A,1)[:,:4];w=np.take_along_axis(A,ix,1);return ix,w/w.sum(1)[:,None]
@@ -193,4 +193,4 @@ def mirror(X,Q,A,S):
     for a,c in SW:sw[IX[a]],sw[IX[c]]=IX[c],IX[a]
     AF=np.concatenate([A,A[f][:,sw]]);AF[:n][S]=(A[S]+A[S][:,sw])/2;Q=np.asarray(Q);return XF,np.concatenate([Q,mir[Q][:,::-1]]),AF,mir
 if __name__=='__main__':
-    import pickle,time;t=time.time();B=build();B['A']=weights(B);print('half',len(B['X']),len(B['Q']),round(time.time()-t,1));B.pop('F');pickle.dump(B,open('B.pkl','wb'))
+    import pickle,time;t=time.time();B=build();B['A']=weights(B);import solve;B['A']=solve.solve(B);print('half',len(B['X']),len(B['Q']),round(time.time()-t,1));B.pop('F');pickle.dump(B,open('B.pkl','wb'))

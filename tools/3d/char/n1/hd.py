@@ -1,58 +1,53 @@
-"""새 머리 2차: 애니 얼굴 구조. 높이 h(턱 0 → 정수리 1)마다 반폭·앞·뒤를 정한 단면 + 눈자리·코·입가·볼·턱.
-이마는 둥글게 나오고 눈자리에서 들어갔다가 코끝으로, 입가를 지나 작은 턱으로. 정면은 귀 밑에서 턱까지 길게 좁아진다"""
+"""머리 4차: 본편 원형(v398)의 두상 겉면을 방향별 반지름으로 직접 떠서, 각진 면만 매끈하게 편 것 + 볼살 조금.
+원형 메시 → 광선 → 구면 가우스(얼굴 가운데는 좁게) → 새 사각 격자"""
 import numpy as np,json,os
-from scipy.interpolate import CubicSpline
-from scipy.ndimage import gaussian_filter1d
+from scipy.spatial import cKDTree
 from body2 import ss
-K=dict(H=.955,Y0=.560,Z=.002)
-if os.path.exists('K.json'):K.update(json.load(open('K.json')))
-H=K['H'];Y0=K['Y0'];ZO=K['Z']
-hh=[0,.04,.08,.12,.18,.25,.33,.40,.50,.60,.70,.80,.88,.95,1]
-_W=[0,.245,.335,.388,.426,.442,.447,.451,.4570,.4520,.430,.383,.325,.218,0]
-_F=[0,.336,.394,.413,.426,.437,.445,.451,.4635,.4640,.442,.391,.316,.204,0]
-_B=[0,.185,.262,.322,.385,.430,.460,.479,.4920,.4920,.470,.418,.344,.226,0]
-_NF=[2.,2.05,2.12,2.2,2.3,2.36,2.36,2.34,2.25,2.15,2.1,2.05,2.,2.,2.]
-_t=np.arccos(1-2*np.array(hh));_g=np.linspace(-.3,np.pi+.3,1201)
-def _mk(v,odd=True):
-    c=CubicSpline(_t,v,bc_type='natural')(_g.clip(0,np.pi));
-    if odd:c=np.where(_g<0,-np.interp(-_g,_g,c),np.where(_g>np.pi,-np.interp(2*np.pi-_g,_g,c),c))
-    c=gaussian_filter1d(c,22);return lambda h:np.interp(np.arccos(1-2*np.clip(h,0,1)),_g,c)
-Wf,Ff,Bf,Nf=_mk(_W),_mk(_F),_mk(_B),_mk(_NF,False)
-HO=np.array([0,Y0+.50*H,ZO])
-g=lambda a,s:np.exp(-(a/s)**2)
-def head_f(p):
-    q=(p-[0,Y0,ZO])/H;x,h,z=np.abs(q[...,0]),q[...,1],q[...,2]
-    lo=ss(.34,.02,h);h=h-.052*ss(.20,-.20,z)*lo+.014*ss(.06,.34,z)*g(x,.22)*lo          # 턱 밑면은 목 쪽으로 올라간다
-    r=np.hypot(x,z)+1e-9;s,c=x/r,z/r;w=Wf(h)*(1-.17*ss(.06,-.32,z)*ss(.36,.10,h));d=np.where(c>=0,Ff(h),Bf(h));n=np.where(c>=0,Nf(h),2.08);R=((s/np.maximum(w,1e-4))**n+(np.abs(c)/np.maximum(d,1e-4))**n)**(-1/n)
-    return np.where((h<=0)|(h>=1),.3,r-R)
-def ray(d,o=HO,f=head_f):
-    lo=np.zeros(len(d));hi=np.full(len(d),1.)
-    for _ in range(44):m=(lo+hi)/2;v=f(o+d*m[:,None]);lo=np.where(v<0,m,lo);hi=np.where(v<0,hi,m)
-    return (lo+hi)/2
-def feat(P):
-    """얼굴 굴곡(머리 높이 비율)"""
-    q=(P-[0,Y0,ZO])/H;x,h,z=np.abs(q[:,0]),q[:,1],q[:,2];fr=ss(.02,.20,z);D=np.zeros_like(P)
-    eye=-.0290*g(h-.385,np.where(h>.385,.085,.070))*(.78+.22*ss(.03,.16,x))*(1-ss(.38,.47,x))
-    nb=.0030*g(x,.034)*g(h-.330,.055)
-    nose=.0265*g(x,np.where(h<.262,.026,.022+.02*np.clip(h-.262,0,.1)))*g(h-.262,np.where(h>.262,.046,.0240))
-    mz=.0100*g(x,.095)*g(h-.165,.050);sub=-.0060*g(x,.085)*g(h-.090,.020);chin=.0190*g(x,.095)*g(h-.042,.042)
-    D[:,2]=(eye+nb+nose+mz+sub+chin)*fr
-    ck=.0400*g(x-.305,.115)*g(h-np.where(h>.195,.195,.195),np.where(h>.195,.082,.078))*fr;D[:,0]=np.sign(P[:,0])*ck*.64;D[:,2]+=ck*.56;D[:,1]-=ck*.12
-    tp=-.0080*g(h-.40,.085)*ss(.34,.42,x)*ss(-.05,.12,z);D[:,0]+=np.sign(P[:,0])*tp    # 관자놀이 살짝 들어감
-    bk=ss(-.04,-.20,z);D[:,2]+=.0120*g(h-.150,.060)*bk*ss(.42,.20,x)   # 목덜미 오목
-    return D*H
-def surf(d,lift=0):
-    P=HO+d*ray(d)[:,None];P=P+feat(P);return P+(d*lift if lift else 0)
-def normals(d,e=2e-3):
-    a=np.cross(d,[0,1.,.013]);a/=np.linalg.norm(a,axis=1)[:,None];b=np.cross(d,a);u=lambda v:v/np.linalg.norm(v,axis=1)[:,None];n=np.cross(surf(u(d+a*e))-surf(u(d-a*e)),surf(u(d+b*e))-surf(u(d-b*e)));n*=np.sign((n*d).sum(1))[:,None];return u(n)
 from hd_v1 import cubesphere
+OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.659;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
+CK=.0150          # 볼살(머리 높이 비율)
+HO=np.array([0,Y0+.5*H,ZO])
+_f='/tmp/oldhead_r.npz'
+def _raw():
+    D=json.load(open('/tmp/d398.json'));x=[r for r in D['nude']['R'] if r['n']=='chrBody'][0];P=np.array(x['A']['position']).reshape(-1,3)-[0,0,.094];F=np.array(x['I']).reshape(-1,3)
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components as cc
+    q=np.round(P*1e4).astype(int);_,ix,iv=np.unique(q,axis=0,return_index=True,return_inverse=True);G=ix[iv.ravel()][F]
+    _,l=cc(coo_matrix((np.ones(len(G)*3),(G.ravel(),G[:,[1,2,0]].ravel())),shape=(len(P),)*2),directed=False)
+    top=l[np.argmax(P[:,1])];T=P[G[(l[G[:,0]]==top)&(P[G][:,:,1].max(1)>.45)]]
+    n=16000;i=np.arange(n)+.5;ph=np.arccos(1-2*i/n);t=np.pi*(1+5**.5)*i;d=np.stack([np.sin(ph)*np.cos(t),np.cos(ph),np.sin(ph)*np.sin(t)],1);d=np.concatenate([d,d*[-1,1,1]])
+    r=np.zeros(len(d));A=T[:,0]-C0;e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
+    for s in range(0,len(d),500):
+        w=d[s:s+500][:,None];h=np.cross(w,e2[None]);a=(h*e1).sum(-1);a=np.where(np.abs(a)<1e-12,1e-12,a);u=-(h*A).sum(-1)/a;q=np.cross(-A,e1);v=(w*q).sum(-1)/a;t=(e2*q).sum(-1)/a;ok=(u>=-1e-4)&(v>=-1e-4)&(u+v<=1.0002)&(t>1e-3);r[s:s+500]=np.where(ok,t,9).min(1)
+    p=C0+d*r[:,None];fl=(d[:,1]<0)&((p[:,1]<.5235)|(r>5));r[fl]=(C0[1]-.5228)/-d[fl,1]     # 목이 이어지던 밑면은 평평하게 막는다
+    np.savez(_f,d=d,r=r);return d,r
+_d,_r=(lambda z:(z['d'],z['r']))(np.load(_f)) if os.path.exists(_f) else _raw()
+_t=cKDTree(_d)
+def _g(d,R):
+    d=np.asarray(d,float);fr=np.clip(d@np.array([0,-.30,.954]),-1,1);sg=np.deg2rad(5.0-2.6*ss(.86,.985,fr));o=np.zeros(len(d))
+    for s in range(0,len(d),4000):
+        D_,I=_t.query(d[s:s+4000],700);w=np.exp(-.5*(D_/sg[s:s+4000,None])**2);o[s:s+4000]=(w*R[I]).sum(1)/w.sum(1)
+    return o
+_r1=_g(_d,_r)          # 펴면서 줄어드는 만큼 되돌린다(뺀 차이를 더한다)
+def r0(d):
+    """매끈하게 편 원형 반지름(원형 크기)"""
+    return _g(d,_r+(_r-_r1)*.9)
+g=lambda a,s:np.exp(-(a/s)**2)
+def ray(d):return r0(d)*S
+def surf(d,lift=0):
+    P=HO+d*ray(d)[:,None];q=(P-[0,Y0,ZO])/H;x,h,z=np.abs(q[:,0]),q[:,1],q[:,2];ck=CK*g(x-.285,.125)*g(h-.185,.085)*ss(.0,.20,z)*H
+    P[:,0]+=np.sign(P[:,0])*ck*.62;P[:,2]+=ck*.55
+    P[:,0]*=1-.045*g(h-.055,.060)*ss(-.1,.15,z);P[:,1]-=.011*g(x,.11)*g(h-.01,.07)*ss(.05,.25,z)*H
+    P[:,2]+=(.0085*g(x,.022)*g(h-.268,np.where(h>.268,.040,.024))-.0025*g(h-.385,.060)*(1-ss(.34,.44,x)))*ss(.05,.2,z)*H;return P+(d*lift if lift else 0)
+def head_f(p):
+    v=np.asarray(p)-HO;l=np.linalg.norm(v,axis=-1)+1e-9;return l-ray(v/l[...,None])
+def normals(d,e=4e-3):
+    a=np.cross(d,[0,1.,.013]);a/=np.linalg.norm(a,axis=1)[:,None];b=np.cross(d,a);u=lambda v:v/np.linalg.norm(v,axis=1)[:,None];n=np.cross(surf(u(d+a*e))-surf(u(d-a*e)),surf(u(d+b*e))-surf(u(d-b*e)));n*=np.sign((n*d).sum(1))[:,None];return u(n)
 def head(n=26):
-    d,Q=cubesphere(n);
-    # 얼굴 앞은 칸을 모은다(코·입 언저리)
-    f=np.array([0,-.36,.933]);c=d@f;d=d+f*(.30*ss(.35,1.,c))[:,None]*np.maximum(c,0)[:,None];d/=np.linalg.norm(d,axis=1)[:,None];return surf(d),Q,normals(d)
+    d,Q=cubesphere(n);f=np.array([0,-.36,.933]);c=d@f;d=d+f*(.30*ss(.35,1.,c))[:,None]*np.maximum(c,0)[:,None];d/=np.linalg.norm(d,axis=1)[:,None];return surf(d),Q,normals(d)
 def ear(n=8):
-    d,Q=cubesphere(n);P=d*[.030,.087,.062]
-    r=np.hypot(d[:,1],d[:,2]*1.05);out=d[:,0]>0;P[:,0]-=np.where(out,.024*np.clip(1-(r/.74)**2,0,1)**1.1,0);P[:,1]*=1+.12*np.clip(d[:,1],0,1);P[:,2]*=1-.34*np.clip(-d[:,1],0,1);P[:,2]-=.012*np.clip(-d[:,1],0,1)*0
-    a=np.deg2rad(-46);R=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]]);b=np.deg2rad(-10);Rz=np.array([[np.cos(b),-np.sin(b),0],[np.sin(b),np.cos(b),0],[0,0,1]]);c=np.deg2rad(8);Rx=np.array([[1,0,0],[0,np.cos(c),-np.sin(c)],[0,np.sin(c),np.cos(c)]]);P=P@Rx.T@R.T@Rz.T*(H/.87)
-    t=np.array([1,(.335-.5)/.43,+.092/.43]);t/=np.linalg.norm(t);P=P+surf(t[None])[0]+np.array([.024,0,-.004])
+    d,Q=cubesphere(n);P=d*[.030,.092,.064]
+    r=np.hypot(d[:,1],d[:,2]*1.05);out=d[:,0]>0;P[:,0]-=np.where(out,.022*np.clip(1-(r/.74)**2,0,1)**1.1,0);P[:,1]*=1+.10*np.clip(d[:,1],0,1);P[:,2]*=1-.30*np.clip(-d[:,1],0,1)
+    a=np.deg2rad(-48);R=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]]);b=np.deg2rad(-10);Rz=np.array([[np.cos(b),-np.sin(b),0],[np.sin(b),np.cos(b),0],[0,0,1]]);P=P@R.T@Rz.T*S
+    t=np.array([.385,.790,.010])-C0;t/=np.linalg.norm(t);P=P+surf(t[None])[0]+np.array([.0235,.002,0])
     return np.concatenate([P,P*[-1,1,1]]),np.concatenate([Q,(Q+len(P))[:,::-1]])
