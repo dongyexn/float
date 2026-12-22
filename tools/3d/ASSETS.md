@@ -18,6 +18,8 @@
 | 배경음 여름 테마 '별하늘밤'(2026-12-18) | `bgm/summer.mp3`·`summer_night.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/summer.py`(여린 피아노 솔로, C장조 72BPM) — VCSL 업라이트 피아노 | VCSL CC0 |
 | 배경음 가을 테마 '트렌치코트'(2026-12-18) | `bgm/autumn.mp3`·`autumn_night.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/autumn.py`(D단조 재즈 보사 76BPM) — 하몬 뮤트·열린 트럼펫, 바이올린·비올라·첼로 섹션, 콘트라베이스 피치카토는 VSCO2 CE / 뮤트 베이스드럼·서스펜디드 심벌은 VSCO 1 Percussion / 업라이트 피아노·하이햇·크로스스틱·스네어·셰이커는 VCSL / 로즈풍 일렉 피아노는 FluidR3_GM(gleitz/midi-js-soundfonts) | VSCO2 CE·VSCO 1·VCSL CC0, FluidR3_GM CC BY 3.0(출처 표기 필요) |
 | 배경음 겨울 테마 '눈 오는 밤, 불 켜진 창가'(2026-12-19) | `bgm/winter.mp3`·`winter_night.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/winter.py`(E♭장조 3/4 왈츠 84BPM) — 업라이트 피아노는 VCSL / 비올라 섹션·프렌치 호른·바순은 VSCO2 CE | VCSL·VSCO2 CE CC0 |
+| 내 집 소리: 문 열기·닫기(2026-12-23) | `sfx/dooro·doorc.wav`(`sfx/mkhome.py`) | Kenney RPG Audio(kenney.nl) doorOpen_1·doorClose_4 | 통째로, 24kHz·고역만 살짝 누름 | CC0 |
+| 내 집 소리: 가구·앉기·스탠드(2026-12-23) | `sfx/furn·sit·lamp.wav`(`sfx/mkhome.py`) | wyzowl SFX Kit(github.com/wyzowl/sfx-kit) | 섞고 고역 누름 | CC0 |
 | 효과음 27종(동물의 숲 풍, 2026-12-12) | `sfx/*.wav` → index.html `#sfx` | 직접 제작(외부 재료) | `sfx/mksfx.py`로 VCSL(Versilian Community Sample Library) 실연주 샘플 — 자일로폰·마림바·칼림바·우드블록·슬릿드럼·클라베스·봉고·래칫·글로켄슈필·핸드차임 — 을 자르고 음높이를 바꿔 합성음과 섞음 | VCSL은 CC0(출처 표기 의무 없음) |
 | 주민 발소리(풀·포장·눈·흙/자갈·나무 각 5, 모래·돌 각 6) | `sfx/step*.wav` → index.html `#sfx` | Kenney Impact Sounds(kenney.nl, footstep_grass·concrete·snow·wood) / Fantozzi Footsteps(freesound 팩 10338, OpenGameArt 'Fantozzi's Footsteps', Sand·Stone) | `sfx/mksfx.py`로 앞 침묵 자르기·저역통과·디딤 둥글게(흙/자갈은 snow를 3반음 낮춤) | 둘 다 CC0 |
 | 첨벙·헤엄 4 | `sfx/splash.wav`·`swim*.wav`(`sfx/mkctl.py`) | wyzowl SFX Kit props-splash | 통째로 / 물방울 꼬리를 잘라 낮게 | CC0 |
