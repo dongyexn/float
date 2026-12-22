@@ -349,7 +349,7 @@ vec4 vT=texture(tA,vec3(vUa,floor(vQ.x+.5)));diffuseColor.rgb*=vT.rgb;vec3 vE=ve
 if(vF>127.5){vF-=128.;/* 벽: 옅은 붓얼룩 + 밑동은 땅빛 */vec2 q=vec2(vL.x+vL.z,vL.y);float n=vvn(q*3.1)*.65+vvn(q*8.3)*.35;diffuseColor.rgb*=.93+.12*n;float e=1.-smoothstep(.02,.24+.34*n,vL.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.60,.68,.40),e*.62);}
 if(vN>1.5&&vN<2.5)vE=vT.rgb*mix(vec3(.12),vec3(.92,.72,.5)*.75,winK);
 if(winK>.001){if(vN>.5&&vN<1.5){float h=vh2(vec2(vQ.z*.37,1.7)+vB*vec2(7.13,3.71));if(vQ.z>254.5||h<winF*1.6){float r=1.-smoothstep(0.,.75,length((vUa-vec2(.5,.45))*vec2(1.1,.9)));diffuseColor.rgb*=mix(1.,.32,winK);vE=mix(vec3(.95,.38,.08),vec3(1.2,.68,.22),r)*winK*(.7+.75*r)*(.85+.3*fract(h*91.3));}else diffuseColor.rgb*=mix(vec3(1.),vec3(.36,.42,.55),winK*.8);}
- else if(vN>2.5&&vN<3.5)vE=vColor.rgb*vec3(1.2,.8,.4)*1.7*winK;else if(vN>3.5)vE=vT.rgb*.38*winK;}`)
+ else if(vN>2.5&&vN<3.5)vE=vColor.rgb*vec3(1.25,.82,.4)*2.7*winK;else if(vN>3.5)vE=vT.rgb*vec3(1.1,.92,.7)*.66*winK;}`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=vF/127.;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vE;');};
  MAT.customProgramCacheKey=()=>'village';return MAT;};
 const VSH=new THREE.MeshBasicMaterial({visible:false});/* 고르기·주민 충돌·움직임용 껍데기(그리지 않는다) */
