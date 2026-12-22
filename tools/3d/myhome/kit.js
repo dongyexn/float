@@ -1,7 +1,7 @@
 /* 내 집 전용 블록 세트(2026-12-22, float-home/HOME-KIT.md) — 1/4칸(U) 격자. mkplay.py가 play_game.js 앞에 붙인다.
    집 자료 H = {base:기단 높이(1/8칸), cop:갓돌 색, V:{'x,y,z':벽재}, P:[부품…]} → build()가 재질별로 합친 메시 묶음을 돌려준다. */
 const HKIT=(()=>{
-const U=.25,KW=12,HMAX=8,O=-1.5;
+const U=.25,KW=12,HMAX=8,O=-1.5;let OX=O,OZ=O;/* 필지 왼쪽·뒤쪽 모서리. 시설(fac.js)은 H.gw·gd(1/4칸 수)로 크기가 다르다 */const fit=H=>{OX=-(H.gw||KW)*U/2;OZ=-(H.gd||KW)*U/2;};
 const key=(x,y,z)=>x+','+y+','+z;
 const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647;};
 
@@ -65,11 +65,11 @@ const WALLS={
  stone:{n:'자연석',c:'#ffffff',pf:flat,t:['stoneW',null],b:['stoneWB',null,2.2],s:1},
  brick:{n:'벽돌',c:'#ffffff',pf:flat,t:['brickW',null],b:['brickWB',null,1.6],s:1},
  wood:{n:'나무 루버',c:'#c58b52',pf:ribs(5,.009),t:['wood',wood]}};
-let SW,SB,BW,BB,MATS=null;
+let SW,SB,BW,BB,MATS=null;const mkBW=()=>BW||(BW=cv(512,(g,n,R)=>{g.fillStyle='#e2d3c2';g.fillRect(0,0,n,n);for(let r=0;r<16;r++)for(let k=-1;k<9;k++){g.fillStyle=['#c0694c','#b75f45','#c97757','#ad5840'][(R()*4)|0];const x=k*64+(r%2)*32;g.beginPath();g.roundRect(x+2,r*32+2,60,28,4);g.fill();}}));
 const mats=()=>{if(MATS)return MATS;const m={};
- SW=stoneC(['#e3bd84','#d6a96c','#ecca96','#cf9f63','#e0b57a'],'#f3e3c4',9);SB=stoneC(['#aaa'],'',9,1);BW=cv(512,(g,n,R)=>{g.fillStyle='#e2d3c2';g.fillRect(0,0,n,n);for(let r=0;r<16;r++)for(let k=-1;k<9;k++){g.fillStyle=['#c0694c','#b75f45','#c97757','#ad5840'][(R()*4)|0];const x=k*64+(r%2)*32;g.beginPath();g.roundRect(x+2,r*32+2,60,28,4);g.fill();}});BB=cv(512,(g,n)=>{g.fillStyle='#444';g.fillRect(0,0,n,n);g.fillStyle='#aaa';for(let r=0;r<16;r++)for(let k=-1;k<9;k++){g.beginPath();g.roundRect(k*64+(r%2)*32+3,r*32+3,58,26,5);g.fill();}});
+ SW=stoneC(['#e3bd84','#d6a96c','#ecca96','#cf9f63','#e0b57a'],'#f3e3c4',9);SB=stoneC(['#aaa'],'',9,1);BW=mkBW();BB=cv(512,(g,n)=>{g.fillStyle='#444';g.fillRect(0,0,n,n);g.fillStyle='#aaa';for(let r=0;r<16;r++)for(let k=-1;k<9;k++){g.beginPath();g.roundRect(k*64+(r%2)*32+3,r*32+3,58,26,5);g.fill();}});
  WALLS.stone.t[1]=SW;WALLS.stone.b[1]=SB;WALLS.brick.t[1]=BW;WALLS.brick.b[1]=BB;
- for(const [k,w] of Object.entries(WALLS)){m['w:'+k]=S({color:w.c,map:tex(w.t[0],w.t[1]),roughness:.85});if(w.b){m['w:'+k].bumpMap=tex(w.b[0],w.b[1],false);m['w:'+k].bumpScale=w.b[2];}}
+ for(const [k,w] of Object.entries(WALLS)){if(w.lazy)w.t[1]=w.lazy();m['w:'+k]=S({color:w.c,map:tex(w.t[0],w.t[1]),roughness:.85});if(w.b){m['w:'+k].bumpMap=tex(w.b[0],w.b[1],false);m['w:'+k].bumpScale=w.b[2];}}
  const C=(k,c,o)=>m[k]=S(Object.assign({color:c},o));
  C('roof','#d3d1cb',{map:tex('conc',conc),roughness:.9});C('soffit','#f0ebe2');
  C('white','#f6f5f1',{roughness:.5});C('dark','#343a44',{roughness:.5});C('navy','#26364d',{roughness:.45});C('gray','#7b7f86');C('slat','#5a5452',{map:tex('grain',grain)});C('woodL','#d79a55',{map:tex('wood',wood),roughness:.65});C('woodD','#7a4a30',{map:tex('wood',wood),roughness:.65});C('woodP','#e8bd78',{map:tex('wood',wood),roughness:.6});
@@ -155,6 +155,7 @@ const inst=(A,P,H,Y)=>{const B=(m,x0,x1,y0,y1,z0,z1,r=.008,uvS=2)=>A.geo(m,rbox(
  if(def.wall){/* 벽 부품: 벽면 좌표계(a: 가로, b: 위, c: 바깥) */
   const D=DIRS[P.d],w=(P.w||def.w)*U,dy=P.k==='door'||P.k==='doorW'?(P.h||def.h)/def.h:1,h=dy>1?def.h*U:(P.h||def.h)*U,o=faceOrg(P.x,P.y,P.z,D,yb),M=new THREE.Matrix4().makeBasis(new THREE.Vector3(...D.t),new THREE.Vector3(0,dy,0),new THREE.Vector3(...D.n)).setPosition(...o);
   const b=(m,a0,a1,b0,b1,c0,c1,r=.005,uv=2)=>A.geo(m,rbox(a1-a0,b1-b0,c1-c0,r),X(M,M4((a0+a1)/2,(b0+b1)/2,(c0+c1)/2)),null,uv);
+  if(def.draw){def.draw(A,M,P,H,w,h,0,yb);return;}
   const pane=(a0,a1,b0,b1,c)=>A.geo(RM?'glassR':'glass',RB.pl||(RB.pl=new THREE.PlaneGeometry(1,1)),X(M,M4((a0+a1)/2,(b0+b1)/2,c,0,a1-a0,b1-b0,1)));
   const frame=(m,a0,a1,b0,b1,t,c0,c1)=>{b(m,a0,a0+t,b0,b1,c0,c1);b(m,a1-t,a1,b0,b1,c0,c1);b(m,a0+t*.5,a1-t*.5,b0,b0+t,c0,c1);b(m,a0+t*.5,a1-t*.5,b1-t,b1,c0,c1);};
   if(P.k==='door'){const wm='w:'+(P.m||'sideG'),fx=.05,cl=P.c||'navy';
@@ -172,7 +173,8 @@ const inst=(A,P,H,Y)=>{const B=(m,x0,x1,y0,y1,z0,z1,r=.008,uvS=2)=>A.geo(m,rbox(
   else{/* 창 */const fc=P.c||(P.k==='winG'?'white':'dark'),t=.024;frame(fc,0,w,0,h,t,-.06,.014);pane(t,w-t,t,h-t,-.036);const wn=P.w||def.w,hn=P.h||def.h,[nx,ny]=P.ms||bars(P.k,wn,hn),q=P.k==='winG'?.011:.014;for(let k=1;k<nx;k++){const a=t+(w-2*t)*k/nx;b(fc,a-q/2,a+q/2,t,h-t,-.045,-.022,.003);}for(let k=1;k<ny;k++){const y=t+(h-2*t)*k/ny;b(fc,t,w-t,y-q/2,y+q/2,-.044,-.024,.003);}if(P.k==='winG')b(fc,w/2-.012,w/2+.012,t,h-t,-.045,-.012,.004);b(P.k==='winG'?'white':'gray',-.012,w+.012,-.016,.006,-.02,.034,.005);}
   return;}
  /* 마당 부품: 회전 r(0~3)은 칸 묶음 가운데 기준 */
- const r=P.r||0,w=(P.w||def.w||1),d=(P.d||def.d||1),cx=O+(P.f?P.x:P.x+(r%2?d:w)/2)*U,cz=O+(P.f?P.z:P.z+(r%2?w:d)/2)*U,y=P.y??Y(P.x,P.z),G=P.f?M4(cx,y,cz,P.rot||0,P.sz||1):M4(cx,y,cz,angOf(P)),hw=w*U/2,hd=d*U/2;
+ const r=P.r||0,w=(P.w||def.w||1),d=(P.d||def.d||1),cx=OX+(P.f?P.x:P.x+(r%2?d:w)/2)*U,cz=OZ+(P.f?P.z:P.z+(r%2?w:d)/2)*U,y=P.y??Y(P.x,P.z),G=P.f?M4(cx,y,cz,P.rot||0,P.sz||1):M4(cx,y,cz,angOf(P)),hw=w*U/2,hd=d*U/2;
+ if(def.draw){def.draw(A,G,P,H,w*U,(P.h||def.h||0)*U,d*U,yb);return;}
  const g=(m,x0,x1,y0,y1,z0,z1,rr=.006,uv=2)=>A.geo(m,rbox(x1-x0,y1-y0,z1-z0,rr),X(G,M4((x0+x1)/2,(y0+y1)/2,(z0+z1)/2)),null,uv);
  if(FURN[P.k]){((P.v&&FV[P.k]&&FV[P.k][P.v-1])||FURN[P.k])(furnCtx(A,G,P,w,d));return;}
  if(P.k==='louver'){const h=P.h||.75,m=P.c||'slat';for(let k=0;k<w*2;k++){const x=-hw+.0625+k*.125;g(m,x-.027,x+.027,0,h,-.027,.027,.009);}}
@@ -189,7 +191,7 @@ const inst=(A,P,H,Y)=>{const B=(m,x0,x1,y0,y1,z0,z1,r=.008,uvS=2)=>A.geo(m,rbox(
  else if(P.k==='peb')A.geo('pebble',rbox(w*U,.024,d*U,.008),X(G,M4(0,.004,0)),null,1.35);
  else if(P.k==='tile')for(let i=0;i<w;i+=2)for(let j=0;j<d;j+=2)g('slab',-hw+i*U+.005,-hw+(i+2)*U-.005,-.01,.02,-hd+j*U+.005,-hd+(j+2)*U-.005,.01);
  else if(P.k==='steps'){const n=P.n||H.base*2,m=P.m||'stone',ri=yb/n,ru=d*U/n;for(let k=0;k<n;k++){const y1=yb-ri*(k+1)+(k===n-1?0:0),z0=-hd+k*ru,seg=m==='slab'?2:1,R=rng(k*17+P.x+3);if(yb-ri*k-ri<=.001)break;let x=-hw;while(x<hw-.001){let s=Math.min(U*seg*(m==='stone'?(.7+R()*.6):1),hw-x);if(hw-x-s<U*.4)s=hw-x;g(m==='slab'?'slabS':['stoneA','stoneB','stoneC'][(R()*3)|0],x+.002,x+s-.002,0,y1,z0-.02,z0+ru,.012);x+=s;}}}
- else if(P.k==='pad'){const m=P.m||'stone',n=P.h||H.base,R=rng(P.x*3+P.z+11),x0=O+P.x*U,z0=O+P.z*U;
+ else if(P.k==='pad'){const m=P.m||'stone',n=P.h||H.base,R=rng(P.x*3+P.z+11),x0=OX+P.x*U,z0=OZ+P.z*U;
   const bx=(mm,a,b,y0,y1,c,e,rr)=>B(mm,a,b,y0,y1,c,e,rr);
   if(m==='rough'){bx('rockC',x0+.02,x0+w*U-.02,0,yb-.01,z0+.02,z0+d*U-.02,.005);for(let k=0;k<n*2;k++){const y0=k*.0625,y1=y0+.0625;for(const [ax,ln,sd] of [[0,w,1],[0,w,-1],[1,d,1],[1,d,-1]]){let a=0;while(a<ln*U-.001){let s=.2+R()*.3;if(ln*U-a-s<.16)s=ln*U-a;const o=R()*.014,mm=['rockA','rockB','rockC'][(R()*3)|0];if(ax===0){const zz=sd>0?z0+d*U:z0;bx(mm,x0+a+.001,x0+a+s-.001,y0+.001,y1-.001,sd>0?zz-.05:zz-o,sd>0?zz+o:zz+.05,.009);}else{const xx=sd>0?x0+w*U:x0;bx(mm,sd>0?xx-.05:xx-o,sd>0?xx+o:xx+.05,y0+.001,y1-.001,z0+a+.001,z0+a+s-.001,.009);}a+=s;}}}bx('rockB',x0-.004,x0+w*U+.004,yb-.022,yb,z0-.004,z0+d*U+.004,.008);}
   else{const st=m==='slab'?2:1;for(let k=0;k<n;k++)for(let i=0;i<w;i+=st)for(let j=0;j<d;j+=st){const top=k===n-1,ed=i===0||j===0||i+st>=w||j+st>=d;if(!top&&!ed)continue;const a1=Math.min(w,i+st),b1=Math.min(d,j+st);bx(m==='slab'?'slab':['stoneA','stoneB','stoneC'][(R()*3)|0],x0+i*U+.003,x0+a1*U-.003,k*.125+(k?.001:-.02),(k+1)*.125,z0+j*U+.003,z0+b1*U-.003,.013);}bx(m==='slab'?'slabS':'stoneB',x0+.02,x0+w*U-.02,0,yb-.006,z0+.02,z0+d*U-.02,.004);}}
@@ -343,6 +345,7 @@ const visW=a=>[0,1,2,3].map(i=>DIRS[i].n[0]*Math.cos(a)+DIRS[i].n[2]*Math.sin(a)
 const ck=(x,z)=>x+','+z;
 const shell=H=>{const full=(x,z,ys)=>ys.every(y=>H.V[key(x,y,z)]!==undefined),op=ys=>{const s=new Set();for(let x=0;x<KW-1;x++)for(let z=0;z<KW-1;z++)if([[0,0],[1,0],[0,1],[1,1]].every(([a,b])=>full(x+a,z+b,ys)))for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])s.add(ck(x+a,z+b));return s;};
  const comp=(s,pick)=>{let best=null,bs=-1;const seen=new Set();for(const k0 of s){if(seen.has(k0))continue;const c=new Set([k0]),st=[k0];seen.add(k0);while(st.length){const [x,z]=st.pop().split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=ck(x+a,z+b);if(s.has(k)&&!seen.has(k)){seen.add(k);c.add(k);st.push(k);}}}const v=pick(c);if(v>bs){bs=v;best=c;}}return best||new Set();};
+ /* 새 창·문(kit2.js)은 방 안에서 가장 닮은 기본 창·문으로 */const EXO={sash:'win',sashB:'win',sashA:'win',sashR:'win',papr:'win',sashW:'winG',show:'winG',doorR:'door',doorG:'doorW',doorS:'doorW'};H={...H,P:H.P.map(p=>EXO[p.k]?{k:EXO[p.k],x:p.x,y:p.y,z:p.z,d:p.d,w:p.w||PARTS[p.k].w,h:p.h||PARTS[p.k].h,...(EXO[p.k]==='win'?{c:'white'}:{})}:p)};
  const drs=H.P.filter(p=>p.k==='door'||p.k==='doorW'),dc=drs.map(p=>coverOf(p).map(c=>ck(c[0],c[2])))[0]||[];
  let f0=comp(op([0,1]),c=>c.size+(dc.some(k=>c.has(k))?1e3:0));if(!f0.size){f0=new Set();for(let x=2;x<10;x++)for(let z=2;z<7;z++)f0.add(ck(x,z));}
  const f1=comp(op([4,5,6]),c=>[...c].filter(k=>f0.has(k)).length);const L=[f0];if(f1.size>=12)L.push(f1);
@@ -360,7 +363,7 @@ const runs=(S,di)=>{const {n,t}=DIRS[di],L=[],edge=(x,z)=>S.c.has(ck(x,z))&&!S.c
 const flOf=(R,k)=>(R.fm&&R.fm[k])||R.fl,wpOf=(R,x,z,d)=>(R.wm&&R.wm[x+','+z+','+d])||R.wp;
 /* 카메라 쪽에서 봤을 때 뒤에 방바닥을 가리는 벽 칸(꺾인 집): 낮은 턱으로 낮춘다. sg = 카메라 쪽 부호 [x,z] */
 const lowOf=(S,vis,sg)=>{const L=new Set();DIRS.forEach((D,di)=>{if(!vis[di])return;for(const q of runs(S,di))for(const [x,z] of q.cs){let a=x-D.n[0],b=z-D.n[2];for(let k=0;k<4;k++){a-=sg[0];b-=sg[1];if(S.c.has(ck(a,b))){L.add(x+','+z+','+di);break;}}}});return L;};
-const buildRoom=(R,vis,skip=-1,dm=0)=>{RM=true;DM=dm;GLOW=[];try{const S=R.S,hole=S.hole,A=new Acc(),cov=new Set();const no=i=>skip instanceof Set?skip.has(i):i===skip;mats();R.P.forEach((P,i)=>{if(!no(i)&&PARTS[P.k].wall&&!PARTS[P.k].over)for(const c of coverOf(P))cov.add(key(...c)+','+P.d);});A.id=-1;
+const buildRoom=(R,vis,skip=-1,dm=0)=>{fit({});RM=true;DM=dm;GLOW=[];try{const S=R.S,hole=S.hole,A=new Acc(),cov=new Set();const no=i=>skip instanceof Set?skip.has(i):i===skip;mats();R.P.forEach((P,i)=>{if(!no(i)&&PARTS[P.k].wall&&!PARTS[P.k].over)for(const c of coverOf(P))cov.add(key(...c)+','+P.d);});A.id=-1;
  const low=S.low||new Set(),partLow=P=>low.size&&PARTS[P.k].wall&&coverOf(P).some(c=>low.has((c[0]+DIRS[P.d].n[0])+','+(c[2]+DIRS[P.d].n[2])+','+P.d));const h=RH*U,TK=.055,inH=(x,z)=>hole&&x>=hole[0]&&x<hole[0]+hole[2]&&z>=hole[1]&&z<hole[1]+hole[3];
  for(const k of S.c){const [x,z]=k.split(',').map(Number);if(inH(x,z))continue;const a=O+x*U,b=O+z*U,f=flOf(R,k);rMat(f,FLS[f],1);const p=[[a,0,b+U],[a+U,0,b+U],[a+U,0,b],[a,0,b]];A.quad('fl:'+f,p,p.map(()=>[0,1,0]),p.map(q=>[q[0],q[2]]));
   /* 마감재가 바뀌는 곳엔 얇은 나무 줄눈 */for(const [i,j] of [[1,0],[0,1]]){const q=ck(x+i,z+j);if(S.c.has(q)&&!inH(x+i,z+j)&&flOf(R,q)!==f)A.geo('thr',rbox(i?.016:U,.006,i?U:.016,.002),M4(a+(i?U:U/2),.0012,b+(j?U:U/2)));}}
@@ -389,7 +392,7 @@ let ISM=null;const ISL_H=.6;const isMat=()=>{if(ISM)return ISM;const T_=window._
 /* 게임 재질을 그대로 물려받되 밤 빛깔만 따로 입힐 수 있게 한 벌 */
 const isCl=new Map(),isClone=m=>{if(isCl.has(m))return isCl.get(m);const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.userData.c0=m.color?m.color.clone():null;isCl.set(m,c);return c;};
 const isTint=n=>{const q=new THREE.Color('#ffffff').lerp(new THREE.Color('#7384bd'),n*.85);for(const k in ISM||{})ISM[k].color.copy(q);for(const c of isCl.values())if(c.userData.c0)c.color.copy(c.userData.c0).multiply(q);};
-const island=(rooms,mg,sg,sea,y)=>{const M=isMat(),A={g:new Acc(),d0:new Acc(),d1:new Acc(),d2:new Acc(),d3:new Acc()},R=rng(91),out=rooms.map((q,i)=>{const m=mg(i);return [q[0]-m[0],q[1]-m[1],q[2]+m[2],q[3]+m[3]];}),inB=(b,x,z)=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3],H_=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
+const island=(rooms,mg,sg,sea,y)=>{fit({});const M=isMat(),A={g:new Acc(),d0:new Acc(),d1:new Acc(),d2:new Acc(),d3:new Acc()},R=rng(91),out=rooms.map((q,i)=>{const m=mg(i);return [q[0]-m[0],q[1]-m[1],q[2]+m[2],q[3]+m[3]];}),inB=(b,x,z)=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3],H_=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
  /* 줄 나눔: 방 가장자리·마당 가장자리에서 끊고, 사이는 한 칸쯤으로 */const br=ax=>{const L=[...new Set([...rooms,...out].flatMap(b=>[b[ax],b[ax+2]]).map(v=>+v.toFixed(3)))].sort((a,b)=>a-b),o=[L[0]];for(let i=1;i<L.length;i++){const a=o[o.length-1],w=L[i]-a;if(w<.14){if(i===L.length-1)o[o.length-1]=L[i];continue;}const n=Math.max(1,Math.round(w/.95));for(let k=1;k<=n;k++)o.push(a+w*k/n);}return o;},X=br(0),Z=br(1),C=new Map(),nx=X.length-1,nz=Z.length-1;
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=(X[i]+X[i+1])/2,z=(Z[j]+Z[j+1])/2;if(out.some(b=>inB(b,x,z)))C.set(i+','+j,rooms.some(b=>inB(b,x,z))?1:0);}
  const box=(k,x0,x1,z0,z1,yt,dim)=>{const a=A[k].g(k),n0=a.p.length/3;A[k].geo(k,rbox(x1-x0,ISL_H,z1-z0,.05),M4((x0+x1)/2,yt-ISL_H/2,(z0+z1)/2),null,1);const n1=a.p.length/3;for(let i=n0;i<n1;i++){const px=a.p[i*3],py=a.p[i*3+1],pz=a.p[i*3+2],nX=Math.abs(a.n[i*3]),nY=a.n[i*3+1],nZ=Math.abs(a.n[i*3+2]);a.u[i*2]=nX>nZ?pz:px;a.u[i*2+1]=.002+.996*(py-yt+ISL_H)/ISL_H;const q=dim*(nY>.6?1:nX>nZ?.78:.9);a.c[i*3]=a.c[i*3+1]=a.c[i*3+2]=q;}};
@@ -401,7 +404,7 @@ const island=(rooms,mg,sg,sea,y)=>{const M=isMat(),A={g:new Acc(),d0:new Acc(),d
  for(let k=0;k<230;k++){const x=bb[0]+R()*(bb[2]-bb[0]),z=bb[1]+R()*(bb[3]-bb[1]);if(!put(x,z,.085))continue;if(k%3===0)clump(P,M4(x,y,z),0,0,0,.10+R()*.045,k+1,sea===2?['#c99a4a','#dfb566','#efd084']:sea===3?['#a9bfae','#cfdcd6','#eef4f2']:undefined);else if(FC.length){const m=2+(R()*3|0);for(let q=0;q<m;q++){const a=R()*6.28,r=.02+R()*.045;bloom(P,M4(x+Math.cos(a)*r,y+.022+R()*.014,z+Math.sin(a)*r,R()*3,1,1,1,.25),FC[(k+q)%FC.length],.92);}}}
  const g=toGroup(P);for(const e of [...g.children]){e.material=isClone(e.material);e.castShadow=true;G.add(e);}G.traverse(e=>{e.raycast=()=>{};});return G;};
 /* 2층을 받치는 집 몸통: 1층을 서랍처럼 앞으로 꺼낸 자리 — 바깥 집과 같은 벽재로 두르고 위에 띠를 돌린다. S = 2층 뼈대, y0 = 땅 */
-const bodyOf=(H,S,y0)=>{const A=new Acc(),cnt={};for(const k in H.V)if(k.split(',')[1]==='1')cnt[H.V[k]]=(cnt[H.V[k]]||0)+1;const wk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'cream',wl=WALLS[wk],TK=.055,rows=5,h=(-.10-y0)/rows;mats();
+const bodyOf=(H,S,y0)=>{fit({});const A=new Acc(),cnt={};for(const k in H.V)if(k.split(',')[1]==='1')cnt[H.V[k]]=(cnt[H.V[k]]||0)+1;const wk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'cream',wl=WALLS[wk],TK=.055,rows=5,h=(-.10-y0)/rows;mats();
  DIRS.forEach((D,di)=>{const D2=DIRS[(di+2)%4],n=D2.n,t=D2.t;for(const q of runs(S,di)){const v=-q.v+TK,L0=q.u1-q.u0+(q.e[0]?TK:0)+(q.e[1]?TK:0),us=-(q.u1+(q.e[1]?TK:0));const org=[t[0]*us+n[0]*v,0,t[2]*us+n[2]*v];for(let r=0;r<rows;r++)sweep(A,'w:'+wk,D2,org,L0,y0+r*h,q.e[1]?'v':'c',q.e[0]?'v':'c',wl.pf.map(g=>g.map(([a,o])=>[a*h/U,o])),wl.s||2);
   const bar=(m,ya,yb,o,rr)=>{const c=us+L0/2;A.geo(m,rbox(t[0]?L0+o*2:o+.03,yb-ya,t[2]?L0+o*2:o+.03,rr),M4(t[0]*c+n[0]*(v+(o-.03)/2),(ya+yb)/2,t[2]*c+n[2]*(v+(o-.03)/2)),null,2);};bar('stoneB',y0-.02,y0+.10,.035,.012);bar('trim',-.17,-.10,.03,.008);}});
  /* 외벽 꾸밈: 덩굴과 벽등 — 벽면(칸 자리) 기준 부품을 벽 두께만큼 밖으로 */const G=toGroup(A);DIRS.forEach((D,di)=>{const d2=(di+2)%4,D2=DIRS[d2];for(const q of runs(S,di)){if(q.cs.length<5)continue;const B=new Acc(),at=i=>{const [x,z]=q.cs[q.cs.length-1-i];return {x,z};},n=q.cs.length;for(const P of [{k:'vine',...at(1),y:2,h:3},{k:'vine',...at(2),y:3,h:2},{k:'vine',...at(n-1),y:3,h:2},{k:'wlamp',...at(n>>1),y:2}])inst(B,{...P,d:d2},{base:y0*8,P:[]},()=>0);const g=toGroup(B);g.position.set(D2.n[0]*(TK+.004),0,D2.n[2]*(TK+.004));G.add(g);}});
@@ -422,39 +425,42 @@ const stairOf=i=>{const r=ROOMS[i%ROOMS.length][0].P.find(p=>p.k==='stair');retu
 const leaf=(H,P)=>{const D=DIRS[P.d],yb=H.base*.125,w=(P.w||PARTS[P.k].w)*U,o=faceOrg(P.x,P.y,P.z,D,yb),out=[];for(const q of P.k==='doorW'?[0,1]:[1]){DM=2;DS=q;RM=!!H.room;let m;try{const A=new Acc();inst(A,P,H,()=>0);m=toGroup(A);}finally{DM=0;RM=false;}const a=P.k==='doorW'?(q?w-.04:.04):w-.066,h=new THREE.Vector3(o[0]+D.t[0]*a-D.n[0]*.027,0,o[2]+D.t[2]*a-D.n[2]*.027),g=new THREE.Group();g.position.copy(h);m.position.copy(h).negate();g.add(m);const fr=new THREE.Vector3(D.t[0],0,D.t[2]).multiplyScalar(q?-1:1),t=fr.clone().applyAxisAngle(new THREE.Vector3(0,1,0),.5);out.push({g,s:t.x*D.n[0]+t.z*D.n[2]<0?1:-1});}return out;};
 const swatch=(k,fl)=>{const m=rMat(k,(fl?FLS:WPS)[k],fl),g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(fl?1:.95,fl?.12:.95,fl?1:.1),m),u=b.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*1,u.getY(i)*1);g.add(b);return g;};
 const lantern=(A,M)=>{A.geo('dark',cyl(.004,.004,.05,6),X(M,M4(0,-.025,0)));A.geo('dark',cyl(.016,.05,.03,16),X(M,M4(0,-.06,0)));A.geo('lamp',sph(.042,16,12),X(M,M4(0,-.095,0)));};
-const faceOrg=(x,y,z,D,yb)=>{/* 칸 (x,y,z)의 D쪽 면, 줄 시작 쪽 아래 모서리 */const n=D.n,t=D.t;return [O+(x+.5+n[0]*.5-t[0]*.5)*U,yb+y*U,O+(z+.5+n[2]*.5-t[2]*.5)*U];};
+const faceOrg=(x,y,z,D,yb)=>{/* 칸 (x,y,z)의 D쪽 면, 줄 시작 쪽 아래 모서리 */const n=D.n,t=D.t;return [OX+(x+.5+n[0]*.5-t[0]*.5)*U,yb+y*U,OZ+(z+.5+n[2]*.5-t[2]*.5)*U];};
 const coverOf=P=>{const d=PARTS[P.k];if(!d||!d.wall)return [];const D=DIRS[P.d],L=[];for(let i=0;i<(P.w||d.w);i++)for(let j=0;j<(P.h||d.h);j++)L.push([P.x+D.t[0]*i,P.y+j,P.z+D.t[2]*i]);return L;};
 
 /* ---------- 집 짓기 ---------- */
 const padAt=(H,x,z)=>H.P.find(p=>p.k==='pad'&&x>=p.x&&x<p.x+p.w&&z>=p.z&&z<p.z+p.d);
 const build=(H,skip=-1,lo=false,dm=0)=>{LO=lo;DM=dm;try{return build_(H,skip);}finally{LO=false;DM=0;}};
-const build_=(H,skip)=>{const A=new Acc(),V=H.V,has=(x,y,z)=>V[key(x,y,z)]!==undefined,yb=H.base*.125,cov=new Set();
- H.P.forEach((P,i)=>{if(i!==skip&&PARTS[P.k].wall&&!PARTS[P.k].over)for(const c of coverOf(P))cov.add(key(...c)+','+P.d);});
+const build_=(H,skip)=>toGroup(acc_(H,skip));
+const accOf=H=>{fit(H);LO=false;return acc_(H,-1);};/* 재질별 삼각형 묶음만(시설: vil.js 재질 하나로 묶는다) */
+const acc_=(H,skip)=>{fit(H);const A=new Acc(),V=H.V,has=(x,y,z)=>V[key(x,y,z)]!==undefined,yb=H.base*.125,cov=new Set();
+ H.P.forEach((P,i)=>{if(i!==skip&&PARTS[P.k].wall&&!PARTS[P.k].over&&!PARTS[P.k].ext)for(const c of coverOf(P))cov.add(key(...c)+','+P.d);});
  A.id=-1;const done=new Set();
  for(const k in V){const [x,y,z]=k.split(',').map(Number);
   DIRS.forEach((D,di)=>{const [nx,,nz]=D.n,[tx,,tz]=D.t;
    const ok=(a,b,c,m)=>V[key(a,b,c)]===m&&!has(a+nx,b,c+nz)&&!cov.has(key(a,b,c)+','+di),endT=(a,c,s,yy)=>{const a2=a+tx*s,c2=c+tz*s;if(has(a2+nx,yy,c2+nz))return 'c';if(!has(a2,yy,c2))return 'v';return 'f';};
    const fk=k+','+di;if(!done.has(fk)&&ok(x,y,z,V[k])){let a=x,c=z;while(ok(a-tx,y,c-tz,V[k])&&endT(a,c,-1,y)==='f'){a-=tx;c-=tz;}let n=1,a1=a,c1=c;done.add(key(a,y,c)+','+di);while(ok(a1+tx,y,c1+tz,V[k])&&endT(a1,c1,1,y)==='f'){a1+=tx;c1+=tz;n++;done.add(key(a1,y,c1)+','+di);}
     const wl=WALLS[V[k]];sweep(A,'w:'+V[k],D,faceOrg(a,0,c,D,yb),n*U,yb+y*U,endT(a,c,-1,y),endT(a1,c1,1,y),wl.pf,wl.s||2);}
-   /* 갓돌: 위가 비고 옆도 빈 모서리 */const top=(a,c)=>has(a,y,c)&&!has(a,y+1,c)&&!has(a+nx,y,c+nz)&&!has(a+nx,y+1,c+nz),ck=k+',T'+di;
+   /* 갓돌: 위가 비고 옆도 빈 모서리 */const top=(a,c)=>!(H.nc&&H.nc.has(key(a,y,c)))/* 지붕이 덮는 벽 위(kmod.js)엔 갓돌을 두르지 않는다 */&&has(a,y,c)&&!has(a,y+1,c)&&!has(a+nx,y,c+nz)&&!has(a+nx,y+1,c+nz),ck=k+',T'+di;
    if(!done.has(ck)&&top(x,z)){const e=(a,c,s)=>{const a2=a+tx*s,c2=c+tz*s;if(has(a2,y+1,c2)||has(a2+nx,y+1,c2+nz))return 'f';if(has(a2+nx,y,c2+nz))return 'c';if(!has(a2,y,c2))return 'v';return 'f';},nxt=(a,c,s)=>e(a,c,s)==='f'&&top(a+tx*s,c+tz*s);let a=x,c=z;while(nxt(a,c,-1)){a-=tx;c-=tz;}let n=1,a1=a,c1=c;done.add(key(a,y,c)+',T'+di);while(nxt(a1,c1,1)){a1+=tx;c1+=tz;n++;done.add(key(a1,y,c1)+',T'+di);}
     sweep(A,'cop:'+(H.cop||'#f3f0e8'),D,faceOrg(a,0,c,D,yb),n*U,yb+(y+1)*U,e(a,c,-1),e(a1,c1,1),[[[-.016,0],[-.014,.018]],[[-.014,.018],[.03,.018],[.038,.010]],[[.038,.010],[.038,-.042]],[[.038,-.042],[.03,-.05],[0,-.05]]],2,.016);}
   });
-  const x0=O+x*U,z0=O+z*U,y1=yb+(y+1)*U+.001,q=(yy,s)=>{const P=s>0?[[x0,yy,z0+U],[x0+U,yy,z0+U],[x0+U,yy,z0],[x0,yy,z0]]:[[x0,yy,z0],[x0+U,yy,z0],[x0+U,yy,z0+U],[x0,yy,z0+U]];A.quad(s>0?'roof':'soffit',P,P.map(()=>[0,s,0]),P.map(p=>[p[0]*2,p[2]*2]));};
+  const x0=OX+x*U,z0=OZ+z*U,y1=yb+(y+1)*U+.001,q=(yy,s)=>{const P=s>0?[[x0,yy,z0+U],[x0+U,yy,z0+U],[x0+U,yy,z0],[x0,yy,z0]]:[[x0,yy,z0],[x0+U,yy,z0],[x0+U,yy,z0+U],[x0,yy,z0+U]];A.quad(s>0?H.rf||'roof':'soffit',P,P.map(()=>[0,s,0]),P.map(p=>[p[0]*2,p[2]*2]));};
   if(!has(x,y+1,z))q(y1,1);if(y>0&&!has(x,y-1,z))q(yb+y*U+.001,-1);
   if(y===0&&!padAt(H,x,z)&&yb>0)A.geo('stoneB',rbox(U-.002,yb+.02,U-.002,.004),M4(x0+U/2,yb/2-.01,z0+U/2),null,2);}
- H.P.forEach((P,i)=>{if(i===skip)return;A.id=i;inst(A,P,H,(x,z)=>P.f?surfY(H,x,z):groundY(H,x,z));});return toGroup(A);};
-const buildPart=(H,P)=>{const A=new Acc();inst(A,P,H,(x,z)=>P.f?surfY(H,x,z):groundY(H,x,z));return toGroup(A);};
+ H.P.forEach((P,i)=>{if(i===skip)return;A.id=i;inst(A,P,H,(x,z)=>P.f?surfY(H,x,z):groundY(H,x,z));});return A;};
+const buildPart=(H,P)=>{fit(H);const A=new Acc();inst(A,P,H,(x,z)=>P.f?surfY(H,x,z):groundY(H,x,z));return toGroup(A);};
 const groundY=(H,x,z)=>padAt(H,Math.floor(x),Math.floor(z))?H.base*.125:0;
 /* 소품이 서는 높이: 기단 · 계단 디딤판 · 길 · 땅 */
 const surfY=(H,x,z)=>{if(H.room&&!Number.isFinite(x))return 0;if(H.room){const i=hostAt(H,x,z);return i<0?0:topOn(H.P[i]).h;}if(padAt(H,Math.floor(x),Math.floor(z)))return H.base*.125;let y=0;for(const P of H.P){if(P.k!=='steps'&&P.k!=='peb'&&P.k!=='tile')continue;const r=P.r||0,w=P.w||PARTS[P.k].w,d=P.d||PARTS[P.k].d,W2=r%2?d:w,D2=r%2?w:d;if(x<P.x||z<P.z||x>=P.x+W2||z>=P.z+D2)continue;if(P.k!=='steps'){y=Math.max(y,.016);continue;}const t=[(z-P.z)/D2,(x-P.x)/W2,1-(z-P.z)/D2,1-(x-P.x)/W2][r],n=P.n||H.base*2;y=Math.max(y,H.base*.125/n*(n-Math.min(n-1,Math.floor(t*n))-1));}return y;};
 const toGroup=A=>{
- /* 메시 */const G=new THREE.Group(),MT=mats();let tris=0;
+ /* 메시 */const G=new THREE.Group(),MT=mats();let tris=0;if(EXT){const e=EXT(A);if(e){tris+=e.userData.tris;G.add(e);}}/* 확장 부품(kit2.js)은 섬마을 건물 재질 하나로 */
  if(LO){/* 멀리서: 색만 남겨 한 메시로 묶는다(그리기 20여 번 → 몇 번) */const F={'w:stone':'#d9b07a','w:brick':'#bd6a4f',pebble:'#c8c2b4'},nb=()=>({p:[],n:[],u:[],c:[],ids:[]}),V1=nb(),V2=nb()/* 양면(잎) */,c=new THREE.Color();for(const [k,a] of Object.entries(A.m)){if(k==='glass'||k==='lamp'||k==='lampW')continue;const m=MT[k]||(k.startsWith('kit:')?KIT[k.split(':')[1]][+k.split(':')[2]][1]:null);if(k.startsWith('kit:')&&(!m||m.map))continue;c.set(F[k]||(m?m.color:k.startsWith('cop:')?k.slice(4):'#ffffff'));const v=m&&m.side===THREE.DoubleSide?V2:V1,vc=!m||m.vertexColors||k==='vc'||k==='leaf',q=F[k]||vc?1:.93;for(let i=0;i<a.p.length;i++){v.p.push(a.p[i]);v.n.push(a.n[i]);v.c.push(c.toArray()[i%3]*q*(vc&&!k.startsWith('cop:')?a.c[i]:1));}for(let i=0;i<a.p.length/3;i++)v.u.push(0,0);delete A.m[k];}if(V1.p.length)A.m.vc=V1;if(V2.p.length)A.m.leaf=V2;}
  for(const [k,a] of Object.entries(A.m)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(a.u,2));if(a.c.length)g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));
   let m=MT[k];if(!m&&k.startsWith('cop:'))m=MT[k]=S({color:k.slice(4),map:tx.grain,roughness:.7});if(!m&&k.startsWith('kit:')){const [,n,i]=k.split(':');m=KIT[n][+i][1];}
   const e=new THREE.Mesh(g,m);e.castShadow=k!=='pebble'&&k!=='shade'&&k!=='ao'&&k!=='well'&&k!=='void'&&k!=='thr'&&k!=='glassR'&&k!=='glassT'&&k!=='wfr'&&k!=='wtop'&&k!=='wbase'&&k!=='trim'&&!/^(fl|wp):/.test(k);if(k==='ao'){e.renderOrder=1;e.raycast=()=>{};}e.receiveShadow=true;e.userData={ids:a.ids,k};tris+=a.p.length/9;G.add(e);}
  G.userData={tris,calls:G.children.length};return G;};
+let EXT=null;const setExt=f=>{EXT=f;};
 const partAt=(mesh,face)=>{const L=mesh.userData.ids;let r=-1;for(const [s,id] of L){if(s>face)break;r=id;}return r;};
 
 /* ---------- 견본 집 네 채(같은 블록으로) ---------- */
@@ -476,4 +482,4 @@ PARTS.lamp={n:'현관 등',w:1,d:1,hide:1};
 
 /* 견본의 소품을 자유 배치 값으로 바꾼다: x·z = 가운데(1/4칸 단위 소수), rot = 라디안, sz = 크기 */
 const fresh=i=>{const H=HOUSES[i].make();H.P.forEach((P,n)=>{const d=PARTS[P.k];if(!d.lite)return;P.x+=d.w/2;P.z+=d.d/2;P.f=1;P.rot=P.k==='palm'?(P.a||0)-.6:(P.r||0)*Math.PI/2;P.sz=P.k==='fir'?(P.s||1.15)/1.15:P.s||1;P.q=n*31+7;delete P.y;delete P.s;delete P.a;delete P.r;});return H;};
-return {island,isTint,bodyOf,SUN,NW,viewDraw,lowOf,angOf,FV,shell,runs,ck,flOf,wpOf,TOPS,topOn,midOf,toL,fromL,hostAt,stairOf,matOf:(k,fl)=>rMat(k,(fl?FLS:WPS)[k],fl),PAL,colOf,faceOrg,RH,buildRoom,freshRoom,WPS,FLS,visW,leaf,swatch,glow:()=>GLOW,U,O,KW,HMAX,WALLS,PARTS,DIRS,HOUSES,fresh,build,buildPart,surfY,mats,setKit,padAt,partAt,coverOf};})();
+return {setExt,accOf,Acc,X,M4,rbox,cyl,sph,cv,rng,ribs,flat,stoneC,key,fill,cut,TC:{grain,stucco,trowel,conc,wood,pebble:()=>pebble(0),brick:mkBW},island,isTint,bodyOf,SUN,NW,viewDraw,lowOf,angOf,FV,shell,runs,ck,flOf,wpOf,TOPS,topOn,midOf,toL,fromL,hostAt,stairOf,matOf:(k,fl)=>rMat(k,(fl?FLS:WPS)[k],fl),PAL,colOf,faceOrg,RH,buildRoom,freshRoom,WPS,FLS,visW,leaf,swatch,glow:()=>GLOW,U,O,KW,HMAX,WALLS,PARTS,DIRS,HOUSES,fresh,build,buildPart,surfY,mats,setKit,padAt,partAt,coverOf};})();
