@@ -8,7 +8,7 @@
 button{font:inherit;font-size:14px;flex:none;height:40px;padding:0 14px;border:0;border-radius:20px;background:#eef1f6;color:#1d2533;cursor:pointer}button[aria-pressed=true]{background:#2563d9;color:#fff}button:focus-visible{outline:2px solid #2563d9;outline-offset:2px}
 @media(min-width:900px){body{flex-direction:row}#p{width:330px;align-content:start;padding:22px 18px;gap:18px;box-shadow:-1px 0 0 #d8dee8}.r{flex-wrap:wrap}.r>i{flex-basis:100%}}
 </style></head><body>
-<div id="v"><div class="nm"><div><b>본편 원형</b><span>v398 · 1.61등신</span></div></div><div class="nm"><div><b>새 설계</b><span>1.71등신</span></div></div><canvas id="c" aria-label="두 캐릭터 비교. 끌어서 돌리기"></canvas></div>
+<div id="v"><div class="nm"><div><b>본편 원형</b><span>v398 · 1.61등신</span></div></div><div class="nm"><div><b>새 설계</b><span>1.68등신</span></div></div><canvas id="c" aria-label="두 캐릭터 비교. 끌어서 돌리기"></canvas></div>
 <div id="p"></div>
 <script id="d" type="application/json">/*DATA*/</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -60,13 +60,13 @@ run:t=>(T,Z)=>{const p=t*10.5,s=Math.sin(p);T('thighL',s*1.05);T('thighR',-s*1.0
 wave:t=>(T,Z)=>{Z('upper_armR',-.8,-.45);Z('forearmR',-.3+Math.sin(t*13)*.3,-1);},
 clap:t=>(T,Z,F,q)=>{if(!F.n){const s=Math.abs(Math.sin(t*11));Z('upper_armL',-.32+.36*s,-1);Z('upper_armR',.32-.36*s,-1);T('forearmL',-.55);T('forearmR',-.55);return;}
  const u=(t*2.6)%1,o=u<.42?Math.sin(u/.42*Math.PI/2):Math.pow(Math.cos((u-.42)/.58*Math.PI/2),1.6),hit=Math.max(0,1-Math.abs((u>.5?u-1:u))/.07),hr=D.rig.hr;/* o: 벌림 1 → 0 맞닿음, 벌릴 땐 천천히 칠 땐 빠르게 */
- for(const[c,s]of[['L',1],['R',-1]])F.arm(q,c,[s*(hr*.90+.092*o),.445+.010*o,.200-.022*o],[s*1.3,-.38,-.05]);return{};},
+ for(const[c,s]of[['L',1],['R',-1]])F.arm(q,c,[s*(hr*.90+.092*o),.445-D.rig.dy+.010*o,.200-.022*o],[s*1.3,-.38,-.05]);return{};},
 /* 벽타기: 벽은 앞(z=WZ). 머리가 커서 몸을 뒤로 젖혀 얼굴을 벽에서 떼고, 반대쪽 팔·다리가 번갈아 오른다. 짚은 손발은 벽에 붙은 채 몸이 올라간다 */
 climb:t=>(T,Z,F,q)=>{const w=t*CR,lean=-.57,ss=x=>x*x*(3-2*x),ph=((w%1)+1)%1,St=CS;
  const lim=(p)=>{p=((p%1)+1)%1;/* 0~.62 짚음(몸이 오르니 아래로 내려간다), .62~1 떼어 위로 */if(p<.62)return[.5-p/.62,0];const k=ss((p-.62)/.38);return[-.5+k,Math.sin(k*Math.PI)];};
  const sway=Math.cos((w+.12)*2*Math.PI);q.hips=qm(ax(0,0,1,.10*sway),ax(1,0,0,lean));q.chest=ax(0,1,0,-.26*sway);q.head=qm(ax(0,1,0,.20*sway),qm(ax(0,0,1,-.07*sway),ax(1,0,0,-.02)));const hp=F.B[0],ex={x:-.012*sway,y:.092+.010*Math.sin(w*4*Math.PI),z:.038};
  const toH=p=>ad(qr(ql(q.hips),sb(p,[hp[0]+ex.x,hp[1]+ex.y,hp[2]+ex.z])),hp),ch=F.B[2],toC=p=>ad(qr(ql(q.chest),sb(toH(p),ch)),ch),hr=F.n?D.rig.hr:.08;
- for(const[c,s,o]of[['L',1,0],['R',-1,.5]]){const[a,l]=lim(ph+o),[b,m]=lim(ph+o+.5);F.arm(q,c,toC([s*(.225+.055*(a+.5)+.012*l),(F.n?.592:.565)+a*St*(F.n?1:.8),WZ-hr*.94-.045*l]),[s*.8,-.75,-.2]);F.leg(q,c,toH([s*(.112+.010*m),.172+b*St+.012*m,WZ-.162-.030*m]),[s*1.05,.35,.9]);
+ for(const[c,s,o]of[['L',1,0],['R',-1,.5]]){const[a,l]=lim(ph+o),[b,m]=lim(ph+o+.5);F.arm(q,c,toC([s*(.225+.055*(a+.5)+.012*l),(F.n?.592-D.rig.dy:.565)+a*St*(F.n?1:.8),WZ-hr*.94-.045*l]),[s*.8,-.75,-.2]);F.leg(q,c,toH([s*(.112+.010*m),.172+b*St+.012*m,WZ-.162-.030*m]),[s*1.05,.35,.9]);
   const Qs=qm(q.hips,qm(q['thigh'+c],q['shin'+c]));q['foot'+c]=qm(ql(Qs),ax(1,0,0,-.60-.08*m));}
  return ex;},
 jump:t=>(T,Z)=>{const u=(t*.9)%1,h=Math.max(0,Math.sin(Math.min(1,Math.max(0,(u-.2)/.6))*Math.PI)),c=u<.2?Math.sin(u/.2*Math.PI):u>.8?Math.sin((u-.8)/.2*Math.PI)*.8:0,r=h;T('thighL',-.75*r-.6*c);T('thighR',-.15*r-.6*c);T('shinL',1.3*r+1.1*c);T('shinR',.5*r+1.1*c);Z('upper_armL',.25*r,-1.25*r+.45*c);Z('upper_armR',-.25*r,-1.25*r+.45*c);T('footL',-.4*c);T('footR',-.4*c);return{y:h*.22-.03*c};},

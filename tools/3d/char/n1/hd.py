@@ -4,8 +4,8 @@ import numpy as np,json,os
 from scipy.spatial import cKDTree
 from body2 import ss
 from hd_v1 import cubesphere
-OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.68;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
-LOW=float(os.environ.get('LOW',.20));WD=float(os.environ.get('WD',.035));HL=.26   # 하관: h<HL를 LOW만큼 눌러 짧게, 볼 옆 너비 WD
+OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.69;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
+LOW=float(os.environ.get('LOW',.10));WD=float(os.environ.get('WD',.0175));HL=.26   # 하관: h<HL를 LOW만큼 눌러 짧게, 볼 옆 너비 WD
 CK=.0150          # 볼살(머리 높이 비율)
 lowf=lambda h:LOW*(np.maximum(HL-h,0)**1.5)/np.sqrt(HL)      # 끌어올릴 양(높이 비율). 입께는 조금, 턱 밑은 많이
 Y0-=float(lowf(np.array(.0)))*H                             # 턱은 목 위 그대로, 머리가 그만큼 내려온다
