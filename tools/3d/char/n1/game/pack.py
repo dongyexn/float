@@ -1,0 +1,69 @@
+"""새 몸(N1)을 게임 팩으로: 뼈·몸·머리·얼굴 판 + 옛 옷을 옮기는 마디(node) + 머리 방향표 + 가르마 헤어"""
+import json,base64,pickle,sys,numpy as np
+sys.path[:0]=['/home/claude/work','/home/claude/new','/home/claude/new/game']
+from scipy.spatial import cKDTree
+import reg
+D=reg.D;PK=reg.PK;N=D['new'];SC=N['sc'];LY=.008;ZC=.094
+gs=lambda P:np.asarray(P)*SC+[0,LY,ZC]              # N1 좌표 → 게임 몸 좌표
+b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+p16=lambda P:b64(np.round(np.asarray(P)*16384).clip(-32767,32767).astype('<i2'));n8=lambda P:b64(np.round(np.asarray(P)*127).astype('i1'));u16=lambda a:b64(np.asarray(a).astype('<u2'))
+def pk4(A):
+    J=np.argsort(-A,1)[:,:4];W=np.take_along_axis(A,J,1);W/=W.sum(1)[:,None];w=np.round(W*255).astype(int);w[:,0]+=255-w.sum(1);return b64(J.astype('u1')),b64(w.astype('u1'))
+mp=list(range(19))+[23,24,25,26];up=lambda A:(lambda B:(B.__setitem__((slice(None),mp),A),B)[1])(np.zeros((len(A),27)))
+out={}
+nb={b['n']:b for b in N['bones']};bn=[]
+for b in PK['bones']:
+    n=b['n'].replace('.','').replace('thighH','thigh');o=gs(nb[n]['o']);bn.append(dict(n=b['n'],p=b['p'],o=[round(float(x),5) for x in o]))
+out['bones']=bn;out['rig']=D['rig'];out['ad']=D['ad']
+# 몸 + 머리
+d=reg.d;m=N['m'];X,XF,XA=reg.X,reg.XF,reg.XA;XNn=d(m['body'],'no','i1').reshape(-1,3)/127
+h=m['head'];HP=d(h,'p','<i2').reshape(-1,3)/20000;HF=d(h,'i','<u2').reshape(-1,3).astype(int);HN=d(h,'no','i1').reshape(-1,3)/127;HA=np.zeros((len(HP),27));HA[:,4]=1
+P=np.concatenate([gs(X),gs(HP)]);F=np.concatenate([XF,HF+len(X)]);A=np.concatenate([up(XA),HA])
+R=pickle.load(open('/tmp/reg.pkl','rb'))
+# 가림: N1 몸 꼭짓점 → 옮긴 옛 몸(보이는 사각 몸 8,853점)의 가까운 셋
+q=np.round(reg.O*2e4).astype(int);kd=cKDTree(R['P']);dd,ow=kd.query(reg.O);use=np.where(dd<1e-3)[0]      # 옛 원래 번호 중 등록된 것
+VO=R['V'][ow[use]];OGA=reg.OA[use];g5=lambda A:np.stack([A[:,[0,1,2,3,4,5,9]].sum(1),A[:,[6,7,8,23,25]].sum(1),A[:,[10,11,12,24,26]].sum(1),A[:,[13,14,15,19,21]].sum(1),A[:,[16,17,18,20,22]].sum(1)],1)
+dd,ii=cKDTree(VO).query(X,k=24);af=np.abs(g5(OGA)[ii]-g5(up(XA))[:,None]).sum(2);c=dd+af*.01;j=np.argsort(c,1)[:,:3];mapv=use[np.take_along_axis(ii,j,1)]
+JJ,WW=pk4(A);out['body']=dict(p=p16(P),n=n8(np.concatenate([XNn,HN])),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
+# 얼굴 판
+f=m['face'];out['face']=dict(p=p16(gs(d(f,'p','<i2').reshape(-1,3)/20000)),n=None)
+fp=gs(d(f,'p','<i2').reshape(-1,3)/20000);import hd
+v=(fp-[0,LY,ZC])/SC;v=v+[0,.015,0];dr=v-hd.C0
+FF=np.frombuffer(base64.b64decode(PK['face']['f']),'<u2').reshape(-1,3).astype(int);assert FF.max()<len(fp)
+w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());out['face']['n']=n8(n0*s)
+# 옷 마디: 옛 보이는 몸(마지막 모습) → N1. 마디마다 국소 변형(3×3)
+P0,V0,A0,F0,NA=R['P'],R['V'],R['A'],R['F'],R['NA'];N0=reg.nrm(P0,F0);N1=reg.nrm(V0,F0)
+def nodes(P,sp):
+    o=[];t=cKDTree(P);live=np.ones(len(P),bool)
+    for i in range(len(P)):
+        if live[i]:o.append(i);live[t.query_ball_point(P[i],sp)]=False
+    return np.array(o)
+nd=nodes(P0,.0125);t=cKDTree(P0);G5=g5(A0);T=np.zeros((len(nd),3,3));Q=np.zeros((len(nd),3));NW=np.zeros((len(nd),23))
+for a,i in enumerate(nd):
+    I=np.array(t.query_ball_point(P0[i],.032));w=np.exp(-((P0[I]-P0[i])**2).sum(1)/(2*.014**2))*np.maximum(1-.5*np.abs(G5[I]-G5[i]).sum(1),.02)*np.maximum((N0[I]@N0[i]),.0)+1e-9
+    pc=(w[:,None]*P0[I]).sum(0)/w.sum();qc=(w[:,None]*V0[I]).sum(0)/w.sum();x=P0[I]-pc;y=V0[I]-qc
+    L=.02;xx=np.concatenate([x*w[:,None]**.5,(N0[I]*L)*w[:,None]**.5]);yy=np.concatenate([y*w[:,None]**.5,(N1[I]*L)*w[:,None]**.5])
+    M=np.linalg.solve(xx.T@xx+np.eye(3)*1e-7*w.sum(),xx.T@yy+np.eye(3)*1e-7*w.sum()).T;T[a]=M;Q[a]=qc+M@(P0[i]-pc);NW[a]=(w[:,None]*NA[I]).sum(0)/w.sum()
+print('마디',len(nd),'변형 특이값',np.quantile(np.linalg.svd(T,compute_uv=False),[0,.02,.5,.98,1]).round(2))
+# 신발 배율: 옛 스니커즈 겉 상자 → N1 캔버스 겉 상자
+so,_,_=reg.old(reg.G['S:sn']);sn=d(m['shoe'],'p','<i2').reshape(-1,3)/20000;so=so[so[:,0]>0];sn=sn[sn[:,0]>0]
+kx=(sn[:,0].max()-sn[:,0].min())/(so[:,0].max()-so[:,0].min());kz=np.ptp(sn[:,2])/np.ptp(so[:,2]);ky=1.08
+SH=[kx,sn[:,0].min()-so[:,0].min()*kx-.004,ky,-.010-so[:,1].min()*ky,kz,sn[:,2].min()-so[:,2].min()*kz-.004];print('신발',np.round(SH,4))
+out['node']=dict(m=n8(N0[nd]),p=p16(P0[nd]+[0,0,ZC]),q=p16(gs(Q)),t=b64((T*SC*8192).round().clip(-32767,32767).astype('<i2')),g=b64((g5(A0[nd])*255).round().astype('u1')));out['node']['j'],out['node']['w']=pk4(up(NW));out['shoe']=[round(float(x),5) for x in(SH[0]*SC,SH[1]*SC,SH[2]*SC,SH[3]*SC+LY,SH[4]*SC,SH[5]*SC+ZC-SH[4]*SC*ZC)]
+# 머리 방향표: 옛 머리(가운데 C0) 방향 → 옛 반지름, 새 겉면 자리
+NU,NV=96,49;u=np.arange(NU)/NU*2*np.pi;vv=np.arange(NV)/(NV-1)*np.pi;U,Vv=np.meshgrid(u,vv);dr=np.stack([np.sin(U)*np.sin(Vv),np.cos(Vv),np.cos(U)*np.sin(Vv)],-1).reshape(-1,3)
+r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(hd.C0[1]),float(hd.C0[2]+ZC)],s=float(hd.S*SC),r=b64(np.round(r0*32768).astype('<i2')),q=p16(gs(S1)))
+# 가르마: 옛 머리 자리로 되돌려 담는다(모자·저폴리·축소 과정을 그대로 타게)
+g=json.load(open('/home/claude/float/tools/3d/char/n1/hairs/garma.json'));gm=g['mesh'];GP=reg.d(gm,'p','<i2').reshape(-1,3)/20000+[0,.015,0]
+# 풀기: surf(d)+d*(l-r0)*S = GP
+dn=GP-hd.C0;dn/=np.linalg.norm(dn,axis=1)[:,None]
+for _ in range(30):
+    s_=hd.surf(dn);l=((GP-s_)*dn).sum(1);e=GP-(s_+dn*l[:,None]);dn=dn+e/.45;dn/=np.linalg.norm(dn,axis=1)[:,None]
+print('되돌림 오차',np.abs(e).max());po=hd.C0+dn*(hd.r0(dn)+l/hd.S)[:,None]+[0,0,ZC]
+c=np.array([0,.80,.10]);
+def hw(P):v=P-c;L=np.linalg.norm(v,axis=1)+1e-9;w=(1-(v[:,2]*.893-v[:,1]*.45)/L)/2;k=1-.065*w*np.minimum(1,L/.25);return c+v*k[:,None]
+z=po.copy()
+for _ in range(20):z+=po-hw(z)
+print('축소 되돌림',np.abs(hw(z)-po).max())
+out['hairs']=[dict(p=p16(z),n=gm['no'],i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name='가르마')]
+s=json.dumps(out,separators=(',',':'));open('/home/claude/float/tools/3d/char/n1game.json','w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))
