@@ -1,11 +1,11 @@
 """h.npz → data.json의 새 설계 헤어로 넣고 페이지를 만든다"""
 import sys,json,base64,numpy as np
-sys.path[:0]=['/home/claude/new','/home/claude/work'];z=np.load('/home/claude/new/hair/h.npz');b=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+sys.path[:0]=['/home/claude/new','/home/claude/work'];SRC=sys.argv[1] if len(sys.argv)>1 else '/home/claude/new/hair/h.npz';KEY=sys.argv[2] if len(sys.argv)>2 else 'hair';z=np.load(SRC);b=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 V=z['V']-[0,.015,0];F,N,AO,T,U,K,G=[z[k] for k in('F','N','AO','T','U','K','G')];n=len(V);ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 occ=np.clip((AO-.42)/.5,0,1);rng=np.random.default_rng(3);tint=1+.05*(rng.random(K.max()+1)-.5)
-c=(1-.62*occ**1.2)*(.86+.14*ss(0,.35,T))*tint[K];c=np.where(G<0,c*.85,c)
-col=np.array([.052,.046,.047])*1.55    # 차콜(살짝 따뜻한)
+c=(1-.62*occ**1.2)*(.86+.14*ss(0,.35,T))*tint[K];c=np.where(G<0,c*.96,c)
+col=np.array([.105,.062,.046])*.74    # 짙은 갈색(레퍼런스)
 C=np.clip(c,0,1)[:,None]*np.ones(3);J=np.zeros((n,4),np.uint8);J[:,0]=4;W=np.zeros((n,4),np.uint8);W[:,0]=255
 D=json.load(open('/home/claude/new/data.json'));e=z['Q'];e=np.unique(np.sort(np.concatenate([e[:,[i,(i+1)%4]] for i in range(4)]),1),axis=0);e=e[e[:,0]!=e[:,1]]
-D['new']['m']['hair']=dict(n=n,p=b(np.round(V*20000).astype('<i2')),i=b(F.astype('<u2')),j=b(J),w=b(W),no=b(np.round(N*127).astype('i1')),c=b(np.round(C*65535).astype('<u2')),e=b(e.astype('<u2')),col=[float(x) for x in col],nf=len(F),nq=len(z['Q']))
+D['new']['m'][KEY]=dict(n=n,p=b(np.round(V*20000).astype('<i2')),i=b(F.astype('<u2')),j=b(J),w=b(W),no=b(np.round(N*127).astype('i1')),c=b(np.round(C*65535).astype('<u2')),e=b(e.astype('<u2')),col=[float(x) for x in col],nf=len(F),nq=len(z['Q']))
 json.dump(D,open('/home/claude/new/data.json','w'));s=open('/home/claude/new/page.html').read().replace('/*DATA*/',json.dumps(D));open('/home/claude/new/index.html','w').write(s)

@@ -31,7 +31,7 @@ class Flow:
     def __call__(f,s,t):
         s,t=np.broadcast_arrays(s,t);x=(s-f.g[0])/(f.g[1]-f.g[0]);y=np.clip(t,0,1)*(f.n-1);o=np.stack([mc(f.T[...,i],[x.ravel(),y.ravel()],order=1,mode='nearest') for i in range(4)],-1).reshape(s.shape+(4,))
         return nrm(o[...,:3]),o[...,3]
-LK=[];PT=[]
+LK=[];PT=[];QL=float(os.environ.get('QL',1))
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter as gf,zoom
 def zoom3(d,own):
@@ -40,9 +40,10 @@ def under(d,r):
     o=r.copy()
     if not PT:return o
     A=np.concatenate(PT);t=cKDTree(A[:,:3]);D,I=t.query(d.reshape(-1,3),24,distance_upper_bound=.022);R_=np.append(A[:,3],-1);return np.maximum(o,R_[I].max(1).reshape(r.shape))
-def lock(F,s0,s1,*,clr=.004,L=(0,1),tip=.5,tt=.55,tp=1.9,tq=.8,th=.03,up=0,ov=.08,wv=(0,0,0),lw=(0,0),root=.35,arch=2.4,nt=30,nu=13,grp=0,tilt=0,crease=(),name='',rootfree=0,bend=0,drift=0,thp=.30,te=.30):
+def lock(F,s0,s1,*,clr=.004,L=(0,1),tip=.5,tt=.55,tp=1.9,tq=.8,th=.03,up=0,ov=.08,wv=(0,0,0),lw=(0,0),root=.35,arch=2.4,nt=30,nu=13,grp=0,tilt=0,crease=(),name='',rootfree=0,born=0,bend=0,drift=0,thp=.30,te=.30):
     """tip: 끝이 모이는 자리(0~1), tt: 좁아지기 시작, wv=(옆 물결 크기,횟수,위상), lw=(높이 물결 크기,위상), tilt: 한쪽 모서리 들기"""
-    t=1-(1-np.linspace(0,1,nt))**1.35;x=np.clip((t-tt)/(1-tt),0,1);w=np.maximum(1-x**tp,0)**tq;w[-1]=0
+    nt=max(10,int(round(nt*QL)));nu=max(5,int(round((nu-1)*QL/2))*2+1);t=1-(1-np.linspace(0,1,nt))**1.35;x=np.clip((t-tt)/(1-tt),0,1);w=np.maximum(1-x**tp,0)**tq;w[-1]=0
+    if born:w=w*(1-(1-np.clip(t/born,0,1))**2.2)**.8
     W=s1-s0;a,b=s0-ov*W,s1+ov*W;st=s0+tip*W;c=(1-w)*1.;e0=a*(1-c)+st*c;e1=b*(1-c)+st*c
     u=np.sin(np.linspace(-1,1,nu)*np.pi/2*.92)/np.sin(np.pi/2*.92);S=(e0+e1)[:,None]/2+(e1-e0)[:,None]/2*u
     S=S+(W*(wv[0]*np.sin(2*np.pi*(wv[1]*t+wv[2]))*ss(.08,.6,t)+bend*x**2+drift*t**1.6))[:,None]
@@ -57,16 +58,19 @@ def lock(F,s0,s1,*,clr=.004,L=(0,1),tip=.5,tt=.55,tp=1.9,tq=.8,th=.03,up=0,ov=.0
     if rootfree:g_=ss(.02,rootfree,t)[:,None];own=(r+np.maximum(base+top*.6,.004)+.0008*(len(PT)%5))*(1-g_)+own*g_
     own=np.maximum(own,r+.004);rim=own.copy()
     for j in(0,-1):   # 가장자리: 아래 면이 가까우면 그 속으로 꽂고, 떠 있으면 제 두께만큼
-        fl=ss(.016,.040,base[:,j]+r[:,j]-M[:,j]);own[:,j]=(M[:,j]-.010)*(1-fl)+(r[:,j]+base[:,j])*fl
-    f_=ss(0,.30,w)[:,None];tg=np.minimum(own[:,:1],own[:,-1:])*.5+.5*own[:,nu//2:nu//2+1];own=tg+(own-tg)*f_   # 끝은 한 점으로 얇게
+        fl=ss(.016,.040,base[:,j]+r[:,j]-M[:,j]);e_=(M[:,j]-.010)*(1-fl)+(r[:,j]+base[:,j])*fl;own[:,j]=e_ if not rootfree else e_*g_[:,0]+(own[:,j]-.003)*(1-g_[:,0])
+    f_=ss(0,.30,w)[:,None];tg=own[:,nu//2:nu//2+1];own=tg+(own-tg)*f_   # 끝은 한 점으로 얇게
+    if born:own=own-(.020*(1-ss(0,born*1.15,t)))[:,None]*(1-.35*A)     # 시작은 아래 다발 속에서 서서히 솟는다
     P=hd.HO+d*own[...,None];uB=u[1:-1][::2];iB=np.arange(1,nu-1)[::2];lowr=np.minimum(own[:,iB]-.006*f_-.0005,np.maximum(r[:,iB]+base[:,iB]-.22*h[:,None]*A[iB],r[:,iB]+.002));Bt=hd.HO+d[:,iB]*lowr[...,None]
     dd=zoom3(d,own)
     PT.append(dd)
     k=len(iB);V=np.concatenate([P,Bt[:,::-1]],1);m=nu+k;idx=np.arange(nt*m).reshape(nt,m);Q=[]
     for i in range(nt-1):
         for j in range(m):Q.append([idx[i,j],idx[i,(j+1)%m],idx[i+1,(j+1)%m],idx[i+1,j]])
+    for j in range((m-2)//2):Q.append([idx[0,j+1],idx[0,j],idx[0,m-1-j],idx[0,m-2-j]])     # 뿌리 단면을 막는다
     LK.append(dict(V=V.reshape(-1,3),Q=np.array(Q),t=np.repeat(t[:,None],m,1).ravel(),u=np.tile(np.r_[u,uB[::-1]],nt),bot=np.tile(np.r_[np.zeros(nu),np.ones(k)],nt)>0,grp=grp,name=name,nt=nt,m=m))
 def cap(hl,lift=.006,na=96,ne=22):
+    na=int(na*(.5+.5*QL))//2*2;ne=int(ne*(.4+.6*QL))
     """두피에 붙는 바탕. hl: 방위→헤어라인 고도"""
     az=np.linspace(-180,180,na,endpoint=False);h=hl(az);V=[];g=np.linspace(0,1,ne)
     for k in g:
@@ -96,8 +100,8 @@ def finish(out='h.npz',ao=True):
         E=np.unique(np.sort(np.concatenate([Q[:,[i,(i+1)%4]] for i in range(4)]),1),axis=0);E=E[E[:,0]!=E[:,1]];n=len(V)
         from scipy.sparse import coo_matrix
         A=coo_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),shape=(n,n)).tocsr();hidden=(AO>.985);
-        for _ in range(3):hidden=hidden&~((A@(~hidden).astype(float))>0)
-        hidden&=G>=0;ok=(AO<.90).astype(float);val=AO*ok
+        for _ in range(int(os.environ.get('RING',6))):hidden=hidden&~((A@(~hidden).astype(float))>0)
+        hidden&=(G>=0)&(T>.2);ok=(AO<.90).astype(float);val=AO*ok
         for _ in range(12):   # 파묻힌 점은 이웃한 보이는 점의 값을 이어받는다
             w=A@ok;m=(ok==0)&(w>0);val[m]=(A@val)[m]/w[m];ok[m]=1
         val[ok==0]=.9;dg=np.asarray(A.sum(1)).ravel()
