@@ -8,7 +8,7 @@ OUT = os.path.dirname(os.path.abspath(__file__)); SR = 24000
 MAP = {'tap': 'Cute Pops/001 Pop',
        'photo': 'UI and Alerts/028 Notify',
        'save': 'Vlog Mood/066 Marimba', 'paint': 'Cute Pops/001 Pop', 'block': 'Cute Pops/001 Pop', 'road': 'Cute Pops/001 Pop', 'tree': 'Cute Pops/001 Pop',
-       'build': 'Cute Pops/001 Pop', 'erase': 'Cute Pops/014 Bounce Bounce', 'rotate': 'Cute Pops/005 Plop', 'no': 'Cute Pops/009 Aww',
+       'build': 'Cute Pops/001 Pop', 'erase': 'Cute Pops/014 Bounce Bounce', 'rotate': 'Cute Pops/005 Plop',
        'undo': 'Cute Pops/008 Bwoing', 'redo': 'Cute Pops/012 Bubbles', 'height': 'Cute Pops/001 Pop', 'land': 'Impacts/037 Thud'}
 GAIN = {k: 1.0 for k in MAP}   # 배치 페이지 크기 칸(모두 1.00)
 for k, f in MAP.items():

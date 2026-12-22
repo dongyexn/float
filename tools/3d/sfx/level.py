@@ -16,4 +16,4 @@ def to(p, target):
 STEP = -33.3   # 게임에서 0.45 × 효과음 0.5 를 곱하면 약 -46(두 귀 합 -44)
 for p in sorted(glob.glob(D + '/step*.wav')): print(os.path.basename(p), to(p, STEP), end=' · ')
 ref = lk(*sf.read(D + '/block.wav')); print()   # 블록 놓기(팝)가 기준
-for k, d in dict(photo=0, save=-1, no=-1.5, rotate=-1, undo=-1, redo=-1, erase=0).items(): print(k, to(D + '/' + k + '.wav', ref + d))
+for k, d in dict(photo=0, save=-1, rotate=-1, undo=-1, redo=-1, erase=0).items(): print(k, to(D + '/' + k + '.wav', ref + d))

@@ -1931,7 +1931,7 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
    e.gain.setValueAtTime(0,t);e.gain.setTargetAtTime(pk,t,.008);e.gain.setTargetAtTime(0,t+d,.01);
    o.connect(e);e.connect(lp);o.start(t);o.stop(t+d+.07);t+=d+.022/P.rate*VTY[P.ty||'round'].g;});
   if(!A)setTimeout(()=>{try{out.disconnect();}catch(_){}},(t-a.currentTime+.3)*1000);return t;};
- return {vox,wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:(r=1)=>pl('block',r),road:(r=1)=>pl('road',r),tree:(r=1)=>pl('tree',r),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('no'),undo:()=>pl('undo'),redo:()=>pl('redo'),
+ return {vox,wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:(r=1)=>pl('block',r),road:(r=1)=>pl('road',r),tree:(r=1)=>pl('tree',r),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('tap',.6,.8)/* 못 놓는 칸: '아우' 목소리 대신 낮은 톡(2026-12-23) */,undo:()=>pl('undo'),redo:()=>pl('redo'),
   height:d=>pl('height',2**(Math.max(-9,Math.min(9,d))*2/12)),paint:n=>pl('paint',pn(Math.min(n,6))),ui:(k,r=1)=>pl(k,r,k==='tap'?.55:1)/* UI 톡은 편집 소리보다 한 발 작게 */,get n(){return PN;},step:(sf,i,g=.45,r=1)=>{/* 2026-12-12 발소리 줄임 */pl(stepK(sf),r,g);},/* 마크처럼: 캐는 중 톡톡 = 그 재질 발소리를 한 옥타브 낮게·작게, 부수기·쌓기 = 그 재질 소리를 조금 낮게 */hit:sf=>pl(stepK(sf),.5,.32),dig:(sf,r=.78)=>pl(stepK(sf),r,.85),land:()=>pl('land'),jump:(g=1)=>pl('jump',1,g),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),get ac(){return ac;},has:k=>!!RAW[k]};})();
 /* 버튼 소리(한곳에서, 2026-12-23 정리): 팝업(판·메뉴·확인 창·사진 창)을 열고 닫는 단추는 소리 없음. 고르기(도구·항목·탭·옵션)는 모두 같은 짧은 '톡' 하나, 켜고 끄기는 같은 톡을 켬 높게·끔 낮게.
    그 누름이 자기 소리(회전·철거·되돌리기·사진 등)를 냈으면 톡을 겹치지 않는다 */
