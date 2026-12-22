@@ -20,17 +20,18 @@ def R(d):   # 방향별 두피 반지름(얼굴 굴곡 포함)
 nrm=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 class Flow:
     """keys: [(s,[(방위,고도,띄움),...]),...]"""
-    def __init__(f,keys,n=80):
+    def __init__(f,keys,n=80,smooth=1):
         f.s=np.array([k[0] for k in keys],float);C=[]
         for _,k in keys:
             k=np.array(k,float);v=dirv(k[:,0],k[:,1]);u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(v,axis=0),axis=1))];u/=u[-1];t=np.linspace(0,1,n)
             q=nrm(CS(u,v,axis=0)(t));l=PC(u,k[:,2])(t);w=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];w/=w[-1]
             C.append(np.c_[np.stack([np.interp(t,w,q[:,i]) for i in range(3)],1),np.interp(t,w,l)])
         f.C=np.array(C);f.n=n
-        f.I=(CS if len(keys)>2 else PC)(f.s,f.C,axis=0,**({'bc_type':'natural'} if len(keys)>2 else {}));g=np.linspace(f.s[0]-.15,f.s[-1]+.15,161);f.g=g;f.T=f.I(g)      # (s,t,4)
+        f.I=PC(f.s,f.C,axis=0) if smooth==0 else (CS if len(keys)>2 else PC)(f.s,f.C,axis=0,**({'bc_type':'natural'} if len(keys)>2 else {}));g=np.linspace(f.s[0]-.15,f.s[-1]+.15,161);f.g=g;f.T=f.I(g)      # (s,t,4)
     def __call__(f,s,t):
         s,t=np.broadcast_arrays(s,t);x=(s-f.g[0])/(f.g[1]-f.g[0]);y=np.clip(t,0,1)*(f.n-1);o=np.stack([mc(f.T[...,i],[x.ravel(),y.ravel()],order=1,mode='nearest') for i in range(4)],-1).reshape(s.shape+(4,))
         return nrm(o[...,:3]),o[...,3]
+SK=.040   # 가장자리 턱의 최대 깊이
 LK=[];PT=[];QL=float(os.environ.get('QL',1))
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter as gf,zoom
@@ -58,7 +59,7 @@ def lock(F,s0,s1,*,clr=.004,L=(0,1),tip=.5,tt=.55,tp=1.9,tq=.8,th=.03,up=0,ov=.0
     if rootfree:g_=ss(.02,rootfree,t)[:,None];own=(r+np.maximum(base+top*.6,.004)+.0008*(len(PT)%5))*(1-g_)+own*g_
     own=np.maximum(own,r+.004);rim=own.copy()
     for j in(0,-1):   # 가장자리: 아래 면이 가까우면 그 속으로 꽂고, 떠 있으면 제 두께만큼
-        fl=ss(.016,.040,base[:,j]+r[:,j]-M[:,j]);e_=(M[:,j]-.010)*(1-fl)+(r[:,j]+base[:,j])*fl;own[:,j]=e_ if not rootfree else e_*g_[:,0]+(own[:,j]-.003)*(1-g_[:,0])
+        fl=ss(.016,.040,base[:,j]+r[:,j]-M[:,j]);e_=np.maximum((M[:,j]-.010)*(1-fl)+(r[:,j]+base[:,j])*fl,own[:,nu//2]-SK);own[:,j]=e_ if not rootfree else e_*g_[:,0]+(own[:,j]-.003)*(1-g_[:,0])
     f_=ss(0,.30,w)[:,None];tg=own[:,nu//2:nu//2+1];own=tg+(own-tg)*f_   # 끝은 한 점으로 얇게
     if born:own=own-(.020*(1-ss(0,born*1.15,t)))[:,None]*(1-.35*A)     # 시작은 아래 다발 속에서 서서히 솟는다
     P=hd.HO+d*own[...,None];uB=u[1:-1][::2];iB=np.arange(1,nu-1)[::2];lowr=np.minimum(own[:,iB]-.006*f_-.0005,np.maximum(r[:,iB]+base[:,iB]-.22*h[:,None]*A[iB],r[:,iB]+.002));Bt=hd.HO+d[:,iB]*lowr[...,None]
@@ -109,4 +110,10 @@ def finish(out='h.npz',ao=True):
         AO=val
     if ao:   # 완전히 파묻힌 면은 버린다
         hid=hidden[F].all(1);print('hidden',hid.sum());F=F[~hid]
-    np.savez(out,V=V,F=F,Q=Q,N=N,T=T,U=U,G=G,K=K,AO=AO);print('verts',len(V),'tris',len(F),'locks',len(LK));return V,F,Q,N,T,U,G,K,AO
+    names=np.array([l.get('name') or '' for l in LK]);layer=np.array([l['grp'] for l in LK])
+    np.savez(out,names=names,layer=layer,V=V,F=F,Q=Q,N=N,T=T,U=U,G=G,K=K,AO=AO);print('verts',len(V),'tris',len(F),'locks',len(LK));return V,F,Q,N,T,U,G,K,AO
+
+def fold(F,s0=0,s1=1,name=''):
+    """흐름면이 뒤집히는 자리(이웃 결이 서로 지나치는 곳)를 찾는다"""
+    s=np.linspace(s0,s1,41);t=np.linspace(.03,1,40);S,T=np.meshgrid(s,t,indexing='ij');d,_=F(S,T);a=np.gradient(d,axis=0);b=np.gradient(d,axis=1);j=(np.cross(a,b)*d).sum(-1);w=np.linalg.norm(a,axis=-1)/(s[1]-s[0])
+    sg=np.sign(np.median(j));bad=j*sg<=0;print(name,'뒤집힘',int(bad.sum()),'자리 s',np.unique(s[np.nonzero(bad)[0]].round(2))[:12],'t',np.unique(t[np.nonzero(bad)[1]].round(2))[:8],'결 폭',w.min().round(3),w.max().round(3))

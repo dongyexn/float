@@ -43,7 +43,7 @@ def emit(d,base,top,h,A,w,u,t,clr=.004,born=0,rootfree=0,grp=0):
     if rootfree:g_=ss(.02,rootfree,t)[:,None];own=(r+np.maximum(base+top*.6,.004)+.0008*(len(PT)%5))*(1-g_)+own*g_
     own=np.maximum(own,r+.004)
     for j in(0,-1):
-        fl=ss(.016,.040,base[:,j]+r[:,j]-M[:,j]);e_=(M[:,j]-.010)*(1-fl)+(r[:,j]+base[:,j])*fl;own[:,j]=e_ if not rootfree else e_*g_[:,0]+(own[:,j]-.003)*(1-g_[:,0])
+        fl=ss(.016,.040,base[:,j]+r[:,j]-M[:,j]);e_=np.maximum((M[:,j]-.010)*(1-fl)+(r[:,j]+base[:,j])*fl,own[:,nu//2]-flow.SK);own[:,j]=e_ if not rootfree else e_*g_[:,0]+(own[:,j]-.003)*(1-g_[:,0])
     f_=ss(0,.30,w)[:,None];tg=own[:,nu//2:nu//2+1];own=tg+(own-tg)*f_
     if born:own=own-(.036*(1-ss(0,born*1.1,t))**1.3)[:,None]*(1-.25*A)
     P=hd.HO+d*own[...,None];uB=u[1:-1][::2];iB=np.arange(1,nu-1)[::2];lowr=np.minimum(own[:,iB]-.006*f_-.0005,np.maximum(r[:,iB]+base[:,iB]-.22*h[:,None]*A[iB],r[:,iB]+.002));Bt=hd.HO+d[:,iB]*lowr[...,None]
