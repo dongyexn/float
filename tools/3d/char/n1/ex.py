@@ -61,9 +61,9 @@ def nput(name,x,col,C=None,keep=None):
     new['m'][name]=mesh(P,tri(Q).ravel(),J,W,N,cs,None,edges(Q),col,nf=len(Q)*2,nq=len(Q))
 bx=dict(P=B['X'],Q=B['Q'],A=B['A'],S=B['S']);K=Cc['tee']['K'];JN=B['JN'];yq=B['X'][B['Q']].mean(1)[:,1];kd=[]
 for t,yy in zip(B['QT'],yq):
-    h=(t[0]=='t' and t[1]<JN-1) or (t[0]=='a' and t[1]<K-1) or (t[0]=='l' and (yy>.172 or yy<.072)) or t[0]=='s';kd.append(not h)
+    h=(t[0]=='t' and t[1]<JN-1) or (t[0]=='a' and t[1]<K-1) or (t[0]=='l' and (yy>.190 or yy<.072)) or t[0]=='s';kd.append(not h)
 nput('body',bx,SKIN);nput('bodyD',bx,SKIN,keep=np.array(kd))
-nput('under',Cc['under'],[.85,.85,.85]);nput('tee',Cc['tee'],CL);sq=Cc['shorts'];nput('shorts',sq,KH,keep=sq['P'][sq['Q']].mean(1)[:,1]<.318)
+nput('under',Cc['under'],[.85,.85,.85]);nput('tee',Cc['tee'],CL);sq=Cc['shorts'];nput('shorts',sq,KH,keep=sq['P'][sq['Q']].mean(1)[:,1]<.343)
 lin=lambda c:None if c is None else tuple(np.array(c)**2.2)
 nput('shoe',Cc['shoe'],[1,1,1],[lin(c) for c in Cc['shoe']['C']])
 def rput(name,P,F,col,Q=None,**k):
@@ -88,4 +88,4 @@ def H(d,k):
 hh=dict(oldTop=float(H(old,'body')[:,1].max()),oldChin=float(T[:,:,1].min()),newTop=float(hp[:,1].max()),newChin=float(hp[:,1].min()))
 new['sc']=round(hh['oldTop']/hh['newTop'],4);print(hh,'등신 old',hh['oldTop']/(hh['oldTop']-hh['oldChin']),'new',hh['newTop']/(hh['newTop']-hh['newChin']))
 print('faces old nude',old['m']['body']['nf'],'new nude',new['m']['body']['nf']+new['m']['head']['nf'])
-json.dump(dict(old=old,new=new,tex=tex,hh=hh,ad=nb.AD.tolist(),rig=dict(cap=nb.prev.CAP,shr=nb.prev.SHR,**{'del':nb.DELA},hb=[np.asarray(x).tolist() for x in nb.prev.HB])),open('data.json','w'));import os;print(os.path.getsize('data.json'))
+json.dump(dict(old=old,new=new,tex=tex,hh=hh,ad=nb.AD.tolist(),rig=dict(cap=nb.prev.CAP,shr=nb.prev.SHR,hr=nb.HR,**{'del':nb.DELA},hb=[np.asarray(x).tolist() for x in nb.prev.HB])),open('data.json','w'));import os;print(os.path.getsize('data.json'))

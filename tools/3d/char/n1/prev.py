@@ -12,7 +12,7 @@ def R(ax,a):v=[math.cos(a/2),0,0,0];v[1+'xyz'.index(ax)]=math.sin(a/2);return np
 def rot(q,v):
     u=q[...,1:];w=q[...,:1];t=2*np.cross(u,v);return v+w*t+np.cross(u,t)
 T=lambda a:R('x',a);Z=lambda a,f=0:qm(R('z',a),R('x',f));Y=lambda a,y:qm(R('y',y),R('x',a))
-DELA=.05;AUTO=False;SHR=.24;CAP=(.20,.66)
+DELA=.05;AUTO=False;SHR=.15;CAP=(.20,.66)
 HB=None  # (팔 뿌리, 팔꿈치, 손 중심, 머리 중심, 손 반지름까지 넓힌 머리 반지름)
 def _down(q,s,h):
     d=rot(q,AD0*[s,1,1]);ax_=np.cross(d,[0,1,0]);ax_=ax_/(np.linalg.norm(ax_)+1e-9);return qm(np.r_[math.cos(h/2),-ax_*math.sin(h/2)],q)

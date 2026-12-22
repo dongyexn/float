@@ -48,6 +48,6 @@ def head(n=26):
 def ear(n=8):
     d,Q=cubesphere(n);P=d*[.030,.092,.064]
     r=np.hypot(d[:,1],d[:,2]*1.05);out=d[:,0]>0;P[:,0]-=np.where(out,.022*np.clip(1-(r/.74)**2,0,1)**1.1,0);P[:,1]*=1+.10*np.clip(d[:,1],0,1);P[:,2]*=1-.30*np.clip(-d[:,1],0,1)
-    a=np.deg2rad(-48);R=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]]);b=np.deg2rad(-10);Rz=np.array([[np.cos(b),-np.sin(b),0],[np.sin(b),np.cos(b),0],[0,0,1]]);P=P@R.T@Rz.T*S
+    a=np.deg2rad(40);R=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]]);b=np.deg2rad(-10);Rz=np.array([[np.cos(b),-np.sin(b),0],[np.sin(b),np.cos(b),0],[0,0,1]]);P=P@R.T@Rz.T*S
     t=np.array([.385,.790,.010])-C0;t/=np.linalg.norm(t);P=P+surf(t[None])[0]+np.array([.0235,.002,0])
     return np.concatenate([P,P*[-1,1,1]]),np.concatenate([Q,(Q+len(P))[:,::-1]])

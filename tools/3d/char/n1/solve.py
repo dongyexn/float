@@ -5,9 +5,9 @@ from nb import *
 T_,Z_=prev.T,prev.Z
 PO=[('side.4',Z_(.4),1),('side.8',Z_(.8),1.3),('side1.1',Z_(1.1),1.6),('side1.5',Z_(1.5),2.),('fwd.6',T_(-.6),1),('fwd1.2',T_(-1.2),1.2),('back.8',T_(.8),.8),('diag',Z_(.8,-.8),1),('in',Z_(-.25,-1),.8)]
 def field(Q,Tt):
-    i=IX['upper_armL'];mv=lambda p,i:prev.rot(Q[i],np.asarray(p,float))+Tt[i];J=mv(AX0,i);H=mv(HC,i);Y=mv([.1115,.5125,0],IX['shoulderL']);pass
+    i=IX['upper_armL'];mv=lambda p,i:prev.rot(Q[i],np.asarray(p,float))+Tt[i];J=mv(AX0,i);H=mv(HC,i);Y=YK1
     def f(p):
-        q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso(q);a=smin(smin(t,rcone(q,[.028,.532,-.002],Y,.034,.0435),.034),rcone(q,J,H,.0445,RW),.044);return a
+        q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso(q);a=smin(smin(t,rcone(q,YK0,Y,YR0,YR1),.045),rcone(q,J,H,ARR,RW),.047);return a
     return Field(f,(-.05,.24,-.26),(.42,.74,.32),.0032,.0048)
 def solve(B,it=30):
     X,A,E,S=B['X'],B['A'].copy(),B['E'],B['S'];n=len(X);y=X[:,1]
@@ -16,7 +16,7 @@ def solve(B,it=30):
     for k,r in enumerate(B['rows']):
         if k>=len(L)-2:far[r]=1
     leg=A[:,13:19].sum(1)>1e-3
-    act=(y>.300)&~hand&~far&~leg&(A[:,3]+A[:,4]<.5)&(X[:,0]>.02);print('active',act.sum())
+    act=(y>.320)&~hand&~far&~leg&(A[:,3]+A[:,4]<.5)&(X[:,0]>.02);print('active',act.sum())
     deg=np.zeros(n);np.add.at(deg,E[:,0],1);np.add.at(deg,E[:,1],1)
     def lap(V):
         s=np.zeros_like(V);np.add.at(s,E[:,0],V[E[:,1]]);np.add.at(s,E[:,1],V[E[:,0]]);return s/deg.reshape(-1,*[1]*(V.ndim-1))
@@ -24,7 +24,7 @@ def solve(B,it=30):
     P=[]
     for nm,q,w in PO:
         s=q*np.array([1,1,-1,-1]);qt=prev.pose_mats(dict(upper_armL=q,upper_armR=s),0);P.append((nm,qt,w,field(*qt)))
-    A0=A.copy();ar=np.zeros(n,bool);ar[np.unique(np.concatenate(B['rows'][1:]))]=1;tq=act&~ar&(y<.44)&(A[:,IX['upper_armL']]<.5);mv_=[IX[k] for k in('pitL','delL','upper_armL','shoulderL')];ex=A0[:,mv_].sum(1)*tq;cs_=A0[:,1]+A0[:,2]+1e-9;f1=A0[:,1]/cs_;A0[np.ix_(tq,mv_)]=0;A0[:,1]+=ex*f1;A0[:,2]+=ex*(1-f1)   # 옆구리는 몸통만 따른다
+    A0=A.copy();ar=np.zeros(n,bool);ar[np.unique(np.concatenate(B['rows'][1:]))]=1;tq=act&~ar&(y<.42)&(A[:,IX['upper_armL']]<.5);mv_=[IX[k] for k in('pitL','delL','upper_armL','shoulderL')];ex=A0[:,mv_].sum(1)*tq;cs_=A0[:,1]+A0[:,2]+1e-9;f1=A0[:,1]/cs_;A0[np.ix_(tq,mv_)]=0;A0[:,1]+=ex*f1;A0[:,2]+=ex*(1-f1)   # 옆구리는 몸통만 따른다
     lb=lap(X)-X   # 쉬는 자세의 결(칸 간격)
     e0=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1)
     def target(V,F):
@@ -50,5 +50,5 @@ def solve(B,it=30):
         A2=A*(1-dw.sum(1))[:,None];A2[:,cand]+=dw;A2=np.maximum(A2,0);A2/=A2.sum(1)[:,None]
         for _ in range(1):
             Am=lap(A2);k=.16 if t<it-10 else .09;A2=np.where(act[:,None],A2*(1-k)+Am*k,A2)
-        bl=np.where(ar,1,ss(.350,.415,y))[:,None];A2=A2*bl+A0*(1-bl);A2=np.where(act[:,None],A2,A0);J,W=pack4(A2);A=np.zeros_like(A2);np.put_along_axis(A,J,W,1)
+        bl=(np.where(ar,1,ss(.355,.418,y))*(1-(1-ss(.060,.104,X[:,0]))*ss(.47,.52,y)))[:,None];A2=A2*bl+A0*(1-bl);A2=np.where(act[:,None],A2,A0);J,W=pack4(A2);A=np.zeros_like(A2);np.put_along_axis(A,J,W,1)
     print();return A

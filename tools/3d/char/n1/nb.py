@@ -8,44 +8,42 @@ from body2 import Field,ss,s5,rcone,smin
 import json
 CFG=dict()
 # ================= 치수 (키 1.35, 머리 .70 → 1.93등신)
-yk=      [.235,.262,.29 ,.32 ,.355,.39 ,.425,.46 ,.495,.525,.548,.566,.585,.61 ,.70]
-A_=PC(yk,[0.1135,0.1257,0.1359,0.1451,0.1482,0.1435,0.1371,0.1293,0.1185,0.1055,0.0905,0.0690,0.0540,0.0465,0.0455])
-ZF=PC(yk,[0.0700,0.0880,0.0965,0.1030,0.1060,0.1062,0.1040,0.0990,0.0915,0.0806,0.0700,0.0600,0.0510,0.0450,0.0440])
-ZB=PC(yk,[-0.0660,-0.0790,-0.0865,-0.0900,-0.0910,-0.0915,-0.0920,-0.0922,-0.0895,-0.0815,-0.0700,-0.0600,-0.0510,-0.0455,-0.0440])
+yk=      [.262,.286,.311,.337,.366,.398,.430,.462,.495,.525,.548,.566,.585,.61 ,.70]   # 허리를 2.5cm 줄여 다리가 길어 보이게
+A_=PC(yk,[0.1090,0.1175,0.1215,0.1230,0.1232,0.1230,0.1226,0.1210,0.1125,0.0965,0.0790,0.0640,0.0535,0.0465,0.0455])   # 겨드랑이~골반 일자
+ZF=PC(yk,[0.0700,0.0830,0.0900,0.0940,0.0960,0.0965,0.0960,0.0940,0.0880,0.0785,0.0690,0.0600,0.0510,0.0450,0.0440])
+ZB=PC(yk,[-0.0660,-0.0775,-0.0840,-0.0870,-0.0880,-0.0885,-0.0890,-0.0890,-0.0865,-0.0790,-0.0690,-0.0600,-0.0510,-0.0455,-0.0440])
 NN=PC(yk,[2.35,2.35,2.35,2.35,2.35,2.3,2.3,2.25,2.2,2.15,2.1,2.,2.,2.,2.])
 def Rf(y,th):
     a=A_(y);s,c=np.abs(np.sin(th)),np.cos(th);d=np.where(c>=0,ZF(y),-ZB(y));n=NN(y);return ((s/a)**n+(np.abs(c)/d)**n)**(-1/n)
 def torso(p):
-    y=p[...,1];th=np.arctan2(p[...,0],p[...,2]);r=np.hypot(p[...,0],p[...,2]);yy=np.clip(y,.235,.70);R=Rf(yy,th);g=(Rf(np.clip(yy+.004,.235,.70),th)-Rf(np.clip(yy-.004,.235,.70),th))/.008
-    return np.maximum((r-R)/np.sqrt(1+g*g),.248-y)
-AX0=np.array([.1235,.5105,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0745;RW=.0425;TW=TH-np.sqrt(HR**2-RW**2)
-LX=.0665
+    y=p[...,1];th=np.arctan2(p[...,0],p[...,2]);r=np.hypot(p[...,0],p[...,2]);yy=np.clip(y,.262,.70);R=Rf(yy,th);g=(Rf(np.clip(yy+.004,.262,.70),th)-Rf(np.clip(yy-.004,.262,.70),th))/.008
+    return np.maximum((r-R)/np.sqrt(1+g*g),.273-y)
+AX0=np.array([.1130,.4870,0.]);YK0=np.array([.028,.516,-.002]);YK1=np.array([.0990,.4860,0.]);YR0,YR1,ARR=.033,.0410,.0430;FX=.0720;AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0745;RW=.0425;TW=TH-np.sqrt(HR**2-RW**2)
+LX=.0630
 def limb(q):   # 다리: 허벅지에서 발목으로 가늘어지는 기둥
-    return rcone(q*[1,1,.90],[.0650,.262,.006*.9],[.0680,.070,.003*.9],.0635,.0530)
+    return rcone(q*[1,1,.90],[.0615,.287,.006*.9],[.0650,.070,.003*.9],.0605,.0520)
 def foot(q):   # 발: 앞이 넓고 둥근 콩
-    c=np.array([.0755,.036,.034]);d=q-c;w=.0655+.004*np.clip(d[...,2]/.08,-1,1);h=np.where(d[...,1]>0,.047-.010*ss(-.01,.09,d[...,2]),.040);l=np.where(d[...,2]>0,.104,.091)
+    c=np.array([FX,.036,.034]);d=q-c;w=.0635+.004*np.clip(d[...,2]/.08,-1,1);h=np.where(d[...,1]>0,.047-.010*ss(-.01,.09,d[...,2]),.040);l=np.where(d[...,2]>0,.104,.091)
     e=(np.abs(d[...,0]/w)**2.5+np.abs(d[...,1]/h)**2.5+np.abs(d[...,2]/l)**2.5)**(1/2.5);return np.maximum((e-1)*.045,-q[...,1])
 def body_f(p):
     q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso(q)
-    yoke=rcone(q,[.028,.532,-.002],[.1115,.5125,0.],.034,.0435)
-    arm=rcone(q,AX0,HC,.0445,RW)
+    yoke=rcone(q,YK0,YK1,YR0,YR1)
+    arm=rcone(q,AX0,HC,ARR,RW)
     L=smin(limb(q),foot(q),.035);L=np.where(p[...,0]<-.02,1,L)
-    up=smin(smin(t,yoke,.034),arm,.022);return smin(up,L,.045)
+    up=smin(smin(t,yoke,.045),arm,.022);return smin(up,L,.045)
 nh=28;I0,I1,J0=11,17,8;NR=24;NFAN=10
 
 F0=Field(body_f,(-.05,-.03,-.14),(.35,.72,.16),.0025,.0042)
 def crease():   # 팔과 몸통이 만나는 가장 깊은 틈(정면 단면)을 찾아 부채의 축으로 쓴다
     best=(0,0);ys=np.linspace(.34,.50,641)
-    for x in np.linspace(.118,.178,121):
-        v=F0(np.stack([np.full_like(ys,x),ys,0*ys],1))
-        if v[0]<=0:continue
-        k=np.nonzero(v<=0)[0]
-        if len(k) and ys[k[0]]>best[1]:best=(x,ys[k[0]])
+    for x in np.linspace(.105,.170,131):
+        o=F0(np.stack([np.full_like(ys,x),ys,0*ys],1))<=0;k=np.nonzero(o[:-1]&~o[1:])[0]   # 빈틈의 천장(팔 밑면)
+        if len(k) and ys[k[-1]]>best[1]:best=(x,ys[k[-1]])
     return best
 _c=crease();O_=np.array([_c[0],_c[1]+.0012,0.]);print('crease',O_.round(4))
 PH0=np.array([.968,.25,0]);PH0/=np.linalg.norm(PH0);PH1=AD
-RO=(lambda w:abs(w[0]*AD[1]-w[1]*AD[0]))(O_-AX0);TS=[.012,.024,.037,.050,.063];HOLE=(.5485-O_[1])/2
-Y0=.248;LEGY=np.r_[np.linspace(.232,.105,9),.094,.084,.075,.066,.058,.050,.042,.034,.027,.020,.0135,.008,.0035]
+RO=(lambda w:abs(w[0]*AD[1]-w[1]*AD[0]))(O_-AX0);TS=[.012,.024,.037,.050,.063];_ys=np.linspace(.45,.60,601);YT=_ys[np.nonzero(F0(np.stack([np.full(601,.103),_ys,0*_ys],1))>0)[0][-1]];HOLE=(YT-.004-O_[1])/2;print('shoulder top',YT.round(4))
+Y0=.273;LEGY=np.r_[np.linspace(.256,.107,9),.094,.084,.075,.066,.058,.050,.042,.034,.027,.020,.0135,.008,.0035]
 def build():
     F=F0;FF=F;V=[];Q=[];QT=[]
     add=lambda p:(V.append(np.array(p,float)),len(V)-1)[1]
@@ -53,22 +51,22 @@ def build():
         e1=np.array([0,0,1.]);e1-=n*(e1@n);e1/=np.linalg.norm(e1);e2=np.cross(n,e1);return F.cast(c,np.cos(ang)[:,None]*e1+np.sin(ang)[:,None]*e2,.004,r1,first=True)
     a0=np.arctan2(PH0[1],PH0[0]);a1=np.arctan2(PH1[1],PH1[0]);AR=[];cs=[];ang=np.deg2rad(45)+np.arange(NR)*2*np.pi/NR
     for k in range(NFAN+1):
-        f=k/NFAN;a=a0+(a1-a0)*f;n=np.array([np.cos(a),np.sin(a),0]);up=np.array([-np.sin(a),np.cos(a),0]);c=O_+up*(HOLE*(1-f)**1.2+RO*(1-(1-f)**1.2));cs.append(c);AR.append(ringplane(c,n,ang,.10))
+        f=k/NFAN;a=a0+(a1-a0)*f;n=np.array([np.cos(a),np.sin(a),0]);up=np.array([-np.sin(a),np.cos(a),0]);c=O_+up*(HOLE*(1-f)**1.2+RO*(1-(1-f)**1.2));cs.append(c);r_=ringplane(c,n,ang,.10);h_=np.minimum((r_-O_)@up,0) if k else np.zeros(NR);AR.append(r_-h_[:,None]*up)
     tE=(cs[-1]-AX0)@AD
     for t in TS:
         if tE+t>TW-.006:break
         c=AX0+AD*(tE+t);cs.append(c);AR.append(ringplane(c,AD,ang,.06))
     L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(cs,axis=0),axis=1))];print('fan end',round(tE,4),'wrist',round(TW,4),'n',len(cs),L.round(3))
-    yj=O_[1]+.014;ys=np.r_[np.linspace(Y0,yj,J0,endpoint=False),np.linspace(yj,O_[1]+2*HOLE-.012,7)];th=np.linspace(0,np.pi,nh+1)
+    yj=O_[1]+.014;ys=np.r_[np.linspace(Y0,yj,J0,endpoint=False),np.linspace(yj,O_[1]+2*HOLE-.014,7)];th=np.linspace(0,np.pi,nh+1)
     def ring(y):
         t=np.linspace(0,np.pi,241);p=np.array([0,y,0])+np.stack([np.sin(t),0*t,np.cos(t)],1)*Rf(np.full_like(t,y),t)[:,None];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];u=np.linspace(0,s[-1],nh+1);return np.stack([np.interp(u,s,p[:,k]) for k in range(3)],1)
     G=[[add(q) for q in ring(y)] for y in ys]
-    pn=np.array([0,1,.14]);pn/=np.linalg.norm(pn);NC=np.array([0,.566,0.]);e1=np.array([0,-pn[2],pn[1]]);NL=F.cast(NC,np.sin(th)[:,None]*np.array([1,0,0])+np.cos(th)[:,None]*e1,.02,.13,first=True)
+    pn=np.array([0,1,.14]);pn/=np.linalg.norm(pn);NC=np.array([0,.553,0.]);e1=np.array([0,-pn[2],pn[1]]);NL=F.cast(NC,np.sin(th)[:,None]*np.array([1,0,0])+np.cos(th)[:,None]*e1,.02,.13,first=True)
     top=np.array([V[i] for i in G[-1]])
     for f in(.36,.70):
-        m=top*(1-f)+NL*f;C=np.array([0,.47,0]);d=m-C;d/=np.linalg.norm(d,axis=1)[:,None];G.append([add(q) for q in F.cast(C,d,.03,.22,first=True)])
+        m=top*(1-f)+NL*f;C=np.array([0,.45,0]);d=m-C;d/=np.linalg.norm(d,axis=1)[:,None];G.append([add(q) for q in F.cast(C,d,.03,.22,first=True)])
     JN=len(G);G.append([add(q) for q in NL])
-    for y in(.580,.592,.605,.620):G.append([add(q) for q in F.cast(np.array([0,y,0]),np.stack([np.sin(th),0*th,np.cos(th)],1),.01,.12,first=True)])
+    for y in(.572,.592,.605,.620):G.append([add(q) for q in F.cast(np.array([0,y,0]),np.stack([np.sin(th),0*th,np.cos(th)],1),.01,.12,first=True)])
     I=np.array(G);hole={(j,i) for j in range(J0,J0+6) for i in range(I0,I1)}
     def quad(q,t):Q.append(q);QT.append(t)
     for j in range(len(G)-1):
@@ -97,7 +95,7 @@ def build():
     for k in range(1,8):f=k/8;q=bz*(1-f)+fz*f;cr.append(add([0,Y0-.014*np.sin(np.pi*f),q[2]]))
     lr=list(b)+cr;LL=np.array([V[i] for i in lr]);la=np.unwrap(np.arctan2(LL[:,0]-LX,LL[:,2]));sg=np.sign(la[-1]-la[0]);u0=(la-sg*np.arange(36)*2*np.pi/36).mean();la=u0+sg*np.arange(36)*2*np.pi/36;ld=np.stack([np.sin(la),0*la,np.cos(la)],1);prev=lr;LR=[lr];LG=0
     for y in LEGY:
-        f=ss(.095,.045,y);p=F.cast(np.array([LX+.007*f,y,.004+.030*f]),ld,.005,.15,first=True);p[:,0]=np.maximum(p[:,0],.0025);r=[add(q) for q in p]
+        f=ss(.095,.045,y);p=F.cast(np.array([LX+(FX-LX)*f,y,.004+.030*f]),ld,.005,.15,first=True);p[:,0]=np.maximum(p[:,0],.0025);r=[add(q) for q in p]
         for A in range(36):quad([r[A],r[(A+1)%36],prev[(A+1)%36],prev[A]],('l',LG,A))
         prev=r;LR.append(r);LG+=1
     n1,n2=8,10;cap=np.zeros((9,11),int);off=int(np.argmax([V[i][2] for i in prev]))-4;Lp=[prev[(i+off)%36] for i in range(36)]
@@ -122,13 +120,19 @@ def build():
         d=S/C[:,None]-X;d[S_,0]=0;d[fix]=0;g=F.grad(X);g/=np.linalg.norm(g,axis=1)[:,None]+1e-9;d-=(d*g).sum(1)[:,None]*g;X=X+.5*d;Y=F.proj(X,2);Y[fix]=X[fix];X=Y;X[S_,0]=0;X[:,0]=np.maximum(X[:,0],0)
         for j in range(J0-1):X[I[j],1]=.7*X[I[j],1]+.3*ys[j]
         X[LRi[:9],1]=.7*X[LRi[:9],1]+.3*LEGY[:9,None]
-    Y=F.proj(X,3);Y[fix]=X[fix];X=Y;X[S_,0]=0;so=[mp[i] for r in cap[1:-1,1:-1] for i in r];X[so,1]=0
+    Y=F.proj(X,3);Y[fix]=X[fix];X=Y;X[S_,0]=0
+    for j in range(J0+1):   # 겨드랑이 밑 옆구리: 팔과 이어지며 부푼 살을 빼고 몸통 겉면 그대로(팔을 들었을 때 혹으로 남지 않게)
+        for i in range(nh+1):
+            v=I[j,i];p=X[v];
+            if v<0 or p[1]<.30 or p[0]<.05:continue
+            t=np.arctan2(p[0],p[2]);r=Rf(np.array([p[1]]),np.array([t]))[0]-.0006;w=ss(.05,.09,p[0])*ss(.30,.34,p[1])*(1 if j<J0 else .75);l=np.hypot(p[0],p[2]);l2=l*(1-w)+min(l,r)*w;X[v]=[np.sin(t)*l2,p[1],np.cos(t)*l2]
+    so=[mp[i] for r in cap[1:-1,1:-1] for i in r];X[so,1]=0
     return dict(X=X,Q=q,QT=QT,S=S_,I=I,rows=rows,L=L,cs=np.array(cs),JN=JN,HND=np.array(HND),E=E,F=F,tE=tE,LR=np.array(LR))
 # ================= 뼈
 BN=['hips','spine','chest','neck','head','shoulderL','upper_armL','forearmL','handL','shoulderR','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','pitL','pitR','delL','delR']
 BP=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,0,16,17,2,2,2,2]
 GJ=AX0+np.array([.004,-.007,0]);EL=AX0+AD*.118;WR=AX0+AD*TW
-BOh={'hips':[0,.275,0],'spine':[0,.345,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.612,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0605,.258,0],'shinL':[.0620,.160,-.002],'footL':[.0635,.066,-.004],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.1475,.520,0]}
+BOh={'hips':[0,.300,0],'spine':[0,.362,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.612,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0575,.283,.004],'shinL':[.0600,.172,.004],'footL':[.0620,.066,.002],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.135,.498,0]}
 def bones():
     o=[]
     for n in BN:
@@ -159,11 +163,11 @@ def need(B,A,a,K1):
 def weights(B):
     X=B['X'];n=len(X);A=np.zeros((n,NB));y=X[:,1];E=B['E'];b=IX
     # 몸통 세로: 골반→척추→가슴→목→머리
-    h1=ss(.285,.365,y);h2=ss(.375,.470,y);h3=ss(.555,.590,y);h4=ss(.615,.650,y);A[:,b['hips']]=1-h1;A[:,b['spine']]=h1*(1-h2);A[:,b['chest']]=h1*h2*(1-h3);A[:,b['neck']]=h3*(1-h4);A[:,b['head']]=h4
+    h1=ss(.308,.380,y);h2=ss(.375,.470,y);h3=ss(.555,.590,y);h4=ss(.615,.650,y);A[:,b['hips']]=1-h1;A[:,b['spine']]=h1*(1-h2);A[:,b['chest']]=h1*h2*(1-h3);A[:,b['neck']]=h3*(1-h4);A[:,b['head']]=h4
     # 다리: 골반 둥근 띠에서 허벅지로, 무릎·발목은 넓게
-    lt=ss(.302,.205,y+.10*np.maximum(0,.045-X[:,0]));A*=(1-lt)[:,None];kn=ss(.190,.128,y);an=ss(.085,.050,y);A[:,b['thighL']]+=lt*(1-kn);A[:,b['shinL']]+=lt*kn*(1-an);A[:,b['footL']]+=lt*kn*an
-    mid=np.clip(1-X[:,0]/.012,0,1)*(y>.18);hf=.5*mid*lt;A[:,b['thighR']]+=hf*(1-kn);A[:,b['thighL']]-=hf*(1-kn)
-    sh=.7*ss(.045,.105,X[:,0])*ss(.45,.51,y)*(1-ss(.555,.580,y));A*=(1-sh)[:,None];A[:,b['shoulderL']]+=sh
+    lt=ss(.327,.230,y+.10*np.maximum(0,.045-X[:,0]));A*=(1-lt)[:,None];kn=ss(.204,.138,y);an=ss(.085,.050,y);A[:,b['thighL']]+=lt*(1-kn);A[:,b['shinL']]+=lt*kn*(1-an);A[:,b['footL']]+=lt*kn*an
+    mid=np.clip(1-X[:,0]/.012,0,1)*(y>.20);hf=.5*mid*lt;A[:,b['thighR']]+=hf*(1-kn);A[:,b['thighL']]-=hf*(1-kn)
+    sh=.7*ss(.072,.125,X[:,0])*ss(.45,.51,y)*(1-ss(.555,.580,y));A*=(1-sh)[:,None];A[:,b['shoulderL']]+=sh
     L=B['L'];wA=np.zeros(n);wF=np.zeros(n);wH=np.zeros(n);lt_=lambda t:L[NFAN]+(t-B['tE'])
     for k,r in enumerate(B['rows']):
         if k<len(L):l=L[k];wA[r]=ARMW(l/L[NFAN]);wF[r]=ss(lt_(.118)-.036,lt_(.118)+.032,l);wH[r]=ss(lt_(TW)-.010,lt_(TW)+.010,l)
