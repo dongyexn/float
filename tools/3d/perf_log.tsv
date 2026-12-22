@@ -200,3 +200,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-21	isle-3d-v440	{"calls": 1236, "tris": 2875866, "tex": 61, "geo": 745, "maxSamplers": 16, "note": "그림자 상자·색·밉 제한·높이만 — 그리기 수 같음. 아틀라스 여백 P 4→8"}
 2026-12-21	isle-3d-v448	{"calls": 1288, "tris": 3429916, "tex": 74, "geo": 698, "maxSamplers": 16, "note": "버그만(밤 창 불빛 창 단위·수관 그림자 상자·모래 높이·접지 그림자·구름·선로 가로등). 그리기 수 차이는 v441~447(차 등)"}
 2026-12-22	isle-3d-v451	{"calls": 1255, "tris": 2740444, "tex": 61, "geo": 676, "maxSamplers": 16, "note": "창 그림·밤 불빛·간판 그림 크기만 — v450과 같은 화면(look 40,40,45)에서 그리기 수 같음"}
+2026-12-22	isle-3d-v454	{"calls": 1259, "tris": 2741068, "tex": 61, "geo": 676, "maxSamplers": 16, "note": "창문 다듬기 2차(유리 기둥·상가 정면·커튼월·밤 불빛). v452 같은 화면 1255/2740444/61"}
