@@ -30,13 +30,13 @@ def low(B,jw,yh,ew,eh,roll=.004,flare=0.):
         y=X[LR[k]][:,1].mean();f=ss(.25,yh,y);e=.5*(ew+eh)+(.5*(eh-ew))*f+flare*f;r=[]
         for m,v in enumerate(LR[k]):
             if v in id and k==0:r.append(id[v]);continue
-            d=X[v]-[LX,X[v][1],-.004];d[1]=0;l=np.linalg.norm(d);d/=l;l=l+e
+            d=X[v]-[LX,X[v][1],.004];d[1]=0;l=np.linalg.norm(d);d/=l;l=l+e
             if prev is not None:l=max(l,prev[m]*(1-.004))
-            p=np.array([LX,X[v][1],-.004])+d*l
+            p=np.array([LX,X[v][1],.004])+d*l
             if S[v]:p=X[v]+Nn[v]*e;p[0]=0
             else:p[0]=max(p[0],.0035)
             r.append(put(v,p))
-        P=np.array([V[i] for i in r]);prev=np.hypot(P[:,0]-LX,P[:,2]+.004);rows.append(r)
+        P=np.array([V[i] for i in r]);prev=np.hypot(P[:,0]-LX,P[:,2]-.004);rows.append(r)
     F=[]
     for q,t in zip(B['Q'],B['QT']):
         if t[0]=='t' and t[1]<jw:F.append([id[v] for v in q])
@@ -63,7 +63,7 @@ def shoe(B,top=.088):
     X,A,I,LR=B['X'],B['A'],B['I'],B['LR'];Nn=vnorm(X,B['Q']);ks=[k for k in range(len(LR)) if k>0 and X[LR[k]][:,1].mean()<top];V=[];W=[];F=[];C=[];id={}
     white=(.93,.92,.89);sock=(.95,.95,.95)
     def add(p,w):V.append(np.array(p,float));W.append(w);return len(V)-1
-    c0=np.array([.0755,0,.028]);prof=[]
+    c0=np.array([.0755,0,.034]);prof=[]
     # 갑피: 발을 6~8mm 부풀린 둥근 신, 밑창은 곧은 옆면으로 1cm
     rows=[]
     for k in ks:
@@ -73,7 +73,7 @@ def shoe(B,top=.088):
         for v in LR[k]:
             e=.0045+.0035*ss(.075,.045,y);n=Nn[v].copy();n[1]=max(n[1],0)*.9;p=X[v]+n*e;p[0]=max(p[0],.0035);r.append(add(p,A[v]))
         rows.append(r)
-    last=np.array([V[i] for i in rows[-1]]);cc=np.array([.0755,0,.026])
+    last=np.array([V[i] for i in rows[-1]]);cc=np.array([.0755,0,.032])
     def exp(P,e):d=P-cc;d[:,1]=0;l=np.linalg.norm(d,axis=1);q=P+d/l[:,None]*e;q[:,0]=np.maximum(q[:,0],.0030);return q
     # 발바닥 외곽(가장 넓은 줄)
     wid=max(rows,key=lambda r:np.ptp([V[i][2] for i in r]));W0=np.array([V[i] for i in wid]);fw=A[LR[-1]]
@@ -103,19 +103,19 @@ def shoe(B,top=.088):
         for m in range(36):F.append([a[m],a[(m+1)%36],b[(m+1)%36],b[m]]);C.append(sock)
     # 끈 세 줄: 발등 겉면에 얹은 둥근 띠
     f0=nb.F0
-    for z0,hw in((.050,.021),(.064,.0235),(.078,.0225)):
+    for z0,hw in((.066,.022),(.0795,.0240),(.093,.0225)):
         g=[]
         for i in range(9):
             t=i/8*2-1;x=.0755+hw*t;r=[]
             for j in range(5):
-                a=j/4*np.pi;z=z0-.0042*np.cos(a);ys=np.linspace(.092,.02,281);v=f0(np.stack([np.full(281,x),ys,np.full(281,z)],1));k=np.nonzero(v>=0)[0][0];r.append(add([x,ys[k]+.0062+.0042*np.sin(a)*(1-.75*t**6)-.004*t**8,z],fw[0]))
+                a=j/4*np.pi;z=z0-.0042*np.cos(a);ys=np.linspace(.092,.02,281);v=f0(np.stack([np.full(281,x),ys,np.full(281,z)],1));k=np.nonzero(v>=0)[0][0];r.append(add([x,ys[k]+.0048+.0042*np.sin(a)*(1-.75*t**6)-.004*t**8,z],fw[0]))
             g.append(r)
         for i in range(8):
             for j in range(4):F.append([g[i][j],g[i][j+1],g[i+1][j+1],g[i+1][j]]);C.append(white)
     return dict(P=np.array(V),Q=np.array(F),A=np.array(W),S=np.zeros(len(V),bool),C=C)
 def mk():
     B=pickle.load(open('B.pkl','rb'));o={}
-    t=c2.top(B,11,e=.0085,eT=(.0090,.0115));o['tee']=dict(P=t['P'],Q=t['Q'],A=t['A'],S=t['S'],K=t['K'],JN=t['JN'])
+    t=c2.top(B,11,e=.0085,eT=(.0090,.0100));o['tee']=dict(P=t['P'],Q=t['Q'],A=t['A'],S=t['S'],K=t['K'],JN=t['JN'])
     o['shorts']=low(B,4,.158,.0055,.0115,flare=.0015);o['under']=low(B,3,.215,.0030,.0045);o['shoe']=shoe(B)
     pickle.dump(o,open('C.pkl','wb'));return o
 if __name__=='__main__':

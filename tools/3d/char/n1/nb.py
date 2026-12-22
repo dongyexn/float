@@ -9,26 +9,26 @@ import json
 CFG=dict()
 # ================= 치수 (키 1.35, 머리 .70 → 1.93등신)
 yk=      [.235,.262,.29 ,.32 ,.355,.39 ,.425,.46 ,.495,.525,.548,.566,.585,.61 ,.70]
-A_=PC(yk,[0.1113,0.1220,0.1307,0.1375,0.1398,0.1354,0.1293,0.1226,0.1134,0.1024,0.0887,0.0690,0.0540,0.0465,0.0455])
-ZF=PC(yk,[0.0693,0.0893,0.1034,0.1129,0.1160,0.1139,0.1081,0.1008,0.0915,0.0806,0.0700,0.0600,0.0510,0.0450,0.0440])
-ZB=PC(yk,[-0.0735,-0.0924,-0.1029,-0.1040,-0.0982,-0.0919,-0.0887,-0.0882,-0.0863,-0.0796,-0.0700,-0.0600,-0.0510,-0.0455,-0.0440])
+A_=PC(yk,[0.1135,0.1257,0.1359,0.1451,0.1482,0.1435,0.1371,0.1293,0.1185,0.1055,0.0905,0.0690,0.0540,0.0465,0.0455])
+ZF=PC(yk,[0.0700,0.0880,0.0965,0.1030,0.1060,0.1062,0.1040,0.0990,0.0915,0.0806,0.0700,0.0600,0.0510,0.0450,0.0440])
+ZB=PC(yk,[-0.0660,-0.0790,-0.0865,-0.0900,-0.0910,-0.0915,-0.0920,-0.0922,-0.0895,-0.0815,-0.0700,-0.0600,-0.0510,-0.0455,-0.0440])
 NN=PC(yk,[2.35,2.35,2.35,2.35,2.35,2.3,2.3,2.25,2.2,2.15,2.1,2.,2.,2.,2.])
 def Rf(y,th):
     a=A_(y);s,c=np.abs(np.sin(th)),np.cos(th);d=np.where(c>=0,ZF(y),-ZB(y));n=NN(y);return ((s/a)**n+(np.abs(c)/d)**n)**(-1/n)
 def torso(p):
     y=p[...,1];th=np.arctan2(p[...,0],p[...,2]);r=np.hypot(p[...,0],p[...,2]);yy=np.clip(y,.235,.70);R=Rf(yy,th);g=(Rf(np.clip(yy+.004,.235,.70),th)-Rf(np.clip(yy-.004,.235,.70),th))/.008
     return np.maximum((r-R)/np.sqrt(1+g*g),.248-y)
-AX0=np.array([.1180,.5085,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0720;RW=.0410;TW=TH-np.sqrt(HR**2-RW**2)
+AX0=np.array([.1235,.5085,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0745;RW=.0425;TW=TH-np.sqrt(HR**2-RW**2)
 LX=.0665
 def limb(q):   # 다리: 허벅지에서 발목으로 가늘어지는 기둥
-    return rcone(q,[.0650,.262,-.004],[.0680,.070,-.005],.0635,.0530)
+    return rcone(q*[1,1,.90],[.0650,.262,.006*.9],[.0680,.070,.003*.9],.0635,.0530)
 def foot(q):   # 발: 앞이 넓고 둥근 콩
-    c=np.array([.0755,.036,.028]);d=q-c;w=.0655+.004*np.clip(d[...,2]/.08,-1,1);h=np.where(d[...,1]>0,.047-.010*ss(-.01,.09,d[...,2]),.040);l=np.where(d[...,2]>0,.104,.091)
+    c=np.array([.0755,.036,.034]);d=q-c;w=.0655+.004*np.clip(d[...,2]/.08,-1,1);h=np.where(d[...,1]>0,.047-.010*ss(-.01,.09,d[...,2]),.040);l=np.where(d[...,2]>0,.104,.091)
     e=(np.abs(d[...,0]/w)**2.5+np.abs(d[...,1]/h)**2.5+np.abs(d[...,2]/l)**2.5)**(1/2.5);return np.maximum((e-1)*.045,-q[...,1])
 def body_f(p):
     q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso(q)
-    yoke=rcone(q,[.028,.532,-.002],[.106,.508,0.],.034,.0425)
-    arm=rcone(q,AX0,HC,.0430,RW)
+    yoke=rcone(q,[.028,.532,-.002],[.1115,.508,0.],.034,.0425)
+    arm=rcone(q,AX0,HC,.0445,RW)
     L=smin(limb(q),foot(q),.035);L=np.where(p[...,0]<-.02,1,L)
     up=smin(smin(t,yoke,.034),arm,.022);return smin(up,L,.045)
 nh=28;I0,I1,J0=11,17,8;NR=24;NFAN=10
@@ -97,7 +97,7 @@ def build():
     for k in range(1,8):f=k/8;q=bz*(1-f)+fz*f;cr.append(add([0,Y0-.014*np.sin(np.pi*f),q[2]]))
     lr=list(b)+cr;LL=np.array([V[i] for i in lr]);la=np.unwrap(np.arctan2(LL[:,0]-LX,LL[:,2]));sg=np.sign(la[-1]-la[0]);u0=(la-sg*np.arange(36)*2*np.pi/36).mean();la=u0+sg*np.arange(36)*2*np.pi/36;ld=np.stack([np.sin(la),0*la,np.cos(la)],1);prev=lr;LR=[lr];LG=0
     for y in LEGY:
-        f=ss(.095,.045,y);p=F.cast(np.array([LX+.007*f,y,-.004+.030*f]),ld,.005,.15,first=True);p[:,0]=np.maximum(p[:,0],.0025);r=[add(q) for q in p]
+        f=ss(.095,.045,y);p=F.cast(np.array([LX+.007*f,y,.004+.030*f]),ld,.005,.15,first=True);p[:,0]=np.maximum(p[:,0],.0025);r=[add(q) for q in p]
         for A in range(36):quad([r[A],r[(A+1)%36],prev[(A+1)%36],prev[A]],('l',LG,A))
         prev=r;LR.append(r);LG+=1
     n1,n2=8,10;cap=np.zeros((9,11),int);off=int(np.argmax([V[i][2] for i in prev]))-4;Lp=[prev[(i+off)%36] for i in range(36)]
@@ -128,7 +128,7 @@ def build():
 BN=['hips','spine','chest','neck','head','shoulderL','upper_armL','forearmL','handL','shoulderR','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','pitL','pitR','delL','delR']
 BP=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,0,16,17,2,2,2,2]
 GJ=AX0+np.array([.008,-.022,0]);EL=AX0+AD*.118;WR=AX0+AD*TW
-BOh={'hips':[0,.275,0],'spine':[0,.345,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.612,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0605,.258,0],'shinL':[.0620,.160,-.002],'footL':[.0635,.066,-.004],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.142,.520,0]}
+BOh={'hips':[0,.275,0],'spine':[0,.345,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.612,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0605,.258,0],'shinL':[.0620,.160,-.002],'footL':[.0635,.066,-.004],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.1475,.520,0]}
 def bones():
     o=[]
     for n in BN:
@@ -137,22 +137,24 @@ def bones():
     return np.array(o)
 BO=bones();IX={n:i for i,n in enumerate(BN)};NB=len(BN)
 UPV=np.array([-AD[1],AD[0],0])
-DELD=np.array([.15,.9887,0]);DELA=.05;PITD=np.array([-.60,.80,0]);PITA=.12;PK0=.14
+DELD=np.array([.15,.9887,0]);DELA=.075;PITD=np.array([-.60,.80,0]);PITA=.12;PK0=.18
 ARMW=lambda u:.05+.95*ss(-.05,1.32,u)
 import prev
-prev.BO=BO;prev.BPa=BP;prev.BN=BN;prev.AD0=AD
+prev.BO=BO;prev.BPa=BP;prev.BN=BN;prev.AD0=AD;prev.AUTO=True;prev.DELA=DELA
+import hd;prev.HB=(GJ,EL,HC,np.array([0,hd.Y0+.425*hd.H,hd.ZO-.01]),np.array([.462*hd.H,.425*hd.H,.485*hd.H])+HR+.004)
 prev.L.ras.argtypes=prev.L.ras.argtypes
 def pack4(A):
     ix=np.argsort(-A,1)[:,:4];w=np.take_along_axis(A,ix,1);return ix,w/w.sum(1)[:,None]
 def defo(X,A,pose):
     J,W=pack4(A);Q,Tt=prev.pose_mats(pose,0);return prev.skin(X,np.zeros_like(X)+[0,1,0],J,W,Q,Tt)[0]
 from corr2 import herm
+PM=1.35
 def need(B,A,a,K1):
     X=B['X'];P=defo(X,A,dict(upper_armL=prev.Z(a)));R=[]
     for k in range(K1+1):r=np.array(B['rows'][k]);s=X[r]@UPV;R.append((r[np.argmax(s)],r[np.argmin(s)]))
     an=np.arctan2(AD[1],AD[0])+a;ad=np.array([np.cos(an),np.sin(an),0]);o=[]
-    for e,m0 in enumerate((np.array([1.,-.32,0]),np.array([.12,1.,0]))):
-        q=np.array([P[x[e]] for x in R]);m0=m0/np.linalg.norm(m0);d=np.linalg.norm(q[K1]-q[0]);H=herm(q[0],m0*d*(1.1 if e==0 else 1.),q[K1],ad*d,np.linspace(0,1,200));o.append(np.array([H[np.argmin(((H-x)**2).sum(1))]-x for x in q]))
+    for e,m0 in enumerate((np.array([1.,.10+.42*a,0]),np.array([.12,1.,0]))):
+        q=np.array([P[x[e]] for x in R]);m0=m0/np.linalg.norm(m0);d=np.linalg.norm(q[K1]-q[0]);H=herm(q[0],m0*d*(1.0 if e==0 else PM),q[K1],ad*d*(.55 if e==0 else 1),np.linspace(0,1,200));o.append(np.array([H[np.argmin(((H-x)**2).sum(1))]-x for x in q]))
     return o
 def weights(B):
     X=B['X'];n=len(X);A=np.zeros((n,NB));y=X[:,1];E=B['E'];b=IX
@@ -175,7 +177,7 @@ def weights(B):
     wA=np.maximum(wA,s);A*=(1-wA)[:,None];A[:,b['upper_armL']]+=wA*(1-wF);A[:,b['forearmL']]+=wA*wF*(1-wH);A[:,b['handL']]+=wA*wF*wH
     K1=min(12,len(L)-1);TP=[];BT=[]
     for a,k in((.5,.367),(.9,.674),(1.3,.926)):o=need(B,A,a,K1);TP.append(o[0]@DELD/k/DELA);BT.append(o[1]@PITD/k/PITA)
-    TP=np.clip(np.mean(TP,0),0,1);BT=np.clip(np.mean(BT,0),0,1);sm3=lambda v:np.convolve(np.pad(v,1),[.25,.5,.25],'valid');TP=sm3(TP);BT=sm3(BT);TP[0]=0;BT[:5]=np.maximum(BT[:5],PK0);print('del',TP.round(2),'pit',BT.round(2))
+    TP=np.clip(np.mean(TP,0),0,1);BT=np.clip(np.mean(BT,0),0,1);sm3=lambda v:np.convolve(np.pad(v,1),[.25,.5,.25],'valid');TP=sm3(TP);BT=sm3(BT);TP+=.17*np.exp(-((np.arange(len(TP))-8.8)/2.)**2);TP[0]=0;BT[:5]=np.maximum(BT[:5],PK0);print('del',TP.round(2),'pit',BT.round(2))
     ar=[b['upper_armL'],b['forearmL'],b['handL']];pt,dl=b['pitL'],b['delL']
     for k,r in enumerate(B['rows'][:len(TP)]):
         r=np.array(r);q=X[r];v=q-q.mean(0);v/=np.linalg.norm(v,axis=1)[:,None];c_=v@UPV;wd=TP[k]*((1+c_)/2)**1.5;wp=BT[k]*((1-c_)/2)**1.5;w=wd+wp;K=A[r].copy();non=1-K[:,ar].sum(1);tk=np.minimum(w,non*.9);rest=w-tk;f=np.ones_like(K)*((non-tk)/np.maximum(non,1e-9))[:,None];f[:,ar]=(1-rest/np.maximum(1-non,1e-9))[:,None];A[r]=K*f;A[r,pt]+=wp;A[r,dl]+=wd

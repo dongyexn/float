@@ -87,6 +87,7 @@ new['m']['hair']['no']=b64(np.round(smoothN(P,F,hr['N'],hr['P'])*127).astype('i1
 Pb,_=carry(bald['P']);rput('bald',Pb,bald['F'],oget('nude','head01')['col'],C=bald['C']);new['m']['bald']['no']=b64(np.round(smoothN(Pb,bald['F'],bald['N'],bald['P'])*127).astype('i1'))
 a_=fc['P']-c0;az=np.arctan2(a_[:,0],a_[:,2]);el=np.arctan2(a_[:,1],np.hypot(a_[:,0],a_[:,2]));el=el-.030;uv=fc['UV']-.5   # 그림 좌표 → 방향을 매끈한 식으로(옛 코 굴곡에 끌려 입이 솟던 것)
 bs=np.stack([uv[:,0]**i*uv[:,1]**j for i in range(4) for j in range(4-i)],1);az=bs@np.linalg.lstsq(bs,az,rcond=None)[0];el=bs@np.linalg.lstsq(bs,el,rcond=None)[0]
+mo=np.exp(-(uv[:,0]/.20)**4)*ss(-.12,-.27,uv[:,1]);el=el+.050*mo
 w=np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1)*h1/h0;w/=np.linalg.norm(w,axis=1)[:,None];Pf=hd.surf(w,.0016);rput('face',Pf,fc['F'],[1,1,1],UV=fc['UV'])
 tex={k:D['tex'][k]['u'] for k in('M01','F12','F20')}
 def H(d,k):
@@ -94,4 +95,4 @@ def H(d,k):
 hh=dict(oldTop=float(H(old,'body')[:,1].max()),oldChin=float(T[:,:,1].min()),newTop=float(hp[:,1].max()),newChin=float(hp[:,1].min()))
 new['sc']=round(hh['oldTop']/hh['newTop'],4);print(hh,'등신 old',hh['oldTop']/(hh['oldTop']-hh['oldChin']),'new',hh['newTop']/(hh['newTop']-hh['newChin']))
 print('faces old nude',old['m']['body']['nf'],'new nude',new['m']['body']['nf']+new['m']['head']['nf'])
-json.dump(dict(old=old,new=new,tex=tex,hh=hh,ad=nb.AD.tolist()),open('data.json','w'));import os;print(os.path.getsize('data.json'))
+json.dump(dict(old=old,new=new,tex=tex,hh=hh,ad=nb.AD.tolist(),rig=dict(cap=nb.prev.CAP,shr=nb.prev.SHR,**{'del':nb.DELA},hb=[np.asarray(x).tolist() for x in nb.prev.HB])),open('data.json','w'));import os;print(os.path.getsize('data.json'))
