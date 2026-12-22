@@ -1880,12 +1880,11 @@ const fxPlan=tiles=>{const p={tool,ok:[],rects:[],sink:null,n:0,pts:[],objOnly:t
   else if(tool==='big'){const f=bigFp(x,z);p.rects.push([f[0],f[1],f[2],f[3]]);}}
  p.n=p.ok.length;return p;};
 /* 다시 지은 뒤: 놓은 것들을 튀게 한다 */
-const fxPop=p=>{if(!p||!p.n)return;const t=p.tool,pts=[];if(t==='del')return;const ctr=(R,c,n)=>pts.push([R[0]+R[2]/2,W.hT(R[0],R[1])+.2,R[1]+R[3]/2,c,n]);if(t==='big'){for(const R of p.rects){fxRise(R);ctr(R,'bld',9);}}else if(t==='bld'){for(const [x,z] of p.ok){const R=objRect(z*N+x);if(R){fxRise(R);ctr(R,'bld',9);}}}else if(t==='land'||t==='tree'){for(const [x,z] of (p.chg||p.ok).slice(0,60)){fxRise([x,z,1,1]);ctr([x,z,1,1],'leaf',12);}}else{const C=p.chg||p.ok;if(!C.length)return;fxBlock(C.slice(0,400));for(const [x,z] of C)pts.push([x+.5,tileTop(x,z),z+.5,'dirt',10]);}fxNote(t==='big'||t==='bld'?'build':t==='land'||t==='tree'?'tree':t==='road'?'road':'block',pts);placeTint(t);};
-/* 놓기 소리에 재질 한 겹(2026-12-19): 고른 블록·길·조경 이름으로 나무·돌·쇠·유리·물·풀·흙·모래. 2.5초 안에 이어 놓으면 세 번째부터 반짝(이을수록 음이 오름) */
+const fxPop=p=>{if(!p||!p.n)return;const t=p.tool,pts=[];if(t==='del')return;const ctr=(R,c,n)=>pts.push([R[0]+R[2]/2,W.hT(R[0],R[1])+.2,R[1]+R[3]/2,c,n]);if(t==='big'){for(const R of p.rects){fxRise(R);ctr(R,'bld',9);}}else if(t==='bld'){for(const [x,z] of p.ok){const R=objRect(z*N+x);if(R){fxRise(R);ctr(R,'bld',9);}}}else if(t==='land'||t==='tree'){for(const [x,z] of (p.chg||p.ok).slice(0,60)){fxRise([x,z,1,1]);ctr([x,z,1,1],'leaf',12);}}else{const C=p.chg||p.ok;if(!C.length)return;fxBlock(C.slice(0,400));for(const [x,z] of C)pts.push([x+.5,tileTop(x,z),z+.5,'dirt',10]);}fxNote(t==='big'||t==='bld'?'build':t==='land'||t==='tree'?'tree':t==='road'?'road':'block',pts,matR(t));};
+/* 놓기 소리 = 팝 하나, 재질 따라 높이만 살짝(2026-12-22): 돌·흙은 낮고 묵직하게, 쇠·유리는 높고 가볍게. 재질 덧소리·이어 놓기 반짝은 팝과 같은 크기로 세 겹이 겹쳐 산만해서 뺐다 */
 const MATR=[['soft',/정자목|가로수|^나무$|잔디|꽃|밭|성탄/],['water',/물|분수|연못|논/],['wood',/데크|벤치|울타리|정자|원두막|장승|캠핑|허수아비|짚/],['metal',/가로등|신호등|표지판|소화전|우체통|자판기|공중전화|볼라드|전신주|선로|그네|미끄럼틀|시소|정류장|파라솔|자전거|경운기/],['glass',/화분|장독대|휴지통/],['stone',/돌|바위|자갈|동상|시계탑|차도|보도|횡단|산소|강아지/],['dirt',/흙|농로/],['sand',/모래/]];
-const matOf=nm=>{for(const [m,re] of MATR)if(re.test(nm))return m;return null;};let PLCB={t:0,n:0};
-const placeTint=t=>{if(SNDQ||!SND)return;let nm=null;try{nm=t==='ter'?TERS[selTer][0]:t==='road'?ROADS[selRoad][0]:t==='land'?LAND[selLand][0]:t==='tree'?'나무':null;}catch(_){}const m=nm&&matOf(nm);if(m)setTimeout(()=>SND.mat(m),35);
- const now=performance.now();PLCB.n=now-PLCB.t<2500?PLCB.n+1:0;PLCB.t=now;if(PLCB.n>=2)setTimeout(()=>SND.spark(PLCB.n-2),90);};
+const matOf=nm=>{for(const [m,re] of MATR)if(re.test(nm))return m;return null;},MATP={stone:.82,dirt:.88,sand:.94,wood:.97,soft:1.06,water:1.1,metal:1.16,glass:1.24};
+const matR=t=>{let nm=null;try{nm=t==='ter'?TERS[selTer][0]:t==='road'?ROADS[selRoad][0]:t==='land'?LAND[selLand][0]:t==='tree'?'나무':null;}catch(_){}return (nm&&MATP[matOf(nm)])||1;};
 /* ---- 파티클: 미리 만들어 둔 조각(풀)을 돌려 쓴다. 0.07 큐브, 한 번에 9~12개, 옆 0.8~2.0·위 1.0~2.2, 중력 5.5, 0.45~0.75초 동안 옅어지며 줄어든다 ---- */
 const PTN=288,PT=[];for(let i=0;i<PTN;i++)PT.push({on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,life:1,c:null,sp:0});
 const ptA=new Float32Array(PTN),ptG=new THREE.BoxGeometry(.07,.07,.07);ptG.setAttribute('iA',new THREE.InstancedBufferAttribute(ptA,1));
@@ -1902,10 +1901,10 @@ const camPan=(dx,dy)=>{camR[0]+=dx;camR[1]+=dy;need=true;},camStop=()=>{camR[0]=
 const camStep=now=>{if(Math.abs(camR[0])<.25&&Math.abs(camR[1])<.25){if(camR[0]||camR[1]||camLast)camStop();return false;}const d=Math.min(50,camLast?now-camLast:16.667);camLast=now;const k=1-Math.pow(1-CAMD,d/16.667),dx=camR[0]*k,dy=camR[1]*k;camR[0]-=dx;camR[1]-=dy;panPx(dx,dy);return true;};
 /* ---- 효과음(2026-12-12 동물의 숲 풍으로 교체): tools/3d/sfx/*.wav(VCSL CC0 실연주 샘플 가공)를 mkplay.py가 #sfx에 base64로 싣는다. 첫 입력에서 AudioContext를 깨우고 그때 한 번 풀어 둔다. 음량 UIP.sfx(0~1), 끄기 UIP.mute
    같은 소리도 누를 때마다 음높이를 살짝 흔들고, 이어지는 동작(드래그 칠하기·도구 고르기)은 5음 음계로 올라간다 ---- */
-const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ac=new A();}catch(e){return null;}}if(ac.state==='suspended')try{const pr=ac.resume();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}return ac;};
+const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ac=new A();}catch(e){return null;}}if(ac.state!=='running'&&ac.state!=='closed')try{const pr=ac.resume();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}return ac;};
  const RAW=(()=>{try{return JSON.parse(document.getElementById('sfx').textContent);}catch(e){return {};}})(),BF={},LD={};
  const load=k=>{if(BF[k]||LD[k]||!RAW[k])return LD[k]||null;const a=ctx();if(!a)return null;try{const s=atob(RAW[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);LD[k]=new Promise(r=>{try{const q=a.decodeAudioData(u.buffer,b=>{BF[k]=b;r(b);},()=>r(null));if(q&&q.catch)q.catch(()=>r(null));}catch(e){r(null);}});}catch(e){LD[k]=Promise.resolve(null);}return LD[k];};
- const pl=(k,rate=1,g=1)=>{if(UIP.mute||!(UIP.sfx>0))return;const a=ctx();if(!a)return;const go=b=>{if(!b)return;try{const s=a.createBufferSource(),v=a.createGain();s.buffer=b;s.playbackRate.value=rate*2**((Math.random()-.5)*.07);v.gain.value=g*UIP.sfx;s.connect(v).connect(a.destination);s.start();if(window.__BGMD&&!/^(step|swim)/.test(k))window.__BGMD();}catch(e){}};if(BF[k])go(BF[k]);else{const t0=performance.now(),q=load(k);if(q)q.then(b=>{if(performance.now()-t0<250)go(b);});}};
+ let PN=0;const pl=(k,rate=1,g=1)=>{if(!/^(step|swim|jump|splash|land)/.test(k))PN++;/* 버튼이 낸 소리만 센다 */if(UIP.mute||!(UIP.sfx>0))return;const a=ctx();if(!a)return;const go=b=>{if(!b)return;try{const s=a.createBufferSource(),v=a.createGain();s.buffer=b;s.playbackRate.value=rate*2**((Math.random()-.5)*.07);v.gain.value=g*UIP.sfx;s.connect(v).connect(a.destination);s.start();if(window.__BGMD&&!/^(step|swim|tap|paint|height)/.test(k))window.__BGMD();/* 톡·칠하기마다 배경음이 출렁이지 않게 */}catch(e){}};if(BF[k])go(BF[k]);else{const t0=performance.now(),q=load(k);if(q)q.then(b=>{if(performance.now()-t0<250)go(b);});}};
  /* 재질마다 녹음 발소리 5~6개 중 직전과 다른 것 */const STEPN={g:5,h:5,s:6,w:5,d:5,r:6,k:5},stepK=sf=>{const n=STEPN[sf]||5;let k=Math.floor(Math.random()*(n-1));if(k>=(STEPL[sf]|0))k++;STEPL[sf]=k;return 'step'+sf+k;};
  const STEPL={},PENT=[0,2,4,7,9,12,14,16,19,21,24],pn=n=>2**(PENT[Math.max(0,Math.min(n,PENT.length-1))]/12);
  /* 주민 말소리(2026-12-19, '허밍' 시안 채택): 말풍선 글의 한글 글자마다 부드러운 '음~' 한 음. 모음이 밝을수록(ㅣ·ㅔ) 배음을 더해 밝게, ㅗ·ㅜ는 둥글게.
@@ -1934,14 +1933,16 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
    e.gain.setValueAtTime(0,t);e.gain.setTargetAtTime(pk,t,.008);e.gain.setTargetAtTime(0,t+d,.01);
    o.connect(e);e.connect(lp);o.start(t);o.stop(t+d+.07);t+=d+.022/P.rate*VTY[P.ty||'round'].g;});
   if(!A)setTimeout(()=>{try{out.disconnect();}catch(_){}},(t-a.currentTime+.3)*1000);return t;};
- return {vox,mat:k=>{const M={wood:'mat_wood',glass:'mat_glass',metal:'mat_metal',water:'mat_water'};if(M[k])pl(M[k],.96+Math.random()*.08,.5);else if(k==='stone')pl(stepK('r'),1.18,.55);else if(k==='soft')pl(stepK('g'),1.1,.5);else if(k==='dirt')pl(stepK('d'),1.1,.5);else if(k==='sand')pl(stepK('s'),1.1,.5);},spark:n=>pl('spark',pn(Math.min(n,8)),.3),wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:()=>pl('block'),road:()=>pl('road'),tree:()=>pl('tree'),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('no'),undo:()=>pl('undo'),redo:()=>pl('redo'),
-  height:d=>pl('height',2**(Math.max(-9,Math.min(9,d))*2/12)),paint:n=>pl('paint',pn(Math.min(n,6))),pick:i=>pl('pick')/* 노멀 UI(2026-12-12): 도구마다 음높이 바꾸지 않음 */,ui:k=>pl(k,1,k==='tap'?.8:1),step:(sf,i,g=.45,r=1)=>{/* 2026-12-12 발소리 줄임 */pl(stepK(sf),r,g);},/* 마크처럼: 캐는 중 톡톡 = 그 재질 발소리를 한 옥타브 낮게·작게, 부수기·쌓기 = 그 재질 소리를 조금 낮게 */hit:sf=>pl(stepK(sf),.5,.32),dig:(sf,r=.78)=>pl(stepK(sf),r,.85),land:()=>pl('land'),jump:(g=1)=>pl('jump',1,g),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),has:k=>!!RAW[k]};})();
-/* 버튼 소리(한곳에서): 도구 줄은 도구마다 다른 음, 카탈로그 항목, 켜고 끄는 버튼은 켜기·끄기, 나머지는 '톡'. 패널 열고 닫기·되돌리기·사진은 각자 낸다 */
-addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;const id=b.id;if(['undo','redo','envb','islb','bgmb','nbb','setb','hamb','photo'].includes(id))return;const pr0=b.getAttribute('aria-pressed'),bar=b.closest('#barc'),bi=bar?[...bar.querySelectorAll('button')].indexOf(b):-1,itm=!!b.closest('#items');/* 누르는 순간 위치를 잡아 둔다(누른 뒤 줄이 다시 그려질 수 있음) */
- setTimeout(()=>{if(id==='ssave')return SND.ui('save');if(bar)return SND.pick(bi);if(itm)return SND.ui('item');const pr1=b.getAttribute('aria-pressed');if(pr1!==null&&pr1!==pr0)return SND.ui(pr1==='true'?'on':'off');SND.ui('tap');},0);},true);
+ return {vox,wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:(r=1)=>pl('block',r),road:(r=1)=>pl('road',r),tree:(r=1)=>pl('tree',r),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('tap',.6,.8)/* 못 놓는 칸: '아우' 목소리 대신 낮은 톡(2026-12-23) */,undo:()=>pl('undo'),redo:()=>pl('redo'),
+  height:d=>pl('height',2**(Math.max(-9,Math.min(9,d))*2/12)),paint:n=>pl('paint',pn(Math.min(n,6))),ui:(k,r=1)=>pl(k,r,k==='tap'?.55:1)/* UI 톡은 편집 소리보다 한 발 작게 */,get n(){return PN;},step:(sf,i,g=.45,r=1)=>{/* 2026-12-12 발소리 줄임 */pl(stepK(sf),r,g);},/* 마크처럼: 캐는 중 톡톡 = 그 재질 발소리를 한 옥타브 낮게·작게, 부수기·쌓기 = 그 재질 소리를 조금 낮게 */hit:sf=>pl(stepK(sf),.5,.32),dig:(sf,r=.78)=>pl(stepK(sf),r,.85),land:()=>pl('land'),jump:(g=1)=>pl('jump',1,g),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),get ac(){return ac;},has:k=>!!RAW[k]};})();
+/* 버튼 소리(한곳에서, 2026-12-23 정리): 팝업(판·메뉴·확인 창·사진 창)을 열고 닫는 단추는 소리 없음. 고르기(도구·항목·탭·옵션)는 모두 같은 짧은 '톡' 하나, 켜고 끄기는 같은 톡을 켬 높게·끔 낮게.
+   그 누름이 자기 소리(회전·철거·되돌리기·사진 등)를 냈으면 톡을 겹치지 않는다 */
+const UIQ='#envb,#islb,#bgmb,#nbb,#setb,#hamb,#undo,#redo,#photo,#sclose,#cfm button,[data-k=photo],[data-k=jump]';
+addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.matches(UIQ))return;const id=b.id,pr0=b.getAttribute('aria-pressed'),nav=!!b.closest('#barc,#items,#cats'),n0=SND.n,sib=b.parentElement?[...b.parentElement.querySelectorAll(':scope>button[aria-pressed=true]')].filter(x=>x!==b):[];
+ setTimeout(()=>{if(SND.n!==n0)return;if(id==='ssave')return SND.ui('save');const pr1=nav?null:b.getAttribute('aria-pressed');if(pr1!==null&&pr1!==pr0&&pr0!==null){if(!sib.some(x=>x.getAttribute('aria-pressed')!=='true'))/* 여럿 중 고르기면 그냥 톡 */return SND.ui('tap',(pr1==='true')!==/^(bgm2|ambm|sfxm)$/.test(id)?1.12:.84);}SND.ui('tap');},0);},true);
 /* 칸 바닥 재질(발소리, 2026-12-13 마크풍): 차도·주차 = h(아스팔트), 데크 = k(나무), 자갈 = d, 그 밖의 포장 = r(돌), 모래 = s, 흙·밭·논 = d, 돌 = r, 풀 = g — 겨울엔 풀이 눈(w) */const TSURF={1:'s',6:'s',2:'r',4:'r',8:'r',9:'r',3:'d',5:'d',10:'d',12:'d'};const stepSurf=(x,z)=>{const i=z*N+x;if(W.RD.isRL(x,z)||(window.__PAVE&&window.__PAVE[i]===8))return 'h';const pv=GS.pv[i];if(pv)return pv===4?'k':pv===5?'d':'h';/* 보도·체크 보도는 차도와 같은 발소리(2026-12-20) */if(window.__SAND&&window.__SAND[i])return 's';return TSURF[GS.terr[i]]||(ENV.sea===3?'w':'g');};
-{const wk=()=>{if(!UIP.mute&&UIP.sfx>0)SND.wake();if(typeof AMB!=='undefined')AMB.wake();};addEventListener('pointerdown',wk,true);addEventListener('pointerup',wk,true);addEventListener('touchend',wk,true);addEventListener('keydown',wk,true);}
-const fxNote=(kind,pts)=>{if(pts&&pts.length){const st=Math.max(1,Math.ceil(pts.length/24));for(let i=0;i<pts.length;i+=st){const q=pts[i];burst(q[0],q[1],q[2],q[3],q[4]);}}if(SND&&SND[kind]&&!SNDQ)SND[kind]();};let SNDQ=0;/* 조작 중 부수기·쌓기는 편집 소리 대신 재질 소리(ctlBreak·ctlPlace) */
+{const wk=()=>{if((!UIP.mute&&UIP.sfx>0)||UIP.amb!==0)SND.wake();};addEventListener('pointerdown',wk,true);addEventListener('pointerup',wk,true);addEventListener('touchend',wk,true);addEventListener('keydown',wk,true);}
+const fxNote=(kind,pts,r)=>{if(pts&&pts.length){const st=Math.max(1,Math.ceil(pts.length/24));for(let i=0;i<pts.length;i+=st){const q=pts[i];burst(q[0],q[1],q[2],q[3],q[4]);}}if(SND&&SND[kind]&&!SNDQ)SND[kind](r);};let SNDQ=0;/* 조작 중 부수기·쌓기는 편집 소리 대신 재질 소리(ctlBreak·ctlPlace) */
 /* ---- highlight ---- */
 const hmOk=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,depthTest:false}),hmNo=new THREE.MeshBasicMaterial({color:'#ff5a4a',transparent:true,opacity:.55,depthTest:false}),hmDn=new THREE.MeshBasicMaterial({color:'#24303f',transparent:true,opacity:.45,depthTest:false});
 const wedgeG=(()=>{const h=.3,A=[-.5,-h,-.5],B=[-.5,-h,.5],C=[.5,h,.5],D=[.5,h,-.5],E=[.5,-h,-.5],F=[.5,-h,.5],P=[...A,...B,...C,...A,...C,...D,...E,...D,...C,...E,...C,...F,...A,...E,...D,...B,...C,...F];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;})(),wedgeM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthTest:false,side:THREE.DoubleSide});
@@ -2382,7 +2383,7 @@ const ctlBar=on=>{let b=$('ctlb');if(!on){if(b)b.remove();const j=$('joy');if(j)
    j.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e);});for(const ev of ['pointerup','pointercancel'])j.addEventListener(ev,e=>{if(e.pointerId!==id)return;id=null;JOY=null;j.firstChild.style.transform='';});}}
  ctlBarSync();};
 /* 사진(2026-12-22): 지금 화면(조작 중, 어느 시점이든)을 PNG로 내려받는다 — 화면 위 버튼·꼬리표는 빼고 */
-const ctlPhoto=()=>{if(!W)return;try{const hs=CTLH.s,hv=hs&&hs.visible;if(hs)hs.visible=false;rend();const u=cv.toDataURL('image/png');if(hs)hs.visible=hv;const a=document.createElement('a');const d=new Date(),z=n=>String(n).padStart(2,'0');a.download='FLOAT_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.png';a.href=u;document.body.appendChild(a);a.click();a.remove();SND&&SND.ui&&SND.ui();msg('사진을 저장했어요',1200);}catch(e){console.error(e);msg('사진을 저장하지 못했어요',1400);}};
+const ctlPhoto=()=>{if(!W)return;try{const hs=CTLH.s,hv=hs&&hs.visible;if(hs)hs.visible=false;rend();const u=cv.toDataURL('image/png');if(hs)hs.visible=hv;const a=document.createElement('a');const d=new Date(),z=n=>String(n).padStart(2,'0');a.download='FLOAT_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.png';a.href=u;document.body.appendChild(a);a.click();a.remove();SND&&SND.ui&&SND.ui('photo');msg('사진을 저장했어요',1200);}catch(e){console.error(e);msg('사진을 저장하지 못했어요',1400);}};
 const ctlBarSync=()=>{const b=$('ctlb');if(!b)return;const v=b.querySelector('[data-k=view] span');if(v)v.textContent=T3M[T3.m]?T3M[T3.m].n:'쿼터뷰';const r=b.querySelector('[data-k=run]');if(r)r.setAttribute('aria-pressed',String(CTLRUN));const sn=b.querySelector('[data-k=snk]');if(sn)sn.setAttribute('aria-pressed',String(CTLSNK));const mi=b.querySelector('.kp i');if(mi)mi.textContent=TERS[ctlMat()][0];b.hidden=!!CZ;const j=$('joy');if(j)j.hidden=!!CZ;const jb=$('jbtn');if(jb)jb.hidden=!!CZ;};
 /* 바닥을 눌러 걷기: 끌지 않은 누르기만(주민·차를 누르면 고르기 그대로) */
 {let pd=null;cv.addEventListener('pointerdown',e=>{pd=[e.clientX,e.clientY,e.button];},true);
@@ -2680,9 +2681,9 @@ const slSync=()=>{SL_SPEC.forEach(sel=>{document.querySelectorAll(sel).forEach((
  document.addEventListener('mousedown',()=>{hide();tWarm=0;},true);addEventListener('resize',hide);addEventListener('blur',hide);}
 /* 판(시간·날씨 / 섬) — 하나만 열린다. PC 는 누른 단추에서 펴지고 단추로 줄어든다, 폰은 아래에서 올라오는 시트(끌어내리면 닫힘). 닫기: 같은 단추 다시·바깥 누르기·Esc */
 const PANELS=[['env','envb'],['isl','islb'],['bgm','bgmb'],['nb','nbb'],['set','setb']];
-const panelOpen=pn=>{const P=$(pn),B=$(PANELS.find(x=>x[0]===pn)[1]);for(const [o] of PANELS)if(o!==pn)panelClose(o);if(!P.hidden)return;P.hidden=false;B.setAttribute('aria-pressed','true');SND.ui('open');
+const panelOpen=pn=>{const P=$(pn),B=$(PANELS.find(x=>x[0]===pn)[1]);for(const [o] of PANELS)if(o!==pn)panelClose(o);if(!P.hidden)return;P.hidden=false;B.setAttribute('aria-pressed','true');
  if(isPh())sheetIn(P);else if(mvOK()){P.style.transformOrigin='top right';P.animate([{opacity:0,transform:'translateY(-6px) scale(.97)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});}/* 판은 단추에서 펼치지 않고 제자리에서 나타난다 */requestAnimationFrame(slSync);};
-const panelClose=(pn,quiet)=>{const P=$(pn),B=$(PANELS.find(x=>x[0]===pn)[1]);if(P.hidden||P._closing)return;B.setAttribute('aria-pressed','false');if(!quiet)SND.ui('close');
+const panelClose=(pn,quiet)=>{const P=$(pn),B=$(PANELS.find(x=>x[0]===pn)[1]);if(P.hidden||P._closing)return;B.setAttribute('aria-pressed','false');
  if(quiet||!mvOK()){P.hidden=true;return;}
  if(isPh()){P._closing=1;sheetOut(P,()=>{P.hidden=true;P._closing=0;},P._dragY||0);P._dragY=0;return;}
  P._closing=1;P.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px) scale(.97)'}],{duration:140,easing:'cubic-bezier(.4,0,1,1)'}).onfinish=()=>{P.hidden=true;P._closing=0;};};
@@ -2716,7 +2717,7 @@ const syncEnvUI=()=>{const p=$('env');if(!p)return;$('tval').value=ENV.t;$('tlab
 /* 휴양섬은 언제나 여름(2026-12-13): 섬에 들어오면 지금 계절을 맡겨 두고 여름으로, 나가면 되돌린다. 휴양섬에선 계절 단추를 잠근다 */function seaLock(){const r=!!window.__RESORT;if(r){if(ENV.sea!==1){if(ENV.seaR==null)ENV.seaR=ENV.sea||0;ENV.sea=1;}}else if(ENV.seaR!=null){ENV.sea=ENV.seaR;delete ENV.seaR;}for(const b of document.querySelectorAll('[data-sea]')){b.disabled=r;b.title=r?'휴양섬은 늘 여름':b.getAttribute('aria-label')||'';}try{saveEnv();syncEnvUI();}catch(_){}need=true;}
 /* 폰: 햄버거가 머리 단추를 담는다(사진 포함, 더 보기 없음); 지도를 누르면 열린 판을 닫는다 */
 {const mq=matchMedia('(max-width:600px)');
- const hb=$('hamb'),hset=o=>{document.body.classList.toggle('hopen',o);hb.setAttribute('aria-expanded',o?'true':'false');};hb.onclick=()=>{const o=!document.body.classList.contains('hopen');hset(o);SND.ui(o?'open':'close');if(o){for(const [p] of PANELS)panelClose(p);mvPop($('top'),'left bottom');}};
+ const hb=$('hamb'),hset=o=>{document.body.classList.toggle('hopen',o);hb.setAttribute('aria-expanded',o?'true':'false');};hb.onclick=()=>{const o=!document.body.classList.contains('hopen');hset(o);if(o){for(const [p] of PANELS)panelClose(p);mvPop($('top'),'left bottom');}};
  for(const b of ['envb','islb','bgmb','nbb','setb','photo','rotv'])$(b).addEventListener('click',()=>{if(mq.matches)hset(false);});
  cv.addEventListener('pointerdown',()=>{if(!mq.matches)return;hset(false);for(const [p] of PANELS)panelClose(p);});}
 /* PC: wheel over any sideways row (pickers, island presets) scrolls it; mouse drag also scrolls */
@@ -2732,8 +2733,8 @@ $('tval').oninput=e=>{ENV.t=+e.target.value;ENV.auto=false;applyEnv();saveEnv();
 /* ---- 배경음(2026-12-13 새로): 모동숲풍 곡을 파일로 끊김 없이 반복. 게임에 방해되지 않게 — 효과음 대역을 비워 만든 곡, 효과음이 날 때 살짝 낮춤, 3분쯤 듣고 잠깐 쉼, 화면을 떠나면 멈춤.
    2026-12-14: 밤(19~6시)엔 밤 편곡(ns, 같은 길이·같은 반복 구간)으로 같은 자리에서 4초 겹치며 바꾸고, 비·눈 오는 날엔 먹먹하게(저역통과) ---- */
 const BGM=(()=>{
- /* 파일: 인트로(처음 한 번) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다 */
- const TR=[{n:'떠다니는 구름 사이로',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:23.25,le:93.25},{n:'꽃의 행진',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',ls:24.5833,le:99.25},{n:'별하늘밤',sea:1,src:'bgm/summer.mp3',ns:'bgm/summer_night.mp3',ls:29.92,le:123.25},{n:'트렌치코트',sea:2,src:'bgm/autumn.mp3',ns:'bgm/autumn_night.mp3',ls:28.51,le:116.93},{n:'눈 오는 밤',sea:3,src:'bgm/winter.mp3',ns:'bgm/winter_night.mp3',ls:20.39,le:80.39}];/* 메인 테마 + 계절 곡(sea=계절 번호). 여름·가을·겨울이 여기에 붙는다 */
+ /* 파일: 인트로(처음 한 번) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다. le는 반올림하지 말고 마디 수로 적는다 — 0.01초로 끊었더니 가을 1ms·여름 3ms 어긋나 이음매가 튀었다(2026-12-22) */
+ const TR=[{n:'떠다니는 구름 사이로',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:23.25,le:93.25},{n:'꽃의 행진',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',ls:24.5833,le:24.5833+224/3},{n:'별하늘밤',sea:1,src:'bgm/summer.mp3',ns:'bgm/summer_night.mp3',ls:29.92,le:29.92+280/3},{n:'트렌치코트',sea:2,src:'bgm/autumn.mp3',ns:'bgm/autumn_night.mp3',ls:28.51,le:28.51+6720/76},{n:'눈 오는 밤',sea:3,src:'bgm/winter.mp3',ns:'bgm/winter_night.mp3',ls:20.39,le:80.39}];/* 메인 테마 + 계절 곡(sea=계절 번호). 여름·가을·겨울이 여기에 붙는다 */
  const FI=3,XF=4,XS=6;/* 낮↔밤 4초 겹침, 계절이 바뀌면 6초 겹쳐 다음 계절 곡으로(2026-12-20: 쉬는 구간 없이 계속 반복 — 쉼이 끊김처럼 들렸다) */
  let ac=null,out=null,duck=null,wxf=null,cur=-1,on=true/* shuf = 계절 따라 재생(2026-12-20: 랜덤 대신) *//* 2026-12-20: 처음 연 브라우저도 첫 손짓에 배경음을 튼다(저장된 켬·끔이 있으면 그대로) */,shuf=true/* 기본 랜덤 재생(2026-12-20) */,vol=.5,P=null,buf={},tm=null,gen=0,wxNow='';
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=o.r2?!!o.s:true;/* 예전 저장(r2 없음)은 랜덤 재생으로 한 번 바꾼다 */}}catch(_){}
@@ -2742,8 +2743,10 @@ const BGM=(()=>{
  const seaNow=()=>{if(typeof ENV==='undefined')return 0;return window.__RESORT?(ENV.seaR??1):(ENV.sea||0);},seaK=()=>{const j=TR.findIndex(t=>t.sea===seaNow());return j>=0?j:0;};
  const isNight=()=>{const h=typeof ENV!=='undefined'?+ENV.t:13;return h<6||h>=19;};
  const init=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=0;wxf=ac.createBiquadFilter();wxf.type='lowpass';wxf.frequency.value=20000;wxf.Q.value=.5;duck=ac.createGain();out.connect(wxf);wxf.connect(duck);duck.connect(ac.destination);
+  /* 전화·알림·다른 앱이 소리를 가져가면 아이폰은 'interrupted'로 멈춘 채 둔다 — 다음 손짓에 다시 켠다(2026-12-22) */{const up=()=>{if(on&&!document.hidden&&ac.state!=='running')ac.resume().catch(()=>{});};addEventListener('pointerup',up,true);addEventListener('touchend',up,true);addEventListener('keydown',up,true);}
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume();});setInterval(poll,2000);};
  const load=u=>buf[u]||(buf[u]=fetch(u).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[u];throw e;}));
+ /* 풀어 둔 곡 하나가 30~45MB — 지금 곡(낮·밤)만 남기고 버린다(2026-12-22). 안 버리면 사계절을 돌고 나면 400MB가 쌓여 폰 브라우저가 꺼질 수 있다. 다시 필요하면 브라우저 저장본에서 읽는다 */const trim=T=>{for(const u in buf)if(u!==T.src&&u!==T.ns)delete buf[u];};
  const ramp=(v,s)=>{const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+s);};
  /* 소리 하나 = 소스 + 자기 음량(낮↔밤 겹칠 때 서로 반대로 움직임) */
  const play1=(T,u,b,off,fade)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=T.ls;s.loopEnd=T.le;s.connect(g);g.connect(out);const t0=ac.currentTime+.05;g.gain.setValueAtTime(fade?0:1,t0);if(fade)g.gain.linearRampToValueAtTime(1,t0+fade);s.start(t0,off);return {s,g,t0,off,T,u};};
@@ -2752,15 +2755,15 @@ const BGM=(()=>{
  const kill=(s=0)=>{clearTimeout(tm);tm=null;drop(P,s);P=null;};
  /* 계절 곡을 듣다가 한 바퀴(3분+쉼) 끝났을 때 계절이 바뀌어 있으면 그 계절 곡으로 */
  const nextK=k=>{if(TR[k].sea==null||typeof ENV==='undefined')return k;const j=TR.findIndex(t=>t.sea===(ENV.sea||0));return j>=0?j:k;};
- const startT=k=>{init();if(!ac)return;ac.resume();cur=k;const g=++gen;kill(on&&out.gain.value>.001?1:0);if(out.gain.value>.001)ramp(0,1);
+ const startT=k=>{init();if(!ac)return;ac.resume();cur=k;const g=++gen;kill(out.gain.value>.001?1:0);
   const T=TR[k],u=isNight()&&T.ns?T.ns:T.src;
-  load(u).then(b=>{if(g!==gen||!on)return;P=play1(T,u,b,0,0);const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv(),t+FI);
-  }).catch(()=>{});};
+  load(u).then(b=>{if(g!==gen||!on)return;P=play1(T,u,b,0,FI);trim(T);ramp(lv(),.3);/* 새 곡은 자기 음량으로 차오르고 옛 곡은 자기 음량으로 빠진다 — 이미 풀어 둔 곡을 다시 틀 때 뚝 끊기던 것(2026-12-22) */
+  }).catch(()=>{setTimeout(()=>{if(g===gen&&on&&!P)startT(k);},8000);/* 받기에 실패하면 8초 뒤 다시 */});};
  /* 2초마다: 날씨(비 1.1kHz·눈 2.2kHz 저역통과) · 낮↔밤 편곡 바꾸기 */
  function poll(){if(!ac)return;const w=typeof ENV!=='undefined'?ENV.wx:'clear';if(w!==wxNow){wxNow=w;wxf.frequency.setTargetAtTime(w==='rain'?1100:w==='snow'?2200:20000,ac.currentTime,1.2);}
-  if(on&&shuf&&P&&!P.busy&&P.T.sea!=null&&P.T.sea!==seaNow()){const k=seaK();if(TR[k]!==P.T){P.busy=1;const g=gen,old=P,T=TR[k],u=isNight()&&T.ns?T.ns:T.src;load(u).then(b=>{if(g!==gen||P!==old)return;cur=k;sv();P=play1(T,u,b,0,XS);drop(old,XS);try{window.__BGMSYNC&&window.__BGMSYNC();}catch(_){}}).catch(()=>{old.busy=0;});return;}}/* 계절이 지나면 다음 계절 곡으로 천천히 겹쳐 바꾼다 */
+  if(on&&shuf&&P&&!P.busy&&P.T.sea!=null&&P.T.sea!==seaNow()){const k=seaK();if(TR[k]!==P.T){P.busy=1;const g=gen,old=P,T=TR[k],u=isNight()&&T.ns?T.ns:T.src;load(u).then(b=>{if(g!==gen||P!==old)return;cur=k;sv();P=play1(T,u,b,0,XS);drop(old,XS);trim(T);try{window.__BGMSYNC&&window.__BGMSYNC();}catch(_){}}).catch(()=>{old.busy=0;});return;}}/* 계절이 지나면 다음 계절 곡으로 천천히 겹쳐 바꾼다 */
   if(!on||!P||!P.T.ns)return;const want=isNight()?P.T.ns:P.T.src;if(want===P.u||P.busy)return;P.busy=1;const g=gen,old=P;
-  load(want).then(b=>{if(g!==gen||P!==old)return;P=play1(old.T,want,b,posOf(old),XF);drop(old,XF);}).catch(()=>{old.busy=0;});}
+  load(want).then(b=>{if(g!==gen||P!==old)return;P=play1(old.T,want,b,posOf(old)+.05/* play1이 .05초 뒤에 시작 */,XF);drop(old,XF);}).catch(()=>{old.busy=0;});}
  window.__BGMPOS=()=>P?{u:P.u,pos:+posOf(P).toFixed(2)}:null;
  /* 효과음이 나면 0.6초 동안 살짝(-3dB) 낮췄다 돌아온다 */
  window.__BGMD=()=>{if(!ac||!on||!duck)return;const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(duck.gain.value,t);duck.gain.linearRampToValueAtTime(.7,t+.03);duck.gain.setTargetAtTime(1,t+.15,.25);};
@@ -2768,53 +2771,16 @@ const BGM=(()=>{
   play(k){on=true;startT(k);sv();},stop(){on=false;gen++;if(ac){ramp(0,1.5);kill(1.5);}sv();},
   setShuf(v){shuf=v;sv();},rand(){this.play(seaK());},resume(){this.play(shuf?seaK():(cur>=0?cur:0));},
   setVol(v){vol=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.1);}sv();}};})();
-/* ---- 환경음(2026-12-19): ① 가끔·작게 — 시간·계절·날씨에 맞는 자연음 한 발(새·매미·귀뚜라미·바람·비)이 25~70초마다 하나, 멀리 볼수록 높은 하늘 바람
-   ② 줌을 당길수록 화면 안 작은 것들의 소리 — 파도·개울·분수·열차 바퀴·건널목 종·차 엔진·나무 잎(가까울수록 크게, 화면 왼쪽·오른쪽에 맞춰 좌우로)
-   ③ 마을 시계탑 차임 — 시간이 흐를 때 6·18시(네 음)·12시(두 음). 소리 파일은 amb/(tools/3d/sfx/mkamb.py), 음량은 설정의 환경음(UIP.amb) ---- */
-const AMB=(()=>{let ac=null,out=null,rv=null,rvG=null,on=true,nx=0,prevT=null,acc=0;let tr0=null;const buf={},LP={waves:8,stream:6,fountain:5,clatter:1.6,engine:2,xbell:.84,rainl:6},LS={};
- const lv=()=>{const v=typeof UIP.amb==='number'?UIP.amb:.5;return v*v*1.6;};
- const init=()=>{if(ac)return ac;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ac=new A();}catch(e){return null;}out=ac.createGain();out.gain.value=lv();out.connect(ac.destination);
-  /* 한 발은 긴 잔향(4.5초) 속으로 — 멀리서 작게 들리게(2026-12-19 사용자: 리버브 걸고 진짜 작게, 잔향 길게) */const L=(4.5*ac.sampleRate)|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<L;i++){const t=i/L;lp+=(Math.random()*2-1-lp)*(.5-.42*t);d[i]=lp*Math.exp(-5.2*t)*Math.min(1,i/(.02*ac.sampleRate));}}rv=ac.createConvolver();rv.buffer=ir;rvG=ac.createGain();rvG.gain.value=1.1;rv.connect(rvG);rvG.connect(out);
-  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume();});return ac;};
- const load=k=>buf[k]||(buf[k]=fetch('amb/'+k+'.mp3').then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[k];throw e;}));
- const pan1=(g,p)=>{if(!ac.createStereoPanner)return g;const s=ac.createStereoPanner();s.pan.value=Math.max(-1,Math.min(1,p));s.connect(g);return s;};
- /* 한 발: 마른 소리는 조금(.22), 나머지는 잔향으로 — 전체도 절반 가까이 작게 */const one=(k,g,p=0,rate=1)=>{if(!ac||lv()<=0)return;load(k).then(b=>{const s=ac.createBufferSource(),v=ac.createGain(),dry=ac.createGain();s.buffer=b;s.playbackRate.value=rate;v.gain.value=g*.45;dry.gain.value=.22;v.connect(dry);dry.connect(out);if(rv)v.connect(rv);s.connect(pan1(v,p));s.start();}).catch(()=>{});};
- /* 고리: 목표 음량으로 천천히 따라간다. 조용해진 지 8초면 멈춤 */
- const loopTo=(k,g,p)=>{let L=LS[k];if(g<.002&&!L)return;if(!L){L=LS[k]={g:ac.createGain(),p:ac.createStereoPanner?ac.createStereoPanner():null,s:null,q:0};L.g.gain.value=0;if(L.p){L.p.connect(L.g);}L.g.connect(out);
-   load(k).then(b=>{if(L.s||!LS[k])return;const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=LP[k];s.loopEnd=2*LP[k];s.connect(L.p||L.g);s.start(0,LP[k]+Math.random()*LP[k]);L.s=s;}).catch(()=>{});}
-  const t=ac.currentTime;L.g.gain.setTargetAtTime(g,t,.35);if(L.p)L.p.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,p)),t,.3);L.q=g<.002?L.q+1:0;if(L.q>32){try{L.s&&L.s.stop();}catch(_){}L.g.disconnect();delete LS[k];}};
- const V3=new THREE.Vector3(),scrX=(x,y,z)=>{V3.set(x,y,z).project(cam);return V3.x;};
- /* 가끔 한 발: 지금 어울리는 후보에서 무게대로 하나 */
- const pickAmb=()=>{const h=+ENV.t,sea=ENV.sea||0,wx=ENV.wx,day=h>=6&&h<18,dawn=h>=5&&h<8,night=h>=19||h<5,far=V.k>40,C=[];const add=(k,w,g=.32)=>{if(w>0)C.push([k,w,g]);};
-  if(wx==='rain'){add('rain',4,.3);add('wind0',.5,.22);}
-  else if(wx==='snow'){add('wind1',2,.2);}
-  else{if(day||dawn){const bw=[3,2,1.5,.35][sea]*(dawn?2:1)*(far?.4:1);for(const b of ['bird0','bird1','bird2','bird3','bird4'])add(b,bw/5,.3);}
-   if(sea===1&&h>=9&&h<17)add('cicada',2*(far?.4:1),.2);
-   if(night)add('cricket',[.7,2,3,0][sea]*(far?.4:1),.26);
-   add('wind0',sea===3?1.5:.5,.22);}
-  if(far)add('wind1',2.2,.26);
-  let s=0;for(const c of C)s+=c[1];if(!s)return;let r=Math.random()*s;for(const c of C){r-=c[1];if(r<=0){one(c[0],c[2]*(.6+.4*Math.random()),(Math.random()-.5)*1.2,c[0].startsWith('bird')?.94+Math.random()*.12:1);return;}}};
- /* 줌 가까이: 화면 가운데 둘레 칸을 훑어 파도·개울·분수·나무를 세고, 열차·건널목·차는 가장 가까운 것 */
- const scan=()=>{const k=V.k,zm=Math.max(0,Math.min(1,(30-k)/22));const tgt={waves:0,stream:0,fountain:0,clatter:0,engine:0,xbell:0},pn={waves:0,stream:0,fountain:0,clatter:0,engine:0,xbell:0},trees=[0,0];
-  if(zm>0&&W&&GS){const R=Math.max(4,Math.min(16,k*.6)),cx=V.tx,cz=V.tz,x0=Math.max(1,Math.floor(cx-R)),x1=Math.min(N-2,Math.ceil(cx+R)),z0=Math.max(1,Math.floor(cz-R)),z1=Math.min(N-2,Math.ceil(cz+R)),st=R>10?2:1;
-   const put=(n,w,x,z)=>{if(w<=0)return;tgt[n]+=w;pn[n]+=w*scrX(x,W.hT(x|0,z|0),z);};
-   for(let z=z0;z<=z1;z+=st)for(let x=x0;x<=x1;x+=st){const d=Math.hypot(x+.5-cx,z+.5-cz);if(d>R)continue;const w=(1-d/R)*st*st;
-    if(W.land(x,z)){if(W.riv(x,z)){put('stream',w*.12,x+.5,z+.5);continue;}const i=z*N+x;let sea=false;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!W.land(x+dx,z+dz)){sea=true;break;}if(sea)put('waves',w*.1,x+.5,z+.5);
-     if(GS.deco[i]===1){trees[0]+=w;trees[1]+=w*scrX(x+.5,W.hT(x,z)+.8,z+.5);}const pv=GS.prop&&GS.prop[i];if(pv){const n=(pv&15)|((pv>>7)<<4);if(n===25)put('fountain',w*.9,x+.5,z+.5);/* 소형 분수 */}}}
-   for(const b of (W.BIGP||[])){const e=window.__O.BIG[b[0]];if(!e||e[5]!=='rFount')continue;const bx=b[1]+b[3]/2,bz=b[2]+b[4]/2,d=Math.hypot(bx-cx,bz-cz);if(d<R+2)put('fountain',Math.max(0,1-d/(R+2))*1.4,bx,bz);}
-   const T=typeof TR2!=='undefined'&&TR2&&TR2.train;if(T&&T.tr&&T.tr.visible!==false){const mv=tr0!=null&&Math.abs(T.u-tr0)>.01;tr0=T.u;if(mv)for(const c of (T.tr.userData.cars||[])){c.getWorldPosition(V3);const d=Math.hypot(V3.x-cx,V3.z-cz);if(d<R+3){const w=Math.max(0,1-d/(R+3))*.9;if(w>tgt.clatter){tgt.clatter=w;pn.clatter=w*scrX(V3.x,V3.y,V3.z);}}}/* 섰던 열차가 다시 떠날 때 가까우면 기적 한 번 */if(mv&&T._mv===false&&tgt.clatter>.15)one('whistle',.3*zm,pn.clatter/(tgt.clatter||1));T._mv=mv;}
-   const X=window.__XING;if(X&&X.closed&&X.closed.length)for(const [x,z] of X.closed){const d=Math.hypot(x+.5-cx,z+.5-cz);if(d<R+2){const w=Math.max(0,1-d/(R+2));if(w>tgt.xbell){tgt.xbell=w;pn.xbell=w*scrX(x+.5,W.hT(x,z)+.5,z+.5);}}}
-   if(typeof CARS!=='undefined')for(const c of CARS){if(!c.visible)continue;const d=Math.hypot(c.position.x-cx,c.position.z-cz);if(d<R){const w=(1-d/R)*.6;tgt.engine+=w*w;pn.engine+=w*w*scrX(c.position.x,c.position.y,c.position.z);}}}
-  const G={waves:0,stream:0,fountain:0,clatter:0,engine:0,xbell:0};/* 2026-12-19 사용자: 산만해서 물체 소리는 끔(코드는 남김) */
-  for(const n in tgt){if(!G[n]&&!LS[n])continue;const v=Math.min(1,tgt[n]),p=tgt[n]>0?pn[n]/tgt[n]:0;loopTo(n,v*zm*G[n],p);}
-  /* 빗소리만 남김: 비 올 때, 화면을 당길수록(줌 30→8) 아주 작게 차오름 */loopTo('rainl',ENV.wx==='rain'?zm*zm*.09:0,0);
-  /* 나무 쪽 새·잎(꺼 둠) */if(false&&zm>.3&&trees[0]>3&&ENV.wx!=='rain'&&Math.random()<.06*zm){const p=trees[1]/trees[0],h=+ENV.t;if(h>=6&&h<18&&(ENV.sea||0)!==3&&Math.random()<.5)one('bird'+((Math.random()*5)|0),.22*zm,p,.95+Math.random()*.1);else one('leaves',.25*zm,p);}};
- const tick=dt=>{if(!ac||!on)return;const v=lv(),t=ac.currentTime;out.gain.setTargetAtTime(v,t,.2);if(v<=0)return;acc+=dt;
-  /* 정각 차임(시간이 흐를 때만) */const h=+ENV.t;if(prevT!=null&&ENV.auto){const a=Math.floor(prevT),b=Math.floor(h);if(false&&a!==b&&[6,12,18].includes(b%24))one(b===12?'chime2':'chime4',.42,.15);}prevT=h;
-  if(acc<.25)return;const st=acc;acc=0;scan();
-  /* 가끔 한 발(새·매미·귀뚜라미·바람)은 꺼 둠 — 2026-12-19 사용자: 빗소리 말곤 산만 */};
- nx=8+Math.random()*12;window.__AMBT=tick;
- return window.__AMB={wake:()=>{init();if(ac&&ac.state==='suspended')ac.resume();},get ac(){return ac;},one,state:()=>Object.fromEntries(Object.entries(LS).map(([k,L])=>[k,+L.g.gain.value.toFixed(3)]))};})();
+/* ---- 환경음 = 빗소리 하나(2026-12-19 사용자: 나머지는 산만). 비 올 때 화면을 당겨야(줌 30→8) 아주 작게 차오른다. 음량은 설정의 환경음(UIP.amb).
+   2026-12-22: 꺼 둔 새·매미·물체 소리 코드를 걷어 냈다(쓰지 않는 칸 훑기가 1초에 네 번 돌고, 소리 장치와 4.5초 울림을 늘 켜 두고 있었다). 효과음과 같은 소리 장치를 쓰고, 비가 올 때만 만든다 ---- */
+const AMB=(()=>{const LP=6;let L=null,bf=null,ld=0,acc=0,q=0;
+ const lv=()=>{const v=typeof UIP.amb==='number'?UIP.amb:.5;return v*v*1.6;},want=()=>{if(ENV.wx!=='rain')return 0;const z=Math.max(0,Math.min(1,(30-V.k)/22));return z*z*.09*lv();};
+ const tick=dt=>{acc+=dt;if(acc<.25)return;acc=0;const g=document.hidden?0:want();if(!L&&g<.0005)return;const a=SND.ac;if(!a||a.state!=='running')return;
+  if(!bf){if(!ld){ld=1;fetch('amb/rainl.mp3').then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>a.decodeAudioData(d,ok,no))).then(b=>{bf=b;}).catch(()=>{setTimeout(()=>{ld=0;},15000);});}return;}
+  if(!L){const s=a.createBufferSource(),v=a.createGain();s.buffer=bf;s.loop=true;s.loopStart=LP;s.loopEnd=2*LP;v.gain.value=0;s.connect(v);v.connect(a.destination);s.start(0,LP+Math.random()*LP);L={s,v};q=0;}
+  L.v.gain.setTargetAtTime(g,a.currentTime,.5);q=g<.0005?q+1:0;if(q>20){try{L.s.stop();}catch(_){}L.v.disconnect();L=null;}};
+ /* 화면을 떠나면 바로 멈춘다(그리기가 서면 tick도 서므로 여기서) */document.addEventListener('visibilitychange',()=>{if(document.hidden&&L){try{L.s.stop();}catch(_){}L.v.disconnect();L=null;}});
+ window.__AMBT=tick;return window.__AMB={state:()=>L?+L.v.gain.value.toFixed(4):null,want};})();
 {const L=$('blist'),syncBgm=()=>{for(const b of L.children)b.setAttribute('aria-pressed',BGM.on&&+b.dataset.k===BGM.cur?'true':'false');const p=$('bplay');p.setAttribute('aria-pressed',BGM.on?'true':'false');p.querySelector('svg').innerHTML=BGM.on?'<path d="M9 5v14"/><path d="M15 5v14"/>':'<path d="M7 4.5v15l12-7.5z"/>';p.title=p.ariaLabel=BGM.on?'멈춤':'재생';$('bvol').value=BGM.vol;$('bgmb').classList.toggle('playing',BGM.on);const sh=$('bshuf');if(sh)sh.setAttribute('aria-pressed',BGM.shuf?'true':'false');};window.__BGMSYNC=()=>syncBgm();
  BGM.TR.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t.n;b.dataset.k=k;b.onclick=()=>{if(BGM.on&&BGM.cur===k)BGM.stop();else{BGM.setShuf(false);BGM.play(k);}/* 곡을 직접 고르면 그 곡을 계속 반복 */syncBgm();};L.appendChild(b);});
  {const sh=$('bshuf');if(sh)sh.onclick=()=>{const v=!BGM.shuf;BGM.setShuf(v);if(v&&!BGM.on)BGM.rand();else if(v)BGM.rand();syncBgm();msg(v?'계절 따라 재생':'계절 따라 재생 끔',1000);};}
