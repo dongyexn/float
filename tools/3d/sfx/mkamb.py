@@ -1,7 +1,6 @@
 # python3 tools/3d/sfx/mkamb.py <VCSL 경로> <HYOSIN 96 팩 압축 푼 경로>
-# 환경음(2026-12-19): 가끔·작게 들리는 자연음 한 발, 줌을 당기면 화면 안 작은 것들의 소리(고리), 정각 차임, 재질별 놓기 소리, 이어 놓기 반짝.
+# 환경음(2026-12-19). 지금 게임에서 쓰는 것은 빗소리 고리 rainl뿐이다(2026-12-22 재점검에서 나머지 재생 코드와 재질 덧소리·반짝을 뺌).
 #  · amb/*.mp3 — 필요할 때 불러오는 파일(index.html 옆 amb/로 복사). 고리는 같은 내용 3번(가운데 L초를 loopStart~loopEnd로) — mp3 앞 지연이 있어도 이음매가 맞는다
-#  · sfx/mat_*.wav, sfx/spark.wav — 놓기 순간 바로 나야 해서 효과음과 함께 싣는다
 # 재료: VCSL(CC0) 오션 드럼·튜뷸러 벨·아고고·우드블록·트라이앵글·마크 트리·볼 휘슬·장난감 기차 호루라기, HYOSIN 96종 팩(상업 이용 가능) 바람·물방울·유리잔. 나머지(새·풀벌레·매미·빗소리·개울·분수·바퀴·엔진·잎)는 직접 합성.
 import sys, os, subprocess, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt, resample_poly
@@ -152,12 +151,6 @@ def xbell(L=0.84):   # 건널목 '땡 땡' — 아고고 높은 종을 0.42초�
     for s in (0, n // 2): idx = (s + np.arange(len(h))) % n; np.add.at(out, idx, h)
     return out
 LOOPS['xbell'] = loop3('xbell', xbell())
-# ---------- 놓기 재질·반짝(효과음과 함께 싣는다) ----------
-wav('mat_wood', nrm(fade(ld(VC + '/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav')[:int(.25 * SR)], .001, .08), .8))
-wav('mat_glass', nrm(fade(ld(HY + '/Foley/089 Glass Clink.mp3')[:int(.34 * SR)], .001, .1), .8))
-wav('mat_metal', nrm(fade(ld(VC + '/Idiophones/Struck Idiophones/Triangles/Triangle1_HitM_v1_rr2_Mid.wav')[:int(.35 * SR)], .001, .2), .8))
-wav('mat_water', nrm(fade(ld(HY + '/Vlog Mood/069 Water Drop.mp3')[:int(.6 * SR)], .001, .2), .8))
-mk = ld(VC + '/Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav'); wav('spark', nrm(fade(hp(mk, 2500)[:int(1.1 * SR)], .005, .5), .7))
 def rainl(L=6.0):   # 빗소리 고리(2026-12-19): 부드러운 쏴 + 잔 물방울, 원형
     n = int(L * SR); out = pnoise(n, 500, 4000, 0.8) * .5
     for k in range(int(L * 80)):
