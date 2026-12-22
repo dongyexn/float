@@ -8,6 +8,7 @@
 | 지형·도로·건물·놀이기구·나무·소품 | `block3d.html`, `objs.js`, `gen.js` | 직접 제작 | three.js 코드로 생성(절차적 메시, 캔버스 텍스처) | 우리 것 |
 | 주민 몸 q21 | `base15/base15.glb` | 직접 제작 | `chibi15.py`·`render15.py`로 만들고 사용자가 평면도 편집기로 고친 체형(float-cloth/BASE15-QUAD.md 8차) | 우리 것 |
 | 헤어 01·02 (+ 저폴리) | `base15/hair0*_lite.json`, `hair0*_lo.json` | 직접 제작 | Chloe/Colin 모듈식 헤어를 레퍼런스로 새로 모델링(float-hair) | 우리 것. 레퍼런스 형태를 베끼지 않음 |
+| 가르마 헤어 (N1 몸용) | `char/n1/hairs/garma.json` | 직접 제작 | 사용자가 Gemini로 만든 시안 4장(앞·옆·뒤·위)을 보고 모델링, 결 텍스처는 그 시안의 명암에서 추출 | 우리 것. 게임 미연결 |
 | 주민 얼굴 M01~M08·F01~F11·U01 (20종, 옛 T1~T9·F1~F11) | `base15/facepng/w/` | 사용자 시안 | 사용자 시안 이미지에서 누끼·고화질화(float-cloth/FACE-EXPR.md 15~18차) | 우리 것 |
 | 주민 얼굴 나머지 96종(옛 G001~G100 중) | `base15/facepng/w/` (`faces.json`의 old가 G로 시작) | 생성 그림 | 제미나이 생성 시트 100종을 잘라 가공(FACE-EXPR.md 19~20차) | **확인 필요**: 생성 서비스 약관상 상업 이용 가능 여부, "Gemini 파생물 베끼지 않기" 결정과의 관계 |
 | 주민 테스트용 옛 점토 얼굴 A~T·U·V | `base15/faces15.json` | 직접 제작 | `faces15.py`(게임에서는 v184부터 뺌, 배치 도구용) | 우리 것 |

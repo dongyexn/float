@@ -58,6 +58,7 @@ Hr=hd_(W0);Rr=RD(W0);azc=np.abs(ae(W0[:,-1])[:,0]);thn=ss(68,88,azc)      # 옆�
 Hr[:,-1]-=.010*(1-thn)+.004*thn;Hr[:,-2]-=.0025*(1-thn);wl_=np.ones(nr);wl_[-2:]=[.7,.45];Hr=np.maximum(Hr,Rr+.006+.010*wl_[None]*ss(95,110,ae(W0)[...,0]))
 if True:      # 이마 아치 변도 둥글게
     Hr[0]-=.009*ss(0,.15,tt);Hr[1]-=.002*ss(0,.15,tt)
+kr_=float(os.environ.get('ROOT','.74'))*np.exp(-(np.arange(nc)/4.2)**1.8)[:,None]*ss(.40,.05,tt)[None];Hr=Rr+(Hr-Rr)*(1-kr_)      # 가르마가 갈라지는 뿌리는 이마에 눌러 붙인다
 lay=[(W0,Hr)]
 # 안쪽 면: 끝선을 돌아 들어가 숨는 자리까지 네 줄(아랫변), 왼변은 세 줄
 def inner(edge,inn,k):
@@ -74,7 +75,7 @@ rt=np.concatenate([np.zeros(nr),thn[1:]]);pv=ring
 cc_=np.arange(nc);tw=np.maximum(np.exp(-(cc_/2.2)**2),np.exp(-((cc_-(u[1]+u[2])//2)/2.4)**2));tw=np.concatenate([ss(.72,1,tt)*tw[0],tw[1:]])      # 끝일수록 얇게
 root=np.concatenate([ss(.42,.16,tt),np.zeros(nc-1)])      # 가르마 앞 뿌리: 안쪽 면이 이마 헤어라인까지 내려가 붙는다
 for f_,dp in((.06,.020),(.35,.032),(1.,.046)):
-    d=un(rd*(1-f_)+ri*f_);r_=np.maximum(hd_(d)-dp*(1-.4*rt)*(1-.6*tw),RD(d)+.0015-.006*rt);kr=root*{.06:.30,.35:.72,1.:1.}[f_];r_=r_*(1-kr)+(RD(d)-.002)*kr;J=add(d,r_);Q_.append(np.stack([pv[:-1],pv[1:],J[1:],J[:-1]],-1));pv=J
+    d=un(rd*(1-f_)+ri*f_);ke_=np.concatenate([kr_[0],kr_[1:,-1]]);r_=np.maximum(RD(d)+(hd_(d)-RD(d))*(1-ke_)-dp*(1-.4*rt)*(1-.6*tw),RD(d)+.0015-.006*rt);kr=root*{.06:.30,.35:.72,1.:1.}[f_];r_=r_*(1-kr)+(RD(d)-.002)*kr;J=add(d,r_);Q_.append(np.stack([pv[:-1],pv[1:],J[1:],J[:-1]],-1));pv=J
 def mirror(V,Q,seam):
     n=len(V);on=np.abs(V[:,0])<1e-7;on&=seam;mp=np.arange(n)+n;mp[on]=np.nonzero(on)[0];V2=np.concatenate([V,V*[-1,1,1]]);Q2=np.concatenate([Q,mp[Q][:,::-1]]);us=np.zeros(2*n,bool);us[Q2.ravel()]=1;m_=np.cumsum(us)-1;return V2[us],m_[Q2]
 V1,Q1=np.concatenate(V_),np.concatenate(Q_)
