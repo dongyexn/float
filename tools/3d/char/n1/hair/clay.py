@@ -7,7 +7,7 @@ def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def clay(out,hl,bl,h=None,field=None,groups=None,kb=.009,kc=.004):
     h=h or float(os.environ.get('VOX','.0085'));lo=np.array([-.62,.52,-.58]);hi=np.array([.62,1.46,.58]);n=np.ceil((hi-lo)/h).astype(int);ax=[lo[i]+h*np.arange(n[i]) for i in range(3)]
     # 바탕: 두피에서 떠 있는 얇은 껍질
-    P=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3).astype(np.float64)-hd.HO;r=np.linalg.norm(P,axis=1);I=np.nonzero((r>.30)&(r<.62))[0];p=P[I];d=p/r[I][:,None];az=np.degrees(np.arctan2(d[:,0],d[:,2]));el=np.degrees(np.arcsin(np.clip(d[:,1],-1,1)));e0=hl(az);RR=R(d);up=np.maximum(el-e0,0)
+    P=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3).astype(np.float64)-hd.HO;r=np.linalg.norm(P,axis=1);I=np.nonzero((r>.30)&(r<.62))[0];p=P[I];d=p/r[I][:,None];az=np.degrees(np.arctan2(d[:,0],d[:,2]));el=np.degrees(np.arcsin(np.clip(d[:,1],-1,1)));e0=hl(az) if hl else el*0;RR=R(d);up=np.maximum(el-e0,0)
     if field is None:
         lf=np.zeros(len(I));q=100000
         for i in range(0,len(I),q):lf[i:i+q]=bl(az[i:i+q],up[i:i+q])
