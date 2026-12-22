@@ -4,7 +4,7 @@ import numpy as np,json,os
 from scipy.spatial import cKDTree
 from body2 import ss
 from hd_v1 import cubesphere
-OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.659;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
+OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.70;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
 CK=.0150          # 볼살(머리 높이 비율)
 HO=np.array([0,Y0+.5*H,ZO])
 _f='/tmp/oldhead_r.npz'
@@ -45,9 +45,22 @@ def normals(d,e=4e-3):
     a=np.cross(d,[0,1.,.013]);a/=np.linalg.norm(a,axis=1)[:,None];b=np.cross(d,a);u=lambda v:v/np.linalg.norm(v,axis=1)[:,None];n=np.cross(surf(u(d+a*e))-surf(u(d-a*e)),surf(u(d+b*e))-surf(u(d-b*e)));n*=np.sign((n*d).sum(1))[:,None];return u(n)
 def head(n=26):
     d,Q=cubesphere(n);f=np.array([0,-.36,.933]);c=d@f;d=d+f*(.30*ss(.35,1.,c))[:,None]*np.maximum(c,0)[:,None];d/=np.linalg.norm(d,axis=1)[:,None];return surf(d),Q,normals(d)
+def _ear():
+    """원형 귀(왼쪽) 겉면: 납작한 만큼 편 방향으로 광선을 쏜 반지름"""
+    D=json.load(open('/tmp/d398.json'));x=[r for r in D['nude']['R'] if r['n']=='chrBody'][0];P=np.array(x['A']['position']).reshape(-1,3)-[0,0,.094];F=np.array(x['I']).reshape(-1,3)
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components as cc
+    q=np.round(P*1e4).astype(int);_,ix,iv=np.unique(q,axis=0,return_index=True,return_inverse=True);G=ix[iv.ravel()][F];_,l=cc(coo_matrix((np.ones(len(G)*3),(G.ravel(),G[:,[1,2,0]].ravel())),shape=(len(P),)*2),directed=False)
+    for k in np.unique(l[G[:,0]]):
+        u=np.unique(G[l[G[:,0]]==k])
+        if P[u].min(0)[0]>.3 and .6<P[u].min(0)[1]<.8:break
+    T=P[G[l[G[:,0]]==k]];c=(P[u].min(0)+P[u].max(0))/2;U,s_,V=np.linalg.svd(P[u]-P[u].mean(0),full_matrices=False);c=P[u].mean(0);h=np.abs((P[u]-c)@V.T).max(0);return T,c,V,h
 def ear(n=8):
-    d,Q=cubesphere(n);P=d*[.030,.092,.064]
-    r=np.hypot(d[:,1],d[:,2]*1.05);out=d[:,0]>0;P[:,0]-=np.where(out,.022*np.clip(1-(r/.74)**2,0,1)**1.1,0);P[:,1]*=1+.10*np.clip(d[:,1],0,1);P[:,2]*=1-.30*np.clip(-d[:,1],0,1)
-    a=np.deg2rad(40);R=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]]);b=np.deg2rad(-10);Rz=np.array([[np.cos(b),-np.sin(b),0],[np.sin(b),np.cos(b),0],[0,0,1]]);P=P@R.T@Rz.T*S
-    t=np.array([.385,.790,.010])-C0;t/=np.linalg.norm(t);P=P+surf(t[None])[0]+np.array([.0235,.002,0])
+    d,Q=cubesphere(n);T,c,V,h=_ear();nf=6000;i=np.arange(nf)+.5;ph=np.arccos(1-2*i/nf);t=np.pi*(1+5**.5)*i;e=np.stack([np.sin(ph)*np.cos(t),np.cos(ph),np.sin(ph)*np.sin(t)],1);w=(e*h)@V;A=T[:,0]-c;e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0];r=np.zeros(nf)
+    for s in range(0,nf,500):
+        x=w[s:s+500][:,None];k=np.cross(x,e2[None]);a=(k*e1).sum(-1);a=np.where(np.abs(a)<1e-14,1e-14,a);u=-(k*A).sum(-1)/a;q=np.cross(-A,e1);v=(x*q).sum(-1)/a;tt=(e2*q).sum(-1)/a;ok=(u>=-1e-4)&(v>=-1e-4)&(u+v<=1.0002)&(tt>1e-3);r[s:s+500]=np.where(ok,tt,-1).max(1)
+    tr=cKDTree(e[r>0]);rr=r[r>0]
+    def g(q,s,R=rr):D_,I=tr.query(q,160);W=np.exp(-.5*(D_/s)**2);return (W*R[I]).sum(1)/W.sum(1)
+    r1=g(e[r>0],.17);R=g(d,.17,rr+(rr-r1)*.9);P=c+((d*R[:,None]*h)@V);P=HO+(P-C0)*S
+    if np.linalg.det(V)<0:Q=Q[:,::-1]
     return np.concatenate([P,P*[-1,1,1]]),np.concatenate([Q,(Q+len(P))[:,::-1]])

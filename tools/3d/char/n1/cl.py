@@ -55,7 +55,7 @@ def low(B,jw,yh,ew,eh,roll=.004,flare=0.):
     fold([id[v] for v in I[jw]],lambda p:-np.array([p[0],0,p[2]])/np.hypot(p[0],p[2]),-1,False)
     V=np.array(V);SS=np.array(SS);V[SS,0]=0;W=np.array(W)
     # 허리·앞 윗부분은 골반을 따른다(앉거나 뛸 때 앞단이 뿔처럼 서서 윗옷을 뚫지 않게)
-    k=np.maximum(ss(.205,.310,V[:,1])*.92,.34*ss(-.03,.04,V[:,2]))
+    k=np.maximum(ss(.205,.310,V[:,1])*.92,.34*ss(-.03,.04,V[:,2])*(.55+.45*ss(.185,.265,V[:,1])))
     for sd in'LR':
         t=nb.IX['thigh'+sd];m=W[:,t]*k;W[:,t]-=m;W[:,0]+=m
     return dict(P=V,Q=np.array(F),A=np.array(W),S=SS)
@@ -103,7 +103,7 @@ def shoe(B,top=.088):
         for m in range(36):F.append([a[m],a[(m+1)%36],b[(m+1)%36],b[m]]);C.append(sock)
     # 끈 세 줄: 발등 겉면에 얹은 둥근 띠
     f0=nb.F0
-    for z0,hw in((.066,.022),(.0795,.0240),(.093,.0225)):
+    for z0,hw in((.0770,.0225),(.0910,.0240),(.1050,.0225)):
         g=[]
         for i in range(9):
             t=i/8*2-1;x=.0720+hw*t;r=[]

@@ -2,7 +2,7 @@
 import asyncio,json
 from playwright.async_api import async_playwright
 JS="""()=>{const o=[],A=F=>{const g=F.m.bodyD.m.geometry.attributes.position.array,J=F.m.bodyD.J,W=F.m.bodyD.W,h=F.m.head.m.geometry.attributes.position.array,s=F.m.shoe.m.geometry.attributes.position.array,ix=F.ix,mx=(a,f)=>{let m=-9;for(let i=0;i<a.length/3;i++)if(f(i))m=Math.max(m,a[i*3+2]);return m;};const hand=n=>mx(g,i=>J[i*4]===ix[n]&&W[i*4]>200);let hi=9,ho=-9;for(let i=0;i<g.length/3;i++){if(J[i*4]===ix.handL&&W[i*4]>200)hi=Math.min(hi,g[i*3]);if(J[i*4]===ix.handR&&W[i*4]>200)ho=Math.max(ho,g[i*3]);}const sj=F.m.shoe.J;return{hL:hand('handL'),hR:hand('handR'),face:mx(h,()=>true),fL:mx(s,i=>s[i*3]>0),fR:mx(s,i=>s[i*3]<0),gap:hi-ho};};
-const F=__F[1];Object.assign(__S,{mv:'climb',dress:true});__ap();for(let k=0;k<10;k++){__draw(k/10/.95);const a=A(F);o.push(['climb',k/10,...['hL','hR','fL','fR','face'].map(n=>+(.205-a[n]).toFixed(3))]);}
+const F=__F[1];Object.assign(__S,{mv:'climb',dress:true});__ap();for(let k=0;k<10;k++){__draw(k/10/1.12);const a=A(F);o.push(['climb',k/10,...['hL','hR','fL','fR','face'].map(n=>+(.205-a[n]).toFixed(3))]);}
 __S.mv='clap';__ap();for(let k=0;k<10;k++){__draw(k/10/2.6);o.push(['clap',k/10,+A(F).gap.toFixed(3)]);}return o;}"""
 async def main():
   async with async_playwright() as p:

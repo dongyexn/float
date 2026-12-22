@@ -48,6 +48,8 @@ hr=oput('hair',oget('dress','head01'),HC_,False);bald=oput('bald',oget('nude','h
 B=pickle.load(open('B.pkl','rb'));Cc=cl.mk();new=dict(bones=[dict(n=n,p=p,o=[round(float(v),5) for v in o]) for n,p,o in zip(nb.BN,nb.BP,nb.BO)],m={})
 def nput(name,x,col,C=None,keep=None):
     P,Q,A,_=nb.mirror(x['P'],x['Q'],x['A'],x['S']);J,W=nb.pack4(A);F=tri(Q);N=vn(P,F)
+    if 'N' in x:   # 겨드랑이는 든 자세에서 구한 면 방향
+        f=~x['S'];n1=np.concatenate([x['N'],x['N'][f]*[-1,1,1]]);m1=np.concatenate([x['m'],x['m'][f]])[:,None];N=N*(1-m1)+n1*m1;N/=np.linalg.norm(N,axis=1)[:,None]+1e-9
     if keep is not None:Q=Q[np.r_[keep,keep]]
     if C is not None:   # 색이 갈리는 면은 꼭짓점을 나눈다
         q0=np.array([c if c is not None else CL for c in C]);q0=np.concatenate([q0,q0]);key={};mp=[];nQ=np.zeros_like(Q);cs=[]
@@ -59,7 +61,11 @@ def nput(name,x,col,C=None,keep=None):
         P,J,W,N=P[mp],J[mp],W[mp],N[mp];Q=nQ;cs=np.array(cs)
     else:cs=None
     new['m'][name]=mesh(P,tri(Q).ravel(),J,W,N,cs,None,edges(Q),col,nf=len(Q)*2,nq=len(Q))
-bx=dict(P=B['X'],Q=B['Q'],A=B['A'],S=B['S']);K=Cc['tee']['K'];JN=B['JN'];yq=B['X'][B['Q']].mean(1)[:,1];kd=[]
+import pit
+T_=Cc['tee'];n_=len(T_['P']);h0=n_-72-29*6-24;print('hem chk',np.linalg.norm(T_['P'][h0:h0+24]-T_['P'][n_-72:n_-48],axis=1).max().round(4))
+T_['P'],T_['N'],T_['m']=pit.fix(T_['P'],T_['Q'],T_['A'],T_['S'],e=.0088,nl=72,hem=list(range(h0,h0+24)))
+bx=dict(P=B['X'],Q=B['Q'],A=B['A'],S=B['S']);bx['P'],bx['N'],bx['m']=pit.fix(B['X'],B['Q'],B['A'],B['S'])
+K=Cc['tee']['K'];JN=B['JN'];yq=B['X'][B['Q']].mean(1)[:,1];kd=[]
 for t,yy in zip(B['QT'],yq):
     h=(t[0]=='t' and t[1]<JN-1) or (t[0]=='a' and t[1]<K-1) or (t[0]=='l' and (yy>.190 or yy<.072)) or t[0]=='s';kd.append(not h)
 nput('body',bx,SKIN);nput('bodyD',bx,SKIN,keep=np.array(kd))

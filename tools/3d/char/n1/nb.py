@@ -80,7 +80,7 @@ def build():
     e1=np.array([0,0,1.]);e2=np.cross(AD,e1);dr=np.cos(ang)[:,None]*e1+np.sin(ang)[:,None]*e2
     rw=np.linalg.norm(AR[-1]-cs[-1],axis=1).mean();ph0=np.arcsin(min(1,rw/HR));HND=[]
     for k,ph in enumerate([ph0+.10]+list(np.linspace(ph0+.30,np.pi*.80,7))):
-        r=[add(HC+HR*(-AD*np.cos(ph)*(1.10 if np.cos(ph)<0 else 1)+dr[m]*np.sin(ph))) for m in range(NR)];HND+=r;rows.append(r)
+        r=[add(HC+HR*(-AD*np.cos(ph)*(1.00 if np.cos(ph)<0 else 1)+dr[m]*np.sin(ph))) for m in range(NR)];HND+=r;rows.append(r)
     for a,(A,B) in enumerate(zip(rows,rows[1:])):
         for m in range(NR):quad([A[m],A[(m+1)%NR],B[(m+1)%NR],B[m]],('a',a,m))
     cap=np.zeros((7,7),int);last=rows[-1]
@@ -88,7 +88,7 @@ def build():
     cv=lambda i,j:V[cap[i,j]]
     for i in range(1,6):
         for j in range(1,6):
-            s,t=j/6,i/6;q=(1-s)*cv(i,0)+s*cv(i,6)+(1-t)*cv(0,j)+t*cv(6,j)-((1-s)*(1-t)*cv(0,0)+s*(1-t)*cv(0,6)+(1-s)*t*cv(6,0)+s*t*cv(6,6));u=q-HC;al=u@AD;u2=u-AD*al;u=u2+AD*al/1.10;u/=np.linalg.norm(u);u=u-AD*(u@AD)+AD*(u@AD)*1.10;cap[i,j]=add(HC+u*HR);HND.append(cap[i,j])
+            s,t=j/6,i/6;q=(1-s)*cv(i,0)+s*cv(i,6)+(1-t)*cv(0,j)+t*cv(6,j)-((1-s)*(1-t)*cv(0,0)+s*(1-t)*cv(0,6)+(1-s)*t*cv(6,0)+s*t*cv(6,6));u=q-HC;al=u@AD;u2=u-AD*al;u=u2+AD*al/1.00;u/=np.linalg.norm(u);u=u-AD*(u@AD)+AD*(u@AD)*1.00;cap[i,j]=add(HC+u*HR);HND.append(cap[i,j])
     for a in range(6):
         for b in range(6):quad([cap[a,b],cap[a,b+1],cap[a+1,b+1],cap[a+1,b]],('h',a,b))
     b=I[0];fz,bz=V[b[0]],V[b[-1]];cr=[]
@@ -165,7 +165,7 @@ def weights(B):
     # 몸통 세로: 골반→척추→가슴→목→머리
     h1=ss(.308,.380,y);h2=ss(.375,.470,y);h3=ss(.555,.590,y);h4=ss(.615,.650,y);A[:,b['hips']]=1-h1;A[:,b['spine']]=h1*(1-h2);A[:,b['chest']]=h1*h2*(1-h3);A[:,b['neck']]=h3*(1-h4);A[:,b['head']]=h4
     # 다리: 골반 둥근 띠에서 허벅지로, 무릎·발목은 넓게
-    lt=ss(.327,.230,y+.10*np.maximum(0,.045-X[:,0]));A*=(1-lt)[:,None];kn=ss(.204,.138,y);an=ss(.085,.050,y);A[:,b['thighL']]+=lt*(1-kn);A[:,b['shinL']]+=lt*kn*(1-an);A[:,b['footL']]+=lt*kn*an
+    lt=ss(.327,.230,y+.10*np.maximum(0,.045-X[:,0]));A*=(1-lt)[:,None];kn=ss(.204,.138,y);zf=.9*np.clip(X[:,2]-.045,0,.05);an=ss(.085+zf,.050+zf,y);A[:,b['thighL']]+=lt*(1-kn);A[:,b['shinL']]+=lt*kn*(1-an);A[:,b['footL']]+=lt*kn*an
     mid=np.clip(1-X[:,0]/.012,0,1)*(y>.20);hf=.5*mid*lt;A[:,b['thighR']]+=hf*(1-kn);A[:,b['thighL']]-=hf*(1-kn)
     sh=.7*ss(.072,.125,X[:,0])*ss(.45,.51,y)*(1-ss(.555,.580,y));A*=(1-sh)[:,None];A[:,b['shoulderL']]+=sh
     L=B['L'];wA=np.zeros(n);wF=np.zeros(n);wH=np.zeros(n);lt_=lambda t:L[NFAN]+(t-B['tE'])
