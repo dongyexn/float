@@ -26,8 +26,8 @@ def rec(p, n, off=0):   # 문 녹음 통째로: 24kHz, 맨 위 고역만 살짝 
     x = x[:int(n * SR)]; e = int(.12 * SR); x[-e:] *= np.linspace(1, 0, e) ** 1.5; return x / np.abs(x).max()
 KR = os.environ.get('KENNEY_RPG', '/home/claude/mc/k2/audio/rpg-audio') + '/'
 OUT = dict(
-    dooro=(rec(KR + 'doorOpen_1.ogg', .9), -2),
-    doorc=(rec(KR + 'doorClose_4.ogg', .95, .4), -1),
+    dooro=(rec(KR + 'doorOpen_1.ogg', .9), -11),
+    doorc=(rec(KR + 'doorClose_4.ogg', .95, .4), -10),
     furn=(mix(.26, [(0, L(F + 'wood-touch', .95, None, 2200), .9), (.004, L(I + 'light-soft', .9, None, 700), .5)]), -1),
     sit=(mix(.32, [(0, L(F + 'fabric-touch', .85, None, 2600), .8), (.03, L(I + 'light-soft', .75, None, 380), .35)]), -5),
     lamp=(mix(.1, [(0, L(C + 'rocker-soft', .95, None, 3800), .9), (.006, L(ME + 'switch-light', .9, 200, 3600), .35)]), -4))
