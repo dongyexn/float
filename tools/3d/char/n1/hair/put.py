@@ -14,6 +14,19 @@ if 'uv' in z:
     import io,os;from PIL import Image
     TS=1.7;m=np.exp(float(os.environ.get('PK','1.45'))*np.load('/tmp/paint.npy'))/TS;m=np.clip(m,0,1);sr=np.where(m<=.0031308,m*12.92,1.055*m**(1/2.4)-.055);bio=io.BytesIO();Image.fromarray(np.uint8(sr[::-1]*255+.5)).convert('RGB').save(bio,'JPEG',quality=88)
     h=D['new']['m'][KEY];h['uv']=b(np.round(np.clip(z['uv'],0,1)*65535).astype('<u2'));h['tx']='P'+KEY;cc=np.array(json.load(open('/home/claude/new/hair/tone.json'))) if os.path.exists('/home/claude/new/hair/tone.json') else np.ones(3);h['col']=[float(x)*TS for x in col*cc];C=np.clip(1-.42*np.clip((z['AO']-.45)/.5,0,1),0,1)[:,None]*np.ones(3);h['c']=b(np.round(C*65535).astype('<u2'));D['tex']['P'+KEY]='data:image/jpeg;base64,'+base64.b64encode(bio.getvalue()).decode()
+if 'uv' in z:   # 흔들림 정도: 앞머리 끝·삐친 끝은 크게, 목덜미 밑단은 조금, 두피 쪽은 0
+    import sys as _s;_s.path[:0]=['/home/claude/new/hair'];from flow import hd,ss as s_
+    d_=z['V']-hd.HO;r_=np.linalg.norm(d_,axis=1);a_=np.abs(np.degrees(np.arctan2(d_[:,0],d_[:,2])));e_=np.degrees(np.arcsin(np.clip(d_[:,1]/r_,-1,1)))
+    sw=s_(32,-4,e_)**1.3*s_(80,62,a_)*s_(6,14,a_)
+    nm=[str(x) for x in z['names']]
+    for i,t in enumerate(nm):
+        if '삐친' not in t:continue
+        I=np.nonzero(z['K']==i)[0]
+        if len(I)<8:continue
+        p=z['V'][I];q=p[np.argmax(np.abs(np.degrees(np.arctan2(d_[I,0],d_[I,2]))))];g=np.zeros(len(r_));g[I]=.75*s_(.17,.01,np.linalg.norm(p-q,axis=1))**1.4;sw=np.maximum(sw,g)
+    sw=np.maximum(sw,.35*s_(-22,-42,e_)*s_(95,120,a_));E_=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]])
+    for _ in range(5):y=np.zeros(n);k_=np.zeros(n);np.add.at(y,E_[:,0],sw[E_[:,1]]);np.add.at(y,E_[:,1],sw[E_[:,0]]);np.add.at(k_,E_[:,0],1);np.add.at(k_,E_[:,1],1);sw=.4*sw+.6*y/np.maximum(k_,1)
+    D['new']['m'][KEY]['sw']=b(np.uint8(np.clip(sw,0,1)*255));print('흔들림',(sw>.05).sum(),n)
 names=[str(x) for x in z['names']];cen=[V[K==i].mean(0) for i in range(len(names))]
 D['new']['m'][KEY].update(k=b(K.astype('u1')),lk=[dict(n=a,g=int(g),c=[round(float(x),4) for x in c]) for a,g,c in zip(names,z['layer'],cen)])
 json.dump(D,open('/home/claude/new/data.json','w'));s=open('/home/claude/new/page.html').read().replace('/*DATA*/',json.dumps(D));open('/home/claude/new/index.html','w').write(s)
