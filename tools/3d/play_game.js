@@ -1933,12 +1933,11 @@ const SND=(()=>{let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||
    e.gain.setValueAtTime(0,t);e.gain.setTargetAtTime(pk,t,.008);e.gain.setTargetAtTime(0,t+d,.01);
    o.connect(e);e.connect(lp);o.start(t);o.stop(t+d+.07);t+=d+.022/P.rate*VTY[P.ty||'round'].g;});
   if(!A)setTimeout(()=>{try{out.disconnect();}catch(_){}},(t-a.currentTime+.3)*1000);return t;};
- const SGF={};let sgT=0;const sgLoad=u=>SGF[u]||(SGF[u]=fetch('bgm/'+u+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(()=>{delete SGF[u];return null;})),
-  sting=k=>{if(UIP.mute||!(UIP.sfx>0))return;const a=ctx(),now=performance.now();if(!a||now-sgT<1800)return;sgT=now;const K=typeof BGM!=='undefined'?BGM.key:0,c=K<=-3,st=c?K+4:K;
-   sgLoad(k+(c?'C':'E')).then(b=>{if(!b||performance.now()-now>1500)return;const s=a.createBufferSource(),v=a.createGain();s.buffer=b;s.playbackRate.value=2**(st/12);v.gain.value=UIP.sfx;s.connect(v).connect(a.destination);s.start();if(window.__BGMD)window.__BGMD(1.1);});};
+ /* 이웃과 친해지는 순간(2026-12-23): 피아노는 너무 띄어서 뺌 — 버튼과 같은 '톡'을 작게, 하트는 두 번·부탁 들어줌은 세 번 또르르 올린다. 배경음도 낮추지 않는다 */
+ let sgT=0;const sting=k=>{const now=performance.now();if(now-sgT<1500)return;sgT=now;(k==='ask'?[1,1.19,1.5]:[1.12,1.41]).forEach((r,i)=>setTimeout(()=>{pl('tap',r,.42+.06*i);PN--;/* 누름이 낸 소리로 세지 않는다 */},i*95));};
  return {vox,wake:()=>{const a=ctx();if(a)for(const k in RAW)load(k);return a;},block:(r=1)=>pl('block',r),road:(r=1)=>pl('road',r),tree:(r=1)=>pl('tree',r),build:()=>pl('build'),erase:()=>pl('erase'),rotate:()=>pl('rotate'),no:()=>pl('tap',.6,.8)/* 못 놓는 칸: '아우' 목소리 대신 낮은 톡(2026-12-23) */,undo:()=>pl('undo'),redo:()=>pl('redo'),
   height:d=>pl('height',2**(Math.max(-9,Math.min(9,d))*2/12)),paint:n=>pl('paint',pn(Math.min(n,6))),ui:(k,r=1)=>pl(k,r,k==='tap'?.55:1)/* UI 톡은 편집 소리보다 한 발 작게 */,get n(){return PN;},step:(sf,i,g=.45,r=1)=>{/* 2026-12-12 발소리 줄임 */pl(stepK(sf),r,g);},/* 마크처럼: 캐는 중 톡톡 = 그 재질 발소리를 한 옥타브 낮게·작게, 부수기·쌓기 = 그 재질 소리를 조금 낮게 */hit:sf=>pl(stepK(sf),.5,.32),dig:(sf,r=.78)=>pl(stepK(sf),r,.85),/* 내 집(2026-12-23): 문 열기·닫기(0.42초 문 움직임에 맞춤), 가구 놓기, 앉기(일어설 땐 높고 작게), 스탠드(켬 높게·끔 낮게) */home:(k,on=1)=>pl(k==='door'?(on?'dooro':'doorc'):k,k==='sit'?(on?1:1.18):k==='lamp'?(on?1.08:.92):1,k==='sit'&&!on?.6:1),
-  /* 이웃과 친해지는 순간의 짧은 피아노(2026-12-23): heart = 하트 한 단계, ask = 부탁 들어줌. 지금 흐르는 곡의 조로 옮겨 낸다(미장조·도장조 두 벌 중 가까운 쪽에서 ±2반음 안). 연달아 겹치면 먼저 것만 */sting,land:()=>pl('land'),jump:(g=1)=>pl('jump',1,g),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),get ac(){return ac;},has:k=>!!RAW[k]};})();
+  sting,land:()=>pl('land'),jump:(g=1)=>pl('jump',1,g),splash:()=>pl('splash'),swim:i=>pl('swim'+(i&3),1,.8),get ac(){return ac;},has:k=>!!RAW[k]};})();
 /* 버튼 소리(한곳에서, 2026-12-23 정리): 팝업(판·메뉴·확인 창·사진 창)을 열고 닫는 단추는 소리 없음. 고르기(도구·항목·탭·옵션)는 모두 같은 짧은 '톡' 하나, 켜고 끄기는 같은 톡을 켬 높게·끔 낮게.
    그 누름이 자기 소리(회전·철거·되돌리기·사진 등)를 냈으면 톡을 겹치지 않는다 */
 const UIQ='#envb,#islb,#bgmb,#nbb,#setb,#hamb,#undo,#redo,#photo,#sclose,#cfm button,[data-k=photo],[data-k=jump]';
@@ -2738,8 +2737,7 @@ $('tval').oninput=e=>{ENV.t=+e.target.value;ENV.auto=false;applyEnv();saveEnv();
    2026-12-14: 밤(19~6시)엔 밤 편곡(ns, 같은 길이·같은 반복 구간)으로 같은 자리에서 4초 겹치며 바꾸고, 비·눈 오는 날엔 먹먹하게(저역통과) ---- */
 const BGM=(()=>{
  /* 파일: 인트로(처음 한 번) + 반복 구간 ls~le초. mp3 앞 지연이 있어도 구간 길이가 같아 이음매가 맞는다. le는 반올림하지 말고 마디 수로 적는다 — 0.01초로 끊었더니 가을 1ms·여름 3ms 어긋나 이음매가 튀었다(2026-12-22) */
- /* 곡 모양이 모두 같다: 인트로 8마디 + 본편 36마디(마지막 8마디는 멜로디가 쉬는 구간) + 꼬리. b = 한 마디 길이(초) */const LPT=b=>({ls:3.25+8*b,le:3.25+44*b});
- const TR=[{n:'떠다니는 구름 사이로',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',k:0,...LPT(5/2)},{n:'꽃의 행진',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',k:1,...LPT(8/3)},{n:'별하늘밤',sea:1,src:'bgm/summer.mp3',ns:'bgm/summer_night.mp3',k:-4,...LPT(10/3)},{n:'트렌치코트',sea:2,src:'bgm/autumn.mp3',ns:'bgm/autumn_night.mp3',k:1,...LPT(60/19)},{n:'눈 오는 밤',sea:3,src:'bgm/winter.mp3',ns:'bgm/winter_night.mp3',k:-1,...LPT(15/7)},{n:'떠다니는 구름 사이로 (섬마을)',src:'bgm/village.mp3',ns:'bgm/village_night.mp3',k:-2,...LPT(20/7)}];/* 메인 테마 + 계절 곡(sea=계절 번호) + 섬마을 편곡(목록에서 고를 때만). k = 메인(미장조)에서 몇 반음 옮긴 조인지 — 이웃 피아노 소리가 이 조로 맞춘다 */
+ const TR=[{n:'떠다니는 구름 사이로',src:'bgm/main.mp3',ns:'bgm/main_night.mp3',ls:23.25,le:93.25},{n:'꽃의 행진',sea:0,src:'bgm/spring.mp3',ns:'bgm/spring_night.mp3',ls:24.5833,le:24.5833+224/3},{n:'별하늘밤',sea:1,src:'bgm/summer.mp3',ns:'bgm/summer_night.mp3',ls:29.92,le:29.92+280/3},{n:'트렌치코트',sea:2,src:'bgm/autumn.mp3',ns:'bgm/autumn_night.mp3',ls:28.51,le:28.51+6720/76},{n:'눈 오는 밤',sea:3,src:'bgm/winter.mp3',ns:'bgm/winter_night.mp3',ls:20.39,le:80.39}];/* 메인 테마 + 계절 곡(sea=계절 번호). 2026-12-23: 새로 다듬은 판은 피아노가 깨져 들려 사용자가 되돌림 — 원래 파일 그대로 */
  const FI=3,XF=4,XS=6;/* 낮↔밤 4초 겹침, 계절이 바뀌면 6초 겹쳐 다음 계절 곡으로(2026-12-20: 쉬는 구간 없이 계속 반복 — 쉼이 끊김처럼 들렸다) */
  let ac=null,out=null,duck=null,wxf=null,inr=false,cur=-1,on=true/* shuf = 계절 따라 재생(2026-12-20: 랜덤 대신) *//* 2026-12-20: 처음 연 브라우저도 첫 손짓에 배경음을 튼다(저장된 켬·끔이 있으면 그대로) */,shuf=true/* 기본 랜덤 재생(2026-12-20) */,vol=.5,P=null,buf={},tm=null,gen=0,wxNow='',room=null;
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=o.r2?!!o.s:true;/* 예전 저장(r2 없음)은 랜덤 재생으로 한 번 바꾼다 */}}catch(_){}
@@ -2750,7 +2748,7 @@ const BGM=(()=>{
  const init=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=0;wxf=ac.createBiquadFilter();wxf.type='lowpass';wxf.frequency.value=20000;wxf.Q.value=.5;duck=ac.createGain();room=ac.createGain();out.connect(wxf);wxf.connect(room);room.connect(duck);duck.connect(ac.destination);
   /* 전화·알림·다른 앱이 소리를 가져가면 아이폰은 'interrupted'로 멈춘 채 둔다 — 다음 손짓에 다시 켠다(2026-12-22) */{const up=()=>{if(on&&!document.hidden&&ac.state!=='running')ac.resume().catch(()=>{});};addEventListener('pointerup',up,true);addEventListener('touchend',up,true);addEventListener('keydown',up,true);}
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume();});setInterval(poll,2000);};
- const load=u=>buf[u]||(buf[u]=fetch(u+'?v=2'/* 곡 길이가 바뀌면 올린다 — 브라우저에 남은 옛 곡이 새 반복 지점과 섞이지 않게 */).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[u];throw e;}));
+ const load=u=>buf[u]||(buf[u]=fetch(u+'?v=3'/* 곡 길이가 바뀌면 올린다 — 브라우저에 남은 옛 곡이 새 반복 지점과 섞이지 않게 */).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[u];throw e;}));
  /* 풀어 둔 곡 하나가 30~45MB — 지금 곡(낮·밤)만 남기고 버린다(2026-12-22). 안 버리면 사계절을 돌고 나면 400MB가 쌓여 폰 브라우저가 꺼질 수 있다. 다시 필요하면 브라우저 저장본에서 읽는다 */const trim=T=>{for(const u in buf)if(u!==T.src&&u!==T.ns)delete buf[u];};
  const ramp=(v,s)=>{const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+s);};
  /* 소리 하나 = 소스 + 자기 음량(낮↔밤 겹칠 때 서로 반대로 움직임) */
@@ -2773,7 +2771,7 @@ const BGM=(()=>{
  window.__BGMPOS=()=>P?{u:P.u,pos:+posOf(P).toFixed(2)}:null;
  /* 효과음이 나면 0.6초 동안 살짝(-3dB) 낮췄다 돌아온다 */
  window.__BGMD=(hold=.12)=>{if(!ac||!on||!duck)return;const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(duck.gain.value,t);duck.gain.linearRampToValueAtTime(.7,t+.03);duck.gain.setTargetAtTime(1,t+.03+hold,.25);};
- return {TR,get key(){return on&&P?P.T.k:0;},get indoor(){return inr;},room(v){v=!!v;if(v===inr)return;inr=v;if(ac)wxSet(.18);},get cur(){return cur;},get on(){return on;},get vol(){return vol;},get shuf(){return shuf;},
+ return {TR,get indoor(){return inr;},room(v){v=!!v;if(v===inr)return;inr=v;if(ac)wxSet(.18);},get cur(){return cur;},get on(){return on;},get vol(){return vol;},get shuf(){return shuf;},
   play(k){on=true;startT(k);sv();},stop(){on=false;gen++;if(ac){ramp(0,1.5);kill(1.5);}sv();},
   setShuf(v){shuf=v;sv();},rand(){this.play(seaK());},resume(){this.play(shuf?seaK():(cur>=0?cur:0));},
   setVol(v){vol=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.1);}sv();}};})();

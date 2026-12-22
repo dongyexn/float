@@ -1,4 +1,5 @@
 # FLOAT BGM 공용 도구 — 샘플 은행·악기 음·믹서(2026-12-23 다시 씀: 예전 작업 세션의 mc2.py가 저장소에 없어 사라졌음).
+# ※ 게임에 들어 있는 곡(main·spring·summer·autumn·winter.mp3)은 사라진 예전 mc2.py로 만든 원본이다. 이 새 도구로 다시 렌더하면 피아노가 원래와 다르게(거칠게) 들린다 — 사용자가 되돌림(2026-12-23). mp3를 덮어쓰지 말 것.
 # 샘플 자리는 fetch.sh가 만든다(기본 /home/claude/mc/src, 환경변수 MC_SRC). 음 이름은 C3=60 표기(VCSL·VSCO2 기본).
 import os, re, glob, functools, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt, lfilter, resample_poly
