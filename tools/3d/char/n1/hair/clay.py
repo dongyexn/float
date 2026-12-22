@@ -4,13 +4,15 @@ from scipy.ndimage import gaussian_filter as G3,map_coordinates as mc
 from flow import *
 import flow
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
-def clay(out,hl,bl,h=None,groups=None,kb=.009,kc=.004):
+def clay(out,hl,bl,h=None,field=None,groups=None,kb=.009,kc=.004):
     h=h or float(os.environ.get('VOX','.0085'));lo=np.array([-.62,.52,-.58]);hi=np.array([.62,1.46,.58]);n=np.ceil((hi-lo)/h).astype(int);ax=[lo[i]+h*np.arange(n[i]) for i in range(3)]
     # 바탕: 두피에서 떠 있는 얇은 껍질
-    P=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3).astype(np.float64)-hd.HO;r=np.linalg.norm(P,axis=1);I=np.nonzero((r>.30)&(r<.58))[0];p=P[I];d=p/r[I][:,None];az=np.degrees(np.arctan2(d[:,0],d[:,2]));el=np.degrees(np.arcsin(np.clip(d[:,1],-1,1)));e0=hl(az);RR=R(d);up=np.maximum(el-e0,0)
-    lf=np.zeros(len(I));q=100000
-    for i in range(0,len(I),q):lf[i:i+q]=bl(az[i:i+q],up[i:i+q])
-    f=np.maximum(np.maximum(r[I]-(RR+lf),RR-.030-r[I]),np.radians(e0-el)*r[I]*.8)
+    P=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3).astype(np.float64)-hd.HO;r=np.linalg.norm(P,axis=1);I=np.nonzero((r>.30)&(r<.62))[0];p=P[I];d=p/r[I][:,None];az=np.degrees(np.arctan2(d[:,0],d[:,2]));el=np.degrees(np.arcsin(np.clip(d[:,1],-1,1)));e0=hl(az);RR=R(d);up=np.maximum(el-e0,0)
+    if field is None:
+        lf=np.zeros(len(I));q=100000
+        for i in range(0,len(I),q):lf[i:i+q]=bl(az[i:i+q],up[i:i+q])
+        f=np.maximum(np.maximum(r[I]-(RR+lf),RR-.030-r[I]),np.radians(e0-el)*r[I]*.8)
+    else:f=field(p,r[I],d)
     F=np.full(len(P),.2);F[I]=f;F=F.reshape(n);K=np.zeros(n,np.int16);best=F.copy();ls=[l for l in LK if 'nt' in l]
     Fb=F.copy();Fc=np.full(n,.2);Bk=best.copy()
     for i,l in enumerate(ls):

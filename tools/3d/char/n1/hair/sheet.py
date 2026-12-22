@@ -5,8 +5,10 @@ Y0=CY-hd.HO[1];q7=lambda u,v:((u-350)/700,Y0+(350-v)/700)
 # 윤곽선(700px): 옆모습 앞·뒤, 앞모습 오른쪽
 OF=[(322,42),(350,41),(400,38),(450,47),(500,68),(550,99),(600,152),(630,205),(648,250),(660,290),(670,330),(669,355),(658,382),(646,410),(636,440)]
 OS=[(18,250),(18,275),(20,300),(27,325),(38,345),(60,372),(75,395)];OS=OS[::-1]+[(19,220),(27,185),(48,142),(98,98),(140,82),(200,58),(275,43),(350,43),(420,47),(490,64),(550,98),(600,148),(640,212),(660,260),(667,300),(669,340),(664,385),(650,420),(628,452),(606,485)]
+import os as _os
+if _os.environ.get('ST'):_z=np.load(f"/tmp/outl{_os.environ['ST']}.npz");OF=_z['OF'];OS=_z['OS']
 def pol(P,ax):
-    p=np.array([q7(*q) for q in P]);a=np.degrees(np.arctan2(p[:,1],ax*p[:,0]));r=np.hypot(p[:,0],p[:,1]);i=np.argsort(a);a,r=a[i],r[i];k=np.r_[True,np.diff(a)>.5];return PC(a[k],r[k],extrapolate=False),a[0],a[-1],r[0],r[-1]
+    p=np.array([q7(*q) for q in P]);a=np.degrees(np.arctan2(p[:,1],ax*p[:,0]));a=np.where(a<-75,a+360,a);r=np.hypot(p[:,0],p[:,1]);i=np.argsort(a);a,r=a[i],r[i];k=np.r_[True,np.diff(a)>.5];return PC(a[k],r[k],extrapolate=False),a[0],a[-1],r[0],r[-1]
 _f=pol(OF,1);_s=pol(OS,-1)                 # _s: 각도 0=앞, 90=위, 180=뒤
 DC=.5/np.tan(np.radians(11));GA=np.arange(-120,300,3.);cf=np.ones(len(GA));cs=np.ones(len(GA))   # 보는 화면이 원근(22도)이라 윤곽을 그 카메라로 맞춘다
 def ev(p,a):
