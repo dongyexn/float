@@ -1,0 +1,97 @@
+import json,base64,pickle,sys,numpy as np
+sys.path.insert(0,'/home/claude/work')
+import nb,hd,cl
+from body2 import ss
+D=json.load(open('/tmp/d398.json'))
+b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+pos=lambda P:b64(np.round(np.asarray(P)*20000).clip(-32767,32767).astype('<i2'))
+def mesh(P,I,J=None,W=None,N=None,C=None,UV=None,E=None,col=None,**k):
+    P=np.asarray(P);d=dict(n=len(P),p=pos(P),i=b64(np.asarray(I).astype('<u2' if len(P)<65536 else '<u4')),**k)
+    if J is not None:
+        w=np.round(W*255).astype(int);w[:,0]+=255-w.sum(1);d['j']=b64(J.astype('u1'));d['w']=b64(w.astype('u1'))
+    if N is not None:d['no']=b64(np.round(np.asarray(N)*127).astype('i1'))
+    if C is not None:d['c']=b64(np.round(np.asarray(C).clip(0,1)*65535).astype('<u2'))
+    if UV is not None:d['uv']=b64(np.round(np.asarray(UV)*65535).clip(0,65535).astype('<u2'))
+    if E is not None:d['e']=b64(np.asarray(E).astype('<u2'))
+    if col is not None:d['col']=[round(float(x),4) for x in col]
+    return d
+def edges(F):
+    F=np.asarray(F);k=F.shape[1];e=np.concatenate([F[:,[i,(i+1)%k]] for i in range(k)]);e=np.unique(np.sort(e,1),axis=0);return e[e[:,0]!=e[:,1]]
+def weld(P,F):
+    q=np.round(P*1e4).astype(int);_,ix,iv=np.unique(q,axis=0,return_index=True,return_inverse=True);return ix[iv.ravel()][F]
+tri=lambda Q:np.concatenate([np.asarray(Q)[:,[0,1,2]],np.asarray(Q)[:,[0,2,3]]])
+def vn(P,F):
+    n=np.zeros_like(P);t=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])
+    for k in range(3):np.add.at(n,F[:,k],t)
+    return n/(np.linalg.norm(n,axis=1)[:,None]+1e-12)
+# ===== 옛 본편
+OFF=np.array([0,0,-.094]);old=dict(bones=[],m={})
+for b in D['dress']['bones']:old['bones'].append(dict(n=b['n'],p=b['p'],o=[round(float(x),5) for x in np.array(b['o'])+OFF]))
+def oget(k,nm,nth=0):return [x for x in D[k]['R'] if x['n']==nm][nth]
+def ocv(x,col=None,**k):
+    A=x['A'];P=np.array(A['position']).reshape(-1,3);N=np.array(A['normal']).reshape(-1,3);J=W=None
+    if x['skin']:J=np.array(A['skinIndex']).reshape(-1,4);W=np.array(A['skinWeight']).reshape(-1,4)
+    else:M=np.array(x['mw']).reshape(4,4).T;P=P@M[:3,:3].T+M[:3,3];R=M[:3,:3]/np.linalg.norm(M[:3,:3],axis=0);N=N@R.T;J=np.zeros((len(P),4),int);J[:,0]=4;W=np.zeros((len(P),4));W[:,0]=1
+    P=P+OFF;I=np.array(x['I']) if x['I'] else np.arange(len(P));F=I.reshape(-1,3);C=np.array(A['color']).reshape(-1,3) if 'color' in A else None;UV=np.array(A['uv']).reshape(-1,2) if 'uv' in A else None
+    return dict(P=P,F=F,J=J,W=W,N=N,C=C,UV=UV)
+HC_=[c*2. for c in D['dress']['R'][0]['col']]
+SKIN=oget('nude','chrBody')['col']
+def oput(name,x,col=None,wire=True,C=None):
+    o=ocv(x);old['m'][name]=mesh(o['P'],o['F'].ravel(),o['J'],o['W'],o['N'],C if C is not None else o['C'],o['UV'],edges(weld(o['P'],o['F'])) if wire else None,col,nf=len(o['F']))
+    return o
+CL=[.0467,.1022,.2541];KH=[.56,.44,.29]
+bn=oput('body',oget('nude','chrBody'),SKIN);bd=oput('bodyD',oget('dress','chrBody'),SKIN);oput('under',oget('nude','chrCloth'),[.85,.85,.85]);oput('tee',oget('dress','chrCloth',0),CL);oput('shorts',oget('dress','chrCloth',1),KH)
+x=oget('dress','chrShoe');pt=np.array(x['A']['part']);y=np.array(x['A']['position']).reshape(-1,3)[:,1]
+C=np.where((y<.022)[:,None],[.86,.85,.82],CL);C=np.where((y>.0885)[:,None],[.88,.88,.88],C);oput('shoe',x,[1,1,1],C=C)
+hr=oput('hair',oget('dress','head01'),HC_,False);bald=oput('bald',oget('nude','head01'),oget('nude','head01')['col'],False);fc=oput('face',oget('dress','face01'),[1,1,1],False)
+# ===== 새 설계
+B=pickle.load(open('B.pkl','rb'));Cc=cl.mk();new=dict(bones=[dict(n=n,p=p,o=[round(float(v),5) for v in o]) for n,p,o in zip(nb.BN,nb.BP,nb.BO)],m={})
+def nput(name,x,col,C=None,keep=None):
+    P,Q,A,_=nb.mirror(x['P'],x['Q'],x['A'],x['S']);J,W=nb.pack4(A);F=tri(Q);N=vn(P,F)
+    if keep is not None:Q=Q[np.r_[keep,keep]]
+    if C is not None:   # 색이 갈리는 면은 꼭짓점을 나눈다
+        q0=np.array([c if c is not None else CL for c in C]);q0=np.concatenate([q0,q0]);key={};mp=[];nQ=np.zeros_like(Q);cs=[]
+        for f in range(len(Q)):
+            for k in range(4):
+                t=(Q[f,k],tuple(q0[f]))
+                if t not in key:key[t]=len(mp);mp.append(Q[f,k]);cs.append(q0[f])
+                nQ[f,k]=key[t]
+        P,J,W,N=P[mp],J[mp],W[mp],N[mp];Q=nQ;cs=np.array(cs)
+    else:cs=None
+    new['m'][name]=mesh(P,tri(Q).ravel(),J,W,N,cs,None,edges(Q),col,nf=len(Q)*2,nq=len(Q))
+bx=dict(P=B['X'],Q=B['Q'],A=B['A'],S=B['S']);K=Cc['tee']['K'];JN=B['JN'];yq=B['X'][B['Q']].mean(1)[:,1];kd=[]
+for t,yy in zip(B['QT'],yq):
+    h=(t[0]=='t' and t[1]<JN-1) or (t[0]=='a' and t[1]<K-1) or (t[0]=='l' and (yy>.172 or yy<.072)) or t[0]=='s';kd.append(not h)
+nput('body',bx,SKIN);nput('bodyD',bx,SKIN,keep=np.array(kd))
+nput('under',Cc['under'],[.85,.85,.85]);nput('tee',Cc['tee'],CL);sq=Cc['shorts'];nput('shorts',sq,KH,keep=sq['P'][sq['Q']].mean(1)[:,1]<.318)
+lin=lambda c:None if c is None else tuple(np.array(c)**2.2)
+nput('shoe',Cc['shoe'],[1,1,1],[lin(c) for c in Cc['shoe']['C']])
+def rput(name,P,F,col,Q=None,**k):
+    J=np.zeros((len(P),4),int);J[:,0]=4;W=np.zeros((len(P),4));W[:,0]=1;new['m'][name]=mesh(P,np.asarray(F).ravel(),J,W,k.pop('N',None) if 'N' in k else vn(P,F),k.get('C'),k.get('UV'),edges(Q) if Q is not None else None,col,nf=len(F))
+hp,hq=hd.head();ep,eq=hd.ear();rput('head',np.concatenate([hp,ep]),np.concatenate([tri(hq),tri(eq)+len(hp)]),SKIN,np.concatenate([hq,eq+len(hp)]))
+# --- 옛 머리 겉면(광선 첫 만남) → 새 머리: 같은 방향의 겉면 비율로 헤어·얼굴을 옮긴다
+c0=np.array([0,.93,.05])+OFF;h0=np.array([.420,.4275,.437]);n0=hd.HO;h1=np.array([.352,.374,.352])*hd.HS
+OP,OF=bn['P'],bn['F'];m=(OP[OF][:,:,1].min(1)>.51);T=OP[OF[m]]
+def oldR(d,bs=600):   # d: 아핀으로 편 방향
+    v=d*h0;out=np.zeros(len(d));A=T[:,0]-c0;e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
+    for s in range(0,len(d),bs):
+        w=v[s:s+bs][:,None];h=np.cross(w,e2[None]);a=(h*e1).sum(-1);a=np.where(np.abs(a)<1e-12,1e-12,a);u=-(h*A).sum(-1)/a;q=np.cross(-A,e1);vv=(w*q).sum(-1)/a;t=(e2*q).sum(-1)/a;ok=(u>=-1e-4)&(vv>=-1e-4)&(u+vv<=1.0002)&(t>1e-3);t=np.where(ok,t,9);out[s:s+bs]=t.min(1)
+    return out
+def carry(P,lift=0,scale=1.):
+    a=(P-c0)/h0;l=np.linalg.norm(a,axis=1);d=a/l[:,None];r0=oldR(d);r0=np.where(r0>5,1,r0);w=d*h1;wl=np.linalg.norm(w,axis=1);w/=wl[:,None];R=hd.ray(w);return n0+w*(R*(1+(l/r0-1)*scale)+lift)[:,None],w
+P,_=carry(hr['P']);F=hr['F'];rput('hair',P,F,HC_,C=hr['C'],N=vn(P,weld(P,F)) if False else None)
+def smoothN(P,F,N0,P0):   # 옛 음영 법선을 옮긴 면 방향 변화만큼 돌린다
+    wf=weld(P0,F);n0=vn(P0,wf);n1=vn(P,wf);ix=np.zeros(len(P0),int);ix[F.ravel()]=wf.ravel();n0,n1=n0[ix],n1[ix];v=N0+(n1-n0);return v/(np.linalg.norm(v,axis=1)[:,None]+1e-9)
+new['m']['hair']['no']=b64(np.round(smoothN(P,F,hr['N'],hr['P'])*127).astype('i1'))
+Pb,_=carry(bald['P']);rput('bald',Pb,bald['F'],oget('nude','head01')['col'],C=bald['C']);new['m']['bald']['no']=b64(np.round(smoothN(Pb,bald['F'],bald['N'],bald['P'])*127).astype('i1'))
+a_=fc['P']-c0;az=np.arctan2(a_[:,0],a_[:,2]);el=np.arctan2(a_[:,1],np.hypot(a_[:,0],a_[:,2]));uv=fc['UV']-.5   # 그림 좌표 → 방향을 매끈한 식으로(옛 코 굴곡에 끌려 입이 솟던 것)
+bs=np.stack([uv[:,0]**i*uv[:,1]**j for i in range(4) for j in range(4-i)],1);az=bs@np.linalg.lstsq(bs,az,rcond=None)[0];el=bs@np.linalg.lstsq(bs,el,rcond=None)[0]
+az*=1.05;el=(el-np.median(el))*1.05+np.median(el)-.050
+w=np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1)*h1/h0;w/=np.linalg.norm(w,axis=1)[:,None];Pf=n0+w*(hd.ray(w)+.0016)[:,None];Pf[:,2]+=hd.nose(Pf)*1.0;rput('face',Pf,fc['F'],[1,1,1],UV=fc['UV'])
+tex={k:D['tex'][k]['u'] for k in('M01','F12','F20')}
+def H(d,k):
+    P=np.frombuffer(base64.b64decode(d['m'][k]['p']),'<i2').reshape(-1,3)/20000;return P
+hh=dict(oldTop=float(H(old,'body')[:,1].max()),oldChin=float(T[:,:,1].min()),newTop=float(hp[:,1].max()),newChin=float(hp[:,1].min()))
+print(hh,'등신 old',hh['oldTop']/(hh['oldTop']-hh['oldChin']),'new',hh['newTop']/(hh['newTop']-hh['newChin']))
+print('faces old nude',old['m']['body']['nf'],'new nude',new['m']['body']['nf']+new['m']['head']['nf'])
+json.dump(dict(old=old,new=new,tex=tex,hh=hh,ad=nb.AD.tolist()),open('data.json','w'));import os;print(os.path.getsize('data.json'))
