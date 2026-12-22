@@ -2750,7 +2750,7 @@ const BGM=(()=>{
  const init=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=0;wxf=ac.createBiquadFilter();wxf.type='lowpass';wxf.frequency.value=20000;wxf.Q.value=.5;duck=ac.createGain();room=ac.createGain();out.connect(wxf);wxf.connect(room);room.connect(duck);duck.connect(ac.destination);
   /* 전화·알림·다른 앱이 소리를 가져가면 아이폰은 'interrupted'로 멈춘 채 둔다 — 다음 손짓에 다시 켠다(2026-12-22) */{const up=()=>{if(on&&!document.hidden&&ac.state!=='running')ac.resume().catch(()=>{});};addEventListener('pointerup',up,true);addEventListener('touchend',up,true);addEventListener('keydown',up,true);}
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume();});setInterval(poll,2000);};
- const load=u=>buf[u]||(buf[u]=fetch(u).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[u];throw e;}));
+ const load=u=>buf[u]||(buf[u]=fetch(u+'?v=2'/* 곡 길이가 바뀌면 올린다 — 브라우저에 남은 옛 곡이 새 반복 지점과 섞이지 않게 */).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).catch(e=>{delete buf[u];throw e;}));
  /* 풀어 둔 곡 하나가 30~45MB — 지금 곡(낮·밤)만 남기고 버린다(2026-12-22). 안 버리면 사계절을 돌고 나면 400MB가 쌓여 폰 브라우저가 꺼질 수 있다. 다시 필요하면 브라우저 저장본에서 읽는다 */const trim=T=>{for(const u in buf)if(u!==T.src&&u!==T.ns)delete buf[u];};
  const ramp=(v,s)=>{const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+s);};
  /* 소리 하나 = 소스 + 자기 음량(낮↔밤 겹칠 때 서로 반대로 움직임) */
