@@ -1,0 +1,2 @@
+cd /home/claude/new/hair; OUT=/tmp/q4.npz python3 recon4.py 2>&1 | grep "rror\|사각형\|전체"; python3 put.py /tmp/q4.npz hair; cd ..
+timeout 150 python3 zs.py /tmp/tp.png '[[{"mv":"stand","ry":-0.35,"rx":1.25,"dress":true,"head":"hair","hs":"hair","face":"F12"},0,[0,1.05,0],0.5],[{"ry":3.14,"rx":1.0},0,[0,1.05,0],0.5],[{"ry":-0.35,"rx":0.8},0,[0,1.05,0],0.5],[{"ry":-1.57,"rx":0.3},0,[0,1.05,0],0.5],[{"ry":-2.3,"rx":0.4},0,[0,1.05,0],0.5],[{"ry":3.14,"rx":0.1},0,[0,1.0,0],0.5]]' 3

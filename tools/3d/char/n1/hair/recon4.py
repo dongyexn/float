@@ -144,7 +144,7 @@ W2,X2=mix(RR+.012,wp=False);hb=samp(M_,W2,X2)
 HL=np.array([[0,31],[5,32],[12,32],[24,30],[38,24],[52,14],[60,7],[90,-90],[180,-90]],float);hl=PC(HL[:,0],HL[:,1]);az=np.abs(A2.ravel());el=E2.ravel();fr=ss(66,58,az)
 base_ok=np.where(az<62,el>hl(az),(hb>.5));_ed=edt(base_ok.reshape(ne,na)).ravel()*.229;low=RR+.004+.011*np.clip(_ed/3.,0,1)+.010*ss(0,5,_ed)*ss(50,60,az)*ss(100,90,az)*ss(8,-2,el)
 hair=np.where((el>45)|((el>22)&(az>50)),1,hair);und=ss(.36,.64,G(und.reshape(ne,na),3.,mode=('nearest','wrap'))).ravel();ud_=edt((und.reshape(ne,na)<.5)).ravel()*.23;thk=(.014+.016*ss(0,22,ud_))*(1-ss(.05,.9,und))*ss(-40,-20,el)*ss(50,80,az)*ss(48,22,el);H0=RR+.012+(lambda x,m:m+.006*np.log1p(np.exp(np.clip((x-m)/.006,-30,30))))(H0-RR-.012,thk);H0=H0-(H0-RR-.012)*.55*(1-ss(0,20,ud_))*(1-und)*ss(60,95,az);H0=H0-.004*ss(22,2,el)*ss(58,28,az)      # 앞머리 끝은 이마 쪽으로 감긴다
-sx=np.abs((D*H0[:,None])[:,0]);pt_=ss(34,48,el)*np.where(az>90,ss(38,62,el),1);H0=H0+pt_*(.007*np.exp(-((sx-.13)/.085)**2)-.030*np.exp(-(sx/.030)**1.5));top=H0+det*(1+1.5*ss(75,55,az)*ss(62,45,el));top=top*(1-und*ss(40,70,az))+(RR+.010+.25*det)*und*ss(40,70,az);top=np.where(arch>.0,top*(1-ss(.2,.8,arch))+(RR+.030+det*.5)*ss(.2,.8,arch),top)
+sx=np.abs((D*H0[:,None])[:,0]);pt_=ss(34,48,el)*np.where(az>90,ss(38,62,el),1);H0=H0+pt_*(.007*np.exp(-((sx-.13)/.085)**2)-.030*np.exp(-(sx/.030)**1.5));det=det*(1-ss(36,50,el)*ss(62,88,az));top=H0+det*(1+1.5*ss(75,55,az)*ss(62,45,el));top=top*(1-und*ss(40,70,az))+(RR+.010+.25*det)*und*ss(40,70,az);top=np.where(arch>.0,top*(1-ss(.2,.8,arch))+(RR+.030+det*.5)*ss(.2,.8,arch),top)
 np.savez('/tmp/r4.npz',det=det.reshape(ne,na),hair=hair.reshape(ne,na),hb=hb.reshape(ne,na),und=und.reshape(ne,na),arch=arch.reshape(ne,na),H0=H0.reshape(ne,na),RR=RR.reshape(ne,na),top=top.reshape(ne,na))
 sg=lambda ok:G((edt(~ok.reshape(ne,na))-edt(ok.reshape(ne,na))),2.3)*np.radians(EL[1]-EL[0])*.45
 okT=((hair>.5)&(el>-38)&~((az>56)&(az<96)&(el<SBE))).reshape(ne,na);lb_,_n=label(~okT);sz_=np.bincount(lb_.ravel());okT=(okT|(sz_[lb_]<2500)|((el>hl(az)-1.5)&(az>25)&(az<62)).reshape(ne,na)).ravel();_q=ss(60,76,az)*ss(9,-10,el)*ss(125,105,az);top=top*(1-_q)+np.minimum(top,RR+.020)*_q;SD=dict(top=sg(okT),base=sg(base_ok));h=top.reshape(ne,na);lo_=low.reshape(ne,na)
@@ -172,7 +172,20 @@ PM={}
 for k in 'FSBT':
     a=np.asarray(Image.open(f'ref/h{k}.png').convert('RGB').resize((1728,2304),Image.LANCZOS)).astype('f4').mean(2);m=MP[k]['m'];gy=G(a,1.5);ix=edt(~((edt(m)>12)&(edt(gy<np.percentile(gy[edt(m)>30],99.7)*1.12)>7)),return_distances=False,return_indices=True);L=np.log(a+6)[tuple(ix)];Lo=G(L,95.);PM[k]=(G(L,1.0)-Lo)+.55*(Lo-Lo[m].mean())
 Z=1536;q=(np.arange(Z)+.5)/Z*2-1;X_,Y_=np.meshgrid(q,q);rh=np.hypot(X_,Y_)*np.sin(np.radians(77));ok_=rh<1;ta=np.degrees(np.arctan2(X_,Y_));te=90-2*np.degrees(np.arcsin(np.clip(rh,0,1)));I=np.nonzero((te>-66).ravel())[0]
-D=dirv(ta.ravel()[I],te.ravel()[I]);A2,E2=ta.ravel()[I][None],te.ravel()[I][None];rad=np.array([mc(H0.reshape(ne,na),[(E2.ravel()-EL[0])/(EL[1]-EL[0]),(A2.ravel()+180)/360*na],order=1,mode='grid-wrap')])[0];W,X=mix(rad,7.,float(os.environ.get('BS','1.4')),bt=1.4);v_=samp(PM,W,X);tx=np.zeros(Z*Z);tx[I]=v_;tx=tx.reshape(Z,Z);np.save('/tmp/paint.npy',tx.astype('f4'));print('칠',np.percentile(v_,[1,20,50,80,99]).round(2))
+D=dirv(ta.ravel()[I],te.ravel()[I]);A2,E2=ta.ravel()[I][None],te.ravel()[I][None];rad=np.array([mc(H0.reshape(ne,na),[(E2.ravel()-EL[0])/(EL[1]-EL[0]),(A2.ravel()+180)/360*na],order=1,mode='grid-wrap')])[0];W,X=mix(rad,7.,float(os.environ.get('BS','1.4')),bt=1.4);v_=samp(PM,W,X);tx=np.zeros(Z*Z);tx[I]=v_;tx=tx.reshape(Z,Z)
+if 'W0' in globals():
+    # 정수리 뒤쪽은 위·뒤 시안 어느 쪽에서도 비스듬히만 보인다. 옆·뒤 그림의 결을 격자 세로선(가닥 방향)을 따라 가르마까지 끌어올려 잇는다
+    from scipy.interpolate import LinearNDInterpolator as LN_
+    wn={q:w for q,w in W.items() if q[0]!='T'};tn=sum(wn.values());vb=sum(w*smp(PM[q[0]],*X[q]) for q,w in wn.items())/tn;tb=np.zeros(Z*Z);tb[I]=vb;tb=tb.reshape(Z,Z)
+    def dsc(d):a=np.radians(ae(d)[...,0]);e=ae(d)[...,1];k=np.sin(np.radians((90-e)/2))/np.sin(np.radians(77));return k*np.sin(a),k*np.cos(a)
+    dx,dy=dsc(W0);cg,tg_=np.meshgrid(np.arange(nc),tt,indexing='ij');ct=LN_(np.c_[dx.ravel(),dy.ravel()],np.c_[cg.ravel(),tg_.ravel()])(np.c_[np.abs(X_.ravel()[I]),Y_.ravel()[I]]);ok2=np.isfinite(ct[:,0]);c_=np.where(ok2,ct[:,0],0);t_=np.where(ok2,ct[:,1],1)
+    eg=ae(W0)[...,1];tS=np.array([np.interp(-float(os.environ.get('ELS','46')),-np.minimum.accumulate(eg[c]),tt) for c in range(nc)]);tS=g1(tS,2,mode='nearest');ts_=np.interp(c_,np.arange(nc),tS);w_=ss(u[4]+.5,u[4]+4.5,c_)*ok2
+    acc=np.zeros(len(I));tf=np.maximum(t_,ts_+.35*(t_-ts_).clip(-.12,0)*0);rw=np.interp(np.arange(0,1.0001,.0025),tt,np.arange(nr))
+    sgn=np.sign(X_.ravel()[I]);n_=7;far=np.clip((ts_-t_)/.12,0,1)
+    for j in range(n_):
+        t2=np.clip(tf+j*.014*far,0,1);ri_=np.interp(t2,tt,np.arange(nr));px=mc(dx,[c_,ri_],order=1)*sgn;py=mc(dy,[c_,ri_],order=1);acc+=mc(tb,[(py+1)/2*Z-.5,(px+1)/2*Z-.5],order=1)/n_
+    acc=acc-.30*np.exp(-(np.abs(X_.ravel()[I])/.011)**1.3)*ss(-.34,-.08,Y_.ravel()[I]);v_=v_*(1-w_)+acc*w_;tx=np.zeros(Z*Z);tx[I]=v_;tx=tx.reshape(Z,Z)
+np.save('/tmp/paint.npy',tx.astype('f4'));print('칠',np.percentile(v_,[1,20,50,80,99]).round(2))
 # 음영용 법선은 매끈한 바탕에서 빌린다(가장자리만 제 법선)
 z=dict(np.load(OUT));V=z['V']-HOx;rr=np.linalg.norm(V,axis=1);dd=V/rr[:,None];a_=np.degrees(np.arctan2(dd[:,0],dd[:,2]));e_=np.degrees(np.arcsin(np.clip(dd[:,1],-1,1)))
 def hp(a,e):d=dirv(a,e);return d*Hh(a,e)[:,None]
