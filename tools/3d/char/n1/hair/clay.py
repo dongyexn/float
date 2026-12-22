@@ -5,7 +5,7 @@ from flow import *
 import flow
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def clay(out,hl,bl,h=None,field=None,groups=None,kb=.009,kc=.004):
-    h=h or float(os.environ.get('VOX','.0085'));lo=np.array([-.62,.52,-.58]);hi=np.array([.62,1.46,.58]);n=np.ceil((hi-lo)/h).astype(int);ax=[lo[i]+h*np.arange(n[i]) for i in range(3)]
+    h=h or float(os.environ.get('VOX','.0055'));lo=np.array([-.62,.52,-.58]);hi=np.array([.62,1.46,.58]);n=np.ceil((hi-lo)/h).astype(int);ax=[lo[i]+h*np.arange(n[i]) for i in range(3)]
     # 바탕: 두피에서 떠 있는 얇은 껍질
     P=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3).astype(np.float64)-hd.HO;r=np.linalg.norm(P,axis=1);I=np.nonzero((r>.30)&(r<.62))[0];p=P[I];d=p/r[I][:,None];az=np.degrees(np.arctan2(d[:,0],d[:,2]));el=np.degrees(np.arcsin(np.clip(d[:,1],-1,1)));e0=hl(az) if hl else el*0;RR=R(d);up=np.maximum(el-e0,0)
     if field is None:
@@ -27,7 +27,7 @@ def clay(out,hl,bl,h=None,field=None,groups=None,kb=.009,kc=.004):
     from scipy.ndimage import label,binary_dilation
     hr=np.linalg.norm(np.stack(np.meshgrid(*ax,indexing='ij'),-1)-hd.HO,axis=-1);sk=np.ones(F.size,bool);rr=hr.ravel();J=np.nonzero((rr>.28)&(rr<.56))[0];sk[J]=rr[J]<R(P[J]/rr[J][:,None])-.004;sk[rr>=.56]=False
     lb,_=label((F>0)&~sk.reshape(n));cav=(F>0)&~sk.reshape(n)&(lb!=lb[0,0,0]);F=np.where(cav,-.002,F);print('메운 빈칸',cav.sum())      # 밖에서 닿지 않는 빈틈은 채운다
-    F=G3(F,.55)
+    F=G3(F,.55 if h>.0075 else 1.0)
     # surface nets: 칸마다 점 하나, 표면을 지나는 모서리마다 사각형 하나
     s=F<0;c=np.zeros(np.array(n)-1,int);acc=np.zeros((*(n-1),3));cnt=np.zeros(n-1)
     off=[(a,b,cc) for a in(0,1) for b in(0,1) for cc in(0,1)]
