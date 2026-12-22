@@ -4,8 +4,9 @@
 import os, sys, subprocess, numpy as np, soundfile as sf
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('PACK96', '/home/claude/sfx96/ARCHIVE.ZIP')
 OUT = os.path.dirname(os.path.abspath(__file__)); SR = 24000
-MAP = {'tap': 'Cute Pops/001 Pop', 'open': 'Cute Pops/004 Double Pop', 'close': 'Cute Pops/014 Bounce Bounce', 'pick': 'Cute Pops/003 Triple Pop',
-       'item': 'Cute Pops/001 Pop', 'on': 'Cute Pops/004 Double Pop', 'off': 'Cute Pops/014 Bounce Bounce', 'photo': 'UI and Alerts/028 Notify',
+# 2026-12-23: 팝업 열기·닫기, 켬·끔, 도구·항목 전용 소리를 없애고 tap 하나로(게임에서 높이만 바꿈)
+MAP = {'tap': 'Cute Pops/001 Pop',
+       'photo': 'UI and Alerts/028 Notify',
        'save': 'Vlog Mood/066 Marimba', 'paint': 'Cute Pops/001 Pop', 'block': 'Cute Pops/001 Pop', 'road': 'Cute Pops/001 Pop', 'tree': 'Cute Pops/001 Pop',
        'build': 'Cute Pops/001 Pop', 'erase': 'Cute Pops/014 Bounce Bounce', 'rotate': 'Cute Pops/005 Plop', 'no': 'Cute Pops/009 Aww',
        'undo': 'Cute Pops/008 Bwoing', 'redo': 'Cute Pops/012 Bubbles', 'height': 'Cute Pops/001 Pop', 'land': 'Impacts/037 Thud'}
