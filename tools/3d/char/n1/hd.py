@@ -4,8 +4,11 @@ import numpy as np,json,os
 from scipy.spatial import cKDTree
 from body2 import ss
 from hd_v1 import cubesphere
-OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.70;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
+OH=.853;C0=np.array([0,.5223+.5*OH,-.012]);RATIO=1.68;Y0=.568;H=Y0/(RATIO-1)*1.0;S=H/OH;ZO=.004
+LOW=float(os.environ.get('LOW',.20));WD=float(os.environ.get('WD',.035));HL=.26   # 하관: h<HL를 LOW만큼 눌러 짧게, 볼 옆 너비 WD
 CK=.0150          # 볼살(머리 높이 비율)
+lowf=lambda h:LOW*(np.maximum(HL-h,0)**1.5)/np.sqrt(HL)      # 끌어올릴 양(높이 비율). 입께는 조금, 턱 밑은 많이
+Y0-=float(lowf(np.array(.0)))*H                             # 턱은 목 위 그대로, 머리가 그만큼 내려온다
 HO=np.array([0,Y0+.5*H,ZO])
 _f='/tmp/oldhead_r.npz'
 def _raw():
@@ -38,7 +41,9 @@ def surf(d,lift=0):
     P=HO+d*ray(d)[:,None];q=(P-[0,Y0,ZO])/H;x,h,z=np.abs(q[:,0]),q[:,1],q[:,2];ck=CK*g(x-.285,.125)*g(h-.185,.085)*ss(.0,.20,z)*H
     P[:,0]+=np.sign(P[:,0])*ck*.62;P[:,2]+=ck*.55
     P[:,0]*=1-.045*g(h-.055,.060)*ss(-.1,.15,z);P[:,1]-=.011*g(x,.11)*g(h-.01,.07)*ss(.05,.25,z)*H
-    P[:,2]+=(.0085*g(x,.022)*g(h-.268,np.where(h>.268,.040,.024))-.0025*g(h-.385,.060)*(1-ss(.34,.44,x)))*ss(.05,.2,z)*H;return P+(d*lift if lift else 0)
+    P[:,2]+=(.0085*g(x,.022)*g(h-.268,np.where(h>.268,.040,.024))-.0025*g(h-.385,.060)*(1-ss(.34,.44,x)))*ss(.05,.2,z)*H
+    P[:,0]*=1+WD*np.exp(-((h-.16)/.15)**2)*ss(-.25,.05,z);P[:,1]+=lowf(h)*H
+    return P+(d*lift if lift else 0)
 def head_f(p):
     v=np.asarray(p)-HO;l=np.linalg.norm(v,axis=-1)+1e-9;return l-ray(v/l[...,None])
 def normals(d,e=4e-3):

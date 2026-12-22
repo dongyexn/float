@@ -87,7 +87,11 @@ new['m']['hair']['no']=b64(np.round(smoothN(P,F,hr['N'],hr['P'])*127).astype('i1
 Pb,_=carry(bald['P']);rput('bald',Pb,bald['F'],oget('nude','head01')['col'],C=bald['C']);new['m']['bald']['no']=b64(np.round(smoothN(Pb,bald['F'],bald['N'],bald['P'])*127).astype('i1'))
 a_=fc['P']-hd.C0;az=np.arctan2(a_[:,0],a_[:,2]);el=np.arctan2(a_[:,1],np.hypot(a_[:,0],a_[:,2]));uv=fc['UV']-.5   # 그림 좌표 → 방향(매끈한 식)
 bs=np.stack([uv[:,0]**i*uv[:,1]**j for i in range(6) for j in range(6-i)],1);az=bs@np.linalg.lstsq(bs,az,rcond=None)[0];el=bs@np.linalg.lstsq(bs,el,rcond=None)[0]
-w=np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1);Pf=hd.surf(w,.0016);rput('face',Pf,fc['F'],[1,1,1],UV=fc['UV'])
+w=np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1);Pf=hd.surf(w,.0016)
+if hd.LOW or hd.WD:   # 입은 눌리지 않고 통째로 올라간다: 같은 키 간격이 되도록 방향을 다시 찾는다
+    lo,hd.LOW=hd.LOW,0;y0=hd.surf(w,.0016)[:,1];hd.LOW=lo;mo=np.exp(-(uv[:,0]/.24)**6)*ss(-.02,-.10,uv[:,1]);up=(hd.lowf(.165)+.016)*hd.H;ty=np.where(mo>0,(y0+up)*mo+Pf[:,1]*(1-mo),Pf[:,1]);e2=el.copy()
+    for _ in range(14):w2=np.stack([np.sin(az)*np.cos(e2),np.sin(e2),np.cos(az)*np.cos(e2)],1);Pf=hd.surf(w2,.0016);e2+=np.clip((ty-Pf[:,1])/.42,-.05,.05)*.8
+rput('face',Pf,fc['F'],[1,1,1],UV=fc['UV'])
 tex={k:D['tex'][k]['u'] for k in('M01','F12','F20')}
 def H(d,k):
     P=np.frombuffer(base64.b64decode(d['m'][k]['p']),'<i2').reshape(-1,3)/20000;return P
