@@ -45,6 +45,12 @@ async def main():
                         elif st[1]=='down':await pg.mouse.move(st[2],st[3]);await pg.mouse.down(button=b)
                         else:await pg.mouse.move(st[2],st[3]);await pg.mouse.up(button=b)
                         out.append('mouse')
+                    elif k=='wheel':await pg.mouse.move(st[1],st[2]);await pg.mouse.wheel(st[3],st[4]);out.append('wheel')
+                    elif k=='touch':
+                        # ["touch", x0,y0, x1,y1] — 손가락 하나로 끌기(브라우저의 실제 스크롤까지)
+                        c=await pg.context.new_cdp_session(pg);await c.send('Emulation.setTouchEmulationEnabled',{'enabled':True});await c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':st[1],'y':st[2]}]})
+                        for i in range(1,11):await c.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':st[1]+(st[3]-st[1])*i/10,'y':st[2]+(st[4]-st[2])*i/10}]});await asyncio.sleep(.03)
+                        await c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await c.send('Emulation.setTouchEmulationEnabled',{'enabled':False});out.append('touch')
                     elif k=='wait':await asyncio.sleep(st[1]/1000);out.append('wait')
                     elif k=='reload':out.append('reload '+str(await load()))
                     elif k=='viewport':await pg.set_viewport_size({'width':st[1],'height':st[2]});out.append('viewport')
