@@ -323,7 +323,7 @@ const acc_=(H,skip)=>{fit(H);const A=new Acc(),V=H.V,has=(x,y,z)=>V[key(x,y,z)]!
    const ok=(a,b,c,m)=>V[key(a,b,c)]===m&&!has(a+nx,b,c+nz)&&!cov.has(key(a,b,c)+','+di),endT=(a,c,s,yy)=>{const a2=a+tx*s,c2=c+tz*s;if(has(a2+nx,yy,c2+nz))return 'c';if(!has(a2,yy,c2))return 'v';return 'f';};
    const fk=k+','+di;if(!done.has(fk)&&ok(x,y,z,V[k])){let a=x,c=z;while(ok(a-tx,y,c-tz,V[k])&&endT(a,c,-1,y)==='f'){a-=tx;c-=tz;}let n=1,a1=a,c1=c;done.add(key(a,y,c)+','+di);while(ok(a1+tx,y,c1+tz,V[k])&&endT(a1,c1,1,y)==='f'){a1+=tx;c1+=tz;n++;done.add(key(a1,y,c1)+','+di);}
     const wl=WALLS[V[k]];sweep(A,'w:'+V[k],D,faceOrg(a,0,c,D,yb),n*U,yb+y*U,endT(a,c,-1,y),endT(a1,c1,1,y),wl.pf,wl.s||2);}
-   /* 갓돌: 위가 비고 옆도 빈 모서리 */const top=(a,c)=>has(a,y,c)&&!has(a,y+1,c)&&!has(a+nx,y,c+nz)&&!has(a+nx,y+1,c+nz),ck=k+',T'+di;
+   /* 갓돌: 위가 비고 옆도 빈 모서리 */const top=(a,c)=>!(H.nc&&H.nc.has(key(a,y,c)))/* 지붕이 덮는 벽 위(kmod.js)엔 갓돌을 두르지 않는다 */&&has(a,y,c)&&!has(a,y+1,c)&&!has(a+nx,y,c+nz)&&!has(a+nx,y+1,c+nz),ck=k+',T'+di;
    if(!done.has(ck)&&top(x,z)){const e=(a,c,s)=>{const a2=a+tx*s,c2=c+tz*s;if(has(a2,y+1,c2)||has(a2+nx,y+1,c2+nz))return 'f';if(has(a2+nx,y,c2+nz))return 'c';if(!has(a2,y,c2))return 'v';return 'f';},nxt=(a,c,s)=>e(a,c,s)==='f'&&top(a+tx*s,c+tz*s);let a=x,c=z;while(nxt(a,c,-1)){a-=tx;c-=tz;}let n=1,a1=a,c1=c;done.add(key(a,y,c)+',T'+di);while(nxt(a1,c1,1)){a1+=tx;c1+=tz;n++;done.add(key(a1,y,c1)+',T'+di);}
     sweep(A,'cop:'+(H.cop||'#f3f0e8'),D,faceOrg(a,0,c,D,yb),n*U,yb+(y+1)*U,e(a,c,-1),e(a1,c1,1),[[[-.016,0],[-.014,.018]],[[-.014,.018],[.03,.018],[.038,.010]],[[.038,.010],[.038,-.042]],[[.038,-.042],[.03,-.05],[0,-.05]]],2,.016);}
   });

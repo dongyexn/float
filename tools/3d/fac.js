@@ -163,4 +163,4 @@ const FSZ={district:[5,4],cityHall:[6,5],court:[6,5],hospital:[6,5],policeHQ:[4,
 for(const k in F)VL.addSet('f_'+k,st=>F[k](TH(st)).build());
 /* 현관 칸: 첫 계단의 가운데가 앞변 가운데 칸에서 얼마나 옆인지(칸) */
 const doors=()=>{const o={};for(const k in F){const b=F[k](TH('eu')),P=b.H.P.find(p=>p.k==='steps'),w=b.W/4;o[k]=P?Math.max(-Math.floor(w/2),Math.min(w-1-Math.floor(w/2),Math.floor((P.x+P.w/2)/4)-Math.floor(w/2))):0;}return o;};
-return {F,FSZ,has:k=>!!F[k],BP,TH,doors};})();window.__FAC=FAC;
+return {F,FSZ,has:k=>!!F[k],BP,TH,doors,car,NM};})();window.__FAC=FAC;
