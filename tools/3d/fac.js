@@ -160,4 +160,6 @@ def('ltow',{n:'등대 몸통',tab:'base',w:4,d:4,draw:(b,P)=>{const y=0,seg=[[.4
 /* ---------- 칸 수(새 표) ---------- */
 const FSZ={district:[5,4],cityHall:[6,5],court:[6,5],hospital:[6,5],policeHQ:[4,3],fireHQ:[5,4],postOffice:[3,2],community:[3,3],health:[3,3],schoolE:[8,7],schoolM:[8,7],schoolH:[8,7],kinder:[4,4],library:[4,4],artMuseum:[5,4],museum:[6,5],cinema:[4,3],hypermarket:[4,3],dept:[4,4],hotel:[5,3],bankHQ:[3,3],gymnasium:[5,4]};
 for(const k in F)VL.addSet('f_'+k,st=>F[k](TH(st)).build());
-return {F,FSZ,has:k=>!!F[k],BP,TH};})();window.__FAC=FAC;
+/* 현관 칸: 첫 계단의 가운데가 앞변 가운데 칸에서 얼마나 옆인지(칸) */
+const doors=()=>{const o={};for(const k in F){const b=F[k](TH('eu')),P=b.H.P.find(p=>p.k==='steps'),w=b.W/4;o[k]=P?Math.max(-Math.floor(w/2),Math.min(w-1-Math.floor(w/2),Math.floor((P.x+P.w/2)/4)-Math.floor(w/2))):0;}return o;};
+return {F,FSZ,has:k=>!!F[k],BP,TH,doors};})();window.__FAC=FAC;
