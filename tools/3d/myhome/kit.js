@@ -93,13 +93,13 @@ class Acc{constructor(){this.m={};this.id=-1;}
    if(uvS){const ax=Math.abs(q.x),ay=Math.abs(q.y),az=Math.abs(q.z);if(ay>=ax&&ay>=az)a.u.push(v.x*uvS,v.z*uvS);else if(ax>az)a.u.push(v.z*uvS,v.y*uvS);else a.u.push(v.x*uvS,v.y*uvS);}else uv?a.u.push(uv.getX(i),uv.getY(i)):a.u.push(0,0);
    if(c)a.c.push(c.getX(i),c.getY(i),c.getZ(i));else if(col)a.c.push(col.r,col.g,col.b);else if(k==='metal')a.c.push(.62,.665,.708);else a.c.push(1,1,1);}}
 }
-let DM=0/* 문: 0 전부 · 1 문짝 빼고 · 2 문짝만 */,DS=0,RM=false/* 방 안을 짓는 중 */;let LO=false;/* 멀리서 쓰는 간추린 모양을 짓는 중 */const RB={};const rbox=(w,h,d,r)=>{/* 통통하게(2026-12-23 쁘띠플래닛·포코피아 결): 적어 둔 값의 1.7배로 만다 */if(LO)r=0;else if(r>.0005)r=Math.min(r*1.7,w*.46,h*.46,d*.46);const k=[w,h,d,r].map(v=>v.toFixed(4)).join();return RB[k]||(RB[k]=r>.0005?new RoundedBoxGeometry(w,h,d,r>.012?2:1,Math.min(r,w*.49,h*.49,d*.49)):new THREE.BoxGeometry(w,h,d));};
+let SOFT=true;/* 내 집은 통통하게, 마을 건물·시설(accOf)은 제 모양 그대로 */let DM=0/* 문: 0 전부 · 1 문짝 빼고 · 2 문짝만 */,DS=0,RM=false/* 방 안을 짓는 중 */;let LO=false;/* 멀리서 쓰는 간추린 모양을 짓는 중 */const RB={};const rbox=(w,h,d,r)=>{/* 통통하게(2026-12-23 쁘띠플래닛·포코피아 결): 적어 둔 값의 1.7배로 만다 */if(LO)r=0;else if(SOFT&&r>.0005)r=Math.min(r*1.7,w*.46,h*.46,d*.46);const k=[w,h,d,r].map(v=>v.toFixed(4)).join();return RB[k]||(RB[k]=r>.0005?new RoundedBoxGeometry(w,h,d,r>.012?2:1,Math.min(r,w*.49,h*.49,d*.49)):new THREE.BoxGeometry(w,h,d));};
 /* 둥근 창틀(arch=0)·문틀(1, 아래가 트임): 바깥 w×h를 o만큼 덮고 안쪽을 t만큼 남긴다. 단면도 말아 올린다 */const RR_={};const rring=(w,h,o,t,R,r,d,arch)=>{const k=[w,h,o,t,R,r,d,arch].map(v=>(+v).toFixed(3)).join();if(RR_[k])return RR_[k];const rr=(S,x0,y0,x1,y1,q)=>{q=Math.min(q,(x1-x0)*.49,(y1-y0)*.49);S.moveTo(x0+q,y0);S.lineTo(x1-q,y0);S.quadraticCurveTo(x1,y0,x1,y0+q);S.lineTo(x1,y1-q);S.quadraticCurveTo(x1,y1,x1-q,y1);S.lineTo(x0+q,y1);S.quadraticCurveTo(x0,y1,x0,y1-q);S.lineTo(x0,y0+q);S.quadraticCurveTo(x0,y0,x0+q,y0);},S=new THREE.Shape(),b=LO?0:Math.min(.011,(t+o)*.3);if(arch){const x0=-o+b,x1=w+o-b,y1=h+o-b,a0=t-b,a1=w-t+b,c1=h-t+b;S.moveTo(x0,0);S.lineTo(x0,y1-R);S.quadraticCurveTo(x0,y1,x0+R,y1);S.lineTo(x1-R,y1);S.quadraticCurveTo(x1,y1,x1,y1-R);S.lineTo(x1,0);S.lineTo(a1,0);S.lineTo(a1,c1-r);S.quadraticCurveTo(a1,c1,a1-r,c1);S.lineTo(a0+r,c1);S.quadraticCurveTo(a0,c1,a0,c1-r);S.lineTo(a0,0);S.lineTo(x0,0);}else{rr(S,-o+b,-o+b,w+o-b,h+o-b,R);const P=new THREE.Path();rr(P,t-b,t-b,w-t+b,h-t+b,r);S.holes.push(P);}const g=new THREE.ExtrudeGeometry(S,{depth:d-b*2,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:LO?2:6});g.translate(0,0,b);return RR_[k]=g;};
 
 /* ---------- 벽: 드러난 면을 줄로 이어 단면을 훑는다(모서리는 둥글게 맞물림) ---------- */
 const DIRS=[{n:[0,0,1],t:[1,0,0]},{n:[1,0,0],t:[0,0,-1]},{n:[0,0,-1],t:[-1,0,0]},{n:[-1,0,0],t:[0,0,1]}];
-const CR=.045;
-const sweep=(A,mk,D,org,L,y0,e0,e1,prof,uvS,cr=CR)=>{/* org: 줄 시작 모서리 바닥(세계), L: 길이, e: 끝 모양 v볼록·c오목·f평평 */
+
+const sweep=(A,mk,D,org,L,y0,e0,e1,prof,uvS,cr=SOFT?.045:.02)=>{/* org: 줄 시작 모서리 바닥(세계), L: 길이, e: 끝 모양 v볼록·c오목·f평평 */
  const n=D.n,t=D.t,uo=org[0]*t[0]+org[2]*t[2],cols=[];
  if(LO){prof=prof.length>2&&prof[0].length>2?flat:prof;cr=0;}const pt=(al,o,y)=>[org[0]+t[0]*al+n[0]*o,y0+y,org[2]+t[2]*al+n[2]*o];
  const ends=(o,e,s)=>{/* s=0 시작, 1 끝 → [[along,off,혼합]] 안쪽에서 바깥 순 */const c=o>-.02?cr:0,E=s?L:0,g=s?1:-1;if(e==='v')return [[E+g*(o-c),o,0],[E+g*(o-c*.293),o-c*.293,c?g:0]];if(e==='c')return [[E-g*o,o,0]];return [[E,o,0]];};
@@ -416,7 +416,7 @@ const coverOf=P=>{const d=PARTS[P.k];if(!d||!d.wall)return [];const D=DIRS[P.d],
 const padAt=(H,x,z)=>H.P.find(p=>p.k==='pad'&&x>=p.x&&x<p.x+p.w&&z>=p.z&&z<p.z+p.d);
 const build=(H,skip=-1,lo=false,dm=0)=>{LO=lo;DM=dm;try{return build_(H,skip);}finally{LO=false;DM=0;}};
 const build_=(H,skip)=>toGroup(acc_(H,skip));
-const accOf=H=>{fit(H);LO=false;return acc_(H,-1);};/* 재질별 삼각형 묶음만(시설: vil.js 재질 하나로 묶는다) */
+const accOf=H=>{fit(H);LO=false;SOFT=false;try{return acc_(H,-1);}finally{SOFT=true;}};/* 재질별 삼각형 묶음만(시설: vil.js 재질 하나로 묶는다) */
 const acc_=(H,skip)=>{fit(H);const A=new Acc(),V=H.V,has=(x,y,z)=>V[key(x,y,z)]!==undefined,yb=H.base*.125,cov=new Set();
  H.P.forEach((P,i)=>{if(i!==skip&&PARTS[P.k].wall&&!PARTS[P.k].over&&!PARTS[P.k].ext)for(const c of coverOf(P))cov.add(key(...c)+','+P.d);});
  A.id=-1;const done=new Set();
@@ -427,7 +427,7 @@ const acc_=(H,skip)=>{fit(H);const A=new Acc(),V=H.V,has=(x,y,z)=>V[key(x,y,z)]!
     const wl=WALLS[V[k]];sweep(A,'w:'+V[k],D,faceOrg(a,0,c,D,yb),n*U,yb+y*U,endT(a,c,-1,y),endT(a1,c1,1,y),wl.pf,wl.s||2);}
    /* 갓돌: 위가 비고 옆도 빈 모서리 */const top=(a,c)=>!(H.nc&&H.nc.has(key(a,y,c)))/* 지붕이 덮는 벽 위(kmod.js)엔 갓돌을 두르지 않는다 */&&has(a,y,c)&&!has(a,y+1,c)&&!has(a+nx,y,c+nz)&&!has(a+nx,y+1,c+nz),ck=k+',T'+di;
    if(!done.has(ck)&&top(x,z)){const e=(a,c,s)=>{const a2=a+tx*s,c2=c+tz*s;if(has(a2,y+1,c2)||has(a2+nx,y+1,c2+nz))return 'f';if(has(a2+nx,y,c2+nz))return 'c';if(!has(a2,y,c2))return 'v';return 'f';},nxt=(a,c,s)=>e(a,c,s)==='f'&&top(a+tx*s,c+tz*s);let a=x,c=z;while(nxt(a,c,-1)){a-=tx;c-=tz;}let n=1,a1=a,c1=c;done.add(key(a,y,c)+',T'+di);while(nxt(a1,c1,1)){a1+=tx;c1+=tz;n++;done.add(key(a1,y,c1)+',T'+di);}
-    sweep(A,'cop:'+(H.cop||'#f3f0e8'),D,faceOrg(a,0,c,D,yb),n*U,yb+(y+1)*U,e(a,c,-1),e(a1,c1,1),[[[-.026,0],[-.022,.016],[-.008,.028],[.014,.031],[.034,.024],[.047,.006],[.050,-.014],[.044,-.034],[.026,-.048],[0,-.052]]],2,.045);}
+    {const K=H.ck||1,pf=SOFT?[[[-.026,0],[-.022,.016],[-.008,.028],[.014,.031],[.034,.024],[.047,.006],[.050,-.014],[.044,-.034],[.026,-.048],[0,-.052]]]:[[[-.016,0],[-.014,.018]],[[-.014,.018],[.03,.018],[.038,.010]],[[.038,.010],[.038,-.042]],[[.038,-.042],[.03,-.05],[0,-.05]]].map(q=>K===1?q:q.map(([u,v])=>[u*(u>0?K:1),v*(v>0?K*1.3:K*1.25)]));/* H.ck: 두꺼운 난간벽 갓돌(kmod.js) */sweep(A,'cop:'+(H.cop||'#f3f0e8'),D,faceOrg(a,0,c,D,yb),n*U,yb+(y+1)*U,e(a,c,-1),e(a1,c1,1),pf,2,SOFT?.045:.016);}}
   });
   const x0=OX+x*U,z0=OZ+z*U,y1=yb+(y+1)*U+.001,q=(yy,s)=>{const P=s>0?[[x0,yy,z0+U],[x0+U,yy,z0+U],[x0+U,yy,z0],[x0,yy,z0]]:[[x0,yy,z0],[x0+U,yy,z0],[x0+U,yy,z0+U],[x0,yy,z0+U]];A.quad(s>0?H.rf||'roof':'soffit',P,P.map(()=>[0,s,0]),P.map(p=>[p[0]*2,p[2]*2]));};
   if(!has(x,y+1,z))q(y1,1);if(y>0&&!has(x,y-1,z))q(yb+y*U+.001,-1);

@@ -14,7 +14,7 @@ const TH=st=>{const eu=st==='eu',kr=st==='kr',jp=st==='jp',T={st,eu,kr,jp,w:k=>W
  dc:eu?'teal':kr?'green':'timR',plant:eu?['#ff9fb4','#fff']:kr?['#ff8f8f','#ffd45a']:['#b9a2ee','#fff']};return T;};
 /* ---------- 설계 도구 ---------- */
 class BP{constructor(T,w,d,base=1){this.T=T;this.W=w*4;this.D=d*4;this.H={gw:w*4,gd:d*4,base,cop:T.cop,V:{},P:[]};this.trees=[];}
- wall(x0,x1,y0,y1,z0,z1,m,lo){const {H,T}=this,a=T.w(m),b=lo?T.w(lo):a;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)H.V[key(x,y,z)]=lo&&y===0?b:a;const q=this.box(x0,x1,z0,z1,y1+1);q.m=m;return q;}
+ wall(x0,x1,y0,y1,z0,z1,m,lo){const {H,T}=this,a=T.w(m),b=lo?T.w(lo):a;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)H.V[key(x,y,z)]=lo&&y===0?b:a;const q=this.box(x0,x1,z0,z1,y1+1);q.m=m;q.y0=y0;(this.vols||(this.vols=[])).push(q);return q;}
  cut(x0,x1,y0,y1,z0,z1){for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)delete this.H.V[key(x,y,z)];return this;}
  p(k,x,z,o){if(!PARTS[k])throw Error('부품 없음 '+k);this.H.P.push(Object.assign({k,x,z},o));return this;}
  /* 소품: 칸 좌표(소수) · 돌림 */
