@@ -63,7 +63,7 @@ def shoe(B,top=.088):
     X,A,I,LR=B['X'],B['A'],B['I'],B['LR'];Nn=vnorm(X,B['Q']);ks=[k for k in range(len(LR)) if k>0 and X[LR[k]][:,1].mean()<top];V=[];W=[];F=[];C=[];id={}
     white=(.93,.92,.89);sock=(.95,.95,.95)
     def add(p,w):V.append(np.array(p,float));W.append(w);return len(V)-1
-    c0=np.array([.078,0,.026]);prof=[]
+    c0=np.array([.0755,0,.028]);prof=[]
     # 갑피: 발을 6~8mm 부풀린 둥근 신, 밑창은 곧은 옆면으로 1cm
     rows=[]
     for k in ks:
@@ -73,7 +73,7 @@ def shoe(B,top=.088):
         for v in LR[k]:
             e=.0045+.0035*ss(.075,.045,y);n=Nn[v].copy();n[1]=max(n[1],0)*.9;p=X[v]+n*e;p[0]=max(p[0],.0035);r.append(add(p,A[v]))
         rows.append(r)
-    last=np.array([V[i] for i in rows[-1]]);cc=np.array([.078,0,.024])
+    last=np.array([V[i] for i in rows[-1]]);cc=np.array([.0755,0,.026])
     def exp(P,e):d=P-cc;d[:,1]=0;l=np.linalg.norm(d,axis=1);q=P+d/l[:,None]*e;q[:,0]=np.maximum(q[:,0],.0030);return q
     # 발바닥 외곽(가장 넓은 줄)
     wid=max(rows,key=lambda r:np.ptp([V[i][2] for i in r]));W0=np.array([V[i] for i in wid]);fw=A[LR[-1]]
@@ -106,7 +106,7 @@ def shoe(B,top=.088):
     for z0,hw in((.050,.021),(.064,.0235),(.078,.0225)):
         g=[]
         for i in range(9):
-            t=i/8*2-1;x=.078+hw*t;r=[]
+            t=i/8*2-1;x=.0755+hw*t;r=[]
             for j in range(5):
                 a=j/4*np.pi;z=z0-.0042*np.cos(a);ys=np.linspace(.092,.02,281);v=f0(np.stack([np.full(281,x),ys,np.full(281,z)],1));k=np.nonzero(v>=0)[0][0];r.append(add([x,ys[k]+.0062+.0042*np.sin(a)*(1-.75*t**6)-.004*t**8,z],fw[0]))
             g.append(r)
@@ -121,7 +121,7 @@ def mk():
 if __name__=='__main__':
     o=mk();print({k:len(v['Q'])*2 for k,v in o.items()})
     from pv import *
-    ms=[body(),rigid(*hd.head()),rigid(*hd.ear())];col=dict(tee=(.35,.52,.82),shorts=(.86,.74,.56),under=(.95,.95,.95),shoe=(.35,.5,.8))
+    ms=[body(),rigid(*hd.head()[:2]),rigid(*hd.ear())];col=dict(tee=(.35,.52,.82),shorts=(.86,.74,.56),under=(.95,.95,.95),shoe=(.35,.5,.8))
     def cm(k):x=o[k];return skinM(*nb.mirror(x['P'],x['Q'],x['A'],x['S'])[:3],col[k],True)
     A=ms+[cm('tee'),cm('shorts'),cm('shoe')];U=ms+[cm('under')];c=(0,.31,0)
     L=[(A,r,c,.33,{}) for r in(0,-45,-90,140)]+[(A,-40,(0,.33,0),.36,p) for p in(walk(1.57),walk(1.57,1,True),wave(.12),sit())]+[(A,0,(0,.35,0),.36,dict(upper_armL=Z(.9),upper_armR=Z(-.9))),(U,-45,c,.33,{}),(U,150,c,.33,{}),(A,-45,(0,.67,0),.71,{})]

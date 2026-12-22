@@ -9,34 +9,34 @@ import json
 CFG=dict()
 # ================= 치수 (키 1.35, 머리 .70 → 1.93등신)
 yk=      [.235,.262,.29 ,.32 ,.355,.39 ,.425,.46 ,.495,.525,.548,.566,.585,.61 ,.70]
-A_=PC(yk,[.119,.1315,.1385,.1395,.1365,.1290,.1190,.1100,.1035,.0965,.0870,.0690,.0540,.0465,.0455])
-ZF=PC(yk,[.066,.0850,.0985,.1075,.1105,.1085,.1030,.0960,.0880,.0790,.0700,.0600,.0510,.0450,.0440])
-ZB=PC(yk,[-.070,-.0880,-.0980,-.0990,-.0935,-.0875,-.0845,-.0840,-.0830,-.0780,-.0700,-.0600,-.0510,-.0455,-.0440])
+A_=PC(yk,[0.1113,0.1220,0.1307,0.1375,0.1398,0.1354,0.1293,0.1226,0.1134,0.1024,0.0887,0.0690,0.0540,0.0465,0.0455])
+ZF=PC(yk,[0.0693,0.0893,0.1034,0.1129,0.1160,0.1139,0.1081,0.1008,0.0915,0.0806,0.0700,0.0600,0.0510,0.0450,0.0440])
+ZB=PC(yk,[-0.0735,-0.0924,-0.1029,-0.1040,-0.0982,-0.0919,-0.0887,-0.0882,-0.0863,-0.0796,-0.0700,-0.0600,-0.0510,-0.0455,-0.0440])
 NN=PC(yk,[2.35,2.35,2.35,2.35,2.35,2.3,2.3,2.25,2.2,2.15,2.1,2.,2.,2.,2.])
 def Rf(y,th):
     a=A_(y);s,c=np.abs(np.sin(th)),np.cos(th);d=np.where(c>=0,ZF(y),-ZB(y));n=NN(y);return ((s/a)**n+(np.abs(c)/d)**n)**(-1/n)
 def torso(p):
     y=p[...,1];th=np.arctan2(p[...,0],p[...,2]);r=np.hypot(p[...,0],p[...,2]);yy=np.clip(y,.235,.70);R=Rf(yy,th);g=(Rf(np.clip(yy+.004,.235,.70),th)-Rf(np.clip(yy-.004,.235,.70),th))/.008
     return np.maximum((r-R)/np.sqrt(1+g*g),.248-y)
-AX0=np.array([.1085,.5085,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.232;HC=AX0+AD*TH;HR=.0635;RW=.0365;TW=TH-np.sqrt(HR**2-RW**2)
-LX=.0700
+AX0=np.array([.1180,.5085,0.]);AD=np.array([.625,-.781,0.]);AD/=np.linalg.norm(AD);TH=.234;HC=AX0+AD*TH;HR=.0720;RW=.0410;TW=TH-np.sqrt(HR**2-RW**2)
+LX=.0665
 def limb(q):   # 다리: 허벅지에서 발목으로 가늘어지는 기둥
-    return rcone(q,[.0685,.262,-.004],[.0715,.070,-.006],.0660,.0500)
+    return rcone(q,[.0650,.262,-.004],[.0680,.070,-.005],.0635,.0530)
 def foot(q):   # 발: 앞이 넓고 둥근 콩
-    c=np.array([.0780,.036,.026]);d=q-c;w=.0615+.004*np.clip(d[...,2]/.08,-1,1);h=np.where(d[...,1]>0,.047-.010*ss(-.01,.09,d[...,2]),.040);l=np.where(d[...,2]>0,.098,.087)
+    c=np.array([.0755,.036,.028]);d=q-c;w=.0655+.004*np.clip(d[...,2]/.08,-1,1);h=np.where(d[...,1]>0,.047-.010*ss(-.01,.09,d[...,2]),.040);l=np.where(d[...,2]>0,.104,.091)
     e=(np.abs(d[...,0]/w)**2.5+np.abs(d[...,1]/h)**2.5+np.abs(d[...,2]/l)**2.5)**(1/2.5);return np.maximum((e-1)*.045,-q[...,1])
 def body_f(p):
     q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso(q)
-    yoke=rcone(q,[.028,.532,-.002],[.098,.508,0.],.034,.0410)
-    arm=rcone(q,AX0,HC,.0395,RW)
+    yoke=rcone(q,[.028,.532,-.002],[.106,.508,0.],.034,.0425)
+    arm=rcone(q,AX0,HC,.0430,RW)
     L=smin(limb(q),foot(q),.035);L=np.where(p[...,0]<-.02,1,L)
     up=smin(smin(t,yoke,.034),arm,.022);return smin(up,L,.045)
 nh=28;I0,I1,J0=11,17,8;NR=24;NFAN=10
 
-F0=Field(body_f,(-.05,-.03,-.13),(.32,.72,.15),.0025,.0042)
+F0=Field(body_f,(-.05,-.03,-.14),(.35,.72,.16),.0025,.0042)
 def crease():   # 팔과 몸통이 만나는 가장 깊은 틈(정면 단면)을 찾아 부채의 축으로 쓴다
     best=(0,0);ys=np.linspace(.34,.50,641)
-    for x in np.linspace(.112,.165,107):
+    for x in np.linspace(.118,.178,121):
         v=F0(np.stack([np.full_like(ys,x),ys,0*ys],1))
         if v[0]<=0:continue
         k=np.nonzero(v<=0)[0]
@@ -68,7 +68,7 @@ def build():
     for f in(.36,.70):
         m=top*(1-f)+NL*f;C=np.array([0,.47,0]);d=m-C;d/=np.linalg.norm(d,axis=1)[:,None];G.append([add(q) for q in F.cast(C,d,.03,.22,first=True)])
     JN=len(G);G.append([add(q) for q in NL])
-    for y in(.582,.597,.614,.632):G.append([add(q) for q in F.cast(np.array([0,y,0]),np.stack([np.sin(th),0*th,np.cos(th)],1),.01,.12,first=True)])
+    for y in(.580,.592,.605,.620):G.append([add(q) for q in F.cast(np.array([0,y,0]),np.stack([np.sin(th),0*th,np.cos(th)],1),.01,.12,first=True)])
     I=np.array(G);hole={(j,i) for j in range(J0,J0+6) for i in range(I0,I1)}
     def quad(q,t):Q.append(q);QT.append(t)
     for j in range(len(G)-1):
@@ -128,7 +128,7 @@ def build():
 BN=['hips','spine','chest','neck','head','shoulderL','upper_armL','forearmL','handL','shoulderR','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','pitL','pitR','delL','delR']
 BP=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,0,16,17,2,2,2,2]
 GJ=AX0+np.array([.008,-.022,0]);EL=AX0+AD*.118;WR=AX0+AD*TW
-BOh={'hips':[0,.275,0],'spine':[0,.345,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.628,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0690,.258,0],'shinL':[.0705,.160,-.002],'footL':[.0715,.066,-.004],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.142,.520,0]}
+BOh={'hips':[0,.275,0],'spine':[0,.345,0],'chest':[0,.435,0],'neck':[0,.565,0],'head':[0,.612,0],'shoulderL':[.032,.515,0],'upper_armL':GJ,'forearmL':EL,'handL':WR,'thighL':[.0605,.258,0],'shinL':[.0620,.160,-.002],'footL':[.0635,.066,-.004],'pitL':[O_[0]-.004,O_[1]+.014,0],'delL':[.142,.520,0]}
 def bones():
     o=[]
     for n in BN:

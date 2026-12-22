@@ -68,9 +68,10 @@ lin=lambda c:None if c is None else tuple(np.array(c)**2.2)
 nput('shoe',Cc['shoe'],[1,1,1],[lin(c) for c in Cc['shoe']['C']])
 def rput(name,P,F,col,Q=None,**k):
     J=np.zeros((len(P),4),int);J[:,0]=4;W=np.zeros((len(P),4));W[:,0]=1;new['m'][name]=mesh(P,np.asarray(F).ravel(),J,W,k.pop('N',None) if 'N' in k else vn(P,F),k.get('C'),k.get('UV'),edges(Q) if Q is not None else None,col,nf=len(F))
-hp,hq=hd.head();ep,eq=hd.ear();rput('head',np.concatenate([hp,ep]),np.concatenate([tri(hq),tri(eq)+len(hp)]),SKIN,np.concatenate([hq,eq+len(hp)]))
+hp,hq,hn=hd.head();ep,eq=hd.ear();rput('head',np.concatenate([hp,ep]),np.concatenate([tri(hq),tri(eq)+len(hp)]),SKIN,np.concatenate([hq,eq+len(hp)]))
+new['m']['head']['no']=b64(np.round(np.concatenate([hn,vn(ep,tri(eq))])*127).astype('i1'))
 # --- 옛 머리 겉면(광선 첫 만남) → 새 머리: 같은 방향의 겉면 비율로 헤어·얼굴을 옮긴다
-c0=np.array([0,.93,.05])+OFF;h0=np.array([.420,.4275,.437]);n0=hd.HO;h1=np.array([.352,.374,.352])*hd.HS
+OH=.853;c0=np.array([0,.5223+.5*OH,0.]);h0=np.array([.398,.4265,.440])/OH;n0=hd.HO;h1=np.array([.4585,.5,.475]);h0=h0*OH;h1=h1*hd.H
 OP,OF=bn['P'],bn['F'];m=(OP[OF][:,:,1].min(1)>.51);T=OP[OF[m]]
 def oldR(d,bs=600):   # d: 아핀으로 편 방향
     v=d*h0;out=np.zeros(len(d));A=T[:,0]-c0;e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
@@ -84,14 +85,13 @@ def smoothN(P,F,N0,P0):   # 옛 음영 법선을 옮긴 면 방향 변화만큼 
     wf=weld(P0,F);n0=vn(P0,wf);n1=vn(P,wf);ix=np.zeros(len(P0),int);ix[F.ravel()]=wf.ravel();n0,n1=n0[ix],n1[ix];v=N0+(n1-n0);return v/(np.linalg.norm(v,axis=1)[:,None]+1e-9)
 new['m']['hair']['no']=b64(np.round(smoothN(P,F,hr['N'],hr['P'])*127).astype('i1'))
 Pb,_=carry(bald['P']);rput('bald',Pb,bald['F'],oget('nude','head01')['col'],C=bald['C']);new['m']['bald']['no']=b64(np.round(smoothN(Pb,bald['F'],bald['N'],bald['P'])*127).astype('i1'))
-a_=fc['P']-c0;az=np.arctan2(a_[:,0],a_[:,2]);el=np.arctan2(a_[:,1],np.hypot(a_[:,0],a_[:,2]));uv=fc['UV']-.5   # 그림 좌표 → 방향을 매끈한 식으로(옛 코 굴곡에 끌려 입이 솟던 것)
+a_=fc['P']-c0;az=np.arctan2(a_[:,0],a_[:,2]);el=np.arctan2(a_[:,1],np.hypot(a_[:,0],a_[:,2]));el=el-.030;uv=fc['UV']-.5   # 그림 좌표 → 방향을 매끈한 식으로(옛 코 굴곡에 끌려 입이 솟던 것)
 bs=np.stack([uv[:,0]**i*uv[:,1]**j for i in range(4) for j in range(4-i)],1);az=bs@np.linalg.lstsq(bs,az,rcond=None)[0];el=bs@np.linalg.lstsq(bs,el,rcond=None)[0]
-az*=1.05;el=(el-np.median(el))*1.05+np.median(el)-.050
-w=np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1)*h1/h0;w/=np.linalg.norm(w,axis=1)[:,None];Pf=n0+w*(hd.ray(w)+.0016)[:,None];Pf[:,2]+=hd.nose(Pf)*1.0;rput('face',Pf,fc['F'],[1,1,1],UV=fc['UV'])
+w=np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1)*h1/h0;w/=np.linalg.norm(w,axis=1)[:,None];Pf=hd.surf(w,.0016);rput('face',Pf,fc['F'],[1,1,1],UV=fc['UV'])
 tex={k:D['tex'][k]['u'] for k in('M01','F12','F20')}
 def H(d,k):
     P=np.frombuffer(base64.b64decode(d['m'][k]['p']),'<i2').reshape(-1,3)/20000;return P
 hh=dict(oldTop=float(H(old,'body')[:,1].max()),oldChin=float(T[:,:,1].min()),newTop=float(hp[:,1].max()),newChin=float(hp[:,1].min()))
-print(hh,'등신 old',hh['oldTop']/(hh['oldTop']-hh['oldChin']),'new',hh['newTop']/(hh['newTop']-hh['newChin']))
+new['sc']=round(hh['oldTop']/hh['newTop'],4);print(hh,'등신 old',hh['oldTop']/(hh['oldTop']-hh['oldChin']),'new',hh['newTop']/(hh['newTop']-hh['newChin']))
 print('faces old nude',old['m']['body']['nf'],'new nude',new['m']['body']['nf']+new['m']['head']['nf'])
 json.dump(dict(old=old,new=new,tex=tex,hh=hh,ad=nb.AD.tolist()),open('data.json','w'));import os;print(os.path.getsize('data.json'))
