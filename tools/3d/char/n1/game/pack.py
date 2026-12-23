@@ -67,5 +67,5 @@ for hid in('garma','dandy'):
     z=po.copy()
     for _ in range(20):z+=po-hw(z)
     print('축소 되돌림',np.abs(hw(z)-po).max())
-    out['hairs'].append(dict(p=p16(z),n=gm['no'],i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷'}[hid],ro=g.get('ro',.6),kc=g.get('kc',.92),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)*255).astype('u1'))))
+    out['hairs'].append(dict(p=p16(z),n=gm['no'],i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷'}[hid],fy=0 if hid=='dandy' else 1,ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
 s=json.dumps(out,separators=(',',':'));open('/home/claude/float/tools/3d/char/n1game.json','w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))

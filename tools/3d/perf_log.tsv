@@ -233,3 +233,4 @@ date	version	perf(json: calls tris tex geo texMB progs frameMs — 기본 섬 �
 2026-12-22	isle-3d-v469	{"maxSamplers":16,"calls":1309,"tris":2810916,"tex":67,"note":"주민 몸·윗옷·조끼를 처음부터 새 격자로(어깨 부채 고리·보조 뼈 4개, 옷=몸과 같은 칸). 몸통·다리 축과 두상을 원본 base15에 맞춤. 몸 8,824면"}
 2026-12-23	isle-3d-v470n1	{"maxSamplers":16,"calls":1218,"tris":3145320,"tex":60,"note":"새 몸 N1 + 가르마 헤어. 기본 화면 __dbg.info(호출·삼각형은 재는 순간에 따라 튐). 옷 옮기기 한 벌 약 .25초(처음 한 번, 노드에서 잼), 프레임 시간·폰은 못 잼"}
 2026-12-23	isle-3d-v471n1	{"maxSamplers":16,"calls":1249,"tris":3316590,"tex":68,"note":"댄디컷 추가(삼각형 19,856, 텍스처 1장). __dbg.info, 프레임 시간·폰은 못 잼"}
+2026-12-23	isle-3d-v472n1	{"maxSamplers":16,"calls":1249,"tris":3357492,"tex":68,"note":"골반 앞 평평하게·가르마 결 그림 뒤집힘 고침. __dbg.info, 프레임 시간·폰은 못 잼"}
