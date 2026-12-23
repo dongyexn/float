@@ -26,7 +26,7 @@ def chin(N):
     N=np.asarray(N,float);N=N/(np.linalg.norm(N,axis=1)[:,None]+1e-12);t=np.maximum(-N[:,1],0);u=.22*t+.78*t*ss(.80,.99,t);y=np.where(N[:,1]<0,-u,N[:,1]);h=np.hypot(N[:,0],N[:,2])+1e-9;k=np.sqrt(np.maximum(1-y*y,0))/h;return np.stack([N[:,0]*k,y,N[:,2]*k],1)
 # ---- 턱선(2026-12-23 사용자: 턱선이 귀 아래로 자연스럽게 이어지게, 일본 만화 얼굴). 높이는 머리를 들기 전(NK=0) 게임 좌표
 _JL=PC([0,18,38,55,68,80,92,180],np.array([.598,.6005,.611,.6300,.6530,.6880,.7280,.7700])-.014)
-JK=float(os.environ.get('JK',1))
+JK=float(os.environ.get('JK',0))
 def _pol(P):x,y,z=P.T;zz=z-.098;return np.degrees(np.arctan2(np.abs(x),zz)),np.hypot(x,zz),y
 def jaw(P):
     """귀 밑 → 턱 각 → 턱 끝을 잇는 능선. 선 위 볼은 턱으로 좁아지고, 선 아래 밑면은 안으로 들어간다"""
@@ -43,5 +43,5 @@ def nrm(P,F):
     N=S[iv];return N/(np.linalg.norm(N,axis=1)[:,None]+1e-12)
 def facen(P0,N):
     """선 위(볼·턱 앞)는 밝게 편 면 방향, 선 아래는 제 면 방향 그대로 → 그늘이 턱선을 따라 갈린다"""
-    w=under(P0)[:,None];a,r,y=_pol(np.asarray(P0,float));h=np.stack([P0[:,0],0*y,P0[:,2]-.098],1)/(r[:,None]+1e-9);U=h*.62+np.array([0,-.78,0]);o=chin(N)*(1-w)+U*w;      # 밑면은 고른 면 방향(잔 얼룩이 안 생긴다)
+    w=under(P0)[:,None]*JK;a,r,y=_pol(np.asarray(P0,float));h=np.stack([P0[:,0],0*y,P0[:,2]-.098],1)/(r[:,None]+1e-9);U=h*.62+np.array([0,-.78,0]);o=chin(N)*(1-w)+U*w;      # 밑면은 고른 면 방향(잔 얼룩이 안 생긴다)
     return o/(np.linalg.norm(o,axis=1)[:,None]+1e-12)

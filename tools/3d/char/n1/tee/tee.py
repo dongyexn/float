@@ -19,6 +19,29 @@ def top(x,z):      # 몸 윗면 높이(목 둘레)
     r=np.array(r)
     if np.isnan(r).any():print('윗면 빔',np.isnan(r).sum(),x[np.isnan(r)][:3],z[np.isnan(r)][:3]);r=np.where(np.isnan(r),np.nanmean(r),r)
     return r
+PM=np.load('/home/claude/new/tee/pose.npz')['M'] if __import__('os').path.exists('/home/claude/new/tee/pose.npz') else None
+def vn(X,Q):
+    f=np.cross(X[Q[:,2]]-X[Q[:,0]],X[Q[:,3]]-X[Q[:,1]]);N=np.zeros_like(X)
+    for j in range(4):np.add.at(N,Q[:,j],f)
+    return un(N)
+def raise_fix(X,NN,J,w,Q,W,kind,mi,keep):
+    """팔을 든 자세에서 겨드랑이 천을 매끈하게 편 뒤 쉬는 자세로 되돌린다. 면 방향은 여러 자세의 평균"""
+    if PM is None or kind=='sleeveless':return X,NN
+    n=len(X);S=lambda M:np.einsum('vk,vkab->vab',w,M[J]);ap=lambda B_,P:np.einsum('vab,vb->va',B_[:,:3,:3],P)+B_[:,:3,3]
+    L=sp.diags(1/np.asarray(W.sum(1)).ravel())@W-sp.eye(n);Mb=(L.T@L+.06*(-(L+L.T)/2)).tocsr()
+    z=np.hypot((np.abs(X[:,0])-.140)/.036,(X[:,1]-.402)/np.where(X[:,1]<.402,.040,.034))<1;z[keep]=False;lim=.009;X0=X.copy();a_=np.where(z)[0];b_=np.where(~z)[0]
+    for it in range(6):
+        D=np.zeros((n,3));tw=0
+        for k_,wt in((0,.30),(1,.15),(2,.20),(3,.20),(4,.15)):
+            B_=S(PM[k_]);Y=ap(B_,X);Y2=Y.copy();Y2[a_]=sl.spsolve(Mb[a_][:,a_].tocsc(),-(Mb[a_][:,b_]@Y[b_]));back=np.linalg.solve(B_[:,:3,:3],(Y2-B_[:,:3,3])[:,:,None])[:,:,0];D+=wt*(back-X);tw+=wt
+        X=X+D/tw*z[:,None]*.6;d=X-X0;l=np.linalg.norm(d,axis=1)[:,None]+1e-12;X=X0+d*np.minimum(1,lim/l)
+        D2,fi_,cp=igl.point_mesh_squared_distance(X[a_],B,BF);nf=un(np.cross(B[BF[fi_,1]]-B[BF[fi_,0]],B[BF[fi_,2]]-B[BF[fi_,0]]));sd=np.sqrt(D2)*np.sign(((X[a_]-cp)*nf).sum(1));bad=sd<.0065;X[a_[bad]]=cp[bad]+nf[bad]*.0068      # 살에서 6.5mm는 띄운다
+        X=(X+X[mi]*[-1,1,1])/2
+    N=np.zeros((n,3))
+    for k_,wt in((0,.38),(1,.17),(2,.15),(3,.15),(4,.15)):
+        B_=S(PM[k_]);n_=vn(ap(B_,X),Q);n_*=np.sign((n_*np.einsum('vab,vb->va',B_[:,:3,:3],NN)).sum());N+=wt*un(np.einsum('vba,vb->va',B_[:,:3,:3],n_))
+    for _ in range(3):N=np.where(z[:,None],un(un(N)+(sp.diags(1/np.asarray(W.sum(1)).ravel())@W)@un(N)),N)
+    print('겨드랑이 옮긴 거리',np.abs(X-X0).max().round(4),z.sum());return X,un(N)
 def solve(k,kind):
     P,O,Q,E,A,R=load(k);n=len(P);X=P.copy();fix=np.zeros(n,bool);C=np.array([0,.097])
     # 좌우 짝
@@ -72,10 +95,11 @@ def solve(k,kind):
     if kind!='sleeveless':      # 소매 통은 고리마다 한 값(통째로 돈다), 겨드랑이는 그 고리와 몸통 사이를 고르게 푼다 → 팔을 들어도 천이 구겨지지 않는다
         lk=np.zeros(n,bool)
         for nm in('slL','slR'):
-            for r in R[nm][:(8 if kind=='short' else 12)]:WT[r]=WT[r].mean(0);lk[r]=True
+            for r in R[nm][:(5 if kind=='short' else 9)]:WT[r]=WT[r].mean(0);lk[r]=True
         z=(np.hypot((np.abs(X[:,0])-.137)/.040,(X[:,1]-.408)/np.where(X[:,1]<.408,.030,.050))<1)&~lk
         LL=sp.csr_matrix(sp.diags(np.asarray(W.sum(1)).ravel())-W);a_=np.where(z)[0];b_=np.where(~z)[0];WT[a_]=sl.spsolve(LL[a_][:,a_].tocsc(),-(LL[a_][:,b_]@WT[b_]));WT=np.maximum(WT,0);WT/=WT.sum(1)[:,None]
     J=np.argsort(-WT,1)[:,:4];w4=np.take_along_axis(WT,J,1);w4/=w4.sum(1)[:,None]
+    X,NN=raise_fix(X,NN,J,w4,Q,W,kind,mi,np.concatenate([R[q][i] for q in('slL','slR') for i in range(min(5,len(R[q])))]))
     # 옷에 확실히 덮인 살은 그리지 않는다(팔 들 때 비치지 않게). 목선·소매 끝에서 14mm 안쪽부터
     T_=np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]]);a,b,c=X[T_[:,0]],X[T_[:,1]],X[T_[:,2]];e1,e2=b-a,c-a;hide=np.zeros(len(B),bool);cand=np.where((~hd)&(B[:,1]>.322))[0]
     for v in cand:      # 살에서 바깥으로 쏘아 25mm 안에 옷이 있어야 덮인 것
