@@ -14,6 +14,6 @@ async def main(jobs):
             except Exception as e:print('no ok',er);return
             for j in jobs:
                 if j.get('old',0)!=old:continue
-                u=await g.evaluate('([L,o])=>shot(L,o)',[j['L'],j.get('o',{})]);open(j['f'],'wb').write(base64.b64decode(u.split(',')[1]))
+                u=await (g.evaluate('([a,b,o,f])=>{window.__face=f;return hshot(a,b,o)}',[j['hair'],j['V'],j.get('o',{}),j.get('face')]) if 'hair' in j else g.evaluate('([L,o])=>shot(L,o)',[j['L'],j.get('o',{})]));open(j['f'],'wb').write(base64.b64decode(u.split(',')[1]))
             print('err',er[:4])
 if __name__=='__main__':asyncio.run(main(json.loads(sys.argv[1]) if sys.argv[1][0]=='[' else json.load(open(sys.argv[1]))))

@@ -54,16 +54,18 @@ out['node']=dict(m=n8(N0[nd]),p=p16(P0[nd]+[0,0,ZC]),q=p16(gs(Q)),t=b64((T*SC*81
 NU,NV=96,49;u=np.arange(NU)/NU*2*np.pi;vv=np.arange(NV)/(NV-1)*np.pi;U,Vv=np.meshgrid(u,vv);dr=np.stack([np.sin(U)*np.sin(Vv),np.cos(Vv),np.cos(U)*np.sin(Vv)],-1).reshape(-1,3)
 r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(hd.C0[1]),float(hd.C0[2]+ZC)],s=float(hd.S*SC),r=b64(np.round(r0*32768).astype('<i2')),q=p16(gs(S1)))
 # 가르마: 옛 머리 자리로 되돌려 담는다(모자·저폴리·축소 과정을 그대로 타게)
-g=json.load(open('/home/claude/float/tools/3d/char/n1/hairs/garma.json'));gm=g['mesh'];GP=reg.d(gm,'p','<i2').reshape(-1,3)/20000+[0,.015,0]
-# 풀기: surf(d)+d*(l-r0)*S = GP
-dn=GP-hd.C0;dn/=np.linalg.norm(dn,axis=1)[:,None]
-for _ in range(30):
-    s_=hd.surf(dn);l=((GP-s_)*dn).sum(1);e=GP-(s_+dn*l[:,None]);dn=dn+e/.45;dn/=np.linalg.norm(dn,axis=1)[:,None]
-print('되돌림 오차',np.abs(e).max());po=hd.C0+dn*(hd.r0(dn)+l/hd.S)[:,None]+[0,0,ZC]
-c=np.array([0,.80,.10]);
-def hw(P):v=P-c;L=np.linalg.norm(v,axis=1)+1e-9;w=(1-(v[:,2]*.893-v[:,1]*.45)/L)/2;k=1-.065*w*np.minimum(1,L/.25);return c+v*k[:,None]
-z=po.copy()
-for _ in range(20):z+=po-hw(z)
-print('축소 되돌림',np.abs(hw(z)-po).max())
-out['hairs']=[dict(p=p16(z),n=gm['no'],i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name='가르마')]
+out['hairs']=[]
+for hid in('garma','dandy'):
+    g=json.load(open('/home/claude/float/tools/3d/char/n1/hairs/%s.json'%hid));gm=g['mesh'];GP=reg.d(gm,'p','<i2').reshape(-1,3)/20000+[0,.015,0]
+    # 풀기: surf(d)+d*(l-r0)*S = GP
+    dn=GP-hd.C0;dn/=np.linalg.norm(dn,axis=1)[:,None]
+    for _ in range(30):
+        s_=hd.surf(dn);l=((GP-s_)*dn).sum(1);e=GP-(s_+dn*l[:,None]);dn=dn+e/.45;dn/=np.linalg.norm(dn,axis=1)[:,None]
+    print('되돌림 오차',np.abs(e).max());po=hd.C0+dn*(hd.r0(dn)+l/hd.S)[:,None]+[0,0,ZC]
+    c=np.array([0,.80,.10]);
+    def hw(P):v=P-c;L=np.linalg.norm(v,axis=1)+1e-9;w=(1-(v[:,2]*.893-v[:,1]*.45)/L)/2;k=1-.065*w*np.minimum(1,L/.25);return c+v*k[:,None]
+    z=po.copy()
+    for _ in range(20):z+=po-hw(z)
+    print('축소 되돌림',np.abs(hw(z)-po).max())
+    out['hairs'].append(dict(p=p16(z),n=gm['no'],i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷'}[hid],ro=g.get('ro',.6),kc=g.get('kc',.92),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)*255).astype('u1'))))
 s=json.dumps(out,separators=(',',':'));open('/home/claude/float/tools/3d/char/n1game.json','w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))
