@@ -66,7 +66,7 @@ def finish(M,H,soft=.74):
     fn=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
     for j in range(4):np.add.at(N,Q[:,j],fn)
     N=un(N);d=un(V-HO);e=.03;a=un(np.cross(d,[0,1.,.013]));b=np.cross(d,a);f=lambda x:un(x)*H(un(x))[:,None];HN=un(np.cross(f(d+a*e)-f(d-a*e),f(d+b*e)-f(d-b*e)));HN*=np.sign((HN*d).sum(1))[:,None]
-    k=(soft*ss(.0,.7,(N*HN).sum(1)))[:,None];NN=un(HN*k+N*(1-k))
+    sf=np.array([.38 if n.startswith(('뒤','옆2','옆3')) else soft for n in M.names])[K];k=(sf*ss(.0,.7,(N*HN).sum(1)))[:,None];NN=un(HN*k+N*(1-k))
     import igl
     T=np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]]);Hh,hq,_=hd.head(12);Va=np.concatenate([V,Hh]);Fa=np.concatenate([T,hq[:,[0,1,2]]+len(V),hq[:,[0,2,3]]+len(V)])
     AO=np.asarray(igl.ambient_occlusion(Va,Fa.astype(np.int64),V+N*.005,N,300)).ravel()

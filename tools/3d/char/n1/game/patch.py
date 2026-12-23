@@ -17,7 +17,7 @@ R("const FG=new THREE.BufferGeometry();FG.setAttribute('position',new THREE.Buff
 R("body=new THREE.SkinnedMesh(bodyG,bodyMat({}))","body=new THREE.SkinnedMesh(n1Body('없음/없음')||bodyG,bodyMat({}))")
 # 입히기
 R("body.geometry=legSh(bodyGeoQ(key+(z.shoe===false?'':(z.shoe==='sl'||z.shoe==='sd')?'|o':'|s')));","{const bk=key+(z.shoe===false?'':(z.shoe==='sl'||z.shoe==='sd')?'|o':'|s');body.geometry=n1Body(bk)||legSh(bodyGeoQ(bk));}")
-R("new THREE.SkinnedMesh(legSh(g),pj?","new THREE.SkinnedMesh(n1W(legSh(g),bt?0:undefined,{top:M.name==='티',lg:/긴팔/.test(key),str:kind===1&&/슬랙스|진$/.test(key)}),pj?")
+R("new THREE.SkinnedMesh(legSh(g),pj?","new THREE.SkinnedMesh(n1W(legSh(g),bt?0:undefined,{top:M.name==='티',tk:k,cr:kind===1&&!/조거|트레이닝/.test(key),lg:/긴팔/.test(key),str:kind===1&&/슬랙스|진$/.test(key)}),pj?")
 R("new THREE.SkinnedMesh(legSh(vestGeo()),vestMat","new THREE.SkinnedMesh(n1W(legSh(vestGeo())),vestMat")
 R("new THREE.SkinnedMesh(SHK(z)==='sd'&&O.m.some(k=>QP(k)&&longP(k))?sdIn():shoeGeo(SHK(z)),shoeMat","new THREE.SkinnedMesh(n1W(SHK(z)==='sd'&&O.m.some(k=>QP(k)&&longP(k))?sdIn():shoeGeo(SHK(z)),1),shoeMat")
 R("return {pitFx,headW,","return {n1:N1,n1Fix,pitFx:N1?n1Rig:pitFx,headW:N1?n1Head:headW,")

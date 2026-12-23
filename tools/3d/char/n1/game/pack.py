@@ -11,6 +11,8 @@ def pk4(A):
     J=np.argsort(-A,1)[:,:4];W=np.take_along_axis(A,J,1);W/=W.sum(1)[:,None];w=np.round(W*255).astype(int);w[:,0]+=255-w.sum(1);return b64(J.astype('u1')),b64(w.astype('u1'))
 mp=list(range(19))+[23,24,25,26];up=lambda A:(lambda B:(B.__setitem__((slice(None),mp),A),B)[1])(np.zeros((len(A),27)))
 out={}
+# 목(2026-12-23 사용자: 목이 없어 목선이 안 산다): 머리를 NK만큼 들어 올리고 그 사이 목을 늘린다
+import shape;NK=shape.NK;nk=shape.body
 # 팔 살짝 얇고 짧게(2026-12-23 사용자): 길이 -10%, 굵기 -11%. 손은 4%만 줄여 통째로 당긴다
 import copy
 _A0=np.array([.1130,.4870,0.]);_AD=np.array([.625,-.781,0.]);_AD/=np.linalg.norm(_AD);_TW=.234-np.sqrt(.0745**2-.0425**2);_ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));KL,KR,KH=.90,.89,.96
@@ -25,8 +27,8 @@ for _b in N['bones']:
 _h=D['rig']['hb'];_h[1]=arm(np.array([_h[1]]))[0].tolist();_h[2]=arm(np.array([_h[2]]))[0].tolist()
 nb={b['n']:b for b in N['bones']};bn=[]
 for b in PK['bones']:
-    n=b['n'].replace('.','').replace('thighH','thigh');o=gs(nb[n]['o']);bn.append(dict(n=b['n'],p=b['p'],o=[round(float(x),5) for x in o]))
-out['bones']=bn;out['rig']=D['rig'];out['ad']=D['ad']
+    n=b['n'].replace('.','').replace('thighH','thigh');o=gs(nb[n]['o'])+[0,NK if n=='head' else NK*.4 if n=='neck' else 0,0];bn.append(dict(n=b['n'],p=b['p'],o=[round(float(x),5) for x in o]))
+_h[3]=[_h[3][0],_h[3][1]+NK/SC,_h[3][2]];out['bones']=bn;out['rig']=D['rig'];out['ad']=D['ad']
 # 몸 + 머리
 d=reg.d;m=N['m'];X,XF,XA=reg.X,reg.XF,reg.XA;XNn=d(m['body'],'no','i1').reshape(-1,3)/127
 h=m['head'];HP=d(h,'p','<i2').reshape(-1,3)/20000;HF=d(h,'i','<u2').reshape(-1,3).astype(int);HN=d(h,'no','i1').reshape(-1,3)/127;HA=np.zeros((len(HP),27));HA[:,4]=1
@@ -36,13 +38,20 @@ R=pickle.load(open(sys.path[2]+'/reg.pkl' if 0 else '/home/claude/new/game/reg.p
 q=np.round(reg.O*2e4).astype(int);kd=cKDTree(R['P']);dd,ow=kd.query(reg.O);use=np.where(dd<1e-3)[0]      # 옛 원래 번호 중 등록된 것
 VO=R['V'][ow[use]];OGA=reg.OA[use];g5=lambda A:np.stack([A[:,[0,1,2,3,4,5,9]].sum(1),A[:,[6,7,8,23,25]].sum(1),A[:,[10,11,12,24,26]].sum(1),A[:,[13,14,15,19,21]].sum(1),A[:,[16,17,18,20,22]].sum(1)],1)
 dd,ii=cKDTree(VO).query(X,k=24);af=np.abs(g5(OGA)[ii]-g5(up(XA))[:,None]).sum(2);c=dd+af*.01;j=np.argsort(c,1)[:,:3];mapv=use[np.take_along_axis(ii,j,1)]
-JJ,WW=pk4(A);out['body']=dict(p=p16(P),n=n8(np.concatenate([XNn,HN])),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
+def bnm(P0,P1,F,N):      # 모양을 바꾼 자리만 면 방향을 다시 구한다
+    k=np.round(P0*1e5).astype(int);_,iv=np.unique(k,axis=0,return_inverse=True);iv=iv.ravel();fn=np.cross(P1[F[:,1]]-P1[F[:,0]],P1[F[:,2]]-P1[F[:,0]]);S=np.zeros((iv.max()+1,3))
+    for j in range(3):np.add.at(S,iv[F[:,j]],fn)
+    M=S[iv];M/=np.linalg.norm(M,axis=1)[:,None]+1e-12;M*=np.sign((M*N).sum())
+    w=np.clip(np.linalg.norm(P1-P0,axis=1)/.002,0,1)[:,None];o=N*(1-w)+M*w;return o/(np.linalg.norm(o,axis=1)[:,None]+1e-12)
+Xg,_xa=shape.pit(nk(gs(X)),XF,A[:len(X)]);A[:len(X)]=_xa
+Hg0=gs(HP);Hg=shape.jaw(Hg0);Hg[4058:]=Hg0[4058:];HNg=shape.nrm(Hg,HF);HNg*=np.sign((HNg*HN).sum());_ne=4058;HNg=np.concatenate([shape.facen(Hg0[:_ne],HNg[:_ne]),shape.chin(HNg[_ne:])])
+JJ,WW=pk4(A);out['body']=dict(p=p16(np.concatenate([Xg,Hg+[0,NK,0]])),n=n8(np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
 # 얼굴 판
-f=m['face'];out['face']=dict(p=p16(gs(d(f,'p','<i2').reshape(-1,3)/20000)),n=None)
+f=m['face'];out['face']=dict(p=p16(shape.jaw(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
 fp=gs(d(f,'p','<i2').reshape(-1,3)/20000);import hd
 v=(fp-[0,LY,ZC])/SC;v=v+[0,.015,0];dr=v-hd.C0
 FF=np.frombuffer(base64.b64decode(PK['face']['f']),'<u2').reshape(-1,3).astype(int);assert FF.max()<len(fp)
-w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());out['face']['n']=n8(n0*s)
+w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());n0=reg.nrm(shape.jaw(fp)[a],bb[FF])[bb];n0=n0*np.sign((n0*[0,0,1]).sum(1).mean());out['face']['n']=n8(shape.facen(fp,n0))
 # 옷 마디: 옛 보이는 몸(마지막 모습) → N1. 마디마다 국소 변형(3×3)
 P0,V0,A0,F0,NA=R['P'],R['V'],R['A'],R['F'],R['NA'];N0=reg.nrm(P0,F0);N1=reg.nrm(V0,F0)
 def nodes(P,sp):
@@ -61,11 +70,14 @@ print('마디',len(nd),'변형 특이값',np.quantile(np.linalg.svd(T,compute_uv
 so,_,_=reg.old(reg.G['S:sn']);sn=d(m['shoe'],'p','<i2').reshape(-1,3)/20000;so=so[so[:,0]>0];sn=sn[sn[:,0]>0]
 kx=(sn[:,0].max()-sn[:,0].min())/(so[:,0].max()-so[:,0].min());kz=np.ptp(sn[:,2])/np.ptp(so[:,2]);ky=1.08
 SH=[kx,sn[:,0].min()-so[:,0].min()*kx-.004,ky,-.010-so[:,1].min()*ky,kz,sn[:,2].min()-so[:,2].min()*kz-.004];print('신발',np.round(SH,4))
-out['node']=dict(m=n8(N0[nd]),p=p16(P0[nd]+[0,0,ZC]),q=p16(gs(Q)),t=b64((T*SC*8192).round().clip(-32767,32767).astype('<i2')),g=b64((g5(A0[nd])*255).round().astype('u1')));out['node']['j'],out['node']['w']=pk4(up(NW));out['shoe']=[round(float(x),5) for x in(SH[0]*SC,SH[1]*SC,SH[2]*SC,SH[3]*SC+LY,SH[4]*SC,SH[5]*SC+ZC-SH[4]*SC*ZC)]
+out['node']=dict(m=n8(N0[nd]),p=p16(P0[nd]+[0,0,ZC]),q=p16(nk(gs(Q))),t=b64((T*SC*8192).round().clip(-32767,32767).astype('<i2')),g=b64((g5(A0[nd])*255).round().astype('u1')));out['node']['j'],out['node']['w']=pk4(up(NW));out['shoe']=[round(float(x),5) for x in(SH[0]*SC,SH[1]*SC,SH[2]*SC,SH[3]*SC+LY,SH[4]*SC,SH[5]*SC+ZC-SH[4]*SC*ZC)]
 # 머리 방향표: 옛 머리(가운데 C0) 방향 → 옛 반지름, 새 겉면 자리
 NU,NV=96,49;u=np.arange(NU)/NU*2*np.pi;vv=np.arange(NV)/(NV-1)*np.pi;U,Vv=np.meshgrid(u,vv);dr=np.stack([np.sin(U)*np.sin(Vv),np.cos(Vv),np.cos(U)*np.sin(Vv)],-1).reshape(-1,3)
-r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(hd.C0[1]),float(hd.C0[2]+ZC)],s=float(hd.S*SC),r=b64(np.round(r0*32768).astype('<i2')),q=p16(gs(S1)))
+r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(hd.C0[1]),float(hd.C0[2]+ZC)],s=float(hd.S*SC),r=b64(np.round(r0*32768).astype('<i2')),q=p16(gs(S1)+[0,NK,0]),dy=NK)
 # 가르마: 옛 머리 자리로 되돌려 담는다(모자·저폴리·축소 과정을 그대로 타게)
+# 새 몸에 맞춰 새로 짠 윗옷(new/tee/tee.py): 옮기지 않고 그대로 쓴다
+TE=np.load('/tmp/tee.npy',allow_pickle=True).item() if __import__('os').path.exists('/tmp/tee.npy') else json.load(open('/home/claude/new/tee/tee.json'))
+out['tee']={k:dict(p=p16(t['X']),n=n8(t['N']),j=b64(t['J'].astype('u1')),w=b64(np.round(t['W']*255).astype('u1')),top=t['top'],h=b64(np.packbits(t['hide'][:len(X)],bitorder='little'))) for k,t in TE.items()}
 out['hairs']=[]
 for hid in('garma','dandy'):
     g=json.load(open('/home/claude/float/tools/3d/char/n1/hairs/%s.json'%hid));gm=g['mesh'];GP=reg.d(gm,'p','<i2').reshape(-1,3)/20000+[0,.015,0]
