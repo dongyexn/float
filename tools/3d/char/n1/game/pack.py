@@ -46,15 +46,19 @@ def bnm(P0,P1,F,N):      # 모양을 바꾼 자리만 면 방향을 다시 구�
 Xg,_xa=shape.pit(nk(gs(X)),XF,A[:len(X)]);A[:len(X)]=_xa
 Hg0=gs(HP);Hg=Hg0;HNg=HN
 if shape.FA or shape.FB:Hg=shape.face(Hg0);Hg[4058:]=Hg0[4058:];HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
+if shape.JV:Hg=np.concatenate([shape.under_smooth(shape.low(Hg0[:4058]),HF[(HF<4058).all(1)]),shape.low(Hg0[4058:],True)]);HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
      # 얼굴·머리는 모양도 면 방향도 원래 설계 그대로(음영을 속이지 않는다)
-JJ,WW=pk4(A);out['body']=dict(p=p16(np.concatenate([Xg,Hg+[0,NK,0]])),n=n8(np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
+BP=np.concatenate([Xg,Hg+[0,NK,0]]);BN=np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])
+if shape.JV:      # 목과 머리 밑면을 잇는 살
+    _p,_f,_n,_w=shape.flare(Hg[:4058]+[0,NK,0],None,HNg[:4058]);F=np.concatenate([F,_f+len(BP)]);BP=np.concatenate([BP,_p]);BN=np.concatenate([BN,_n]);_a=np.zeros((len(_p),A.shape[1]));_a[:,4]=_w;_a[:,3]=1-_w;A=np.concatenate([A,_a]);print('목 살',len(_p),_p.min(0).round(3),_p.max(0).round(3),np.isnan(_p).sum())
+JJ,WW=pk4(A);out['body']=dict(p=p16(BP),n=n8(BN),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
 # 얼굴 판
-f=m['face'];out['face']=dict(p=p16((shape.face if shape.FA or shape.FB else np.asarray)(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
+f=m['face'];out['face']=dict(p=p16((shape.low if shape.JV else shape.face if shape.FA or shape.FB else np.asarray)(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
 fp=gs(d(f,'p','<i2').reshape(-1,3)/20000);import hd
 v=(fp-[0,LY,ZC])/SC;v=v+[0,.015,0];dr=v-hd.C0
 FF=np.frombuffer(base64.b64decode(PK['face']['f']),'<u2').reshape(-1,3).astype(int);assert FF.max()<len(fp)
 w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());n1=n0*s
-if shape.FA or shape.FB:n1=reg.nrm(shape.face(fp)[a],bb[FF])[bb];n1=n1*np.sign((n1*n0*s).sum())
+if shape.JV or shape.FA or shape.FB:n1=reg.nrm((shape.low if shape.JV else shape.face)(fp)[a],bb[FF])[bb];n1=n1*np.sign((n1*n0*s).sum())
 out['face']['n']=n8(n1)
 # 옷 마디: 옛 보이는 몸(마지막 모습) → N1. 마디마다 국소 변형(3×3)
 P0,V0,A0,F0,NA=R['P'],R['V'],R['A'],R['F'],R['NA'];N0=reg.nrm(P0,F0);N1=reg.nrm(V0,F0)
@@ -77,7 +81,7 @@ SH=[kx,sn[:,0].min()-so[:,0].min()*kx-.004,ky,-.010-so[:,1].min()*ky,kz,sn[:,2].
 out['node']=dict(m=n8(N0[nd]),p=p16(P0[nd]+[0,0,ZC]),q=p16(nk(gs(Q))),t=b64((T*SC*8192).round().clip(-32767,32767).astype('<i2')),g=b64((g5(A0[nd])*255).round().astype('u1')));out['node']['j'],out['node']['w']=pk4(up(NW));out['shoe']=[round(float(x),5) for x in(SH[0]*SC,SH[1]*SC,SH[2]*SC,SH[3]*SC+LY,SH[4]*SC,SH[5]*SC+ZC-SH[4]*SC*ZC)]
 # 머리 방향표: 옛 머리(가운데 C0) 방향 → 옛 반지름, 새 겉면 자리
 NU,NV=96,49;u=np.arange(NU)/NU*2*np.pi;vv=np.arange(NV)/(NV-1)*np.pi;U,Vv=np.meshgrid(u,vv);dr=np.stack([np.sin(U)*np.sin(Vv),np.cos(Vv),np.cos(U)*np.sin(Vv)],-1).reshape(-1,3)
-r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(hd.C0[1]),float(hd.C0[2]+ZC)],s=float(hd.S*SC),r=b64(np.round(r0*32768).astype('<i2')),q=p16(gs(S1)+[0,NK,0]),dy=NK)
+r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(hd.C0[1]),float(hd.C0[2]+ZC)],s=float(hd.S*SC),r=b64(np.round(r0*32768).astype('<i2')),q=p16(shape.low(gs(S1))+[0,NK,0]),dy=NK)
 # 가르마: 옛 머리 자리로 되돌려 담는다(모자·저폴리·축소 과정을 그대로 타게)
 # 새 몸에 맞춰 새로 짠 윗옷(new/tee/tee.py): 옮기지 않고 그대로 쓴다
 TE=np.load('/tmp/tee.npy',allow_pickle=True).item() if __import__('os').path.exists('/tmp/tee.npy') else json.load(open('/home/claude/new/tee/tee.json'))
@@ -96,4 +100,4 @@ for hid in('garma','dandy'):
     for _ in range(20):z+=po-hw(z)
     print('축소 되돌림',np.abs(hw(z)-po).max())
     out['hairs'].append(dict(p=p16(z),n=gm['no'],i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷'}[hid],fy=0 if hid=='dandy' else 1,ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
-s=json.dumps(out,separators=(',',':'));open('/home/claude/float/tools/3d/char/n1game.json','w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))
+s=json.dumps(out,separators=(',',':'));open(__import__('os').environ.get('OUT','/home/claude/float/tools/3d/char/n1game.json'),'w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))

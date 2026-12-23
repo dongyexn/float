@@ -53,3 +53,43 @@ def face(P):
 def facenrm(P0,P1,F,N):
     """옮긴 자리만 면 방향을 새 모양에서 다시 구한다(밝기 보정 없음)"""
     M=nrm(P1,F);M*=np.sign((M*N).sum());M0=nrm(P0,F);M0*=np.sign((M0*N).sum());o=N+(M-M0);return o/(np.linalg.norm(o,axis=1)[:,None]+1e-12)
+# ---- 하관 시안(2026-12-24 사용자: 앞모습은 좋은데 옆이 턱돌이, 머리 아래쪽이 커 보임 → 확 꺾이지 않게 자연스럽게). 머리·얼굴 판·머리카락·모자가 같은 식을 탄다
+# JV='{"F":앞면을 세우는 정도,"C":하관 높이를 줄임,"U":턱선이 귀·목덜미로 올라감,"X":아래로 갸름}'
+import json as _js
+JV=_js.loads(os.environ.get('JV','{}'))
+_FS=PC([.40,.560,.583,.600,.620,.640,.660,.680,.700,.725,.76,1.5],[0,.085,.100,.106,.100,.082,.058,.034,.015,.003,0,0])
+def low(P,ear=False):
+    P=np.asarray(P,float).copy()
+    if not JV:return P
+    F,C,U,X=[JV.get(k,0) for k in 'FCUX'];a,r,y=_pol(P);rr=ss(.10,.24,r);k=1
+    if not ear:
+        P[:,2]=np.where(P[:,2]>.098,.098+(P[:,2]-.098)*(1+F*_FS(y)*ss(95,40,a)),P[:,2]);w=ss(.80,.585,y)*rr;P[:,0]*=1-X*w;P[:,2]=np.where(P[:,2]<.098,.098+(P[:,2]-.098)*(1-X*w),P[:,2])
+        y=y+U*ss(15,90,a)*ss(.79,.60,y)*rr+(JV.get('S',0)+.5*U)*ss(.32,.15,r)*ss(.70,.61,y)      # 턱 뒤 밑면은 목 쪽으로 들어 올린다
+    P[:,1]=y+C*ss(.84,.585,y)-C-JV.get("D",0);return P
+
+def under_smooth(H,F,it=60):
+    """귀 밑~목덜미의 턱선에서 밑면으로 넘어가는 골을 편다(앞 턱은 그대로)"""
+    import scipy.sparse as sp
+    H=np.asarray(H,float).copy();a,r,y=_pol(H);n=len(H);w=ss(30,75,a)*ss(.78,.655,y)*ss(.07,.13,r)*.55
+    e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);e=np.unique(np.sort(e,1),axis=0);e=np.concatenate([e,e[:,::-1]]);W=sp.csr_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n));W=sp.diags(1/np.asarray(W.sum(1)).ravel())@W
+    for i in range(it):H+=w[:,None]*(W@H-H)
+    return H
+def flare(H,F,N,nr=14,nu=48):
+    """목 → 머리 밑면을 잇는 나팔꼴 살(쁘띠플래닛·포코피아처럼 머리와 몸이 한 덩어리로). 안쪽 고리는 목 둘레, 바깥 고리는 머리 밑면에 접해서 살짝 묻힌다. 돌려주는 값: 자리·면·면 방향·머리 뼈 무게"""
+    from scipy.interpolate import griddata
+    K=JV.get('K',.15);r=np.hypot(H[:,0],H[:,2]-.098);m=(r<K+.12)&(N[:,1]<.1)&(H[:,1]<.72);xz=np.c_[H[m,0],H[m,2]];hy=H[m,1];P=[];M=[];W=[]
+    Y=lambda x,z:griddata(xz,hy,np.c_[x,z],'linear')
+    u=np.arange(nu)/nu*2*np.pi;cx=np.sin(u);cz=np.cos(u);nk=JV.get('T',1.)
+    p0=np.stack([cx*.0475*nk,0*u+.548,.096+cz*.0405*nk],1);R=K*(1+.10*cz)                      # 뒤는 조금 좁게
+    e=.012;xo,zo=cx*R,.098+cz*R;yo=Y(xo,zo);y2=Y(cx*(R+e),.098+cz*(R+e));sl=(y2-yo)/e;L=R-.045
+    p3=np.stack([xo,yo+.0012,zo],1);p1=p0+np.array([0,1,0])*(np.maximum(yo-.548,.02)*.80)[:,None];p2=p3-np.stack([cx,sl,cz],1)*(L*.62)[:,None]
+    T=np.linspace(0,1,nr);
+    for t in T:P.append((1-t)**3*p0+3*t*(1-t)**2*p1+3*t*t*(1-t)*p2+t**3*p3);W.append(np.full(nu,ss(.05,.75,t)))
+    P=np.concatenate(P);W=np.concatenate(W);f=[]
+    for i in range(nr-1):
+        for j in range(nu):a,b=i*nu+j,i*nu+(j+1)%nu;f+=[[a,b,b+nu],[a,b+nu,a+nu]]
+    f=np.array(f);n=nrm(P,f);s=np.sign((n[nu:2*nu]*np.stack([cx,0*u,cz],1)).sum());n*=s
+    if s<0:f=f[:,::-1]
+    no=np.stack([sl*cx,0*u-1,sl*cz],1);no/=np.linalg.norm(no,axis=1)[:,None];
+    for i,k in((1,1.),(2,.8),(3,.55),(4,.3),(5,.12)):j=len(n)-i*nu;n[j:j+nu]=n[j:j+nu]*(1-k)+no*k
+    return P,f,n/np.linalg.norm(n,axis=1)[:,None],W
