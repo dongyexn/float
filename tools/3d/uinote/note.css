@@ -242,10 +242,15 @@ body.nt .air{background:linear-gradient(#DDD4C2,#DDD4C2) padding-box,repeating-l
 
 /* ===== 3판(2026-12-23): 조금 작게, 시계는 왼쪽 위로, 구름이는 3D ===== */
 #envb{left:16px;top:18px;bottom:auto;height:38px;padding:0 16px 1px 78px;gap:0;border-radius:19px;box-shadow:0 3px 0 #DCCBA4,0 6px 10px rgba(50,40,24,.24)}
-#envb .mas{position:absolute;left:4px;top:-13px;width:62px;height:54px}#envb .mas.c3{left:-9px;top:-22px;width:88px;height:88px;animation:none;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,60,90,.28))}
+#envb .mas{position:absolute;left:4px;top:-13px;width:62px;height:54px}
 #envb .clk{display:flex;gap:5px}#envb em{display:none}#envb b{font-size:21px}#envb small{font-size:12px}
 #env{left:16px;top:80px;bottom:auto}
 @media (max-width:600px){#envb{left:14px;top:calc(18px + env(safe-area-inset-top,0px));height:40px;padding:0 16px 1px 80px}#env{left:10px;right:10px;top:auto;bottom:84px}#msg{top:84px}}
-#envb .mas.c3{left:-6px;top:-16px;width:80px;height:80px}#envb{padding-left:74px}#env{top:88px}
+#envb{padding-left:74px}#env{top:88px}
 @media (max-width:600px){#envb{padding-left:76px}#env{top:auto}}
 body.nt .hts i:not(.on){background:#BDB198}
+
+/* 구름이 둥실둥실: 위아래와 좌우·기울기의 주기를 달리해 되풀이가 눈에 띄지 않게 */
+#envb .c3w{position:absolute;left:-8px;top:-19px;width:84px;height:84px;pointer-events:none;animation:c3y 3.4s ease-in-out infinite alternate}#envb .c3{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(40,60,90,.28));animation:c3x 5.3s ease-in-out infinite alternate}
+@keyframes c3y{from{transform:translateY(2.5px)}to{transform:translateY(-3px)}}@keyframes c3x{from{transform:translateX(-1.2px) rotate(-2.2deg)}to{transform:translateX(1.2px) rotate(2.2deg)}}
+@media (prefers-reduced-motion:reduce){#envb .c3w,#envb .c3{animation:none}}
