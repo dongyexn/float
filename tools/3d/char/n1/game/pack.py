@@ -44,14 +44,18 @@ def bnm(P0,P1,F,N):      # 모양을 바꾼 자리만 면 방향을 다시 구�
     M=S[iv];M/=np.linalg.norm(M,axis=1)[:,None]+1e-12;M*=np.sign((M*N).sum())
     w=np.clip(np.linalg.norm(P1-P0,axis=1)/.002,0,1)[:,None];o=N*(1-w)+M*w;return o/(np.linalg.norm(o,axis=1)[:,None]+1e-12)
 Xg,_xa=shape.pit(nk(gs(X)),XF,A[:len(X)]);A[:len(X)]=_xa
-Hg0=gs(HP);Hg=shape.jaw(Hg0);Hg[4058:]=Hg0[4058:];HNg=shape.nrm(Hg,HF);HNg*=np.sign((HNg*HN).sum());_ne=4058;HNg=np.concatenate([shape.facen(Hg0[:_ne],HNg[:_ne]),shape.chin(HNg[_ne:])])
+Hg0=gs(HP);Hg=Hg0;HNg=HN
+if shape.FA or shape.FB:Hg=shape.face(Hg0);Hg[4058:]=Hg0[4058:];HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
+     # 얼굴·머리는 모양도 면 방향도 원래 설계 그대로(음영을 속이지 않는다)
 JJ,WW=pk4(A);out['body']=dict(p=p16(np.concatenate([Xg,Hg+[0,NK,0]])),n=n8(np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
 # 얼굴 판
-f=m['face'];out['face']=dict(p=p16(shape.jaw(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
+f=m['face'];out['face']=dict(p=p16((shape.face if shape.FA or shape.FB else np.asarray)(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
 fp=gs(d(f,'p','<i2').reshape(-1,3)/20000);import hd
 v=(fp-[0,LY,ZC])/SC;v=v+[0,.015,0];dr=v-hd.C0
 FF=np.frombuffer(base64.b64decode(PK['face']['f']),'<u2').reshape(-1,3).astype(int);assert FF.max()<len(fp)
-w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());n0=reg.nrm(shape.jaw(fp)[a],bb[FF])[bb];n0=n0*np.sign((n0*[0,0,1]).sum(1).mean());out['face']['n']=n8(shape.facen(fp,n0))
+w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());n1=n0*s
+if shape.FA or shape.FB:n1=reg.nrm(shape.face(fp)[a],bb[FF])[bb];n1=n1*np.sign((n1*n0*s).sum())
+out['face']['n']=n8(n1)
 # 옷 마디: 옛 보이는 몸(마지막 모습) → N1. 마디마다 국소 변형(3×3)
 P0,V0,A0,F0,NA=R['P'],R['V'],R['A'],R['F'],R['NA'];N0=reg.nrm(P0,F0);N1=reg.nrm(V0,F0)
 def nodes(P,sp):

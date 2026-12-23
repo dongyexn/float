@@ -45,3 +45,11 @@ def facen(P0,N):
     """선 위(볼·턱 앞)는 밝게 편 면 방향, 선 아래는 제 면 방향 그대로 → 그늘이 턱선을 따라 갈린다"""
     w=under(P0)[:,None]*JK;a,r,y=_pol(np.asarray(P0,float));h=np.stack([P0[:,0],0*y,P0[:,2]-.098],1)/(r[:,None]+1e-9);U=h*.62+np.array([0,-.78,0]);o=chin(N)*(1-w)+U*w;      # 밑면은 고른 면 방향(잔 얼룩이 안 생긴다)
     return o/(np.linalg.norm(o,axis=1)[:,None]+1e-12)
+# ---- 턱(시안): 앞면이 입 아래에서 공처럼 말려 들어가지 않고 턱 끝 가까이까지 서 있다가 꺾이게 한다. 정면 윤곽(x)은 FB만큼만 넓힌다. FA=0이면 원래 얼굴
+FA=float(os.environ.get('FA',0));FB=float(os.environ.get('FB',0))
+_FY=PC([.40,.555,.583,.604,.619,.637,.656,.675,.694,.713,.735,.80,1.5],[0,.17,.19,.222,.200,.163,.120,.080,.045,.018,0,0,0])
+def face(P):
+    P=np.asarray(P,float).copy();a,r,y=_pol(P);g=_FY(y);P[:,2]=np.where(P[:,2]>.098,.098+(P[:,2]-.098)*(1+g*FA*ss(92,60,a)),P[:,2]);P[:,0]*=1+g*FB*ss(118,80,a)*ss(8,50,a);return P
+def facenrm(P0,P1,F,N):
+    """옮긴 자리만 면 방향을 새 모양에서 다시 구한다(밝기 보정 없음)"""
+    M=nrm(P1,F);M*=np.sign((M*N).sum());M0=nrm(P0,F);M0*=np.sign((M0*N).sum());o=N+(M-M0);return o/(np.linalg.norm(o,axis=1)[:,None]+1e-12)

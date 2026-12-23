@@ -68,3 +68,8 @@
 - 가르마 앞·윗머리: `hair/front/front.py garma0.json 결과.json` — 댄디와 같은 꽃잎 다발 7개×좌우. `/tmp/dpaint.npy`는 `hair/dandy`의 paint.py가 만든다. 앞 끝 아래 꺼진 자리는 `H()`가 비탈로 메운다.
 - 티셔츠 겨드랑이: `tee/tee.py raise_fix` — 팔 든 자세(`game/dumpm.py` → `pose.npz`)에서 천을 펴고 기본 자세로 되돌린다. 순서: dumpm → tee.py → pack.py.
 - 모자 쓴 머리 `n1Fix`: 두피 높이는 보간해서 읽고(반올림하면 얼룩), 눌린 층은 원래 높이 순서를 조금 남긴다.
+
+## v476n1 (2026-12-23, 사용자 결정)
+- 가르마펌은 원본(`hair/front/garma0.json`) + `hair/matte.py`(광 제거)로 롤백. `hair/front/front.py`(댄디식 다발)는 쓰지 않음.
+- 얼굴은 모양·면 방향 모두 v473n1과 같게 롤백(`chin`·`facen`·`jaw`는 쓰지 않음). 음영은 면 방향을 눌러 속이지 말고 모양으로 풀 것.
+- 시안(미적용): `FA=1 python3 pack.py` — 정면 윤곽은 두고 입 아래 앞면을 턱 끝까지 세운다(`shape.face`). 비교 사진은 `fa.py`.
