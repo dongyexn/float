@@ -1,4 +1,4 @@
-# UI (2026-12-24 확정, v477) — 섬 생활의 물건
+# UI (2026-12-24 확정, v478) — 섬 생활의 물건
 
 `uinote/`가 `play_ui.html` 위에 덮이는 겉모습이다. `mkplay.py`가 글꼴 → `auto.py`(밝은 색 바꾸기) → `note.css` → `cloud3d.js` → `note.js` 순서로 끼운다.
 
