@@ -11,6 +11,18 @@ def pk4(A):
     J=np.argsort(-A,1)[:,:4];W=np.take_along_axis(A,J,1);W/=W.sum(1)[:,None];w=np.round(W*255).astype(int);w[:,0]+=255-w.sum(1);return b64(J.astype('u1')),b64(w.astype('u1'))
 mp=list(range(19))+[23,24,25,26];up=lambda A:(lambda B:(B.__setitem__((slice(None),mp),A),B)[1])(np.zeros((len(A),27)))
 out={}
+# 팔 살짝 얇고 짧게(2026-12-23 사용자): 길이 -10%, 굵기 -11%. 손은 4%만 줄여 통째로 당긴다
+import copy
+_A0=np.array([.1130,.4870,0.]);_AD=np.array([.625,-.781,0.]);_AD/=np.linalg.norm(_AD);_TW=.234-np.sqrt(.0745**2-.0425**2);_ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));KL,KR,KH=.90,.89,.96
+def arm(P,w=None):
+    P=np.asarray(P,float).copy();s=np.where(P[:,0]<0,-1.,1.);Q=P*np.stack([s,s*0+1,s*0+1],1);v=Q-_A0;t=v@_AD;r=v-t[:,None]*_AD
+    t2=np.where(t<.02,t,.02+(t-.02)*KL);wt=.02+(_TW-.02)*KL;hc=.234;t2=np.where(t>_TW,wt+(t-_TW)*KH,t2);k=1-(1-KR)*_ss(.0,.06,t);k=k+(KH-k)*_ss(_TW-.004,_TW+.012,t)
+    R=(_A0+t2[:,None]*_AD+r*k[:,None])*np.stack([s,s*0+1,s*0+1],1);return R if w is None else P+(R-P)*w[:,None]
+AC=[6,7,8,10,11,12]
+reg.X=arm(reg.X,reg.XA[:,AC].sum(1));N=copy.deepcopy(N)
+for _b in N['bones']:
+    if any(q in _b['n'] for q in('forearm','hand')):_b['o']=arm(np.array([_b['o']]))[0].tolist()
+_h=D['rig']['hb'];_h[1]=arm(np.array([_h[1]]))[0].tolist();_h[2]=arm(np.array([_h[2]]))[0].tolist()
 nb={b['n']:b for b in N['bones']};bn=[]
 for b in PK['bones']:
     n=b['n'].replace('.','').replace('thighH','thigh');o=gs(nb[n]['o']);bn.append(dict(n=b['n'],p=b['p'],o=[round(float(x),5) for x in o]))
@@ -19,7 +31,7 @@ out['bones']=bn;out['rig']=D['rig'];out['ad']=D['ad']
 d=reg.d;m=N['m'];X,XF,XA=reg.X,reg.XF,reg.XA;XNn=d(m['body'],'no','i1').reshape(-1,3)/127
 h=m['head'];HP=d(h,'p','<i2').reshape(-1,3)/20000;HF=d(h,'i','<u2').reshape(-1,3).astype(int);HN=d(h,'no','i1').reshape(-1,3)/127;HA=np.zeros((len(HP),27));HA[:,4]=1
 P=np.concatenate([gs(X),gs(HP)]);F=np.concatenate([XF,HF+len(X)]);A=np.concatenate([up(XA),HA])
-R=pickle.load(open('/tmp/reg.pkl','rb'))
+R=pickle.load(open(sys.path[2]+'/reg.pkl' if 0 else '/home/claude/new/game/reg.pkl','rb'));R['V']=arm(R['V'],R['A'][:,AC].sum(1))
 # 가림: N1 몸 꼭짓점 → 옮긴 옛 몸(보이는 사각 몸 8,853점)의 가까운 셋
 q=np.round(reg.O*2e4).astype(int);kd=cKDTree(R['P']);dd,ow=kd.query(reg.O);use=np.where(dd<1e-3)[0]      # 옛 원래 번호 중 등록된 것
 VO=R['V'][ow[use]];OGA=reg.OA[use];g5=lambda A:np.stack([A[:,[0,1,2,3,4,5,9]].sum(1),A[:,[6,7,8,23,25]].sum(1),A[:,[10,11,12,24,26]].sum(1),A[:,[13,14,15,19,21]].sum(1),A[:,[16,17,18,20,22]].sum(1)],1)

@@ -31,4 +31,21 @@ R("l=i<H.NH?'헤어 '+String(i+1).padStart(2,'0'):'민머리'","l=i<H.NH?H.NAME&
 R("hh:(g,k)=>wg(hatHair(uw(g),k)),","hh:(g,k)=>{const r=wg(hatHair(uw(g),k));if(CHR&&CHR.n1&&r.attributes.uv&&!r.userData.fx){r.userData={fx:1};CHR.n1Fix(r.attributes.position.array,g.attributes.position.array);}return r;},")
 R('st[2]-.238*B15S+SIT.up','st[2]-(CHR&&CHR.n1?.2855:.238)*B15S+SIT.up')
 R("m.vertexColors=false;m.color.set(p.hc);","m.vertexColors=!!m0.userData.tx;m.color.set(p.hc);if(m0.userData.tx)m.color.multiplyScalar(m0.userData.tx);/* 무늬 헤어: 그늘은 두고 바탕색만 바꾼다(그림이 어두운 만큼 밝혀 준다) */")
+R("const lL=sw*.8,lR=-sw*.8,aL=p.cart&&!h?-1.15:-sw,aR=p.cart&&!h?-1.15:sw,fa=h?-.2:-.35*p.mv;\n","const lL=sw*.8,lR=-sw*.8,aL=p.cart&&!h?-1.15:-sw,aR=p.cart&&!h?-1.15:sw,fa=h?-.2:-.35*p.mv;b15Gait0(o);\n")
+i=s.index("if(p.rn&&!h&&p.mv>.2){/* v421");j=s.index("if(p.clb&&!h){/* 벽 타기",i)
+s=s[:i]+"if(CHR&&CHR.n1&&!h&&p.mv>.02&&!p.clb)o.g.position.y+=(b15Gait(o,p.ph,p.mv*(p===CTL?p.amp||1:1),p.rn&&p.mv>.2,!!p.cart)-Math.abs(Math.cos(p.ph))*.025*p.mv)*B15S;else "+s[i:j]+s[j:]
+R("const b15Sit=(o,",r"""/* 걸음새(2026-12-23): 뒤로 민 다리는 뒤꿈치부터 떨어지고, 앞으로 나올 때 무릎을 굽혀 발을 띄운 뒤 편 다리로 딛는다. 딛고 있는 발바닥은 땅과 나란하게(발목이 허벅지·무릎 각을 되돌린다). 팔은 앞으로 갈 때 더 굽고, 어깨는 다리와 반대로 살짝 돌고 머리는 앞을 본다. 달리기는 몸을 앞으로 숙이고 보폭·무릎·팔꿈치를 키운다 */
+const B15HZ=new THREE.Vector3(0,0,1),b15Gait0=o=>{for(const n of['spine','head','footL','footR']){const b=o.B[n];if(b&&o.gt)b.b.quaternion.copy(b.q0);}o.gt=0;};
+/* 발: 두 발목 높이를 먼저 구해 낮은 쪽 발이 땅에 닿게 몸 높이를 정하고(그래서 저절로 오르내린다), 발목 높이가 허락하는 만큼만 발끝을 내리거나 올린다 — 발끝·뒤꿈치가 땅을 뚫지 않는다. 발바닥: 발목에서 아래 77mm, 앞 143mm, 뒤 55mm */
+const b15Gait=(o,ph,mv,run,cart)=>{const K=window.__GAIT||GAIT,G=run?K.r:K.w,m=Math.min(1.15,mv),F=[];o.gt=1;for(const[s,q]of[['L',ph],['R',ph+Math.PI]]){const S=Math.sin(q),sw=Math.max(0,-Math.cos(q+G.lag)),th=(S*G.th+G.off-sw*G.lift)*m,kn=(G.k0+G.k*Math.pow(sw,1.4)+G.push*Math.max(0,S)*Math.max(0,S))*m;b15T(o,'thigh'+s,th);b15T(o,'shin'+s,kn);F.push({s,q,a:th+kn,y:.2804-.1005*Math.cos(th)-.1045*Math.cos(th+kn)});
+  if(!cart){b15Z(o,'upper_arm'+s,(s==='L'?-1:1)*G.in*m,(-S*G.arm+G.aoff)*m);b15T(o,'forearm'+s,-(G.e0+G.e*Math.max(0,S))*m);}}
+ const e=.077+.004*Math.log(Math.exp(-F[0].y/.004)+Math.exp(-F[1].y/.004))+(run?G.fly*Math.pow(Math.sin(ph+G.fp),2)*m:0);
+ for(const f of F){const h=f.y+e,c=Math.sin(f.q-G.fl),d=(c>0?G.toe*c:G.heel*c)*m,up=Math.max(0,Math.asin(Math.min(1,h/.1624))-.494),dn=h>.0946?1:Math.max(0,Math.asin(h/.0946)-.951);b15T(o,'foot'+f.s,Math.max(-1.2,Math.min(1.2,Math.max(-dn,Math.min(up,d))-f.a)));}
+ const tw=Math.sin(ph)*G.tw*m,sp=o.B.spine,hd=o.B.head;if(sp)sp.b.quaternion.copy(sp.q0).multiply(b15Q.setFromAxisAngle(sp.ax,G.lean*m)).multiply(b15Q.setFromAxisAngle(_Y,tw));if(hd)hd.b.quaternion.copy(hd.q0).multiply(b15Q.setFromAxisAngle(_Y,-tw)).multiply(b15Q.setFromAxisAngle(hd.ax,(-G.lean*.8+Math.sin(ph*2-.7)*G.nod)*m)).multiply(b15Q.setFromAxisAngle(B15HZ,Math.sin(ph-.6)*G.rol*m));return e;};
+const n1s=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);},GAIT={w:{th:.52,off:0,lift:.12,k0:.06,k:.75,push:.18,lag:.25,toe:.85,heel:.30,fl:.30,arm:.50,aoff:-.06,in:.10,e0:.22,e:.35,tw:.09,lean:.03,nod:.022,rol:.030},r:{th:.80,off:-.10,lift:.22,k0:.22,k:1.25,push:.10,lag:.30,toe:1.3,heel:.30,fl:.30,arm:.80,aoff:-.04,in:.06,e0:1.05,e:.35,tw:.15,lean:.13,nod:.045,rol:.040,fly:.060,fp:.20}};
+const b15Sit=(o,""")
+R("if(st&&!h){b15Sit(o);","if(st&&!h){b15Gait0(o);b15Sit(o);")
+R("'shoulderL','shoulderR'],B15T={}","'shoulderL','shoulderR','spine','head','footL','footR'],B15T={}")
+R('ce=new THREE.Vector3(f[0]*H,bb.min.y+f[1]*H,0)','ce=new THREE.Vector3(f[0]*H,bb.min.y-o.g.position.y+f[1]*H,0)')
+R('{jpMake,jpPose,umSet}','{jpMake,jpPose,umSet,b15Gait,b15Sit}')
 open(f,'w',encoding='utf-8').write(s)

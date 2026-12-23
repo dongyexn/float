@@ -51,7 +51,7 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     tt=np.concatenate([t,t[::-1][1:]]);side=np.concatenate([np.zeros(nr),np.ones(nr-1)]);us=np.stack([np.stack([np.where(side>.5,.985,.015),tt],-1)]*4,1)
     n0=M.n;ao=np.ones(d.shape[:2]);sway=sw*ss(.45,1,T)**1.4*np.ones((1,nc));M.grid(P,uv,ao,name,sway,layer);sr=np.concatenate([sway[:,0],sway[::-1,-1][1:]]);M.grid(S[:,::-1] if False else S,us,np.stack([np.ones(len(tt)),np.full(len(tt),.75),np.full(len(tt),.5),np.full(len(tt),.4)],1),name+'_턱',np.stack([sr]*4,1),layer)
     return P
-def finish(M,H,soft=.50):
+def finish(M,H,soft=.74):
     V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);A=np.concatenate(M.A);SW=np.concatenate(M.SW)
     # 바깥을 보게(다발마다)
     for k in range(len(M.names)):
