@@ -1,5 +1,5 @@
 /* FLOAT UI — 하늘 수첩. 종이 한 가지 재질, 글꼴 한 벌(주아). 모서리·아래 턱은 게임 블록의 둥근 모서리와 같은 느낌 */
-:root,#coord,#ofpop{color-scheme:light;--font:"JUA","Noto Sans KR",system-ui,sans-serif;
+:root,#coord,#ofpop{color-scheme:light;--font:"MONG","Noto Sans KR",system-ui,sans-serif;
  --b600:#2E7AA8;--b400:#4C9BCB;--btint:rgba(46,122,168,.12);
  --fill:#FBF7EC;--blur:none;--edge:inset 0 0 0 1px rgba(255,255,255,.7);--hi:inset 0 -2px 0 #E6DBC0;--drop:0 6px 16px rgba(58,48,30,.24);--line:transparent;
  --fg:#4B4038;--fg2:#5E5146;--mut:#75675A;--hov:rgba(112,88,56,.09);--sub:rgba(112,88,56,.075);--on:#CDE6F4;--onfg:#1F5877;--sep:rgba(112,88,56,.2);
@@ -329,7 +329,7 @@ body.nt #envb :is(b,small){color:#4B4038}
 
 /* 지도 안의 새 섬 만들기: 종이에 어울리는 색 */
 body #isl{--on:#E6BF78;--ind:#E6BF78;--onfg:#6B4415;--fg:#5A3D1C;--fg2:#6B4C26;--mut:#8A6636}body #isl .go{background:#DE5B45;box-shadow:0 3px 0 #B5472F;border-radius:14px;font-size:16px}body #isl input[type=range]::-webkit-slider-runnable-track{background:#D9BC82}body #isl input[type=range]::-webkit-slider-thumb{background:#DE5B45}
-#envb{padding-bottom:0}#envb .clk{padding-top:4px;box-sizing:border-box}
+#envb{padding-bottom:0}#envb .clk{box-sizing:border-box}
 
 /* 구름이 자리: 시계판 위로 떠 있게 */
 #envb{top:22px}#top{top:18px}#envb .c3w{top:-24px}body #env{top:70px}
@@ -360,3 +360,24 @@ body #isl{--on:#E6BF78;--ind:#E6BF78;--onfg:#6B4415;--fg:#5A3D1C;--fg2:#6B4C26;-
 }
 /* 가로로 든 폰: 창이 화면 밖으로 나가지 않게 */
 @media (max-height:500px) and (min-width:601px){body :is(#set,#isl){box-sizing:border-box;z-index:31;top:64px;max-height:calc(100% - 72px);overflow-y:auto;overflow-x:hidden}body #set::before,body #set::after{display:none}#nb{top:58px!important;height:calc(100% - 70px)!important}#pick{bottom:84px!important}}
+
+/* ===== 6판(2026-12-24) ===== */
+html.fj,html.fj :is(#coord,#ofpop){--font:"JUA","Noto Sans KR",sans-serif}
+#ftrow .sg button{font-size:15px}
+/* 시간 줄: 얇은 하늘 띠. 해·달이 손잡이이자 재생·멈춤 단추 */
+.win{height:44px;border-radius:22px;touch-action:none;cursor:pointer}.win #tval{pointer-events:none}.win .orb{width:31px;height:31px;left:calc(6.500px + (100% - 44px)*var(--p));top:6.500px;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 2px 5px rgba(60,40,15,.35);cursor:grab}.win.dr .orb{scale:1.16;cursor:grabbing}.win:has(#tval:active) .orb{scale:1}.win.dr:has(#tval) .orb{scale:1.16}
+.win[data-n="1"] .orb{box-shadow:0 0 0 3px rgba(255,241,196,.45),0 2px 5px rgba(10,16,34,.45)}
+.win .orb svg{position:static;width:19px;height:19px;fill:#7A4A12;filter:none!important;display:none}.win:not(.run) .orb .pl,.win.run .orb .ps{display:block}.win.run .orb .ps{opacity:.5}.win:not([data-w="clear"]) .orb{opacity:1}
+.win.run .orb::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #FFF8E8;animation:orr 2.2s ease-out infinite}@keyframes orr{from{transform:scale(1);opacity:.8}to{transform:scale(1.5);opacity:0}}
+.win>svg{height:20px}.win .vil{height:23px;bottom:2px;opacity:.95}.win .cl{top:9px;scale:.6}.win .cl.b{top:17px;scale:.45}body #env #tauto{display:none!important}
+@media (prefers-reduced-motion:reduce){.win.run .orb::before{animation:none}}
+/* 집 꾸미기: 층 고르개·메뉴·진열장도 같은 나무로 */
+body #mhfl{border:0;outline:0;background:var(--wg);box-shadow:var(--wsh);border-radius:18px;padding:6px}body #mhfl button{color:#402508;font-weight:800}body #mhfl button[aria-pressed=true]{background:#FBF7EC;color:#B93E26;box-shadow:0 2px 0 #DCCBA4}
+body #mhtabs button{color:#402508;font-weight:800}body #mhtabs button[aria-pressed=true]{background:#FBF7EC;color:#B93E26;box-shadow:0 3px 0 #DCCBA4}body #mhbar{padding:8px 10px 10px}body #mhcards{border-radius:14px;padding:5px 6px 4px;background:linear-gradient(#EBCF9C,#F8E8C6 30%,#F8E8C6);box-shadow:inset 0 0 0 2px #A56D35,inset 0 7px 9px rgba(110,70,25,.28)}body #mhcards button{color:#402508}
+@media (max-width:600px){
+ .win{height:50px;border-radius:25px}.win .orb{width:36px;height:36px;top:7px;left:calc(7px + (100% - 50px)*var(--p))}
+ /* 팻말 단추를 도구 판과 같은 판·같은 높이로 */
+ #bar{height:62px;bottom:max(10px,env(safe-area-inset-bottom,0px))}body #hamb,body.hopen #hamb{width:56px;height:52.600px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 9.400px);border-radius:17px}body #hamb{background:var(--wg);box-shadow:inset 0 2px 0 #E9BD86,0 9.400px 0 #8F5F32;filter:drop-shadow(0 4px 5px rgba(50,36,18,.35))}body.hopen #hamb{background:#DE5B45;box-shadow:0 9.400px 0 #B5472F}
+ body.nt #hamb{filter:brightness(.8) drop-shadow(0 5px 7px rgba(10,16,34,.5))}
+}
+body #mhctx{border:8px solid transparent;outline:0;background:linear-gradient(#FBF7EC,#FBF7EC) padding-box,var(--wg) border-box;box-shadow:0 4px 0 #8F5F32,0 9px 16px rgba(60,40,15,.32);border-radius:20px}body #mhctx .hd{color:#B93E26;font-weight:800}
