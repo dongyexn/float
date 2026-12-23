@@ -42,11 +42,12 @@ const mk5={
   face(o,fs,{ex:.2,ey:-.08,ew:.07,eh:.1,cx:.33,cy:-.24,cw:.085,my:-.21,mw:.09,cat:1,sw:.08,mr:.018});o.sq=.016;o.sun=[.76,.84];o.dy=.02;return o;},
  /* 4 꼬마구름: 구름 머리에 비옷·장화 — 섬을 걸어 다닐 수도 있는 몸 */
  kid(){const o=mk(),sd=field([[0,.2,.08,.56],[-.46,.1,0,.36],[.48,.12,0,.36],[-.27,.56,-.02,.38],[.24,.64,-.04,.4]],.13,-.26,.3),t=mix('#ffffff','#8cc2e5');add(o,skin(sd,[0,.2,0],(x,y,z,a)=>t(a)));
-  const c=new THREE.Mesh(new THREE.LatheGeometry([[0,-.72],[.2,-.72],[.37,-.7],[.395,-.665],[.37,-.6],[.29,-.4],[.2,-.2],[0,-.18]].map(p=>new THREE.Vector2(...p)),48),M('#5fb0e0',.55));c.geometry.computeVertexNormals();c.material.side=THREE.DoubleSide;o.G.add(c);
+  const c=new THREE.Mesh(new THREE.LatheGeometry([[0,-.72],[.2,-.72],[.37,-.7],[.395,-.665],[.37,-.6],[.29,-.4],[.2,-.2],[0,-.18]].map(p=>new THREE.Vector2(...p)),48),M('#5fb0e0',.55));c.geometry.computeVertexNormals();c.material.side=THREE.DoubleSide;o.G.add(c);o.i0=o.G.children.indexOf(c);
   for(const y of [-.42,-.57]){const b=new THREE.Mesh(S,M('#fff3d6',.4));b.scale.set(.032,.032,.02);b.position.set(0,y,y<-.5?.355:.302);o.G.add(b);}
   for(const s of [-1,1]){const a=new THREE.Group(),m=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.16,8,20),M('#5fb0e0',.55));m.position.y=-.12;a.add(m);ball(o,a,'#ffffff',0,-.26,0,.088,.085,.088);a.position.set(s*.24,-.32,.04);o.G.add(a);o.tick.push((T,wx)=>{a.rotation.z=s*(.75+Math.sin(T*2+s)*.12)+(s>0&&wx==='clear'?1.2+Math.sin(T*4)*.28:0);});
    const L=new THREE.Group(),bt=M('#ffc53d',.35),b1=new THREE.Mesh(new THREE.CylinderGeometry(.105,.115,.2,24),bt),b2=new THREE.Mesh(S,bt);b1.position.y=.06;b2.scale.set(.13,.085,.18);b2.position.set(0,-.05,.05);const rm=new THREE.Mesh(new THREE.TorusGeometry(.105,.022,10,28),M('#ffdf85',.4));rm.rotation.x=Math.PI/2;rm.position.y=.15;L.add(b1,b2,rm);L.position.set(s*.16,-.84,.03);o.G.add(L);}
-  face(o,sd,{ex:.2,ey:.15,ew:.08,eh:.11,cx:.36,cy:.0,cw:.09,my:.04,mw:.065,sw:.085,r:.021,mr:.02});o.sq=.014;o.sun=[.78,.86];o.crop=[.205,.02,.585];o.drop=.34;return o;},
+  o.low=o.G.children.slice(o.i0);/* 시계에 얹을 땐 머리만 */
+  face(o,sd,{ex:.2,ey:.15,ew:.08,eh:.11,cx:.36,cy:.0,cw:.09,my:.04,mw:.065,sw:.085,r:.021,mr:.02});o.sq=.014;o.sun=[.78,.86];o.crop=[.17,.0,.72];o.drop=.34;return o;},
  /* 5 꼬리구름: 전통 구름무늬의 소용돌이와 흘러가는 꼬리 */
  curl(){const o=mk(),sd=field([[0,-.02,.1,.6],[-.66,-.12,.04,.42],[.68,-.16,.02,.38],[.05,.4,.02,.5]],.13,-.54,.3),t=mix('#ffffff','#8cc4e8');add(o,skin(sd,[0,0,0],(x,y,z,a)=>t(a)));
   const sweep=(pts,rad,c0,c1)=>{/* 굵기가 변하는 관 */const cv=new THREE.CatmullRomCurve3(pts),n=90,m=22,P=[],C=[],I=[],q=mix(c0,c1),f=cv.computeFrenetFrames(n,false);for(let i=0;i<=n;i++){const u=i/n,p=cv.getPointAt(u),r=rad(u);for(let j=0;j<=m;j++){const a=j/m*TAU,d=V().addScaledVector(f.normals[i],Math.cos(a)).addScaledVector(f.binormals[i],Math.sin(a));P.push(p.x+d.x*r,p.y+d.y*r,p.z+d.z*r*.95);const k=q(u*.75+Math.max(0,-d.y)*.3);C.push(k.r,k.g,k.b);}}
