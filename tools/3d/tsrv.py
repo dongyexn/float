@@ -11,7 +11,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=await b.new_page(viewport={'width':a.w,'height':a.h})
-        pg.on('pageerror',lambda e:ERR.append('ERR '+str(e.stack)[:900]))
+        pg.on('pageerror',lambda e:(ERR.append('ERR '+str(e.stack)[:900]),print('ERR',str(e),e.name,str(e.stack)[:900],flush=True)))
         pg.on('console',lambda m:ERR.append('C '+m.text[:300]) if m.type=='error' else None)
         async def h(route):
             u=route.request.url
