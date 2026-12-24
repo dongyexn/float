@@ -1,3 +1,4 @@
+import base64
 """새 몸(N1)을 게임 팩으로: 뼈·몸·머리·얼굴 판 + 옛 옷을 옮기는 마디(node) + 머리 방향표 + 가르마 헤어"""
 import json,base64,pickle,sys,numpy as np
 sys.path[:0]=['/home/claude/work','/home/claude/new','/home/claude/new/game']
@@ -105,7 +106,10 @@ for hid in('garma','dandy'):
     print('축소 되돌림',np.abs(hw(z)-po).max())
     no_=gm['no']
     if hid=='dandy' and __import__('os').environ.get('COMB','1')!='0':
-        import comb;_e=json.loads(__import__('os').environ.get('CB','{}'));z,_n=comb.comb(z,reg.d(gm,'no','i1').reshape(-1,3)/127,reg.d(gm,'uv','<u2').reshape(-1,2)/65535,reg.d(gm,'k','u1'),**_e);_k=reg.d(gm,'k','u1');_m=_k<2;_n[_m]=comb.low(z[_m],_n[_m],reg.d(gm,'uv','<u2').reshape(-1,2)[_m]/65535,vmax=.972);no_=n8(_n)
+        import comb;_e=json.loads(__import__('os').environ.get('CB','{}'));_u=reg.d(gm,'uv','<u2').reshape(-1,2)/65535;_q=reg.d(gm,'k','u1');z,_n=comb.short(z,reg.d(gm,'no','i1').reshape(-1,3)/127,_u,_q,(32,42),float(__import__('os').environ.get('SH','.74')));z,_n=comb.comb(z,_n,_u,_q,**_e);z=comb.crown(z,_u,_q);_k=reg.d(gm,'k','u1');_m=_k<2;_n[_m]=comb.low(z[_m],_n[_m],reg.d(gm,'uv','<u2').reshape(-1,2)[_m]/65535,vmax=.972)
+        _fe=json.loads(__import__('os').environ.get('FU','{}'))
+        if _fe is not None:_n,_u2,_a2=comb.fuse2(z,_n,_u,_q,np.frombuffer(base64.b64decode(gm['ao']),'u1'),**_fe);gm['uv']=b64(np.round(_u2*65535).clip(0,65535).astype('<u2'));gm['ao']=b64(_a2)
+        no_=n8(_n)
     if hid=='garma' and __import__('os').environ.get('COMB','1')!='0':
         import comb;no_=n8(comb.low(z,reg.d(gm,'no','i1').reshape(-1,3)/127,None,y0=.86,y1=.76))
     out['hairs'].append(dict(p=p16(z),n=no_,i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷'}[hid],fy=0 if hid=='dandy' else 1,ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
