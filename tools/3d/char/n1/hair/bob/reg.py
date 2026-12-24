@@ -13,5 +13,5 @@ def od(n):
 inn=np.array([od(n) for n in nm],float)[z['K']];inn=np.where(np.array([n.endswith('_턱') for n in nm])[z['K']]&(z['A']<.99),np.minimum(inn,20),inn);inn=b(np.uint8(np.maximum(inn,1)))
 col=np.array([.105,.062,.046])*.74
 m=dict(n=len(V),p=b(np.round(V*20000).astype('<i2')),i=b(z['F'].astype('<u2')),no=b(np.round(z['N']*127).astype('i1')),uv=b(np.round(np.clip(z['UV'],0,1)*65535).astype('<u2')),sw=b(np.uint8(np.clip(z['SW'],0,1)*255)),k=b(z['K'].astype('u1')),ao=b(np.uint8(np.clip(a,0,1)*255)),lk=[],inn=inn,col=col.tolist(),nf=len(z['F']),nq=len(z['Q']))
-D='/home/claude/float/tools/3d/char/n1/hairs/';json.dump(dict(id='bob',name='단발',body='N1',ts=2.2,ro=1.,kc=.70,mesh=m,texture='data:image/jpeg;base64,'+base64.b64encode(open('/tmp/bpaint.jpg','rb').read()).decode()),open(D+'bob.json','w'),ensure_ascii=False)
+D='/home/claude/float/tools/3d/char/n1/hairs/';json.dump(dict(id='bob',name='보브컷',body='N1',ts=2.2,ro=1.,kc=.70,mesh=m,texture='data:image/jpeg;base64,'+base64.b64encode(open('/tmp/bpaint.jpg','rb').read()).decode()),open(D+'bob.json','w'),ensure_ascii=False)
 import os;print(os.path.getsize(D+'bob.json'),len(z['Q']))
