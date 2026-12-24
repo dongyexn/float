@@ -27,7 +27,7 @@
   const holds = [];
   let animT0 = 0;
   let shown = null, wantKey = null, seqTimer = 0, pop = 0, popT = 0, raf = 0, lastSrc = '';
-  const preload = [];
+  const pics = new Map(), BOX = 40; let drawn = null; // BOX: 가장 큰 손(37px)이 들어가는 칸
   let chipEl = null, fxStyle = null, labelText = null, idleTimer = 0, idled = false;
 
   function domCursor(t) {
@@ -75,14 +75,21 @@
   function paint(resize) {
     if (!img || !shown) return;
     const e = DATA[shown], dpr = global.devicePixelRatio || 1, s = opt.scale;
-    const src = level(e, dpr * s);
-    if (src !== lastSrc) { img.src = src; lastSrc = src; resize = true; }
-    if (resize) { img.style.width = e.size[0] * s + 'px'; img.style.height = e.size[1] * s + 'px'; img.style.transformOrigin = e.hot[0] * s + 'px ' + e.hot[1] * s + 'px'; }
+    const src = level(e, dpr * s), im = pics.get(src);
+    // 커서는 크기가 늘 같은 캔버스 한 장(2026-12-25). <img>의 그림과 크기를 갈아 끼우면 화면이 잠깐 멈춘 사이 옛 크기에 새 그림이 늘어나 커 보일 수 있다
+    if ((resize || src !== lastSrc) && im && im.complete && im.naturalWidth) {
+      lastSrc = src;
+      const B = BOX * s, w = Math.round(B * dpr), g = img.getContext('2d');
+      if (img.width !== w) { img.width = img.height = w; img.style.width = img.style.height = B + 'px'; }
+      g.clearRect(0, 0, w, w); g.imageSmoothingQuality = 'high';
+      g.drawImage(im, 0, 0, e.size[0] * s * dpr, e.size[1] * s * dpr);
+      drawn = e; img.style.transformOrigin = e.hot[0] * s + 'px ' + e.hot[1] * s + 'px';
+    } else if (src !== lastSrc && im && !im._w) { im._w = 1; im.addEventListener('load', () => paint(true), { once: true }); }
     // 튀는 반응: 0.86 → 1 (뒤로 살짝 넘침), 누름: 0.9
     let k = 1;
     if (pop > 0) { const t = 1 - pop, c = 2.2; k = Math.min(1, 0.86 + 0.14 * (1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2))); /* 제 크기보다 커지지 않게 */ }
     if (opt.press && down && PRESSABLE[shown]) k *= 0.9;
-    const px = Math.round((x - e.hot[0] * s) * dpr) / dpr, py = Math.round((y - e.hot[1] * s) * dpr) / dpr;
+    const px = Math.round((x - (drawn || e).hot[0] * s) * dpr) / dpr, py = Math.round((y - (drawn || e).hot[1] * s) * dpr) / dpr;
     img.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) scale(' + k.toFixed(3) + ')';
   }
   function vis(v) { if (v !== visible) { visible = v; img.style.display = v ? 'block' : 'none'; } chipPaint(); }
@@ -117,8 +124,8 @@
     init(o) {
       if (enabled) return API;
       Object.assign(opt, o || {});
-      img = document.createElement('img');
-      img.alt = ''; img.setAttribute('aria-hidden', 'true'); img.draggable = false;
+      img = document.createElement('canvas');
+      img.className = 'fc-cur'; img.setAttribute('aria-hidden', 'true');
       img.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;user-select:none;display:none;will-change:transform;z-index:' + (opt.zIndex || 2147483647);
       document.body.appendChild(img);
       styleEl = document.createElement('style');
@@ -131,7 +138,7 @@
       document.body.appendChild(chipEl);
       img.style.transition = 'opacity .4s';
       document.documentElement.classList.add('fc-on');
-      Object.values(DATA).forEach(e => e.frames.forEach(f => Object.values(f).forEach(s => { const i = new Image(); i.src = s; preload.push(i); })));
+      Object.values(DATA).forEach(e => e.frames.forEach(f => Object.values(f).forEach(s => { if (pics.has(s)) return; const i = new Image(); i.src = s; pics.set(s, i); if (i.decode) i.decode().catch(() => {}); })));
       const cap = { passive: true, capture: true };
       addEventListener('pointermove', onMove, cap);
       if (hasRaw) addEventListener('pointerrawupdate', ev => { if (opt.rawUpdate) onPos(ev); }, cap);
