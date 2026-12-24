@@ -31,3 +31,22 @@ def low(P,N,uv,s=.055,y0=.90,y1=.80,vmax=None,log=True):
     M/=np.linalg.norm(M,axis=1)[:,None];n=N[J]*(1-w[:,None])+M*w[:,None];N[J]=n/np.linalg.norm(n,axis=1)[:,None]
     if log:print('밑머리 고름',int((w>0).sum()),'점, 최대 각',round(float(np.degrees(np.arccos(np.clip((n/np.linalg.norm(n,axis=1)[:,None]*N[J]).sum(1),-1,1)).max())),1))
     return N
+def short(P,N,uv,k,ids,s,v0=.50):
+    """가닥 길이 줄이기: 원래 가닥 겉면 위에서 끝을 새로 자른다. 자리(방향)는 원래 면의 (u',g(v)), 두피에서 뜬 높이는 원래 (u,v) — v0 위쪽은 한 점도 안 움직이고, 울거나 뜨지 않는다. ids: 겉면 번호(다음 번호가 옆·아랫면)"""
+    from scipy.interpolate import RBFInterpolator as RB,RegularGridInterpolator as RG
+    P0=P.copy();P=P.copy();N=N.copy();C=np.array([0,.95,.06]);b=(k<2)&(P0[:,2]<.15)&(uv[:,1]<.965);d=P0[b]-C;r=np.linalg.norm(d,axis=1);d/=r[:,None]
+    _,ix=np.unique(np.round(d*25).astype(int),axis=0,return_index=True);S=RB(d[ix],r[ix],smoothing=1e-4)
+    un=lambda X:X/np.linalg.norm(X,axis=-1,keepdims=True);sr=lambda X:S(un(X-C))
+    for a in ids:
+        J=np.where(k==a)[0];U=np.unique(np.round(uv[J,0],3));V=np.unique(np.round(uv[J,1],3));g3=np.full((len(V),len(U)),-1)
+        for j in J:g3[np.abs(V-uv[j,1]).argmin(),np.abs(U-uv[j,0]).argmin()]=j
+        assert (g3>=0).all(),(a,(g3<0).sum())
+        X=P0[g3];M=N[g3];pos=RG((V,U),X);nor=RG((V,U),M);W=np.linalg.norm(X[:,0]-X[:,-1],axis=1)
+        t=ss(v0,1,V);g=np.where(V>v0,v0+(V-v0)*(1-(1-s)*t),V);w=np.clip(W/np.maximum(np.interp(g,V,W),1e-6),0,1);w=np.where(V>v0,w,1)
+        vv=np.repeat(g[:,None],len(U),1);uu=.5+(U[None]-.5)*w[:,None];uu=np.clip(uu,U[0],U[-1]);q=np.stack([vv,uu],-1).reshape(-1,2)
+        D=pos(q);h=np.linalg.norm(X-C,axis=-1).ravel()-sr(X.reshape(-1,3));Y=(C+un(D-C)*(sr(D)+h)[:,None]).reshape(X.shape);Y[V<=v0]=X[V<=v0]
+        P[g3]=Y;m=un(nor(np.stack([vv,np.repeat(U[None],len(V),0)],-1).reshape(-1,2))).reshape(X.shape);m[V<=v0]=M[V<=v0];N[g3]=m
+        for j in np.where(k==a+1)[0]:
+            i=np.abs(V-uv[j,1]).argmin();c=((X[i]-P0[j])**2).sum(1).argmin();P[j]=P0[j]+Y[i,c]-X[i,c]
+        print('가닥',a,'끝',X[-1].mean(0).round(3),'→',Y[-1].mean(0).round(3))
+    return P,N
