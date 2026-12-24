@@ -50,3 +50,11 @@ def short(P,N,uv,k,ids,s,v0=.50):
             i=np.abs(V-uv[j,1]).argmin();c=((X[i]-P0[j])**2).sum(1).argmin();P[j]=P0[j]+Y[i,c]-X[i,c]
         print('가닥',a,'끝',X[-1].mean(0).round(3),'→',Y[-1].mean(0).round(3))
     return P,N
+def fuse(P,N,uv,k,ao,v0=.12,v1=.60,ids=range(26,46),s=.07,dv=.21):
+    """정수리에서 가닥이 서서히 갈라지게: 위쪽(v0까지)은 이웃 가닥이 같은 면 방향(자리만의 함수)·같은 밝기를 써서 만나는 선이 안 보이고, v1까지 내려가며 제 결이 나타난다. 돌려주는 값: 면 방향·무늬 자리·그늘"""
+    N=N.copy();uv=uv.copy();ao=ao.astype(float).copy();C=np.array([0,.95,.06]);J=np.where(np.isin(k,list(ids)))[0];v=uv[J,1];w=ss(v1,v0,v)*ss(.20,.02,P[J,2])
+    L=np.where((k>=2)&(k%2==0)&(P[:,1]>1.05)&(P[:,2]<.25)&((N*(P-C)).sum(1)>.2))[0];I=J[w>0];M=np.empty((len(I),3))
+    for a,j in enumerate(I):
+        d2=((P[L]-P[j])**2).sum(1);q=np.exp(-.5*d2/s**2);M[a]=(q[:,None]*N[L]).sum(0)
+    M/=np.linalg.norm(M,axis=1)[:,None];W=w[w>0][:,None];n=N[I]*(1-W)+M*W;N[I]=n/np.linalg.norm(n,axis=1)[:,None]
+    wz=ss(.20,.02,P[I,2]);uv[I,1]-=dv*np.interp(uv[I,1],[0,.38,.80,1],[0,1,0,0])*wz;uv[I,0]=.5+(uv[I,0]-.5)*(1-.22*W[:,0]);ao[I]=ao[I]*(1-W[:,0])+255*.97*W[:,0];return N,uv,np.clip(np.round(ao),0,255).astype('u1')
