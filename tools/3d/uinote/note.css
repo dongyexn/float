@@ -539,3 +539,4 @@ body #set .memo{padding:12px 12px 9px;gap:4px}body #set .memo .br{min-height:29p
 /* UI 크기: 폰에도 */
 @media (max-width:600px){#top,#ptop,#hamb,#bar,#pick,#envb,#env,#nb,#pinfo,#ltr,#msg,#ctlb,#cfm .cbox,#shot .sbar{zoom:var(--z)}}
 body #set #uzr .sg button{padding:5px 0;white-space:nowrap}
+@media (min-width:601px) and (min-height:501px){body #nb{zoom:var(--zn)}}
