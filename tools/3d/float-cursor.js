@@ -23,7 +23,7 @@
   };
   let img = null, styleEl = null, enabled = false, visible = false;
   let x = -999, y = -999, down = false;
-  let forced = null, scene = null, domKey = null;
+  let forced = null, scene = null, domKey = null, overUI = false; // overUI: 창·메뉴 위에선 게임 장면용 손(펼친 손 등)을 쓰지 않는다
   const holds = [];
   let animT0 = 0;
   let shown = null, wantKey = null, seqTimer = 0, pop = 0, popT = 0, raf = 0, lastSrc = '';
@@ -45,7 +45,7 @@
     return null;
   }
   function topHold() { for (let i = holds.length - 1; i >= 0; i--) if (holds[i].active) return holds[i].key; return null; }
-  function wanted() { const k = topHold() || forced || domKey || scene || 'normal'; return DATA[k] ? k : 'normal'; }
+  function wanted() { const k = topHold() || forced || domKey || (overUI ? null : scene) || 'normal'; return DATA[k] ? k : 'normal'; }
 
   function show(k) {
     if (k === shown) return;
@@ -80,7 +80,7 @@
     if (resize) { img.style.width = e.size[0] * s + 'px'; img.style.height = e.size[1] * s + 'px'; img.style.transformOrigin = e.hot[0] * s + 'px ' + e.hot[1] * s + 'px'; }
     // 튀는 반응: 0.86 → 1 (뒤로 살짝 넘침), 누름: 0.9
     let k = 1;
-    if (pop > 0) { const t = 1 - pop, c = 2.2; k = 0.86 + 0.14 * (1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2)); }
+    if (pop > 0) { const t = 1 - pop, c = 2.2; k = Math.min(1, 0.86 + 0.14 * (1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2))); /* 제 크기보다 커지지 않게 */ }
     if (opt.press && down && PRESSABLE[shown]) k *= 0.9;
     const px = Math.round((x - e.hot[0] * s) * dpr) / dpr, py = Math.round((y - e.hot[1] * s) * dpr) / dpr;
     img.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) scale(' + k.toFixed(3) + ')';
@@ -103,7 +103,7 @@
   function onPos(ev) { if (ev.pointerType === 'touch') { vis(false); return; } x = ev.clientX; y = ev.clientY; vis(true); paint(false); wake(); }
   function onMove(ev) {
     if (ev.pointerType === 'touch') { vis(false); return; }
-    x = ev.clientX; y = ev.clientY; domKey = domCursor(ev.target);
+    x = ev.clientX; y = ev.clientY; domKey = domCursor(ev.target); overUI = !!(ev.target && ev.target.tagName !== 'CANVAS');
     vis(true); pick(); paint(false); wake();
   }
   function onDown(ev) { if (ev.button === 0) down = true; onMove(ev); }
