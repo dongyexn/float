@@ -54,7 +54,7 @@ if shape.JV:Hg=np.concatenate([(shape.under_smooth(shape.low(Hg0[:4058]),HF[(HF<
      # 얼굴·머리는 모양도 면 방향도 원래 설계 그대로(음영을 속이지 않는다)
 BP=np.concatenate([Xg,Hg+[0,NK,0]]);BN=np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])
 if shape.JV or shape.LW is not None:      # 목과 머리 밑면을 잇는 살
-    _p,_f,_n,_w=shape.skirt(LOW,HS,HNg[:4058],NK-.012) if shape.LW is not None else shape.flare(Hg[:4058]+[0,NK,0],None,HNg[:4058]);F=np.concatenate([F,_f+len(BP)]);BP=np.concatenate([BP,_p]);BN=np.concatenate([BN,_n]);_a=np.zeros((len(_p),A.shape[1]));_a[:,4]=_w;_a[:,3]=1-_w;A=np.concatenate([A,_a]);print('목 살',len(_p),_p.min(0).round(3),_p.max(0).round(3),np.isnan(_p).sum())
+    _p,_f,_n,_w=shape.skirt(LOW,HS,HNg[:4058],NK-.012) if shape.LW is not None else shape.flare(Hg[:4058]+[0,NK,0],None,HNg[:4058]);_i=len(BN)-len(HNg);BN[_i:_i+4058]=shape.nsoft(BN[_i:_i+4058],BP[_i:_i+4058]);_n=shape.nsoft(_n,_p);F=np.concatenate([F,_f+len(BP)]);BP=np.concatenate([BP,_p]);BN=np.concatenate([BN,_n]);_a=np.zeros((len(_p),A.shape[1]));_a[:,4]=_w;_a[:,3]=1-_w;A=np.concatenate([A,_a]);print('목 살',len(_p),_p.min(0).round(3),_p.max(0).round(3),np.isnan(_p).sum())
 JJ,WW=pk4(A);out['body']=dict(p=p16(BP),n=n8(BN),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
 # 얼굴 판
 f=m['face'];out['face']=dict(p=p16((shape.low if shape.JV or shape.LW is not None else shape.face if shape.FA or shape.FB else np.asarray)(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
