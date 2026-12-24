@@ -50,7 +50,7 @@ if shape.LW is not None:
     LOW=shape.Low(Hg0[:4058],{int(k):v for k,v in shape.LW['T'].items()} if 'T' in shape.LW else None);LOFF=NK-.012;h1=LOW(Hg0[:4058]);HNg=shape.facenrm(Hg0,np.concatenate([h1,Hg0[4058:]]),HF,HN);HNg[4058:]=HN[4058:]
     HS=h1.copy();_r=np.hypot(h1[:,0],h1[:,2]-.098);h1=h1-HNg[:4058]*(.006*shape.ss(.215,.175,_r)*(h1[:,1]<.70))[:,None];Hg=np.concatenate([h1,Hg0[4058:]])-[0,.012,0]
     shape.low=lambda P,ear=False:LOW(P,ear)-[0,.012,0]
-if shape.JV:Hg=np.concatenate([shape.under_smooth(shape.low(Hg0[:4058]),HF[(HF<4058).all(1)]),shape.low(Hg0[4058:],True)]);HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
+if shape.JV:Hg=np.concatenate([(shape.under_smooth(shape.low(Hg0[:4058]),HF[(HF<4058).all(1)]) if shape.JV.get('U') else shape.low(Hg0[:4058])),shape.low(Hg0[4058:],True)]);HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
      # 얼굴·머리는 모양도 면 방향도 원래 설계 그대로(음영을 속이지 않는다)
 BP=np.concatenate([Xg,Hg+[0,NK,0]]);BN=np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])
 if shape.JV or shape.LW is not None:      # 목과 머리 밑면을 잇는 살
