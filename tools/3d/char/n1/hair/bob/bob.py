@@ -18,7 +18,7 @@ ZF=itp(np.r_[yS(f[:,1]),TOP],np.r_[.41-(f[:,0]-65)*.001478,0]);ZB=itp(np.r_[yS(b
 def cap(v,y0):
     i=np.searchsorted(Y,y0);v=v.copy();q=(Y[i:]-Y[i-1])/(TOP-Y[i-1]);v[i:]=np.maximum(v[i:],v[i-1]*np.sqrt(np.clip(1-q**2,0,1))*.96);v[-1]=0;return v
 KC=1-.42*np.clip((.92-Y)/.38,0,1.12)**2.4                              # 아래는 부피째 안으로 둥글게 말린다
-ZF,ZB,XW=cap(ZF,1.29)*KC,cap(ZB,1.29)*KC,cap(XW,1.29)*KC;H=Hull(Y,ZF,ZB,XW,n=2.12)
+ZF,ZB,XW=cap(ZF,1.29)*KC,cap(ZB,1.29)*(1-1.22*(1-KC)),cap(XW,1.29)*KC;H=Hull(Y,ZF,ZB,XW,n=2.12)
 _A,_E=np.meshgrid(np.linspace(-180,180,361),np.linspace(-60,90,301));_R=R(dirv(_A.ravel(),_E.ravel())).reshape(_A.shape);print('부피-두피 최소',(H.T-_R)[60:].min(1)[::24].round(3))
 from scipy.ndimage import gaussian_filter as _G
 _m=_R+.026*ss(-25,10,_E)+.012;_k=.012;H.T=_G(_k*np.logaddexp(H.T/_k,_m/_k),(5,5),mode=('nearest','wrap'));H.T[-6:]=H.T[-6:].mean(1)[:,None]
@@ -54,10 +54,10 @@ def elof(az,y,cu=0.):                                                         # 
         m=(lo+hi)/2;d=dirv(az,m);p=HO[1]+d[:,1]*(H(d)-cu);lo=np.where(p<y,m,lo);hi=np.where(p<y,hi,m)
     return (lo+hi)/2
 AH=[0]
-def back(nr=42):
+def back(nr=28):
     A0=lambda e:globals()['A0'](e)+7*ss(40,5,e);ah=float(A0(-40.));B=np.array([ah]+BR+[360+q for q in BL]+[360-ah]);col=[];lob=[];q_=[]
     for i in range(len(B)-1):                                           # 가닥마다 세로줄: 가장자리에 촘촘히
-        n=33 if i==len(BR) else 25;s=np.linspace(0,1,n);s=.5-.5*np.cos(np.pi*s)*.55-.5*(1-2*s)*.45;s=(s-s[0])/(s[-1]-s[0]);I=slice(0,n if i==len(B)-2 else n-1);col.append((B[i]+(B[i+1]-B[i])*s)[I]);lob.append(np.full(n,i)[I]);q_.append(s[I])
+        n=17 if i==len(BR) else 13;s=np.linspace(0,1,n);s=.5-.5*np.cos(np.pi*s)*.55-.5*(1-2*s)*.45;s=(s-s[0])/(s[-1]-s[0]);I=slice(0,n if i==len(B)-2 else n-1);col.append((B[i]+(B[i+1]-B[i])*s)[I]);lob.append(np.full(n,i)[I]);q_.append(s[I])
     a=np.concatenate(col);lob=np.concatenate(lob);q=np.concatenate(q_);Bi=B[1:-1]
     x=a[:,None]-Bi[None];j=np.abs(x).argmin(1);dx=np.radians(x[np.arange(len(a)),j])*.40;sg=np.where(Bi[j]<180,1,-1)                     # 가까운 갈래까지 거리(m)
     # 끝단: 가닥마다 뒤 가운데 쪽 모서리가 조금 길고, 갈래에서 파인다
@@ -65,7 +65,7 @@ def back(nr=42):
     yh=.582-.010*ss(100,180,np.minimum(a,360-a))
     # 옆 가닥: 뒤 가운데 쪽 모서리만 뾰족하게 길고, 이어지는 가닥은 살짝 위에서 시작한다. 가운데는 아래로 볼록
     yh0=yh;yh=yh+np.where(mid,.014*np.abs(2*q-1)**2.2-.014,.003*(1-tip)**2-.005*tip**1.6);yh=np.where(bd,.582-.010*ss(100,180,np.minimum(a,360-a))-.005,yh);_g=np.linspace(a[0],a[-1],1600);yh=np.interp(a,_g,g1(np.interp(_g,a,yh+.017*np.exp(-(dx/.014)**2)),6,mode='nearest'))      # 갈래는 짧은 V로 매끈하게
-    _t=np.array([103,130,154,185,208,232,257.]);yh=yh0+.036+0.030*ss(0,14,np.abs(a[:,None]-_t[None]).min(1))+.014*ss(26,0,np.minimum(a-ah,360-ah-a))                 # 밑층은 가닥 끝보다 짧고 갈래 없이 매끈하다
+    _t=np.array([102,124,149,187,206,235,257.]);yh=yh0+.036+0.030*ss(0,14,np.abs(a[:,None]-_t[None]).min(1))+.014*ss(26,0,np.minimum(a-ah,360-ah-a))                 # 밑층은 가닥 끝보다 짧고 갈래 없이 매끈하다
     cu=.012+0*a;eh=elof(np.where(a>180,a-360,a),yh,cu);t=np.linspace(0,1,nr);t=t**.82
     lh=dx*-sg                                                            # +: 뒤 가운데 쪽 가닥(위에 얹힘), -: 앞쪽 가닥(밑)
     rows=[];uvs=[];aos=[];dd=[]
@@ -110,13 +110,13 @@ def strand(name,b0,b1,at,yt,ys=.85,curl=0.,pw=.58,off=.0,front=0,**k):
         return L
     petal(M,H,name,C0+edge(b0,1,front==1),C0+edge(b1,-1,front==-1),D(at,ey(at,yt,curl)),off=off,curl=curl,**{**kt,**k})
 C0=CR(0)
-kt=dict(zs=.0005,z0=-.0045,layer=1,low=.0,bulge=.020,edge=.020,nr=54,nc=11,wrap=.024,root=.0,grow=.007,el=(46,2),sk=0.,wr=.35,tk=1.)
-for n_,b0,b1,at,yt in(('a',107,131,117,.592),('b',131,156,142,.586),('c',156,181,169,.580),('d',182,207,196,.584),('e',207,231,220,.588),('f',232,256,246,.594)):strand('뒤사'+n_,b0,b1,at,yt,off=-.020,bulge=.004,nc=7)      # 갈래 사이로 비치는 속가닥
+kt=dict(zs=.0005,z0=-.0045,layer=1,low=.0,bulge=.020,edge=.020,nr=46,nc=9,wrap=.024,root=.0,grow=.007,el=(46,2),sk=0.,wr=.35,tk=1.)
+for n_,b0,b1,at,yt in(('a',107,131,117,.592),('b',126,150,138,.588),('c',153,178,166,.580),('d',186,210,198,.584),('e',204,228,217,.586),('f',232,256,246,.594)):strand('뒤사'+n_,b0,b1,at,yt,off=-.020,bulge=.004,nc=5,nr=34)      # 갈래 사이로 비치는 속가닥
 # 위쪽에선 이웃과 경계를 맞댄다(겹치면 서로 파고들어 톱니가 생긴다)
-strand('뒤1L',A0(0),119,103,.574,front=1);strand('뒤1R',244,360-A0(0),257,.578,front=-1)
-strand('뒤2L',119,143,130,.560);strand('뒤2R',219,244,232,.564)
-strand('뒤3L',143,168,154,.566);strand('뒤3R',195,219,208,.558)
-strand('뒤0',168,195,185,.552,nc=13)
+strand('뒤1L',A0(0),117,102,.574,front=1);strand('뒤1R',246,360-A0(0),257,.578,front=-1)
+strand('뒤2L',117,138,124,.566,ys=.82);strand('뒤2R',216,246,235,.556,ys=.88)
+strand('뒤3L',138,165,149,.556,ys=.88);strand('뒤3R',198,216,206,.570,ys=.80)
+strand('뒤0',165,198,187,.550,nc=11)
 # ---- 앞머리
 kw=dict(layer=2,low=.0,off=-.003,bulge=.022,edge=.022,nr=30,nc=9,wrap=.022,root=.003,grow=.018,el=(50,26),zs=.0002,sk=0.,wr=.35,curl=.024,tk=1.)
 def mid(u,v):return [un(np.array([0,yS(v),.41-(u-65)*.001478])-HO)]          # 가운데 줄 위 한 점
@@ -137,7 +137,7 @@ petal(M,H,'앞3',PB+F_(*X(247),(258,300)),PB+F_(*X(302),(306,318)),F_((294,366))
 petal(M,H,'앞5',PB+F_(*X(398),(424,318)),PB+F_(*X(448),(462,300)),F_((472,382))[0],**kw)
 petal(M,H,'앞4',PB+F_(*X(290),(310,330)),PB+F_(*X(402),(408,325)),F_((384,387))[0],**dict(kw,off=.001,nc=9))
 # ---- 귀 앞 옆가닥(양쪽): 가운데 가르마에서 만나 귀 앞으로 내려온다
-ks=dict(layer=3,bulge=.012,edge=.018,nr=36,nc=9,wrap=.022,root=.0,grow=.0,et=(.17,.50),wr=1.,sk=.013)
+ks=dict(layer=3,bulge=.012,edge=.018,nr=36,nc=9,wrap=.022,root=.0,grow=.0,et=(.17,.50),wr=1.,sk=.007)
 for m,t in((1,'L'),(-1,'R')):
     s=(lambda L:L) if m>0 else mx
     petal(M,H,'옆속'+t,s(mid(300,60)+S_((262,110),(290,210),(306,340),(306,450),(286,560))),s(C0+S_((326,110),(366,210),(388,320),(376,425),(334,560))),s(S_((272,634)))[0],**dict(ks,off=-.010,tk=.95))
