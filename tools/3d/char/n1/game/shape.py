@@ -74,7 +74,7 @@ def low(P,ear=False):
         y=y+U*ss(15,90,a)*ss(.79,.60,y)*rr+(JV.get('S',0)+.5*U)*ss(.32,.15,r)*ss(.70,.61,y)      # 턱 뒤 밑면은 목 쪽으로 들어 올린다
     P[:,1]=y
     if JV.get('R'):P=skull(P,JV['R']);y=P[:,1].copy()
-    P[:,1]=y+C*ss(.84,.585,y)-C-JV.get("D",0);return P
+    P[:,1]=y+C*ss(.84,.585,y)-C-JV.get("D",0);P[:,2]-=JV.get("Z",0);return P      # Z: 머리를 뒤로(=목·몸이 앞으로)
 
 def under_smooth(H,F,it=60):
     """귀 밑~목덜미의 턱선에서 밑면으로 넘어가는 골을 편다(앞 턱은 그대로)"""
