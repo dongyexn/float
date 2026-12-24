@@ -1,0 +1,33 @@
+"""뒷머리 가닥 고르기(2026-12-24 사용자: 뒷머리 눌린 자국·구김): 가닥마다 세로줄(같은 u)을 따라 면 방향과 두피에서 뜬 높이를 매끈하게 다시 잇는다. 앞·윗머리는 그대로"""
+import numpy as np
+ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
+def loess(x,Y,s):
+    """가까운 점에 무게를 둔 직선 맞춤(끝에서도 기울기가 산다)"""
+    O=np.empty_like(Y)
+    for i,x0 in enumerate(x):
+        w=np.exp(-.5*((x-x0)/s)**2);d=x-x0;a=w.sum();b=(w*d).sum();c=(w*d*d).sum();D=a*c-b*b;y0=(w[:,None]*Y).sum(0);y1=((w*d)[:,None]*Y).sum(0);O[i]=(c*y0-b*y1)/D if D>1e-9 else y0/a
+    return O
+def comb(P,N,uv,k,sn=.20,sp=.13,edge=.006,log=True):
+    P=P.copy();N=N.copy();C=np.array([0,.95,.06]);cnt=0;mv=0
+    for s in np.unique(k):
+        if s<2:continue
+        I=np.where(k==s)[0];U=np.round(uv[I,0],3)
+        if len(np.unique(np.round(uv[I],3),axis=0))<len(I)*.97:continue          # 겉면만(옆·아랫면은 같은 자리 점이 겹친다)
+        for u in np.unique(U):
+            J=I[U==u];J=J[np.argsort(uv[J,1])]
+            if len(J)<6:continue
+            v=uv[J,1];d=P[J]-C;r=np.linalg.norm(d,axis=1);dn=d/r[:,None];w=ss(.16,.0,P[J,2])*ss(.25,.45,v)*ss(1.34,1.18,P[J,1])
+            if w.max()<=0:continue
+            n2=loess(v,N[J],sn);n2/=np.linalg.norm(n2,axis=1)[:,None];n=N[J]*(1-w[:,None])+n2*w[:,None];N[J]=n/np.linalg.norm(n,axis=1)[:,None]
+            r2=loess(v,r[:,None],sp)[:,0];dr=np.clip(r2-r,-.006,.006)*w-edge*ss(.88,.99,np.abs(2*u-1))*w;P[J]=C+dn*(r+dr)[:,None];cnt+=len(J);mv=max(mv,np.abs(dr).max())
+    if log:print('뒷머리 고름',cnt,'점, 최대 이동',round(float(mv),4))
+    return P,N
+def low(P,N,uv,s=.055,y0=.90,y1=.80,vmax=None,log=True):
+    """밑머리(가닥이 아닌 바탕) 아래쪽 면 방향의 얼룩을 편다: 가까운 점끼리 무게 평균. 끝에서 안으로 말리는 테두리는 뺀다"""
+    N=N.copy();C=np.array([0,.95,.06]);d=P-C;d/=np.linalg.norm(d,axis=1)[:,None];out=(N*d).sum(1)
+    J=np.where((P[:,2]<.20)&(P[:,1]<y0+.12)&(out>.35)&((uv[:,1]<vmax) if vmax else True))[0]
+    w=ss(y0,y1,P[J,1])*ss(.17,.06,P[J,2]);X=P[J];M=np.empty((len(J),3))
+    for i in range(len(J)):q=np.exp(-.5*((X-X[i])**2).sum(1)/s**2);M[i]=(q[:,None]*N[J]).sum(0)
+    M/=np.linalg.norm(M,axis=1)[:,None];n=N[J]*(1-w[:,None])+M*w[:,None];N[J]=n/np.linalg.norm(n,axis=1)[:,None]
+    if log:print('밑머리 고름',int((w>0).sum()),'점, 최대 각',round(float(np.degrees(np.arccos(np.clip((n/np.linalg.norm(n,axis=1)[:,None]*N[J]).sum(1),-1,1)).max())),1))
+    return N
