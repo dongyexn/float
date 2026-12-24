@@ -56,8 +56,15 @@ def facenrm(P0,P1,F,N):
 # ---- 하관 시안(2026-12-24 사용자: 앞모습은 좋은데 옆이 턱돌이, 머리 아래쪽이 커 보임 → 확 꺾이지 않게 자연스럽게). 머리·얼굴 판·머리카락·모자가 같은 식을 탄다
 # JV='{"F":앞면을 세우는 정도,"C":하관 높이를 줄임,"U":턱선이 귀·목덜미로 올라감,"X":아래로 갸름}'
 import json as _js
-JV=_js.loads(os.environ.get('JV','{"K":0.125,"T":1.32,"D":0.010,"B":0.17}'))
+JV=_js.loads(os.environ.get('JV','{"K":0.15,"T":1.32,"D":0.010,"R":1}'))
 _FS=PC([.40,.560,.583,.600,.620,.640,.660,.680,.700,.725,.76,1.5],[0,.085,.100,.106,.100,.082,.058,.034,.015,.003,0,0])
+# 두상 옆 윤곽(2026-12-24 사용자가 그린 선): 뒤통수 → 목덜미 → 턱 밑이 끊기지 않는 둥근 곡선. 머리 가운데(.80,.098)에서 본 내림각(-45~90°, 5°마다)별 반지름 비율
+_RK=[1.0,1.0,.9993,.9942,.9805,.9597,.9299,.8903,.8554,.8262,.7937,.7642,.7393,.7193,.7037,.692,.6856,.6906,.7102,.729,.7331,.7299,.7368,.7571,.7752,.7922,.8111,.8269]
+from scipy.ndimage import gaussian_filter1d as _gf
+_RE=np.arange(-45,91,1.);_RS=_gf(PC(np.arange(-45,91,5),_RK)(_RE),3,mode='nearest')
+def skull(P,g=1.):
+    c=np.array([0,.80,.098]);q=np.asarray(P,float)-c;h=np.hypot(q[:,0],q[:,2]);a=np.degrees(np.arctan2(np.abs(q[:,0]),q[:,2]));e=np.degrees(np.arctan2(-q[:,1],h))
+    k=np.interp(e,_RE,_RS);w=ss(JV.get('A0',72),JV.get('A1',172),a);w=w+(1-w)*ss(JV.get('E0',62),90,e);return c+q*(1+(k-1)*w*g)[:,None]
 def low(P,ear=False):
     P=np.asarray(P,float).copy()
     if not JV:return P
@@ -65,8 +72,8 @@ def low(P,ear=False):
     if not ear:
         P[:,2]=np.where(P[:,2]>.098,.098+(P[:,2]-.098)*(1+F*_FS(y)*ss(95,40,a)),P[:,2]);w=ss(.80,.585,y)*rr;P[:,0]*=1-X*w;P[:,2]=np.where(P[:,2]<.098,.098+(P[:,2]-.098)*(1-X*w),P[:,2])
         y=y+U*ss(15,90,a)*ss(.79,.60,y)*rr+(JV.get('S',0)+.5*U)*ss(.32,.15,r)*ss(.70,.61,y)      # 턱 뒤 밑면은 목 쪽으로 들어 올린다
-    B=JV.get('B',0)      # 옆턱 뒤로 뒤통수 아래쪽을 안으로·위로 줄인다(머리카락도 같이)
-    if B:w=ss(55,185,a)*ss(.90,.60,y);P[:,0]*=1-.55*B*w;P[:,2]=np.where(P[:,2]<.098,.098+(P[:,2]-.098)*(1-B*w),P[:,2]);y=y+B*.26*ss(55,185,a)*ss(.84,.58,y)*ss(.05,.26,r)
+    P[:,1]=y
+    if JV.get('R'):P=skull(P,JV['R']);y=P[:,1].copy()
     P[:,1]=y+C*ss(.84,.585,y)-C-JV.get("D",0);return P
 
 def under_smooth(H,F,it=60):
@@ -83,7 +90,7 @@ def flare(H,F,N,nr=14,nu=48):
     Y=lambda x,z:griddata(xz,hy,np.c_[x,z],'linear')
     u=np.arange(nu)/nu*2*np.pi;cx=np.sin(u);cz=np.cos(u);nk=JV.get('T',1.)
     p0=np.stack([cx*.0475*nk,0*u+.548,.096+cz*.0405*nk],1);R=K*(1+.10*cz)                      # 뒤는 조금 좁게
-    e=.012;xo,zo=cx*R,.098+cz*R;yo=Y(xo,zo);y2=Y(cx*(R+e),.098+cz*(R+e));sl=(y2-yo)/e;L=R-.045
+    e=.020;xo,zo=cx*R,.098+cz*R;yo=Y(xo,zo);y2=Y(cx*(R+e),.098+cz*(R+e));sl=(y2-yo)/e;L=R-.045
     p3=np.stack([xo,yo+.0012,zo],1);p1=p0+np.array([0,1,0])*(np.maximum(yo-.548,.02)*.80)[:,None];p2=p3-np.stack([cx,sl,cz],1)*(L*.62)[:,None]
     T=np.linspace(0,1,nr);
     for t in T:P.append((1-t)**3*p0+3*t*(1-t)**2*p1+3*t*t*(1-t)*p2+t**3*p3);W.append(np.full(nu,ss(.05,.75,t)))
@@ -92,8 +99,9 @@ def flare(H,F,N,nr=14,nu=48):
         for j in range(nu):a,b=i*nu+j,i*nu+(j+1)%nu;f+=[[a,b,b+nu],[a,b+nu,a+nu]]
     f=np.array(f);n=nrm(P,f);s=np.sign((n[nu:2*nu]*np.stack([cx,0*u,cz],1)).sum());n*=s
     if s<0:f=f[:,::-1]
-    no=np.stack([sl*cx,0*u-1,sl*cz],1);no/=np.linalg.norm(no,axis=1)[:,None];
-    for i,k in((1,1.),(2,.8),(3,.55),(4,.3),(5,.12)):j=len(n)-i*nu;n[j:j+nu]=n[j:j+nu]*(1-k)+no*k
+    # 바깥 고리의 면 방향은 머리 밑면에서 그대로 읽는다(이음 자국이 안 보이게)
+    no=np.stack([griddata(xz,N[m][:,c],np.c_[xo,zo],'linear') for c in range(3)],1);no/=np.linalg.norm(no,axis=1)[:,None]
+    for i,k in((1,1.),(2,.92),(3,.75),(4,.54),(5,.34),(6,.18),(7,.07)):j=len(n)-i*nu;n[j:j+nu]=n[j:j+nu]*(1-k)+no*k
     return P,f,n/np.linalg.norm(n,axis=1)[:,None],W
 # ---- 하관 새로 긋기(2026-12-24 "1·2번 중간, 옆에서 귀 밑→턱선, 뒷머리→목이 자연스럽게"): 방향마다 볼→턱선→목 곡선 하나(B-스플라인), 한 면
 LW=_js.loads(os.environ.get('LW','null') or 'null')
