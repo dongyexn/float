@@ -456,8 +456,6 @@ body #cats:has(.cgr){flex-wrap:nowrap}body #cats .cgr{position:absolute;left:0;r
  body #pick{bottom:calc(98px + env(safe-area-inset-bottom,0px))}body.pkx #items{height:294px;max-height:294px;align-content:start;border-bottom-width:30px}body:not(.pkx) #items{height:98px}
 }
 @media (max-height:500px) and (min-width:601px){body #set{max-height:calc(100% - 82px);overflow-y:auto}}
-/* 줄이 더 있으면 앞판 오른쪽에 넘김 단추 */
-#pmore{display:none}@media (min-width:601px){#pmore.on{position:absolute;right:15px;bottom:3px;z-index:2;display:grid;place-items:center;width:34px;height:23px;border:0;border-radius:9px;padding:0;background:#FBF7EC;color:#8A4B1E;box-shadow:0 2px 0 #8F5F32;cursor:pointer}#pmore svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}#pmore.end svg{transform:rotate(180deg)}#pmore:active{transform:translateY(2px);box-shadow:none}}
 body #cats:has(.cgr){position:static}/* 층수 고르개는 서랍 앞판 기준으로 놓인다 */
 
 /* ===== 9판(2026-12-24 밤) ===== */
@@ -520,3 +518,21 @@ body #nb .ph::before{width:52px;height:17px;top:-9px;background:radial-gradient(
 @media (max-width:600px){#nb .dy{flex:none;margin-top:10px}#nb .dh{margin-bottom:11px}}
 @keyframes lpr{to{transform:rotate(1turn)}}body #nb .air{margin-top:8px}body #nb .bs{margin-top:10px;padding:0}
 @media (max-width:600px){body #nb{background:var(--dot),linear-gradient(#FCF8EC,#FCF8EC) padding-box}body.nt #nb{background:var(--dot),linear-gradient(#DDD4C2,#DDD4C2) padding-box}}
+
+/* ===== 11판(2026-12-24 밤): 덜 가리게 ===== */
+/* 도구 서랍 = 얇은 한 줄 선반. 크기는 늘 같고 옆으로 넘긴다 */
+#pnx,#ppv,.lvb{display:none}#pick{transition:transform .28s cubic-bezier(.3,.9,.4,1),opacity .2s}#pick.tuck{transform:translateY(70px);opacity:0;pointer-events:none}
+@media (min-width:601px){
+ body #pick{bottom:95px;width:700px}body #pick:not(:has(.cgr))::after{content:none}
+ body #cats{padding:0 14px;gap:2px;align-items:flex-end}body #cats .cscr{gap:2px;padding:0;flex:1 1 auto}body #cats .cscr>button,body #cats>button{flex:1 1 auto;flex-direction:row;justify-content:center;align-items:center;gap:3px;padding:3px 5px 2px;border-radius:9px 9px 0 0;font-size:12.500px;white-space:nowrap}body #cats .cscr>button[aria-pressed="true"],body #cats>button[aria-pressed="true"]{padding:4px 7px 4px}body #cats .cscr>button svg{width:16px;height:16px;flex:none}
+ body #cats .cgr{display:none}body #cats>.lvb{display:block;flex:none;width:48px;margin-left:4px;background:#FBF7EC;color:#B93E26;box-shadow:inset 0 -2px 0 #E2D3B0;padding:3px 0 2px}
+ body #items{display:grid;grid-template-columns:none;grid-template-rows:78px;grid-auto-flow:column;grid-auto-columns:calc(100%/9);height:78px;max-height:78px;padding:0;border-width:7px;border-bottom-width:8px;border-radius:15px;overflow-x:auto;overflow-y:hidden;background:linear-gradient(transparent 0 54px,#EFC890 54px 56px,#D09B5C 56px 76px,#A56D35 76px 78px) 0 0/100% 78px padding-box,linear-gradient(#F3DFB8,#FBF0D8) padding-box,var(--wg) border-box;box-shadow:inset 0 0 0 2px #A56D35,inset 0 5px 7px rgba(110,70,25,.26),0 4px 0 #8F5F32,0 9px 14px rgba(60,40,15,.32)}body #cats:has(.cgr)+#items{border-radius:15px;border-top-width:7px}
+ body #items .card{height:78px;padding-top:2px}body #items .card .ic{width:53px;height:53px}body #items .card span:not(.ic):not(.sz),body #items .card[aria-pressed="true"] span:not(.ic):not(.sz){top:57px;height:18px;line-height:18px;font-size:12.500px}body #items .card .sz{top:3px;right:2px;font-size:10px;padding:0 5px}body #items .card[aria-pressed="true"]{background:radial-gradient(ellipse 36px 10px at 50% 49px,rgba(255,206,84,.95),rgba(255,206,84,0)) no-repeat!important}
+ #pnx.on,#ppv.on{position:absolute;display:grid;place-items:center;bottom:32px;width:27px;height:36px;padding:0;border:0;border-radius:11px;background:#FBF7EC;color:#8A4B1E;box-shadow:0 2px 0 #8F5F32,0 3px 6px rgba(60,40,15,.3);cursor:pointer;z-index:2}#pnx{right:-9px}#ppv{left:-9px}#pnx svg,#ppv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}#pnx:active,#ppv:active{transform:translateY(2px);box-shadow:none}
+ /* 설정·섬 창: 한 단계 작게 */
+ body #set,body.nt #set{zoom:calc(var(--z)*.82);top:88px;width:276px;padding:14px 11px 12px;gap:12px;border-width:9px}body #isl,body #isl.mk{zoom:calc(var(--z)*.8);top:118px;width:282px;right:42px;padding:9px 11px 11px}
+}
+body #set .memo{padding:12px 12px 9px;gap:4px}body #set .memo .br{min-height:29px}body #set .memo .icb{width:29px;height:29px}body #set .memo.m1{padding-top:13px}
+.isv{height:166px}.isv canvas{height:160px}
+@media (max-width:600px){body #set,body.nt #set{zoom:.86;left:26px;right:26px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}body #isl,body #isl.mk{zoom:.84;left:56px;right:56px;bottom:calc(148px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){#pick{transition:none}}
