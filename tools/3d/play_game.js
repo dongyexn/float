@@ -2783,7 +2783,7 @@ const BGM=(()=>{
  let ac=null,out=null,duck=null,wxf=null,inr=false,cur=-1,on=true/* shuf = 계절 따라 재생(2026-12-20: 랜덤 대신) *//* 2026-12-20: 처음 연 브라우저도 첫 손짓에 배경음을 튼다(저장된 켬·끔이 있으면 그대로) */,shuf=true/* 기본 랜덤 재생(2026-12-20) */,vol=.5,P=null,buf={},tm=null,gen=0,wxNow='',room=null;
  try{const o=JSON.parse(localStorage.getItem('isle3d-bgm')||'null');if(o){cur=o.t>=0&&o.t<TR.length?o.t:-1;vol=typeof o.v==='number'?o.v:.5;on=!!o.on;shuf=o.r2?!!o.s:true;/* 예전 저장(r2 없음)은 랜덤 재생으로 한 번 바꾼다 */}}catch(_){}
  const sv=()=>{try{localStorage.setItem('isle3d-bgm',JSON.stringify({t:cur,v:vol,on,s:shuf,r2:1}));}catch(_){}};
- const lv=()=>vol*vol;/* 0.5 → -12dB: 효과음보다 한 발 뒤 */
+ let dk=1;const lv=()=>vol*vol*dk*dk;/* 0.5 → -12dB: 효과음보다 한 발 뒤 */
  const seaNow=()=>{if(typeof ENV==='undefined')return 0;return window.__RESORT?(ENV.seaR??1):(ENV.sea||0);},seaK=()=>{const j=TR.findIndex(t=>t.sea===seaNow());return j>=0?j:0;};
  const isNight=()=>{const h=typeof ENV!=='undefined'?+ENV.t:13;return h<6||h>=19;};
  const init=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=0;wxf=ac.createBiquadFilter();wxf.type='lowpass';wxf.frequency.value=20000;wxf.Q.value=.5;duck=ac.createGain();room=ac.createGain();out.connect(wxf);wxf.connect(room);room.connect(duck);duck.connect(ac.destination);
@@ -2813,7 +2813,7 @@ const BGM=(()=>{
  /* 효과음이 나면 0.6초 동안 살짝(-3dB) 낮췄다 돌아온다 */
  window.__BGMD=(hold=.12)=>{if(!ac||!on||!duck)return;const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(duck.gain.value,t);duck.gain.linearRampToValueAtTime(.7,t+.03);duck.gain.setTargetAtTime(1,t+.03+hold,.25);};
  return {TR,get indoor(){return inr;},room(v){v=!!v;if(v===inr)return;inr=v;if(ac)wxSet(.18);},get cur(){return cur;},get on(){return on;},get vol(){return vol;},get shuf(){return shuf;},
-  play(k){on=true;startT(k);sv();},stop(){on=false;gen++;if(ac){ramp(0,1.5);kill(1.5);}sv();},
+  duck(v){dk=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.5);}}/* 내 집 피아노를 치는 동안 배경음을 낮춘다 */,play(k){on=true;startT(k);sv();},stop(){on=false;gen++;if(ac){ramp(0,1.5);kill(1.5);}sv();},
   setShuf(v){shuf=v;sv();},rand(){this.play(seaK());},resume(){this.play(shuf?seaK():(cur>=0?cur:0));},
   setVol(v){vol=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.1);}sv();}};})();
 /* ---- 환경음 = 빗소리 하나(2026-12-19 사용자: 나머지는 산만). 비 올 때 화면을 당겨야(줌 30→8) 아주 작게 차오른다. 음량은 설정의 환경음(UIP.amb).
