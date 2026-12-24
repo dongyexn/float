@@ -106,9 +106,9 @@ for hid in('garma','dandy'):
     print('축소 되돌림',np.abs(hw(z)-po).max())
     no_=gm['no']
     if hid=='dandy' and __import__('os').environ.get('COMB','1')!='0':
-        import comb;_e=json.loads(__import__('os').environ.get('CB','{}'));_u=reg.d(gm,'uv','<u2').reshape(-1,2)/65535;_q=reg.d(gm,'k','u1');z,_n=comb.short(z,reg.d(gm,'no','i1').reshape(-1,3)/127,_u,_q,(32,42),float(__import__('os').environ.get('SH','.74')));z,_n=comb.comb(z,_n,_u,_q,**_e);_k=reg.d(gm,'k','u1');_m=_k<2;_n[_m]=comb.low(z[_m],_n[_m],reg.d(gm,'uv','<u2').reshape(-1,2)[_m]/65535,vmax=.972)
+        import comb;_e=json.loads(__import__('os').environ.get('CB','{}'));_u=reg.d(gm,'uv','<u2').reshape(-1,2)/65535;_q=reg.d(gm,'k','u1');z,_n=comb.short(z,reg.d(gm,'no','i1').reshape(-1,3)/127,_u,_q,(32,42),float(__import__('os').environ.get('SH','.74')));z,_n=comb.comb(z,_n,_u,_q,**_e);z=comb.crown(z,_u,_q);_k=reg.d(gm,'k','u1');_m=_k<2;_n[_m]=comb.low(z[_m],_n[_m],reg.d(gm,'uv','<u2').reshape(-1,2)[_m]/65535,vmax=.972)
         _fe=json.loads(__import__('os').environ.get('FU','{}'))
-        if _fe is not None:_n,_u2,_a2=comb.fuse(z,_n,_u,_q,np.frombuffer(base64.b64decode(gm['ao']),'u1'),**_fe);gm['uv']=b64(np.round(_u2*65535).clip(0,65535).astype('<u2'));gm['ao']=b64(_a2)
+        if _fe is not None:_n,_u2,_a2=comb.fuse2(z,_n,_u,_q,np.frombuffer(base64.b64decode(gm['ao']),'u1'),**_fe);gm['uv']=b64(np.round(_u2*65535).clip(0,65535).astype('<u2'));gm['ao']=b64(_a2)
         no_=n8(_n)
     if hid=='garma' and __import__('os').environ.get('COMB','1')!='0':
         import comb;no_=n8(comb.low(z,reg.d(gm,'no','i1').reshape(-1,3)/127,None,y0=.86,y1=.76))

@@ -58,3 +58,31 @@ def fuse(P,N,uv,k,ao,v0=.12,v1=.60,ids=range(26,46),s=.07,dv=.21):
         d2=((P[L]-P[j])**2).sum(1);q=np.exp(-.5*d2/s**2);M[a]=(q[:,None]*N[L]).sum(0)
     M/=np.linalg.norm(M,axis=1)[:,None];W=w[w>0][:,None];n=N[I]*(1-W)+M*W;N[I]=n/np.linalg.norm(n,axis=1)[:,None]
     wz=ss(.20,.02,P[I,2]);uv[I,1]-=dv*np.interp(uv[I,1],[0,.38,.80,1],[0,1,0,0])*wz;uv[I,0]=.5+(uv[I,0]-.5)*(1-.22*W[:,0]);ao[I]=ao[I]*(1-W[:,0])+255*.97*W[:,0];return N,uv,np.clip(np.round(ao),0,255).astype('u1')
+CR=np.array([0,1.468,.070])          # 가마(정수리에서 가닥이 모이는 한 점)
+def crown(P,uv,k,ids=range(24,56),base=.016,dip=.007):
+    """가닥 시작점을 가마 한 점으로 모으고, 그 밑 바탕은 안으로 내려 틈으로 비치지 않게. 가마는 아주 얕게 팬다"""
+    P=P.copy();C=np.array([0,.95,.06]);v=uv[:,1]
+    for s in ids:
+        J=np.where(k==s)[0]
+        if len(J)==0:continue
+        o=CR-P[J][v[J]<v[J].min()+.002].mean(0);o[1]-=.0015*(s%2);P[J]+=o*ss(.16,0,v[J])[:,None]
+    rho=np.hypot(P[:,0]-CR[0],P[:,2]-CR[2]);top=P[:,1]>1.30;d=P-C;r=np.linalg.norm(d,axis=1)[:,None]
+    P-=d/r*(np.where(k<2,base*ss(.24,.10,rho),dip*np.exp(-(rho/.045)**2)*(k>=24))*top)[:,None];return P
+def fuse2(P,N,uv,k,ao,v0=.12,v1=.60,s=.07,dv=.21,A=.0095,ga=.12,rf=(.24,.09),gw=.08,sp=(.02,.075)):
+    """정수리에서 가닥이 서서히 갈라지게(fuse를 고쳐 씀): 가마 둘레는 모든 가닥이 자리만의 함수인 면 방향·그늘을 쓴다. 그 함수에 가닥 가운데 줄 사이마다 얕은 골을 넣어 이음 없이 결이 보인다"""
+    N=N.copy();uv=uv.copy();ao=ao.astype(float).copy();C=np.array([0,.95,.06]);v=uv[:,1].copy();rho=np.hypot(P[:,0]-CR[0],P[:,2]-CR[2]);lid=(k>=24)&(k%2==0);bk=(k>=26)&(k<46)
+    wb=ss(v1,v0,v)*ss(.20,.02,P[:,2])*bk;w=np.maximum(wb,ss(rf[0],rf[1],rho)*(k>=24)*(P[:,1]>1.36));I=np.where(w>0)[0]
+    cl=[]
+    for a in range(24,56,2):
+        J=np.where(k==a)[0];V=np.unique(v[J].round(3));c=np.array([P[J][np.abs(v[J]-x)<.002].mean(0) for x in V]);t=np.linspace(0,1,120);cl.append(np.stack([np.interp(t,V,c[:,i]) for i in range(3)],1))
+    def groove(X):
+        D=np.stack([np.sqrt(((X[:,None]-c[None])**2).sum(2).min(1)) for c in cl],1);D.sort(1);q=np.hypot(X[:,0]-CR[0],X[:,2]-CR[2]);return ss(gw,.50,D[:,0]/(D[:,0]+D[:,1]+1e-9))*ss(.03,.14,q)*ss(sp[0],sp[1],D[:,0]+D[:,1])
+    L=np.where(lid&(P[:,1]>1.05)&(((N*(P-C)).sum(1))>.2))[0];M=np.empty((len(I),3))
+    for a,j in enumerate(I):
+        q=np.exp(-.5*((P[L]-P[j])**2).sum(1)/s**2);M[a]=(q[:,None]*N[L]).sum(0)
+    M/=np.linalg.norm(M,axis=1)[:,None];e=.012;t1=np.cross(M,[0,0,1.]);t1/=np.linalg.norm(t1,axis=1)[:,None]+1e-9;t2=np.cross(M,t1);X=P[I]
+    for t in(t1,t2):M=M+t*((groove(X+t*e)-groove(X-t*e))/(2*e)*A)[:,None]
+    M/=np.linalg.norm(M,axis=1)[:,None];W=w[I][:,None];n=N[I]*(1-W)+M*W;N[I]=n/np.linalg.norm(n,axis=1)[:,None]
+    J=I[bk[I]];uv[J,1]-=dv*np.interp(v[J],[0,.38,.80,1],[0,1,0,0])*ss(.20,.02,P[J,2])
+    J=I[~bk[I]];uv[J,1]=v[J]*(1-.7*w[J]*ss(.5,.2,v[J]))
+    uv[I,0]=.5+(uv[I,0]-.5)*(1-.22*W[:,0]);ao[I]=ao[I]*(1-W[:,0])+255*(.98-ga*groove(X))*W[:,0];return N,uv,np.clip(np.round(ao),0,255).astype('u1')
