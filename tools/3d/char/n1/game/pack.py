@@ -112,5 +112,5 @@ for hid in('garma','dandy','bob'):
         no_=n8(_n)
     if hid=='garma' and __import__('os').environ.get('COMB','1')!='0':
         import comb;no_=n8(comb.low(z,reg.d(gm,'no','i1').reshape(-1,3)/127,None,y0=.86,y1=.76))
-    out['hairs'].append(dict(p=p16(z),n=no_,i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷','bob':'단발'}[hid],fy=1 if hid=='garma' else 0,ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
+    out['hairs'].append(dict(p=p16(z),n=no_,i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷','bob':'단발'}[hid],fy=1 if hid=='garma' else 0,f=int(hid=='bob'),ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
 s=json.dumps(out,separators=(',',':'));open(__import__('os').environ.get('OUT','/home/claude/float/tools/3d/char/n1game.json'),'w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))

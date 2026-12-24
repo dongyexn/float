@@ -28,7 +28,7 @@ class Mesh:
     def __init__(s):s.V=[];s.Q=[];s.UV=[];s.K=[];s.A=[];s.names=[];s.n=0;s.SW=[];s.LY=[]
     def grid(s,P,uv,ao,name,sw,layer,flip=False):
         a,b=P.shape[:2];I=s.n+np.arange(a*b).reshape(a,b);q=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);s.Q.append(q);s.V.append(P.reshape(-1,3));s.UV.append(uv.reshape(-1,2));s.A.append(ao.ravel());s.SW.append(sw.ravel());s.K.append(np.full(a*b,len(s.names)));s.names.append(name);s.LY.append(layer);s.n+=a*b
-def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None):
+def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6):
     """L·Rr: 방향 점 목록(뿌리→끝 직전), tip: 끝 방향. tilt>0이면 오른쪽 가장자리가 위로(이웃 위에 얹힌다). low: 끝으로 갈수록 두피 쪽으로"""
     a=curve(list(L)+[tip],nr);b=curve(list(Rr)+[tip],nr);t=np.linspace(0,1,nr);t=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.25),t);f=np.linspace(0,1,nr)
     a=un(np.stack([np.interp(t,f,a[:,i]) for i in range(3)],1));b=un(np.stack([np.interp(t,f,b[:,i]) for i in range(3)],1))
@@ -44,7 +44,7 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     P=HO+d*r[...,None]
     # 둘레를 안으로 말아 넣는 턱: 왼 가장자리 → 끝 → 오른 가장자리
     ring=np.concatenate([P[:,0],P[::-1,-1][1:]]);rd=np.concatenate([d[:,0],d[::-1,-1][1:]]);mid=np.concatenate([d[:,nc//2],d[::-1,nc//2][1:]]);rr=np.concatenate([r[:,0],r[::-1,-1][1:]]);ra=R(rd)
-    rw=ss(0,.22,np.concatenate([t,t[::-1][1:]]));rows=[ring];tw=1-.6*ss(.72,1,np.concatenate([t,t[::-1][1:]]));
+    rw=ss(0,.22,np.concatenate([t,t[::-1][1:]]));rows=[ring];tw=1-tk*ss(.72,1,np.concatenate([t,t[::-1][1:]]));
     for g,dp in((.03,.4),(.16,.85),(.42,1.)):
         dd=un(rd*(1-g)+mid*g);rows.append(HO+dd*np.maximum(rr-wrap*dp*np.maximum(rw,wr)*tw,R(dd)+.004)[:,None])
     S=np.stack(rows,1)
@@ -62,6 +62,7 @@ def finish(M,H,soft=.74,crown=None):
             if (n*o).sum()<0:Q[I]=q[:,::-1]
         else:
             c=V[K==(M.names.index('뒷머리') if M.names[k].startswith('뒷머리끝') else k-1)].mean(0);oo=V[q].mean(1)-c
+            if M.names[k].startswith('뒷머리끝'):oo=oo*0+[0,0,1.]      # 앞 가장자리는 앞을 본다
             if (n*oo).sum()<0:Q[I]=q[:,::-1]
     # 겹친 자리 용접 없이 법선: 제 면 법선 + 매끈한 부피 법선
     key=np.round(V*2e5).astype(np.int64);_,ix,iv=np.unique(np.c_[key,K//1],axis=0,return_index=True,return_inverse=True)
