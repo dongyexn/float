@@ -21,7 +21,7 @@ async def main():
             await route.fulfill(body=body,content_type='application/javascript' if path.endswith('.js') else 'text/html')
         await pg.route('**/*',h)
         async def load():
-            t=time.time();await pg.goto('http://l/play.html?'+str(int(t*1000))+a.hash)  # 주소가 같으면 다시 열리지 않으므로 매번 다른 주소
+            t=time.time();await pg.goto('http://l/play.html?'+str(int(t*1000))+a.hash,timeout=300000)  # 주소가 같으면 다시 열리지 않으므로 매번 다른 주소
             await pg.wait_for_function('window.__ready===1',timeout=300000);await pg.evaluate('window.__NOREND=1');return round(time.time()-t,1)
         lt=await load();print('READY',lt,flush=True)
         lock=asyncio.Lock()

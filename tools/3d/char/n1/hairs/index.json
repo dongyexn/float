@@ -1,0 +1,18 @@
+[
+ {
+  "id": "garma",
+  "name": "가르마 헤어",
+  "file": "garma.json",
+  "body": "N1",
+  "status": "완성",
+  "date": "2026-12-23"
+ },
+ {
+  "id": "dandy",
+  "name": "댄디컷",
+  "file": "dandy.json",
+  "body": "N1",
+  "status": "초판(확인 대기)",
+  "date": "2026-12-23"
+ }
+]
