@@ -1,0 +1,76 @@
+"""꽃잎 다발 헤어: 시안에서 다발마다 왼·오른 가장자리와 끝을 따서, 매끈한 부피 위에 겹겹이 얹는다(전부 사각형).
+결은 다발 하나짜리 그림(가장자리 어둡고 가운데 은은한 빛)을 모든 다발이 같이 쓴다."""
+import sys,numpy as np
+sys.path[:0]=['/home/claude/new/hair','/home/claude/new','/home/claude/work']
+from flow import dirv,R,hd,ss
+from scipy.interpolate import PchipInterpolator as PC
+from scipy.ndimage import gaussian_filter1d as g1
+from PIL import Image
+HO=hd.HO;un=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
+azel=lambda d:(np.degrees(np.arctan2(d[...,0],d[...,2])),np.degrees(np.arcsin(np.clip(d[...,1],-1,1))))
+class Hull:
+    """높이마다 앞·뒤·옆 폭(시안 윤곽)으로 만든 둥근 부피"""
+    def __init__(s,y,zf,zb,xs,n=2.15):
+        o=np.argsort(y);s.y=np.asarray(y)[o];s.t=[PC(s.y,np.asarray(a)[o]) for a in(zf,zb,xs)];s.n=n;s.top=s.y[-1]
+        A,E=np.meshgrid(np.linspace(-180,180,361),np.linspace(-60,90,301));d=dirv(A.ravel(),E.ravel());lo=np.zeros(len(d))+.2;hi=np.zeros(len(d))+.75
+        for _ in range(26):
+            m=(lo+hi)/2;i=s.inside(HO+d*m[:,None]);lo=np.where(i,m,lo);hi=np.where(i,hi,m)
+        from scipy.ndimage import gaussian_filter
+        s.T=gaussian_filter(lo.reshape(A.shape),(3,3),mode=('nearest','wrap'));s.T[-6:]=s.T[-6:].mean(1)[:,None]
+    def inside(s,p):
+        y=np.clip(p[:,1],s.y[0],s.top);zf,zb,xs=[np.maximum(t(y),1e-4) for t in s.t];z=p[:,2];b=np.where(z>0,zf,zb);return (np.abs(p[:,0]/xs)**s.n+np.abs(z/b)**s.n<1)&(p[:,1]<s.top)
+    def __call__(s,d):
+        from scipy.ndimage import map_coordinates as mc
+        a,e=azel(d);return np.maximum(mc(s.T,[((e+60)*2).ravel(),(a+180).ravel()],order=1,mode='nearest').reshape(a.shape),R(d)+.012)
+def curve(P,n):
+    P=np.asarray(P,float);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];t=np.linspace(0,l[-1],n);return un(PC(l,P,axis=0)(t))
+class Mesh:
+    def __init__(s):s.V=[];s.Q=[];s.UV=[];s.K=[];s.A=[];s.names=[];s.n=0;s.SW=[];s.LY=[]
+    def grid(s,P,uv,ao,name,sw,layer,flip=False):
+        a,b=P.shape[:2];I=s.n+np.arange(a*b).reshape(a,b);q=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);s.Q.append(q);s.V.append(P.reshape(-1,3));s.UV.append(uv.reshape(-1,2));s.A.append(ao.ravel());s.SW.append(sw.ravel());s.K.append(np.full(a*b,len(s.names)));s.names.append(name);s.LY.append(layer);s.n+=a*b
+def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.):
+    """L·Rr: 방향 점 목록(뿌리→끝 직전), tip: 끝 방향. tilt>0이면 오른쪽 가장자리가 위로(이웃 위에 얹힌다). low: 끝으로 갈수록 두피 쪽으로"""
+    a=curve(list(L)+[tip],nr);b=curve(list(Rr)+[tip],nr);t=np.linspace(0,1,nr);t=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.25),t);f=np.linspace(0,1,nr)
+    a=un(np.stack([np.interp(t,f,a[:,i]) for i in range(3)],1));b=un(np.stack([np.interp(t,f,b[:,i]) for i in range(3)],1))
+    gw=grow*ss(0,.10,t)*ss(1,.55,t);x_=un(a-b);a=un(a+x_*gw[:,None]);b=un(b-x_*gw[:,None])      # 이웃 밑으로 조금씩 겹치게 넓힌다
+    s=(1-np.cos(np.linspace(0,np.pi,nc)))/2*.5+np.linspace(0,1,nc)*.5
+    d=un(a[:,None]*(1-s)[None,:,None]+b[:,None]*s[None,:,None]);w=np.linalg.norm(a-b,axis=1);wf=np.clip(w/.16,0,1)[:,None]
+    c=1-np.abs(2*s-1)**2.1;up=ss(0,.12,t)[:,None];ub=ss(0,.42,t)[:,None];h=H(d);rs=R(d);T=t[:,None]
+    thick=h-rs+off;low_=low*ss(.35,1,T);thick=thick*(1-low_)+(.020+off*.4)*low_
+    r=rs+thick+bulge*c[None]*wf*ub+tilt*(s-.5)[None]*wf*up-root*(1-up)+flare*ss(.55,1,T)
+    e=np.zeros(nc);e[0]=e[-1]=1;r=r-edge*.35*e[None]*np.maximum(wf,.35);r[-1]-=edge*.3
+    P=HO+d*r[...,None]
+    # 둘레를 안으로 말아 넣는 턱: 왼 가장자리 → 끝 → 오른 가장자리
+    ring=np.concatenate([P[:,0],P[::-1,-1][1:]]);rd=np.concatenate([d[:,0],d[::-1,-1][1:]]);mid=np.concatenate([d[:,nc//2],d[::-1,nc//2][1:]]);rr=np.concatenate([r[:,0],r[::-1,-1][1:]]);ra=R(rd)
+    rw=ss(0,.22,np.concatenate([t,t[::-1][1:]]));rows=[ring];
+    for g,dp in((.03,.4),(.16,.85),(.42,1.)):
+        dd=un(rd*(1-g)+mid*g);rows.append(HO+dd*np.maximum(rr-wrap*dp*rw,R(dd)+.004)[:,None])
+    S=np.stack(rows,1)
+    uv=np.stack([np.broadcast_to(.5+(s-.5)[None]*uvw,d.shape[:2]),np.broadcast_to(T,d.shape[:2])],-1)
+    if name.startswith('밑'):uv=uv*0+[.5,.86]
+    tt=np.concatenate([t,t[::-1][1:]]);side=np.concatenate([np.zeros(nr),np.ones(nr-1)]);us=np.stack([np.stack([np.where(side>.5,.985,.015),tt],-1)]*4,1)
+    n0=M.n;ao=np.ones(d.shape[:2]);sway=sw*ss(.45,1,T)**1.4*np.ones((1,nc));M.grid(P,uv,ao,name,sway,layer);sr=np.concatenate([sway[:,0],sway[::-1,-1][1:]]);M.grid(S[:,::-1] if False else S,us,np.stack([np.ones(len(tt)),np.full(len(tt),.75),np.full(len(tt),.5),np.full(len(tt),.4)],1),name+'_턱',np.stack([sr]*4,1),layer)
+    return P
+def finish(M,H,soft=.74):
+    V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);A=np.concatenate(M.A);SW=np.concatenate(M.SW)
+    # 바깥을 보게(다발마다)
+    for k in range(len(M.names)):
+        I=np.nonzero(K[Q[:,0]]==k)[0];q=Q[I];n=np.cross(V[q[:,2]]-V[q[:,0]],V[q[:,3]]-V[q[:,1]]);o=V[q].mean(1)-HO
+        if not M.names[k].endswith('_턱'):
+            if (n*o).sum()<0:Q[I]=q[:,::-1]
+        else:
+            c=V[K==k-1].mean(0);oo=V[q].mean(1)-c
+            if (n*oo).sum()<0:Q[I]=q[:,::-1]
+    # 겹친 자리 용접 없이 법선: 제 면 법선 + 매끈한 부피 법선
+    key=np.round(V*2e5).astype(np.int64);_,ix,iv=np.unique(np.c_[key,K//1],axis=0,return_index=True,return_inverse=True)
+    fn=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
+    for j in range(4):np.add.at(N,Q[:,j],fn)
+    N=un(N);d=un(V-HO);e=.03;a=un(np.cross(d,[0,1.,.013]));b=np.cross(d,a);f=lambda x:un(x)*H(un(x))[:,None];HN=un(np.cross(f(d+a*e)-f(d-a*e),f(d+b*e)-f(d-b*e)));HN*=np.sign((HN*d).sum(1))[:,None]
+    sf=np.array([.38 if n.startswith(('뒤','옆2','옆3')) else soft for n in M.names])[K];k=(sf*ss(.0,.7,(N*HN).sum(1)))[:,None];NN=un(HN*k+N*(1-k))
+    import igl
+    T=np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]]);Hh,hq,_=hd.head(12);Va=np.concatenate([V,Hh]);Fa=np.concatenate([T,hq[:,[0,1,2]]+len(V),hq[:,[0,2,3]]+len(V)])
+    AO=np.asarray(igl.ambient_occlusion(Va,Fa.astype(np.int64),V+N*.005,N,300)).ravel()
+    E=np.concatenate([Q[:,[i,(i+1)%4]] for i in range(4)])
+    for _ in range(2):
+        y=np.zeros(len(V));c=np.zeros(len(V));np.add.at(y,E[:,0],AO[E[:,1]]);np.add.at(y,E[:,1],AO[E[:,0]]);np.add.at(c,E[:,0],1);np.add.at(c,E[:,1],1);AO=.6*AO+.4*y/np.maximum(c,1)
+    return dict(V=V,Q=Q,F=T,N=NN,N0=N,UV=UV,AO=AO,A=A,SW=SW,K=K,names=np.array(M.names),layer=np.array(M.LY))
