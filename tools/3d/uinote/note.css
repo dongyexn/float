@@ -534,5 +534,8 @@ body #nb .ph::before{width:52px;height:17px;top:-9px;background:radial-gradient(
 }
 body #set .memo{padding:12px 12px 9px;gap:4px}body #set .memo .br{min-height:29px}body #set .memo .icb{width:29px;height:29px}body #set .memo.m1{padding-top:13px}
 .isv{height:166px}.isv canvas{height:160px}
-@media (max-width:600px){body #set,body.nt #set{zoom:.86;left:26px;right:26px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}body #isl,body #isl.mk{zoom:.84;left:56px;right:56px;bottom:calc(148px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:600px){body #set,body.nt #set{zoom:calc(var(--z)*.86);left:26px;right:26px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}body #isl,body #isl.mk{zoom:calc(var(--z)*.84);left:56px;right:56px;bottom:calc(148px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){#pick{transition:none}}
+/* UI 크기: 폰에도 */
+@media (max-width:600px){#top,#ptop,#hamb,#bar,#pick,#envb,#env,#nb,#pinfo,#ltr,#msg,#ctlb,#cfm .cbox,#shot .sbar{zoom:var(--z)}}
+body #set #uzr .sg button{padding:5px 0;white-space:nowrap}
