@@ -8,8 +8,8 @@ def zS(u,y):
     u=np.asarray(u,float);z=.41-(u-65)*.001478;zl=np.interp(u,[65,388.5,672.5],[.41,.033,-.488]);w=ss(1.40,.80,y);return z*(1-w)+zl*w
 TOP=1.456
 fs=[(100,150),(60,215),(35,270),(28,310),(34,350),(50,400),(70,480),(100,560),(140,620)]
-bs=[(500,90),(590,180),(650,300),(674,410),(676,490),(660,560),(628,610),(580,645)]
-ws=[(230,58),(170,95),(112,150),(76,210),(48,290),(26,380),(9,450),(1,510),(7,560),(34,605),(76,645)]
+bs=[(500,90),(590,180),(650,300),(674,410),(676,490),(664,550),(650,600),(626,650),(590,690)]
+ws=[(230,58),(170,95),(101,150),(66,210),(41,290),(23,380),(9,450),(1,510),(5,555),(20,605),(46,650),(84,690)]
 f=np.array(fs,float);b=np.array(bs,float);w=np.array(ws,float)
 Y=np.r_[.50,.545,.58,.61,.65,.70,.76,.82,.88,.95,1.02,1.09,1.16,1.23,1.29,1.34,1.38,1.41,1.43,TOP]
 def itp(y,v):
@@ -38,7 +38,7 @@ hem=[(0,27),(14,27),(28,25),(40,22),(52,17),(60,11),(66,3),(74,-8),(84,-11),(89,
 def base():
     P=dirv(*np.array(hem,float).T);P[0,0]=0;P[-1,0]=0;c=curve(P,70);a,e=azel(c);a=np.abs(a);a[-1]=180;rows=[];uv=[];ao=[]
     for f_,up,aa in((.012,-.004,.6),(0,.003,.7),(.03,.010,.8),(.10,.014,.85),(.16,.015,.9),(.23,.016,.9),(.30,.016,.9),(.38,.017,.9),(.46,.017,.9),(.55,.018,.9),(.65,.018,.9),(.75,.018,.9),(.82,.018,.9),(.88,.018,.9),(.94,.018,.9),(.9995,.018,.9)):
-        d=dirv(a,e+(90-e)*f_);d[0,0]=0;d[-1,0]=0;d=un(d);w=ss(.10,.45,f_);rows.append(HO+d*((R(d)+up)*(1-w)+(H(d)-.024+.019*ss(42,62,e+(90-e)*f_))*w)[:,None]);uv.append(np.stack([.5+0*a,.9+0*a],-1));ao.append(aa+0*a)
+        d=dirv(a,e+(90-e)*f_);d[0,0]=0;d[-1,0]=0;d=un(d);w=ss(.10,.45,f_);rows.append(HO+d*((R(d)+up)*(1-w)+(H(d)-.024+.019*ss(42,62,e+(90-e)*f_)+.0046*ss(38,56,e+(90-e)*f_)*ss(62,48,a))*w)[:,None]);uv.append(np.stack([.5+0*a,.9+0*a],-1));ao.append(aa+0*a)
     for m in(1,-1):M.grid(np.stack(rows,1)*[m,1,1],np.stack(uv,1),np.stack(ao,1),'밑머리'+'LR'[m<0],0*np.stack(ao,1),0)
 base()
 # ---- 뒷머리 한 덩어리
@@ -52,7 +52,7 @@ def elof(az,y,cu=0.):                                                         # 
     for _ in range(26):
         m=(lo+hi)/2;d=dirv(az,m);p=HO[1]+d[:,1]*(H(d)-cu);lo=np.where(p<y,m,lo);hi=np.where(p<y,hi,m)
     return (lo+hi)/2
-def back(nr=34):
+def back(nr=42):
     ah=float(A0(-40.));B=np.array([ah]+BR+[360+q for q in BL]+[360-ah]);col=[];lob=[];q_=[]
     for i in range(len(B)-1):                                           # 가닥마다 세로줄: 가장자리에 촘촘히
         n=17 if i==len(BR) else 15;s=np.linspace(0,1,n);s=.5-.5*np.cos(np.pi*s)*.55-.5*(1-2*s)*.45;s=(s-s[0])/(s[-1]-s[0]);I=slice(0,n if i==len(B)-2 else n-1);col.append((B[i]+(B[i+1]-B[i])*s)[I]);lob.append(np.full(n,i)[I]);q_.append(s[I])
@@ -64,7 +64,7 @@ def back(nr=34):
     # 옆 가닥: 뒤 가운데 쪽 모서리만 뾰족하게 길고, 이어지는 가닥은 살짝 위에서 시작한다. 가운데는 아래로 볼록
     yh=yh+np.where(mid,.008*np.abs(2*q-1)**2.2-.006,.003*(1-tip)**2-.005*tip**1.6);yh=np.where(bd,.582-.010*ss(100,180,np.minimum(a,360-a))-.005,yh);_g=np.linspace(a[0],a[-1],1600);yh=np.interp(a,_g,g1(np.interp(_g,a,yh+.011*np.exp(-(dx/.012)**2)),6,mode='nearest'))      # 갈래는 짧은 V로 매끈하게
     yh=yh+.014*ss(26,0,np.minimum(a-ah,360-ah-a))
-    cu=.034-.010*ss(130,165,np.minimum(a,360-a));eh=elof(np.where(a>180,a-360,a),yh,cu);t=np.linspace(0,1,nr);t=t**.92
+    cu=.052-.006*ss(130,165,np.minimum(a,360-a));eh=elof(np.where(a>180,a-360,a),yh,cu);t=np.linspace(0,1,nr);t=t**.82
     lh=dx*-sg                                                            # +: 뒤 가운데 쪽 가닥(위에 얹힘), -: 앞쪽 가닥(밑)
     rows=[];uvs=[];aos=[];dd=[]
     fr=np.minimum(a-ah,360-ah-a)                                          # 앞 가장자리에서
@@ -73,15 +73,15 @@ def back(nr=34):
         a0=A0(e);return a+(a0+(360-2*a0)*s1-a)*(1-ss(0,85,fr))-np.where(a<180,1,-1)*15*ss(-22,-52,e)*(1-ss(0,42,fr))
     for k_,t_ in enumerate(t):
         e=89.8+(eh-89.8)*t_;az=azf(e)
-        d=dirv(az,e);dep=.002+.016*ss(.25,.95,t_);g=np.where(lh<0,np.exp(-(np.abs(lh)/.018)**1.5)*.9,np.exp(-(np.abs(lh)/.040)**1.3));r=H(d)-dep*g*ss(.06,.3,t_)+.010*(1-np.abs(2*q-1)**2.2)*ss(.2,.75,t_)
+        d=dirv(az,e);dep=.002+.016*ss(.25,.95,t_);g=np.where(lh<0,np.exp(-(np.abs(lh)/(.018+.014*ss(.7,1,t_)))**1.5)*(.9-.35*ss(.8,1,t_)),np.exp(-(np.abs(lh)/.040)**1.3)*(1-.4*ss(.8,1,t_)));r=H(d)-dep*g*ss(.06,.3,t_)+.010*(1-np.abs(2*q-1)**2.2)*ss(.2,.75,t_)
         r=r-.020*np.exp(-fr/3.2)*ss(.1,.5,t_)-.014*ss(9,0,fr)*ss(.55,.25,t_)*ss(0,.03,t_)                             # 앞 가장자리는 둥글게 눕는다
-        r=r-cu*ss(.78,1.0,t_)**1.7-.002*ss(.35,.05,t_)*ss(40,15,fr)
-        rows.append(HO+d*r[:,None]);dd.append((d,r));uvs.append(np.stack([.5+0*a,np.full(len(a),t_)],-1));aos.append(1-.22*g*ss(.2,.9,t_))
+        r=r-cu*ss(.70,1.0,t_)**1.8-.002*ss(.35,.05,t_)*ss(40,15,fr)
+        rows.append(HO+d*r[:,None]);dd.append((d,r));uvs.append(np.stack([.5+0*a,np.full(len(a),t_*.84)],-1));aos.append(1-.22*g*ss(.2,.9,t_))
     # 말려 들어가는 끝단과 속벽
-    d,r=dd[-1]
-    for k_,(up,inn,aa) in enumerate(((1.0,.020,.80),(3.5,.036,.60),(9,.044,.42),(18,.050,.38),(30,.060,.36))):
-        d2=dirv(azf(eh+up)+np.where(a<180,1,-1)*np.minimum(up*.4,5)*np.exp(-fr/6.),eh+up);r2=np.maximum(H(d2)-inn-.012,R(d2)+.004);rows.append(HO+d2*r2[:,None]);uvs.append(np.stack([.5+0*a,np.full(len(a),.97)],-1));aos.append(np.full(len(a),aa))
-    P=np.stack(rows,1);T=np.r_[t,np.ones(5)][None]*np.ones((len(a),1));U=np.stack(uvs,1)
+    d,r=dd[-1];df=H(d)-r                                               # 겉 끝이 부피에서 들어간 만큼 속벽도 같이 들어간다
+    for k_,(up,inn,aa) in enumerate(((.5,.010,.82),(1.5,.022,.76),(4,.032,.7),(8,.039,.67),(13,.045,.65),(19,.051,.64),(26,.057,.63),(34,.063,.62))):
+        d2=dirv(azf(eh+up)+np.where(a<180,1,-1)*np.minimum(up*.4,5)*np.exp(-fr/6.),eh+up);r2=np.maximum(H(d2)-df*max(.35,1-up/40)-inn*.8,R(d2)+.004);rows.append(HO+d2*r2[:,None]);uvs.append(np.stack([.5+0*a,np.full(len(a),.97)],-1));aos.append(np.full(len(a),aa))
+    P=np.stack(rows,1);T=np.r_[t,np.ones(8)][None]*np.ones((len(a),1));U=np.stack(uvs,1)
     U[...,0]=(.5+np.where(lob%2,.5-q,q-.5)*.86)[:,None]
     M.grid(P,U,np.stack(aos,1),'뒷머리',ss(.45,1,T)**1.4*.8,1)
     # 앞 가장자리 두께(겉 → 속)
@@ -89,27 +89,28 @@ def back(nr=34):
         o_=P[side,2:nr];i_=[];n_=len(o_)
         for q0 in o_:
             v=q0-HO;l=np.linalg.norm(v);dn=v/l;az,e=azel(dn[None]);dn2=dirv(az+(5. if side==0 else -5.),e)[0];i_.append([HO+un(dn*(1-g)+dn2*g)*max(l-dp,float(R(dn[None])[0])+.003) for g,dp in((0,0),(.10,.012),(.5,.026),(1.,.034))])
-        i_=np.array(i_);M.grid(i_,np.stack([np.full((n_,4),.03),np.repeat(t[2:nr,None],4,1)],-1),np.repeat(np.array([[.95,.7,.5,.4]]),n_,0),'뒷머리끝'+'LR'[side]+'_턱',np.repeat(ss(.45,1,t[2:nr,None])**1.4*.8,4,1),1)
+        i_=np.array(i_);M.grid(i_,np.stack([np.full((n_,4),.03),np.repeat(t[2:nr,None],4,1)],-1),np.repeat(np.array([[.95,.82,.72,.66]]),n_,0),'뒷머리끝'+'LR'[side]+'_턱',np.repeat(ss(.45,1,t[2:nr,None])**1.4*.8,4,1),1)
 back()
 # ---- 앞머리
-kw=dict(layer=2,low=.0,off=-.003,bulge=.016,edge=.016,nr=24,nc=8,wrap=.022,root=.001,grow=.020,et=(.10,.55),sk=.005,wr=.35)
+kw=dict(layer=2,low=.0,off=-.003,bulge=.016,edge=.016,nr=24,nc=8,wrap=.022,root=.003,grow=.020,el=(64,34),sk=0.,wr=.35)
 C0=CR(0)
 def mid(u,v):return [un(np.array([0,yS(v),.41-(u-65)*.001478])-HO)]          # 가운데 줄 위 한 점
 PF=mid(286,60)                                                             # 앞머리가 나오는 자리(가르마 앞 끝)
+PB=mid(322,56)                                                             # 뿌리는 옆가닥 밑으로 더 들어가 숨는다
 X=lambda x:[(350+(x-350)*.42,115),(350+(x-350)*.68,165),(x,235)]             # 가르마 끝에서 부챗살로 곧게 퍼진다
-petal(M,H,'앞2',PF+F_(*X(212),(196,290)),PF+F_(*X(255),(228,285)),F_((184,345))[0],**dict(kw,off=-.008))
-petal(M,H,'앞6',PF+F_(*X(452),(478,295)),PF+F_(*X(500),(518,295)),F_((507,350))[0],**dict(kw,off=-.008))
-petal(M,H,'앞1',mx(PF+S_((262,100),(272,200),(268,300),(262,370))),PF+F_(*X(217),(170,335)),mx(S_((246,414)))[0],**dict(kw,nc=10))
-petal(M,H,'앞7',PF+F_(*X(488),(522,328)),PF+S_((262,100),(272,200),(268,300),(262,370)),S_((246,414))[0],**dict(kw,nc=10))
-petal(M,H,'앞1나',PF+F_(*X(128),(98,325)),PF+F_(*X(190),(158,325)),F_((104,386))[0],**dict(kw,off=.001))
-petal(M,H,'앞7나',PF+F_(*X(512),(540,330)),PF+F_(*X(578),(604,325)),F_((588,390))[0],**dict(kw,off=.001))
-petal(M,H,'앞3',PF+F_(*X(247),(262,312)),PF+F_(*X(300),(303,325)),F_((308,374))[0],**kw)
-petal(M,H,'앞5',PF+F_(*X(398),(425,325)),PF+F_(*X(446),(460,312)),F_((463,372))[0],**kw)
-petal(M,H,'앞4',PF+F_(*X(290),(314,350)),PF+F_(*X(402),(410,345)),F_((388,380))[0],**dict(kw,off=.001,nc=9))
+petal(M,H,'앞2',PB+F_(*X(212),(196,290)),PB+F_(*X(255),(228,285)),F_((184,345))[0],**dict(kw,off=-.008))
+petal(M,H,'앞6',PB+F_(*X(452),(478,295)),PB+F_(*X(500),(518,295)),F_((507,350))[0],**dict(kw,off=-.008))
+petal(M,H,'앞1',mx(PB+S_((262,100),(272,200),(268,300),(262,370))),PB+F_(*X(217),(170,335)),mx(S_((246,414)))[0],**dict(kw,nc=10))
+petal(M,H,'앞7',PB+F_(*X(488),(522,328)),PB+S_((262,100),(272,200),(268,300),(262,370)),S_((246,414))[0],**dict(kw,nc=10))
+petal(M,H,'앞1나',PB+F_(*X(128),(98,325)),PB+F_(*X(190),(158,325)),F_((104,386))[0],**dict(kw,off=.001))
+petal(M,H,'앞7나',PB+F_(*X(512),(540,330)),PB+F_(*X(578),(604,325)),F_((588,390))[0],**dict(kw,off=.001))
+petal(M,H,'앞3',PB+F_(*X(247),(262,312)),PB+F_(*X(300),(303,325)),F_((308,374))[0],**kw)
+petal(M,H,'앞5',PB+F_(*X(398),(425,325)),PB+F_(*X(446),(460,312)),F_((463,372))[0],**kw)
+petal(M,H,'앞4',PB+F_(*X(290),(312,345),(338,374)),PB+F_(*X(402),(411,345),(401,372)),F_((371,383))[0],**dict(kw,off=.001,nc=9))
 # ---- 귀 앞 옆가닥(양쪽): 가운데 가르마에서 만나 귀 앞으로 내려온다
-ks=dict(layer=3,bulge=.012,edge=.018,nr=36,nc=9,wrap=.026,root=.0,grow=.0,et=(.17,.50),wr=1.)
+ks=dict(layer=3,bulge=.012,edge=.018,nr=36,nc=9,wrap=.022,root=.0,grow=.0,et=(.17,.50),wr=1.,sk=.013)
 for m,t in((1,'L'),(-1,'R')):
     s=(lambda L:L) if m>0 else mx
     petal(M,H,'옆속'+t,s(mid(300,60)+S_((262,110),(290,210),(306,340),(306,450),(286,560))),s(C0+S_((326,110),(366,210),(388,320),(376,425),(334,560))),s(S_((272,634)))[0],**dict(ks,off=-.012))
     petal(M,H,'옆겉'+t,s(PF+S_((228,110),(218,200),(225,330),(232,450),(224,555))),s(C0+S_((310,110),(338,210),(360,330),(360,430),(318,555))),s(S_((206,642)))[0],**dict(ks,off=.003,nc=12))
-z=finish(M,H,crown=(CR(0)[0],.36,.10));np.savez('/tmp/bob.npz',**z);print('점',len(z['V']),'사각형',len(z['Q']),np.isnan(z['V']).sum())
+z=finish(M,H,crown=(CR(0)[0],.50,.16));np.savez('/tmp/bob.npz',**z);print('점',len(z['V']),'사각형',len(z['Q']),np.isnan(z['V']).sum())
