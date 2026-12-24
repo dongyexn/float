@@ -28,7 +28,7 @@ class Mesh:
     def __init__(s):s.V=[];s.Q=[];s.UV=[];s.K=[];s.A=[];s.names=[];s.n=0;s.SW=[];s.LY=[]
     def grid(s,P,uv,ao,name,sw,layer,flip=False):
         a,b=P.shape[:2];I=s.n+np.arange(a*b).reshape(a,b);q=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);s.Q.append(q);s.V.append(P.reshape(-1,3));s.UV.append(uv.reshape(-1,2));s.A.append(ao.ravel());s.SW.append(sw.ravel());s.K.append(np.full(a*b,len(s.names)));s.names.append(name);s.LY.append(layer);s.n+=a*b
-def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.):
+def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.,px=None):
     """L·Rr: 방향 점 목록(뿌리→끝 직전), tip: 끝 방향. tilt>0이면 오른쪽 가장자리가 위로(이웃 위에 얹힌다). low: 끝으로 갈수록 두피 쪽으로"""
     if cv:      # 끝으로 갈수록 볼록한 잎 모양
         l_,r_=np.asarray(L[-1]),np.asarray(Rr[-1]);L=list(L)+[un(l_*.42+tip*.58+(l_-r_)*cv)];Rr=list(Rr)+[un(r_*.42+tip*.58-(l_-r_)*cv)]
@@ -45,6 +45,7 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     r=rs+thick+bulge*c[None]*wf*ub*(ev if el is not None else 1 if et is None else ss(et[0],et[1],t)[:,None])+tilt*(s-.5)[None]*wf*up-root*(1-up)+flare*ss(.55,1,T)
     r=r-curl*ss(.68,1,T)**1.6;e=np.zeros(nc);e[0]=e[-1]=1;ek=(ev if el is not None else 1 if et is None else ss(et[0],et[1],t)[:,None]);r=r-edge*.35*e[None]*np.maximum(wf,.35)*ek;r=r-(0 if et is None and el is None else sk)*(1-ek)*np.abs(2*s-1)[None]**3;r[-1]-=edge*(.3 if el is None else 0.)
     P=HO+d*r[...,None]
+    if px is not None:P=px(P,np.broadcast_to(s[None],r.shape));v_=P-HO;r=np.linalg.norm(v_,axis=-1);d=v_/r[...,None]
     # 둘레를 안으로 말아 넣는 턱: 왼 가장자리 → 끝 → 오른 가장자리
     ring=np.concatenate([P[:,0],P[::-1,-1][1:]]);rd=np.concatenate([d[:,0],d[::-1,-1][1:]]);mid=np.concatenate([d[:,nc//2],d[::-1,nc//2][1:]]);rr=np.concatenate([r[:,0],r[::-1,-1][1:]]);ra=R(rd)
     rw=ss(0,.22,np.concatenate([t,t[::-1][1:]]));rows=[ring];tw=1-tk*ss(.72,1,np.concatenate([t,t[::-1][1:]]));
