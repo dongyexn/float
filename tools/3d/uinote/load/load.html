@@ -1,0 +1,58 @@
+<div id="ld" role="progressbar" aria-label="섬 불러오는 중"><div class="lb"></div><div class="lm"><div class="ls"><i class="lh"></i><div class="lp"><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><div class="sw"><i class="st"></i><i class="lf"></i><i class="lf r"></i><i class="lf"></i><div class="tp"><i class="sp"></i><i class="sp r"></i><i class="bd"></i><i class="fl"></i></div></div><i class="pt"></i></div><div class="lc"><div class="hp"><i class="m"></i><i class="j"></i></div></div></div><b id="ldn"></b><button type="button" id="ldx" hidden>다시 열기</button></div><i class="k k0"></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><i class="k k5"></i></div>
+<style>
+/* 불러오기(2026-12-24 둘째 판): 구름이가 비를 내려 화분의 꽃을 키운다. 자란 만큼이 진행이고, 다 되면 꽃이 피고 구름이 걷힌다.
+   섬을 짓는 동안 화면이 멈춰도 끊기지 않게 transform·opacity로만 움직인다(합성 스레드가 따로 돌린다) */
+#ld{position:fixed;inset:0;z-index:900;overflow:hidden;--c0:url("@C0@");--c1:url("@C1@");--c2:url("@C2@");--m:url("@DAY@");--j:url("@DAYJ@");color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}#ld[hidden]{display:none}#ld.n{--m:url("@NIGHT@");--j:url("@NIGHTJ@");--c0:url("@N0@");--c1:url("@N1@");--c2:url("@N2@")}
+#ld .lb{position:absolute;inset:0;background:linear-gradient(#7fd0ff,#3fa2f5 55%,#1f6fe0);transition:opacity .5s .15s}#ld.n .lb{background:linear-gradient(#1b2452,#31407f 55%,#5a5f9e)}
+#ld .lm{position:absolute;left:50%;top:50%;width:340px;z-index:1;margin:-214px 0 0 -170px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
+#ld .ls{position:relative;width:340px;height:396px}#ld .ls i{position:absolute;display:block}
+#ld .lh{left:26px;bottom:-12px;width:280px;height:188px;background:var(--c2) 50%/contain no-repeat}
+#ld .lp{position:absolute;left:0;right:0;bottom:62px;height:360px}#ld .pt{left:114px;bottom:0;width:112px;height:103px;background:url("@POT@") 50%/100% 100%}
+/* 줄기 뿌리 = 화분 흙(아래에서 84px), 다 자란 키 84px */
+#ld .sw{position:absolute;left:170px;bottom:84px;width:0;height:0;animation:ldw 3.4s ease-in-out infinite alternate;z-index:1}@keyframes ldw{from{transform:rotate(-2.200deg)}to{transform:rotate(2.200deg)}}
+#ld .st{left:-9.500px;bottom:0;width:19px;height:84px;background:url("@STEM@") 50%/100% 100%;transform-origin:50% 100%;transform:scaleY(0)}
+#ld .lf,#ld .sp{width:58px;height:35px;background:url("@LEAF@") 50%/100% 100%;transform-origin:4% 53%;left:-2px;transform:scale(0)}#ld .lf{bottom:9px}#ld .lf:nth-of-type(3){bottom:20px}#ld .lf:nth-of-type(4){bottom:36px}#ld .lf.r{rotate:y 180deg}
+#ld .tp{position:absolute;left:0;bottom:0;width:0;height:0}#ld .sp{width:34px;height:20px;bottom:-9px}#ld .sp.r{rotate:y 180deg}
+#ld .bd{left:-22px;bottom:-14px;width:44px;height:44px;background:url("@BUD@") 50%/100% 100%;transform-origin:50% 90%;transform:scale(0)}#ld .fl{left:-46px;bottom:-44px;width:92px;height:92px;background:url("@FLOWER@") 50%/100% 100%;transform:scale(0)}
+#ld .lc{position:absolute;left:70px;top:-46px;width:200px;height:200px;animation:ldb 1.7s ease-in-out infinite alternate;will-change:transform}@keyframes ldb{from{transform:translateY(4px)}to{transform:translateY(-7px)}}
+#ld .hp{position:absolute;inset:0;overflow:hidden}#ld .hp .m{left:0;top:0;width:1600%;height:100%;background:var(--m) 0 0/100% 100%;animation:lds 3.2s steps(16) infinite;will-change:transform}@keyframes lds{to{transform:translateX(-100%)}}#ld .hp .j{inset:0;background:var(--j) 50%/100% 100%;opacity:0}
+#ld .dr{width:9px;height:14px;top:62px;background:radial-gradient(circle at 36% 62%,#d9f2ff 0 1.500px,transparent 2px),linear-gradient(#8fd6ff,#4fb4f0);border-radius:50% 50% 50% 50%/68% 68% 34% 34%;opacity:0;animation:ldd 1.15s linear infinite;will-change:transform}#ld.n .dr{background:linear-gradient(#a9c4ff,#7392e0)}@keyframes ldd{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(8px) scale(1)}86%{opacity:1}100%{opacity:0;transform:translateY(152px) scale(.8)}}
+#ld .dr:nth-of-type(1){left:118px}#ld .dr:nth-of-type(2){left:190px;animation-delay:-.7s}#ld .dr:nth-of-type(3){left:148px;animation-delay:-.35s}#ld .dr:nth-of-type(4){left:214px;animation-delay:-.2s}#ld .dr:nth-of-type(5){left:166px;animation-delay:-.95s}#ld .dr:nth-of-type(6){left:134px;animation-delay:-.55s}
+#ld.n .pt,#ld.n .sw{filter:brightness(.78) saturate(.9)}
+#ld b{margin-top:30px;font:800 20px/1.200 "MONG","Noto Sans KR",system-ui,sans-serif;text-shadow:0 2px 0 rgba(20,70,140,.45);white-space:nowrap}
+/* 다 됨: 비가 그치고, 웃으며 폴짝 */#ld.fin .dr{opacity:0!important;animation:none}#ld.fin .hp .m{opacity:0}#ld.fin .hp .j{opacity:1}#ld.fin .hp{overflow:visible;animation:ldh .5s cubic-bezier(.3,0,.4,1)}@keyframes ldh{0%{transform:scale(1.060,.92)}45%{transform:translateY(-20px) scale(.97,1.050)}80%{transform:translateY(0) scale(1.040,.95)}100%{transform:none}}
+#ld button{margin-top:22px;border:0;border-radius:16px;padding:10px 22px;background:#fff;color:#2E7AA8;font:800 16px "MONG",system-ui,sans-serif;box-shadow:0 3px 0 rgba(20,70,140,.4)}#ld button[hidden]{display:none}
+/* 구름: 기다리는 동안 가장자리에서 천천히 흐르고, 다 되면 양옆으로 걷힌다 */
+#ld .k{position:absolute;aspect-ratio:3/2;width:max(46vw,340px);background:var(--c0) 50%/contain no-repeat;transition:transform .95s cubic-bezier(.45,0,.7,.3),opacity .3s .65s;will-change:transform}
+#ld .k0{left:-20vw;top:-9vh}#ld .k1{right:-19vw;top:-12vh;background-image:var(--c1)}#ld .k2{left:-23vw;bottom:-7vh;background-image:var(--c2)}#ld .k3{right:-22vw;bottom:-12vh}#ld .k4{left:-30vw;top:30vh;width:max(40vw,280px);background-image:var(--c1)}#ld .k5{right:-31vw;top:26vh;width:max(40vw,280px);background-image:var(--c2)}
+#ld .k{translate:0;animation:ldk 9s ease-in-out infinite alternate}#ld .k1,#ld .k3,#ld .k5{animation-direction:alternate-reverse}@keyframes ldk{from{translate:-10px 0}to{translate:14px 0}}
+#ld.in .k0,#ld.in .k2,#ld.in .k4{transform:translateX(-62vw)}#ld.in .k1,#ld.in .k3,#ld.in .k5{transform:translateX(62vw)}#ld.in .lb,#ld.in .lm{opacity:0}#ld.sh .k{transition:transform .5s cubic-bezier(.2,.7,.3,1)}#ld.sh .lb,#ld.sh .lm{transition:opacity .3s}
+/* 끝: 구름이 가운데로 한 번 모였다가 걷힌다 */
+#ld.ok{pointer-events:none}#ld.ok .lb,#ld.ok .lm{opacity:0}#ld.ok .lm{transform:translateY(-26px) scale(1.080)}#ld.ok .k{opacity:0}#ld.ok .k0,#ld.ok .k2,#ld.ok .k4{transform:translateX(-66vw) scale(1.300)}#ld.ok .k1,#ld.ok .k3,#ld.ok .k5{transform:translateX(66vw) scale(1.300)}
+@media (max-width:600px){#ld .lm{zoom:.88}#ld .k0{left:-34vw;top:-3vh}#ld .k1{right:-36vw;top:3vh}#ld .k2{left:-44vw;bottom:-5vh}#ld .k3{right:-42vw;bottom:-7vh}#ld .k4,#ld .k5{display:none}#ld.ok .k0,#ld.ok .k2,#ld.in .k0,#ld.in .k2{transform:translateX(-110vw)}#ld.ok .k1,#ld.ok .k3,#ld.in .k1,#ld.in .k3{transform:translateX(110vw)}}
+@media (prefers-reduced-motion:reduce){#ld .k,#ld .lc,#ld .sw,#ld .dr,#ld .hp,#ld .hp .m{animation:none}#ld .k{transition:opacity .3s}#ld.ok .k,#ld.in .k{transform:none;opacity:0}}
+@media (max-height:620px){#ld .lm{zoom:.74}}
+</style>
+<script>
+/* window.__LD — dl(받은 비율) · go(단계) · show(이름) · done(). 꽃은 지난번에 걸린 시간에 맞춰 자란다 */
+window.__LD=(()=>{const $=i=>document.getElementById(i),L=$('ld'),K='isle3d-ldt',J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},T=Object.assign({map:500,build:7000,shade:2500,swap:900},J(K,{}));
+const ST={start:[.4,.44,400],map:[.44,.52,'map'],build:[.52,.88,'build'],shade:[.88,.985,'shade'],swap:[.88,.985,'swap']};let cur='',t0=0,b0=0,b1=1,tm=0;
+/* 자란 만큼 p(0~1) → 부분마다의 모양. g = 구간 안에서 0→1, o = 살짝 넘쳤다 돌아오는 튐 */
+const H=84,cl=x=>Math.max(0,Math.min(1,x)),g=(a,b,p)=>{const x=cl((p-a)/(b-a));return x*x*(3-2*x);},o=x=>x>=1?1:1-Math.pow(1-x,2)*(1-2.4*x),stem=p=>.1+.9*g(.02,.9,p),q=s=>L.querySelectorAll(s),PA=[];
+PA.push([q('.st')[0],p=>'scaleY('+stem(p).toFixed(4)+')']);[...q('.lf')].forEach((e,i)=>{const u=[.11,.24,.43][i]+.1,a=u*.88,z=[1,.92,.8][i];PA.push([e,p=>{const x=cl((p-a)/.17);return 'rotate('+(-22-30*(1-x)).toFixed(2)+'deg) scale('+(o(x)*z).toFixed(4)+')';}]);});
+PA.push([q('.tp')[0],p=>'translateY('+(-stem(p)*H+3).toFixed(2)+'px)']);for(const e of q('.sp'))PA.push([e,p=>'rotate(-26deg) scale('+(o(cl((p+.1)/.14))*(1-g(.62,.76,p))).toFixed(4)+')']);
+PA.push([q('.bd')[0],p=>'scale('+(o(cl((p-.62)/.22))*(1-g(.986,.993,p))).toFixed(4)+')']);PA.push([q('.fl')[0],p=>{const x=cl((p-.986)/.014);return 'rotate('+(-70*(1-x)).toFixed(1)+'deg) scale('+o(x).toFixed(4)+')';}]);
+let A=[],p0=0,p1=0,at=0,ad=1;const ease=x=>1-Math.pow(1-x,1.7),now=()=>p0+(p1-p0)*ease(cl((performance.now()-at)/ad));
+const set=(p,ms)=>{const a=now();p0=p<a?p:a;p1=p;at=performance.now();ad=Math.max(1,ms);L.setAttribute('aria-valuenow',Math.round(p*100));const n=20,B=[];for(const [e,f] of PA){const k=[];for(let i=0;i<=n;i++)k.push({transform:f(p0+(p1-p0)*ease(i/n))});B.push(e.animate(k,{duration:ad,fill:'forwards'}));}for(const x of A)x.cancel();A=B;};
+const rec=()=>{const s=ST[cur];if(s&&typeof s[2]==='string'){const d=performance.now()-t0;T[s[2]]=Math.round(Math.max(120,Math.min(40000,d)));try{localStorage.setItem(K,JSON.stringify(T));}catch(e){}}cur='';};
+/* 화면에 한 번 그려진 뒤로 넘긴다(숨은 탭에선 그림 신호가 없어 시간으로도) */
+const paint=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r();}};requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(f,0)));setTimeout(f,160);});
+const look=nm=>{$('ldn').textContent=nm||'';const e=J('isle3d-env2',{}),h=typeof e.t==='number'?e.t:13;L.classList.toggle('n',h<5.5||h>=19.5);};
+{const m=J('isle3d-meta',null),s=m&&m.slots&&m.slots[m.cur];look(s&&s.name||'도시섬 1');}
+const go=async k=>{rec();const s=ST[k];if(!s)return;cur=k;t0=performance.now();const ms=typeof s[2]==='string'?T[s[2]]*1.1:s[2];set(b0+(s[1]-b1)*(1-b0)/(1-b1),ms);await paint();};
+const show=async nm=>{clearTimeout(tm);look(nm);L.classList.remove('ok','sh','fin');L.classList.add('in');L.hidden=false;b0=.04;b1=.44;p0=p1=0;set(0,0);void L.offsetWidth;L.classList.add('sh');L.classList.remove('in');await new Promise(r=>setTimeout(r,430));};
+const done=async()=>{if(L.hidden||L.classList.contains('ok'))return;rec();L.classList.add('fin');set(1,420);await paint();await new Promise(r=>setTimeout(r,620));L.classList.remove('sh');L.classList.add('ok');tm=setTimeout(()=>{L.hidden=true;L.classList.remove('ok','fin');for(const x of A)x.cancel();A=[];},1050);};
+/* 꾸러미를 못 받았을 때(인터넷 끊김)만 다시 열기 단추 */
+const bad=()=>setTimeout(()=>{if(window.__ready||!L||L.hidden)return;$('ldn').textContent='섬에 닿지 못했어요';$('ldx').hidden=false;},1500);$('ldx').onclick=()=>location.reload();document.addEventListener('DOMContentLoaded',()=>{if(!window.__BT)bad();});/* 게임 꾸러미(module)는 이 신호 앞에 실행된다 — 안 돌았으면 받지 못한 것 */
+b0=0;b1=0;return {dl:p=>set(p*.4,500),go,show,done,paint};})();
+</script>

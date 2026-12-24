@@ -540,3 +540,5 @@ body #set .memo{padding:12px 12px 9px;gap:4px}body #set .memo .br{min-height:29p
 @media (max-width:600px){#top,#ptop,#hamb,#bar,#pick,#envb,#env,#nb,#pinfo,#ltr,#msg,#ctlb,#cfm .cbox,#shot .sbar{zoom:var(--z)}}
 body #set #uzr .sg button{padding:5px 0;white-space:nowrap}
 @media (min-width:601px) and (min-height:501px){body #nb{zoom:var(--zn)}}
+/* 숄더뷰 Tab 글쇠: 메뉴 단추 줄 왼쪽. 커서가 풀려 있으면 옅게 */
+#tabk{display:none}@media (hover:hover) and (pointer:fine) and (min-width:601px){body.t3on #tabk{display:block;align-self:center;padding:4px 11px 5px;margin-right:3px;border-radius:10px;background:#FBF7EC;box-shadow:0 3px 0 #DCCBA4,0 5px 9px rgba(50,40,24,.24);color:#4B4038;font:800 14px/1.2 var(--font);opacity:.55;transition:opacity .2s;order:-1}body.t3on.plk #tabk{opacity:1}}

@@ -99,7 +99,7 @@ const Q0=()=>({e:0,m:0,x:0,y:0,s:0,rx:0,ry:0,rz:0,ex:0,ey:0,ek:1,mo:1,bu:0,gu:0,
 const draw=(rr,k,c,i)=>{const a=parse(k),nt=a.nt,C=CLIP[c],u=C?0:i/NF,T=TAU*u,q=Q0();
  if(C)C[1](i/C[0],q);else{q.ry=Math.sin(T)*(nt?.08:.2);q.rz=Math.sin(T)*.025;q.s=Math.sin(T*2)*(nt?.03:.018);q.b=!nt&&(i===29||i===30||i===36);}
  q.e=q.e||(nt||q.b?'shut':'open');const h=hatOf(a);for(const x of o.hatK)o.hat(x,+(x===h),q.hu+Math.max(0,q.y)*.4,q.hr+(x==='straw'?Math.sin(T)*.02:0));acc(T,accOf(a),q);
- /* 비·눈은 동작이 끝나는 장에서 처음 모습으로 돌아와야 끊기지 않는다 */const w=C?(a.wx==='rain'?i/C[0]*Math.max(1,Math.round(C[0]/16))/3:i/C[0]):u;paintAll(rr,q,TAU*w,w,lev(a),a,a,0);};
+ /* 비·눈은 동작이 끝나는 장에서 처음 모습으로 돌아와야 끊기지 않는다 */const w=C?(a.wx==='rain'?i/C[0]*Math.max(1,Math.round(C[0]/16))/3:i/C[0]):u;const L=lev(a);if(o.dry)L.rain=L.snow=0;paintAll(rr,q,TAU*w,w,L,a,a,0);};
 /* 이음 동작: A에서 B로. 앞의 것이 가라앉고 벗겨진 뒤 새것이 떠오르고, 새 모자는 위에서 떨어져 폭 눌러써진다 */
 const NT_=52,trans=(rr,ka,kb,i)=>{const A=parse(ka),B=parse(kb),v=i/NT_,q=Q0(),la=lev(A),lb=lev(B),L={},out=ez(.02,.42,v),inn=ez(.42,.86,v);for(const x in la)L[x]=la[x]&&lb[x]?1:la[x]?1-out:lb[x]?inn:0;
  const ha=hatOf(A),hb=hatOf(B),sw=ha!==hb,land=.7;let put_=0;
@@ -114,4 +114,4 @@ const NT_=52,trans=(rr,ka,kb,i)=>{const A=parse(ka),B=parse(kb),v=i/NT_,q=Q0(),l
   if(A.wx===B.wx&&A.sea!==B.sea){q.ry=-hump(.15,.35,.7,.95,v)*.18;if(v>.55&&v<.88)q.e='joy';}}
  {const x=accOf(A),y=accOf(B),z={};for(const k in x)z[k]=x[k]&&y[k]?1:x[k]?1-ez(.04,.32,v):y[k]?ez(k==='gl'?.6:.4,k==='gl'?.86:.8,v):0;acc(0,z,q);}
  const per=B.wx==='rain'||A.wx==='rain'?3:1,w=v*per/3+(per===1?v*2/3:0);paintAll(rr,q,TAU*w,w%1,L,A,B,ez(.25,.7,v));};
-return {NF,NT:NT_,len:c=>c?CLIP[c][0]:NF,draw,trans};};
+return {dry:v=>{o.dry=v;}/* 물방울 없이 굽기(불러오기 그림용) */,NF,NT:NT_,len:c=>c?CLIP[c][0]:NF,draw,trans};};
