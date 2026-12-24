@@ -28,8 +28,10 @@ class Mesh:
     def __init__(s):s.V=[];s.Q=[];s.UV=[];s.K=[];s.A=[];s.names=[];s.n=0;s.SW=[];s.LY=[]
     def grid(s,P,uv,ao,name,sw,layer,flip=False):
         a,b=P.shape[:2];I=s.n+np.arange(a*b).reshape(a,b);q=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);s.Q.append(q);s.V.append(P.reshape(-1,3));s.UV.append(uv.reshape(-1,2));s.A.append(ao.ravel());s.SW.append(sw.ravel());s.K.append(np.full(a*b,len(s.names)));s.names.append(name);s.LY.append(layer);s.n+=a*b
-def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002):
+def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.):
     """L·Rr: 방향 점 목록(뿌리→끝 직전), tip: 끝 방향. tilt>0이면 오른쪽 가장자리가 위로(이웃 위에 얹힌다). low: 끝으로 갈수록 두피 쪽으로"""
+    if cv:      # 끝으로 갈수록 볼록한 잎 모양
+        l_,r_=np.asarray(L[-1]),np.asarray(Rr[-1]);L=list(L)+[un(l_*.42+tip*.58+(l_-r_)*cv)];Rr=list(Rr)+[un(r_*.42+tip*.58-(l_-r_)*cv)]
     a=curve(list(L)+[tip],nr);b=curve(list(Rr)+[tip],nr);t=np.linspace(0,1,nr);t=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.25),t);f=np.linspace(0,1,nr)
     a=un(np.stack([np.interp(t,f,a[:,i]) for i in range(3)],1));b=un(np.stack([np.interp(t,f,b[:,i]) for i in range(3)],1))
     gw=grow*ss(0,.10,t)*ss(1,.55,t);x_=un(a-b);a=un(a+x_*gw[:,None]);b=un(b-x_*gw[:,None])      # 이웃 밑으로 조금씩 겹치게 넓힌다
