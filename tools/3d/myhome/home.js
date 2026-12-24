@@ -3,7 +3,7 @@
    꾸미기(편집)는 쿼터뷰에서만. 필지 안 좌표는 1/4칸(0~12), 자료·놓기 규칙은 kit.js */
 const MHS=new Map(),gSnap=()=>snap(),gFree=()=>tool==='move';
 const MH=(()=>{
-const {lotOf,setSTH,U,O,KW,HMAX,WALLS,PARTS,DIRS,HOUSES,fresh,build,buildPart,surfY,mats,setKit,padAt,partAt,coverOf,PAL,colOf,faceOrg,RH,buildRoom,freshRoom,shell,runs,ck,flOf,wpOf,topOn,toL,fromL,hostAt,stairOf,matOf,midOf,SUN,NW,lowOf,angOf,STZ,yard,RISE,WPS,FLS,visW,leaf,swatch,glow,movers}=HKIT;
+const {fitHome,lotOf,setSTH,U,O,KW,HMAX,WALLS,PARTS,DIRS,HOUSES,fresh,build,buildPart,surfY,mats,setKit,padAt,partAt,coverOf,PAL,colOf,faceOrg:faceO,RH,buildRoom,freshRoom,shell,runs,ck,flOf,wpOf,topOn,toL,fromL,hostAt,stairOf,matOf,midOf,SUN,NW,lowOf,angOf,STZ,yard,RISE,WPS,FLS,visW,leaf,swatch,glow,movers}=HKIT;/* 마을 시설(크기가 다른 필지)을 지은 뒤엔 kit의 원점이 시설 것으로 남는다 — 내 집 창·문 자리는 늘 내 집 원점으로(어긋나면 창빛이 반 칸씩 밀려 벽이 어두워진다) */const faceOrg=(...a)=>{fitHome();return faceO(...a);};
 const key=(x,y,z)=>x+','+y+','+z,GY=.134/* 잔디 윗면 */,AN={'z+':0,'x+':Math.PI/2,'z-':Math.PI,'x-':-Math.PI/2},LOK=15/* 이보다 멀면(화면 세로 칸 수) 간추린 모양 */;
 const EN=new Map();/* 집 번호 → {g:필지 묶음, m:집 메시, H, lo, k:자리 열쇠, st:주민이 피하는 칸} */
 const NGC=new THREE.Color('#5c5648');let kitOK=false,idx=-2,seq=0,autoOpen=false,night=-1;
