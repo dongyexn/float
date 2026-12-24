@@ -55,9 +55,9 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     uv=np.stack([np.broadcast_to(.5+(s-.5)[None]*uvw,d.shape[:2]),np.broadcast_to(T,d.shape[:2])],-1)
     if name.startswith('밑'):uv=uv*0+[.5,.86]
     tt=np.concatenate([t,t[::-1][1:]]);side=np.concatenate([np.zeros(nr),np.ones(nr-1)]);us=np.stack([np.stack([np.where(side>.5,.985,.015),tt],-1)]*4,1)
-    n0=M.n;ao=np.ones(d.shape[:2]);sway=sw*ss(.45,1,T)**1.4*np.ones((1,nc));M.grid(P,uv,ao,name,sway,layer);sr=np.concatenate([sway[:,0],sway[::-1,-1][1:]]);M.grid(S[:,::-1] if False else S,us,np.stack([np.ones(len(tt)),np.full(len(tt),.75 if el is None else .9),np.full(len(tt),.5 if el is None else .8),np.full(len(tt),.4 if el is None else .74)],1),name+'_턱',np.stack([sr]*4,1),layer)
+    q_=el is None and not name.startswith('옆');n0=M.n;ao=np.ones(d.shape[:2]);sway=sw*ss(.45,1,T)**1.4*np.ones((1,nc));M.grid(P,uv,ao,name,sway,layer);sr=np.concatenate([sway[:,0],sway[::-1,-1][1:]]);M.grid(S[:,::-1] if False else S,us,np.stack([np.ones(len(tt)),np.full(len(tt),.75 if q_ else .9),np.full(len(tt),.5 if q_ else .8),np.full(len(tt),.4 if q_ else .74)],1),name+'_턱',np.stack([sr]*4,1),layer)
     return P
-def finish(M,H,soft=.74,crown=None):
+def finish(M,H,soft=.74,crown=None,H2=None):
     V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);A=np.concatenate(M.A);SW=np.concatenate(M.SW)
     # 바깥을 보게(다발마다)
     for k in range(len(M.names)):
@@ -72,7 +72,7 @@ def finish(M,H,soft=.74,crown=None):
     key=np.round(V*2e5).astype(np.int64);_,ix,iv=np.unique(np.c_[key,K//1],axis=0,return_index=True,return_inverse=True)
     fn=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
     for j in range(4):np.add.at(N,Q[:,j],fn)
-    N=un(N);d=un(V-HO);e=.03;a=un(np.cross(d,[0,1.,.013]));b=np.cross(d,a);f=lambda x:un(x)*H(un(x))[:,None];HN=un(np.cross(f(d+a*e)-f(d-a*e),f(d+b*e)-f(d-b*e)));HN*=np.sign((HN*d).sum(1))[:,None]
+    N=un(N);d=un(V-HO);e=.03;a=un(np.cross(d,[0,1.,.013]));b=np.cross(d,a);f=lambda x,h:un(x)*h(un(x))[:,None];nh=lambda h:un(np.cross(f(d+a*e,h)-f(d-a*e,h),f(d+b*e,h)-f(d-b*e,h)));HN=nh(H);fs_=np.array([n.startswith(('앞','옆')) for n in M.names])[K][:,None];HN=HN if H2 is None else np.where(fs_,nh(H2),HN);HN*=np.sign((HN*d).sum(1))[:,None]
     sf=np.array([.38 if n.startswith(('뒤','옆2','옆3')) else soft for n in M.names])[K];k=(sf*ss(.0,.7,(N*HN).sum(1)))[:,None];lid=np.array([n=='뒷머리' for n in M.names])[K];inn=lid*(A<.9)*(UV[:,1]>.96)*(UV[:,1]<.98);k=k*(1-inn[:,None]);cu=lid*(1-inn)*ss(.57,.84,UV[:,1])*ss(-.2,.5,(N*HN).sum(1));k=np.maximum(k,(cu*.8)[:,None])
     if crown is not None:      # 가마 둘레는 모든 가닥이 자리만의 함수인 면 방향을 쓴다(이음이 안 보이게)
         an=np.arccos(np.clip((d*crown[0]).sum(1),-1,1));wc=ss(crown[1],crown[2],an);fr_=np.array([n.startswith('앞') for n in M.names])[K];rm=np.array([n.endswith('_턱') for n in M.names])[K];wc=np.where(rm,ss(.80,.40,an),wc);wc=np.where(fr_,ss(1.15,.66,an),wc);bk_=np.array([n.startswith('뒤') for n in M.names])[K];wc=np.where(bk_,ss(1.25,.60,an),wc);sd_=np.array([n.startswith('옆') for n in M.names])[K];wc=np.where(sd_&~rm,ss(.95,.40,an),wc);k=np.maximum(k,wc[:,None]);wu=np.where(bk_,ss(1.35,.65,an),0)+sd_*ss(1.10,.50,an)+~(bk_|sd_)*np.where(fr_,ss(1.22,.72,an),ss(crown[1]*1.5,.20,an));UV=UV.copy();UV[:,0]=.5+(UV[:,0]-.5)*(1-.8*wu);bs=np.array([n.startswith('밑머리') for n in M.names])[K];UV[:,1]=UV[:,1]+np.where(bs,.32-UV[:,1],np.clip(.32-UV[:,1],0,1))*wu
