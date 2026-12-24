@@ -56,7 +56,7 @@ def facenrm(P0,P1,F,N):
 # ---- 하관 시안(2026-12-24 사용자: 앞모습은 좋은데 옆이 턱돌이, 머리 아래쪽이 커 보임 → 확 꺾이지 않게 자연스럽게). 머리·얼굴 판·머리카락·모자가 같은 식을 탄다
 # JV='{"F":앞면을 세우는 정도,"C":하관 높이를 줄임,"U":턱선이 귀·목덜미로 올라감,"X":아래로 갸름}'
 import json as _js
-JV=_js.loads(os.environ.get('JV','{"K":0.15,"T":1.32,"D":0.010,"R":1}'))
+JV=_js.loads(os.environ.get('JV','{"K":0.14,"KF":0.082,"T":1.32,"D":0.010,"R":0.5,"G":0.85}'))
 _FS=PC([.40,.560,.583,.600,.620,.640,.660,.680,.700,.725,.76,1.5],[0,.085,.100,.106,.100,.082,.058,.034,.015,.003,0,0])
 # 두상 옆 윤곽(2026-12-24 사용자가 그린 선): 뒤통수 → 목덜미 → 턱 밑이 끊기지 않는 둥근 곡선. 머리 가운데(.80,.098)에서 본 내림각(-45~90°, 5°마다)별 반지름 비율
 _RK=[1.0,1.0,.9993,.9942,.9805,.9597,.9299,.8903,.8554,.8262,.7937,.7642,.7393,.7193,.7037,.692,.6856,.6906,.7102,.729,.7331,.7299,.7368,.7571,.7752,.7922,.8111,.8269]
@@ -64,7 +64,7 @@ from scipy.ndimage import gaussian_filter1d as _gf
 _RE=np.arange(-45,91,1.);_RS=_gf(PC(np.arange(-45,91,5),_RK)(_RE),3,mode='nearest')
 def skull(P,g=1.):
     c=np.array([0,.80,.098]);q=np.asarray(P,float)-c;h=np.hypot(q[:,0],q[:,2]);a=np.degrees(np.arctan2(np.abs(q[:,0]),q[:,2]));e=np.degrees(np.arctan2(-q[:,1],h))
-    k=np.interp(e,_RE,_RS);w=ss(JV.get('A0',72),JV.get('A1',172),a);w=w+(1-w)*ss(JV.get('E0',62),90,e);return c+q*(1+(k-1)*w*g)[:,None]
+    k=np.interp(e,_RE,_RS);w=ss(JV.get('A0',72),JV.get('A1',172),a);w=w+(1-w)*ss(JV.get('E0',62),90,e);g=g+(JV.get('G',1)-g)*ss(58,88,e);return c+q*(1+(k-1)*w*g)[:,None]
 def low(P,ear=False):
     P=np.asarray(P,float).copy()
     if not JV:return P
@@ -89,9 +89,9 @@ def flare(H,F,N,nr=14,nu=48):
     K=JV.get('K',.15);r=np.hypot(H[:,0],H[:,2]-.098);m=(r<K+.12)&(N[:,1]<.1)&(H[:,1]<.72);xz=np.c_[H[m,0],H[m,2]];hy=H[m,1];P=[];M=[];W=[]
     Y=lambda x,z:griddata(xz,hy,np.c_[x,z],'linear')
     u=np.arange(nu)/nu*2*np.pi;cx=np.sin(u);cz=np.cos(u);nk=JV.get('T',1.)
-    p0=np.stack([cx*.0475*nk,0*u+.548,.096+cz*.0405*nk],1);R=K*(1+.10*cz)                      # 뒤는 조금 좁게
+    p0=np.stack([cx*.0475*nk,0*u+.548,.096+cz*.0405*nk],1);fr=ss(-.55,.75,cz);R=K+(JV.get('KF',.095)-K)*fr                      # 앞은 짧게: 목이 턱 밑까지 늘어나 보이지 않게
     e=.020;xo,zo=cx*R,.098+cz*R;yo=Y(xo,zo);y2=Y(cx*(R+e),.098+cz*(R+e));sl=(y2-yo)/e;L=R-.045
-    p3=np.stack([xo,yo+.0012,zo],1);p1=p0+np.array([0,1,0])*(np.maximum(yo-.548,.02)*.80)[:,None];p2=p3-np.stack([cx,sl,cz],1)*(L*.62)[:,None]
+    p3=np.stack([xo,yo+.0020,zo],1);p1=p0+np.array([0,1,0])*(np.maximum(yo-.548,.02)*.80)[:,None];p2=p3-np.stack([cx,sl,cz],1)*(L*(.62-.10*fr))[:,None]
     T=np.linspace(0,1,nr);
     for t in T:P.append((1-t)**3*p0+3*t*(1-t)**2*p1+3*t*t*(1-t)*p2+t**3*p3);W.append(np.full(nu,ss(.05,.75,t)))
     P=np.concatenate(P);W=np.concatenate(W);f=[]
