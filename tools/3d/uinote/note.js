@@ -4,6 +4,7 @@ const ic=(k,a,b,x='')=>'<svg class="nic" viewBox="0 0 48 48" aria-hidden="true" 
 const NC={gift:['#D9553A','#F2B53A'],walk:['#2E7AA8','#6FB5DB'],cam:['#4C9BCB','#F2B53A'],chat:['#4C9BCB'],home:['#D9553A','#8A5A2C',';--w:#F3DDB5'],shirt:['#4C9BCB','#CDE6F4'],bye:['#8FC4E2'],back:['#75675A'],flower:['#F08FB0','#F6C644'],snack:['#C98B4F','#7A4E28'],goods:['#7DBB45','#5FA235'],pin:['#D9553A'],mail:['#D9553A','#C9B68C'],ok:['#5FA235'],sun:['#F0AE2E'],rain:['#7FA9C4','#4C9BCB'],snow:['#9DB9CB','#8FCBEA']};window.__NI=k=>ic(k,...(NC[k]||['#75675A']));
 const put=(id,h)=>{const b=$(id);if(!b)return;const s=b.querySelector('svg');if(s)s.outerHTML=h;else b.insertAdjacentHTML('afterbegin',h);};
 put('hamb',ic('sign','#FFF3D6','#FFE0A0',';--w:#8F5F32'));$('hamb').insertAdjacentHTML('beforeend','<svg class="hx" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');put('undo',ic('undo','#5E5146'));put('redo',ic('redo','#5E5146'));put('rotv',ic('spin','#5E5146'));
+{const k=document.createElement('kbd');k.id='tabk';k.textContent='Tab';k.setAttribute('aria-hidden','true');$('top').prepend(k);}/* 숄더뷰: 마우스가 시점에 묶여 있을 때 메뉴로 가는 글쇠 */
 put('nbb',ic('book','#4C9BCB','#2E7AA8'));put('islb',ic('isle','#6FAE3E','#B98350',';--w:#FBF7EC'));put('setb',ic('gear','#8A7A68',0,';--w:#FBF7EC'));
 /* 음악: 설정의 배경음 줄 아래로(창 하나 줄이기). 소리 크기는 두 곳에 있던 것을 설정 쪽 하나로 */
 {const set=$('set'),row=$('bgv').closest('.br'),bl=$('blist');row.append($('bplay'),$('bshuf'));row.after(bl);}
