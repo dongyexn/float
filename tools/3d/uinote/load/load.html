@@ -1,0 +1,41 @@
+<div id="ld" role="progressbar" aria-label="섬 불러오는 중"><div class="lb"></div><div class="lm"><div class="li"><img id="ldi" alt=""></div><b id="ldn"></b><div class="lt"><i class="lf"></i><div class="lr"><div class="lc"><i></i></div></div><svg class="lg" viewBox="0 0 26 34"><path d="M5 3v29" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M6 3.500q8 1 17 6-7 5.500-17 6.500z" fill="#E4694B" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><button type="button" id="ldx" hidden>다시 열기</button></div><i class="k k0"></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><i class="k k5"></i></div>
+<style>
+/* 불러오기: 섬을 짓는 동안 화면이 멈춰도 끊기지 않게 transform·opacity로만 움직인다(합성 스레드가 따로 돌린다) */
+#ld{position:fixed;inset:0;z-index:900;overflow:hidden;--c0:url("@C0@");--c1:url("@C1@");--c2:url("@C2@");--m:url("@DAY@");color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}#ld[hidden]{display:none}#ld.n{--m:url("@NIGHT@")}
+#ld .lb{position:absolute;inset:0;background:linear-gradient(#7fd0ff,#3fa2f5 55%,#1f6fe0);transition:opacity .5s .15s}#ld.n .lb{background:linear-gradient(#1b2452,#31407f 55%,#5a5f9e)}
+#ld .lm{position:absolute;left:50%;top:50%;width:300px;margin:-190px 0 0 -150px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
+#ld .li{width:300px;height:208px;animation:ldb 4s ease-in-out infinite alternate;will-change:transform}#ld .li img{display:block;width:100%;height:100%;object-fit:contain}#ld.n .li img{filter:brightness(.72) saturate(.9)}@keyframes ldb{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
+#ld b{margin-top:14px;font:800 22px/1.200 "MONG","Noto Sans KR",system-ui,sans-serif;text-shadow:0 2px 0 rgba(20,70,140,.45);white-space:nowrap}
+#ld .lt{position:relative;width:260px;height:12px;margin-top:66px;border-radius:6px;background:rgba(255,255,255,.32);overflow:visible}
+#ld .lf{position:absolute;inset:0;border-radius:6px;overflow:hidden;clip-path:inset(0 round 6px)}#ld .lf::before{content:"";position:absolute;inset:0;border-radius:6px;background:#fff;transform:translateX(calc((var(--p,0) - 1)*100%));transition:transform var(--d,.4s) cubic-bezier(.2,.5,.5,1);will-change:transform}
+#ld .lr{position:absolute;inset:0;transform:translateX(calc(var(--p,0)*100%));transition:transform var(--d,.4s) cubic-bezier(.2,.5,.5,1);will-change:transform;pointer-events:none}
+#ld .lc{position:absolute;left:-42px;bottom:0;width:84px;height:84px;overflow:hidden;animation:ldb 1.4s ease-in-out infinite alternate}#ld .lc i{position:absolute;left:0;top:0;width:1600%;height:100%;background:var(--m) 0 0/100% 100%;animation:lds 3.2s steps(16) infinite;will-change:transform}@keyframes lds{to{transform:translateX(-100%)}}
+#ld .lg{position:absolute;right:-17px;bottom:4px;width:26px;height:34px;fill:none}
+#ld button{margin-top:22px;border:0;border-radius:16px;padding:10px 22px;background:#fff;color:#2E7AA8;font:800 16px "MONG",system-ui,sans-serif;box-shadow:0 3px 0 rgba(20,70,140,.4)}#ld button[hidden]{display:none}
+/* 구름: 기다리는 동안 가장자리에서 천천히 흐르고, 다 되면 양옆으로 걷힌다 */
+#ld .k{position:absolute;aspect-ratio:3/2;width:max(46vw,340px);background:var(--c0) 50%/contain no-repeat;transition:transform .95s cubic-bezier(.45,0,.7,.3),opacity .3s .65s;will-change:transform}#ld.n .k{filter:sepia(1) hue-rotate(185deg) saturate(1.900) brightness(.66)}
+#ld .k0{left:-20vw;top:-9vh}#ld .k1{right:-19vw;top:-12vh;background-image:var(--c1)}#ld .k2{left:-23vw;bottom:-7vh;background-image:var(--c2)}#ld .k3{right:-22vw;bottom:-12vh}#ld .k4{left:-30vw;top:30vh;width:max(40vw,280px);background-image:var(--c1)}#ld .k5{right:-31vw;top:26vh;width:max(40vw,280px);background-image:var(--c2)}
+#ld .k{translate:0;animation:ldk 9s ease-in-out infinite alternate}#ld .k1,#ld .k3,#ld .k5{animation-direction:alternate-reverse}@keyframes ldk{from{translate:-10px 0}to{translate:14px 0}}
+#ld.in .k0,#ld.in .k2,#ld.in .k4{transform:translateX(-62vw)}#ld.in .k1,#ld.in .k3,#ld.in .k5{transform:translateX(62vw)}#ld.in .lb,#ld.in .lm{opacity:0}#ld.sh .k{transition:transform .5s cubic-bezier(.2,.7,.3,1)}#ld.sh .lb,#ld.sh .lm{transition:opacity .3s}
+/* 끝: 구름이 가운데로 한 번 모였다가 걷힌다 */
+#ld.ok{pointer-events:none}#ld.ok .lb,#ld.ok .lm{opacity:0}#ld.ok .lm{transform:translateY(-26px) scale(1.080)}#ld.ok .k{opacity:0}#ld.ok .k0,#ld.ok .k2,#ld.ok .k4{transform:translateX(-66vw) scale(1.300)}#ld.ok .k1,#ld.ok .k3,#ld.ok .k5{transform:translateX(66vw) scale(1.300)}
+@media (max-width:600px){#ld .lm{zoom:.9}#ld .k0{left:-34vw;top:-3vh}#ld .k1{right:-36vw;top:3vh}#ld .k2{left:-38vw;bottom:1vh}#ld .k3{right:-34vw;bottom:-3vh}#ld .k4,#ld .k5{display:none}#ld.ok .k0,#ld.ok .k2,#ld.in .k0,#ld.in .k2{transform:translateX(-110vw)}#ld.ok .k1,#ld.ok .k3,#ld.in .k1,#ld.in .k3{transform:translateX(110vw)}}
+@media (prefers-reduced-motion:reduce){#ld .k,#ld .li,#ld .lc,#ld .lc i{animation:none}#ld .k{transition:opacity .3s}#ld.ok .k,#ld.in .k{transform:none;opacity:0}}
+</style>
+<script>
+/* window.__LD — dl(받은 비율) · go(단계) · show(칸, 그림) · done(). 막대는 지난번에 걸린 시간에 맞춰 나아간다 */
+window.__LD=(()=>{const $=i=>document.getElementById(i),L=$('ld'),DEF="@ISLE@",K='isle3d-ldt',J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},T=Object.assign({map:500,build:7000,shade:2500,swap:900},J(K,{}));
+const ST={start:[.4,.44,400],map:[.44,.52,'map'],build:[.52,.88,'build'],shade:[.88,.985,'shade'],swap:[.88,.985,'swap']};let cur='',t0=0,b0=0,b1=1,tm=0;
+const set=(p,ms)=>{L.style.setProperty('--d',Math.round(ms)+'ms');L.style.setProperty('--p',p.toFixed(3));L.setAttribute('aria-valuenow',Math.round(p*100));};
+const rec=()=>{const s=ST[cur];if(s&&typeof s[2]==='string'){const d=performance.now()-t0;T[s[2]]=Math.round(Math.max(120,Math.min(40000,d)));try{localStorage.setItem(K,JSON.stringify(T));}catch(e){}}cur='';};
+/* 화면에 한 번 그려진 뒤로 넘긴다(숨은 탭에선 그림 신호가 없어 시간으로도) */
+const paint=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r();}};requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(f,0)));setTimeout(f,160);});
+const look=(nm,img)=>{$('ldi').src=img||DEF;$('ldn').textContent=nm||'';const e=J('isle3d-env2',{}),h=typeof e.t==='number'?e.t:13;L.classList.toggle('n',h<5.5||h>=19.5);};
+{const m=J('isle3d-meta',null),s=m&&m.slots&&m.slots[m.cur];look(s&&s.name||'도시섬 1',s&&s.thumb);}
+const go=async k=>{rec();const s=ST[k];if(!s)return;cur=k;t0=performance.now();const ms=typeof s[2]==='string'?T[s[2]]*1.1:s[2];set(b0+(s[1]-b1)*(1-b0)/(1-b1),ms);await paint();};
+const show=async(nm,img)=>{clearTimeout(tm);look(nm,img);L.classList.remove('ok','sh');L.classList.add('in');L.hidden=false;b0=.04;b1=.44;set(0,0);void L.offsetWidth;L.classList.add('sh');L.classList.remove('in');await new Promise(r=>setTimeout(r,430));};
+const done=async()=>{if(L.hidden||L.classList.contains('ok'))return;rec();set(1,260);await paint();await new Promise(r=>setTimeout(r,260));L.classList.remove('sh');L.classList.add('ok');tm=setTimeout(()=>{L.hidden=true;L.classList.remove('ok');},1050);};
+/* 꾸러미를 못 받았을 때(인터넷 끊김)만 다시 열기 단추 */
+const bad=()=>setTimeout(()=>{if(window.__ready||!L||L.hidden)return;$('ldn').textContent='섬에 닿지 못했어요';$('ldx').hidden=false;},1500);$('ldx').onclick=()=>location.reload();addEventListener('error',e=>{if(!window.__ready&&e.target&&e.target.tagName==='SCRIPT')bad();},true);
+b0=0;b1=0;return {dl:p=>set(p*.4,350),go,show,done,paint};})();
+</script>
