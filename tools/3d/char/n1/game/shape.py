@@ -93,3 +93,62 @@ def flare(H,F,N,nr=14,nu=48):
     no=np.stack([sl*cx,0*u-1,sl*cz],1);no/=np.linalg.norm(no,axis=1)[:,None];
     for i,k in((1,1.),(2,.8),(3,.55),(4,.3),(5,.12)):j=len(n)-i*nu;n[j:j+nu]=n[j:j+nu]*(1-k)+no*k
     return P,f,n/np.linalg.norm(n,axis=1)[:,None],W
+# ---- 하관 새로 긋기(2026-12-24 "1·2번 중간, 옆에서 귀 밑→턱선, 뒷머리→목이 자연스럽게"): 방향마다 볼→턱선→목 곡선 하나(B-스플라인), 한 면
+LW=_js.loads(os.environ.get('LW','null') or 'null')
+_LC=np.array([0,.80,.098])
+class Low:
+    # 방향(도)별 조절점: (볼 반지름에 대한 비율, 높이). 뒤에 목 점이 붙는다
+    T={0:[(.996,.706),(.948,.648),(.82,.597),(.60,.597),(.37,.613)],
+       35:[(.980,.705),(.896,.653),(.735,.612),(.55,.609),(.37,.616)],
+       65:[(.965,.711),(.868,.668),(.70,.636),(.52,.625),(.36,.619)],
+       90:[(.955,.717),(.862,.684),(.705,.656),(.52,.637),(.36,.619)],
+       125:[(.93,.719),(.81,.689),(.65,.661),(.48,.635),(.34,.609)],
+       180:[(.905,.718),(.78,.688),(.63,.657),(.48,.627),(.355,.599)]}
+    def __init__(s,H,T=None,nk=1.20,yn=.546):
+        from scipy.interpolate import RegularGridInterpolator as RG,griddata,make_interp_spline
+        T=T or s.T;a,e,R=s.pol(H);aa=np.r_[a,-a,360-a];ee=np.r_[e,e,e];RR=np.r_[R,R,R];m=(ee>-30)
+        A=np.arange(0,181,5.);E=np.arange(-20,90.1,1.);ga,ge=np.meshgrid(A,E,indexing='ij');R0=griddata((aa[m],ee[m]),RR[m],(ga,ge),'linear');b=np.isnan(R0);R0[b]=griddata((aa[m],ee[m]),RR[m],(ga[b],ge[b]),'nearest')
+        k=np.array(sorted(T));Q=np.array([T[i] for i in k],float);R1=R0.copy();s.cv=[]
+        from scipy.interpolate import PchipInterpolator as PI
+        kk=np.r_[k[0]*2-k[1:3][::-1],k,360-k[-3:-1][::-1]];qq=Q.reshape(len(k),-1);QA=PI(kk,np.concatenate([qq[1:3][::-1],qq,qq[-3:-1][::-1]]))(A).reshape(len(A),-1,2)      # 앞·뒤 가운데에서 꺾이지 않게 거울로 잇는다
+        for i,az in enumerate(A):
+            er=np.radians(E);r=R0[i]*np.cos(er);y=.80-R0[i]*np.sin(er);f=lambda yy:np.interp(-yy,-y,r);r0=f(.76);bk=ss(70,160,az);c=np.cos(np.radians(az));nr=np.hypot(.0475*np.sin(np.radians(az)),.0425*c)*nk
+            P=[(f(.86),.86),(f(.83),.83),(f(.80),.80),(f(.765),.765),(f(.735)*.35+r0*QA[i,0,0]*.65,.735)]+[(r0*u,v) for u,v in QA[i]]+[(nr+.028+bk*.030,.600-bk*.008),(nr+.004+bk*.018,.579),(nr+bk*.006,.561),(nr,yn),(nr,yn-.014)]
+            P=np.array(P);n=len(P);t=np.linspace(0,n-3-1e-9,900);j=t.astype(int);u=(t-j)[:,None]
+            C=((1-u)**3*P[j]+(3*u**3-6*u*u+4)*P[j+1]+(-3*u**3+3*u*u+3*u+1)*P[np.minimum(j+2,n-1)]+u**3*P[np.minimum(j+3,n-1)])/6;s.cv.append(C)
+            ce=np.degrees(np.arctan2(.80-C[:,1],C[:,0]));cR=np.hypot(C[:,0],.80-C[:,1]);o=np.maximum.accumulate(ce);g=np.r_[True,np.diff(o)>1e-9];rn=np.interp(E,o[g],cR[g]);w=ss(3,14,E);R1[i]=R0[i]*(1-w)+rn*w
+        s.bad=[(int(az),int((np.diff(np.degrees(np.arctan2(.80-C[:,1],C[:,0])))<-1e-6).sum())) for az,C in zip(A,s.cv)]
+        s.cv=np.array(s.cv);s.A=A;
+        from scipy.ndimage import gaussian_filter1d as gf
+        rt=gf(R1/R0,1.3,axis=0,mode='mirror');R1=R0*rt;s.f=RG((A,E),R1/R0,bounds_error=False,fill_value=None);s.R1=RG((A,E),R1,bounds_error=False,fill_value=None)
+    @staticmethod
+    def pol(P):
+        q=np.asarray(P,float)-_LC;h=np.hypot(q[:,0],q[:,2]);return np.degrees(np.arctan2(abs(q[:,0]),q[:,2])),np.degrees(np.arctan2(-q[:,1],h)),np.linalg.norm(q,axis=1)
+    def __call__(s,P,ear=False):
+        P=np.asarray(P,float)
+        if ear:return P.copy()
+        a,e,_=s.pol(P);k=s.f(np.c_[np.clip(a,0,180),np.clip(e,-20,90)]);return _LC+(P-_LC)*k[:,None]
+    def surf(s,a,t):
+        """곡선 위의 점(목 살용): 부호 있는 방향 a(도), 곡선 자리 t(0~899)"""
+        from scipy.ndimage import map_coordinates as mc
+        t=np.atleast_1d(np.asarray(t,float));k=np.array([np.full(len(t),abs(a)/5),t]);r=mc(s.cv[:,:,0],k,order=1,mode='nearest');y=mc(s.cv[:,:,1],k,order=1,mode='nearest');return np.c_[r*np.sin(np.radians(a)),y,.098+r*np.cos(np.radians(a))]
+
+def skirt(L,Hn,Nn,off,nr=20,nu=64,rm=.235):
+    """곡선 그대로 촘촘히 뜬 턱 밑~목 살. Hn·Nn: 머리 점·면 방향(바깥 고리의 면 방향을 맞춘다). off: 높이 옮김"""
+    from scipy.interpolate import griddata
+    P=[];W=[];u=np.arange(nu)/nu*360;u=np.where(u>180,u-360,u)
+    G=[]
+    for az in u:
+        C=L.cv[:,:,0];r=np.array([np.interp(abs(az)/5,range(len(L.A)),C[:,j]) for j in range(300,900,6)]);t=np.arange(300,900,6);i0=np.where(r>rm*(1-.08*ss(60,150,abs(az))))[0][-1];d=L.surf(az,t[i0:].astype(float));l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(d,axis=0),axis=1))];G.append(np.interp(np.linspace(0,l[-1],nr),l,t[i0:]))
+    G=np.array(G)
+    for i in range(nr):P.append(np.concatenate([L.surf(az,np.array([G[k,i]])) for k,az in enumerate(u)]));W.append(np.full(nu,1-i/(nr-1)))
+    P=np.concatenate(P);W=ss(.02,.96,np.concatenate(W));f=[]
+    for i in range(nr-1):
+        for j in range(nu):a,b=i*nu+j,i*nu+(j+1)%nu;f+=[[a,b,b+nu],[a,b+nu,a+nu]]
+    f=np.array(f);n=nrm(P,f);q=n[nr//2*nu:(nr//2+1)*nu]
+    if q[:,1].sum()>0:n=-n
+    v=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]);
+    if (v*n[f[:,0]]).sum()<0:f=f[:,::-1]
+    m=Hn[:,1]<.76;h=griddata(Hn[m][:,[0,2]],Nn[m],P[:nu][:,[0,2]],'linear')
+    for i,k in((0,1.),(1,.6),(2,.25)):n[i*nu:(i+1)*nu]=n[i*nu:(i+1)*nu]*(1-k)+h*k
+    P[:nu]+=h*-.0015;return P+[0,off,0],f,n/np.linalg.norm(n,axis=1)[:,None],W

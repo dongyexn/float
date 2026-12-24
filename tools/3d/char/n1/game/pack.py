@@ -46,19 +46,23 @@ def bnm(P0,P1,F,N):      # 모양을 바꾼 자리만 면 방향을 다시 구�
 Xg,_xa=shape.pit(nk(gs(X)),XF,A[:len(X)]);A[:len(X)]=_xa
 Hg0=gs(HP);Hg=Hg0;HNg=HN
 if shape.FA or shape.FB:Hg=shape.face(Hg0);Hg[4058:]=Hg0[4058:];HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
+if shape.LW is not None:
+    LOW=shape.Low(Hg0[:4058],{int(k):v for k,v in shape.LW['T'].items()} if 'T' in shape.LW else None);LOFF=NK-.012;h1=LOW(Hg0[:4058]);HNg=shape.facenrm(Hg0,np.concatenate([h1,Hg0[4058:]]),HF,HN);HNg[4058:]=HN[4058:]
+    HS=h1.copy();_r=np.hypot(h1[:,0],h1[:,2]-.098);h1=h1-HNg[:4058]*(.006*shape.ss(.215,.175,_r)*(h1[:,1]<.70))[:,None];Hg=np.concatenate([h1,Hg0[4058:]])-[0,.012,0]
+    shape.low=lambda P,ear=False:LOW(P,ear)-[0,.012,0]
 if shape.JV:Hg=np.concatenate([shape.under_smooth(shape.low(Hg0[:4058]),HF[(HF<4058).all(1)]),shape.low(Hg0[4058:],True)]);HNg=shape.facenrm(Hg0,Hg,HF,HN);HNg[4058:]=HN[4058:]
      # 얼굴·머리는 모양도 면 방향도 원래 설계 그대로(음영을 속이지 않는다)
 BP=np.concatenate([Xg,Hg+[0,NK,0]]);BN=np.concatenate([bnm(gs(X),Xg,XF,XNn),HNg])
-if shape.JV:      # 목과 머리 밑면을 잇는 살
-    _p,_f,_n,_w=shape.flare(Hg[:4058]+[0,NK,0],None,HNg[:4058]);F=np.concatenate([F,_f+len(BP)]);BP=np.concatenate([BP,_p]);BN=np.concatenate([BN,_n]);_a=np.zeros((len(_p),A.shape[1]));_a[:,4]=_w;_a[:,3]=1-_w;A=np.concatenate([A,_a]);print('목 살',len(_p),_p.min(0).round(3),_p.max(0).round(3),np.isnan(_p).sum())
+if shape.JV or shape.LW is not None:      # 목과 머리 밑면을 잇는 살
+    _p,_f,_n,_w=shape.skirt(LOW,HS,HNg[:4058],NK-.012) if shape.LW is not None else shape.flare(Hg[:4058]+[0,NK,0],None,HNg[:4058]);F=np.concatenate([F,_f+len(BP)]);BP=np.concatenate([BP,_p]);BN=np.concatenate([BN,_n]);_a=np.zeros((len(_p),A.shape[1]));_a[:,4]=_w;_a[:,3]=1-_w;A=np.concatenate([A,_a]);print('목 살',len(_p),_p.min(0).round(3),_p.max(0).round(3),np.isnan(_p).sum())
 JJ,WW=pk4(A);out['body']=dict(p=p16(BP),n=n8(BN),i=u16(F.ravel()),j=JJ,w=WW,nb=len(X),mv=u16(mapv.ravel()),ft=b64(((X[:,1]<.13)&(XA[:,13:19].sum(1)>.5)).astype('u1')))
 # 얼굴 판
-f=m['face'];out['face']=dict(p=p16((shape.low if shape.JV else shape.face if shape.FA or shape.FB else np.asarray)(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
+f=m['face'];out['face']=dict(p=p16((shape.low if shape.JV or shape.LW is not None else shape.face if shape.FA or shape.FB else np.asarray)(gs(d(f,'p','<i2').reshape(-1,3)/20000))+[0,NK,0]),n=None)
 fp=gs(d(f,'p','<i2').reshape(-1,3)/20000);import hd
 v=(fp-[0,LY,ZC])/SC;v=v+[0,.015,0];dr=v-hd.C0
 FF=np.frombuffer(base64.b64decode(PK['face']['f']),'<u2').reshape(-1,3).astype(int);assert FF.max()<len(fp)
 w=np.round(fp*1e5).astype(int);_,a,bb=np.unique(w,axis=0,return_index=True,return_inverse=True);bb=bb.ravel();n0=reg.nrm(fp[a],bb[FF])[bb];s=np.sign((n0*[0,0,1]).sum(1).mean());n1=n0*s
-if shape.JV or shape.FA or shape.FB:n1=reg.nrm((shape.low if shape.JV else shape.face)(fp)[a],bb[FF])[bb];n1=n1*np.sign((n1*n0*s).sum())
+if shape.JV or shape.LW is not None or shape.FA or shape.FB:n1=reg.nrm((shape.low if shape.JV or shape.LW is not None else shape.face)(fp)[a],bb[FF])[bb];n1=n1*np.sign((n1*n0*s).sum())
 out['face']['n']=n8(n1)
 # 옷 마디: 옛 보이는 몸(마지막 모습) → N1. 마디마다 국소 변형(3×3)
 P0,V0,A0,F0,NA=R['P'],R['V'],R['A'],R['F'],R['NA'];N0=reg.nrm(P0,F0);N1=reg.nrm(V0,F0)
