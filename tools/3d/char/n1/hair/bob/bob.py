@@ -131,6 +131,15 @@ def mid(u,v):return [un(np.array([0,yS(v),.41-(u-65)*.001478])-HO)]          # �
 PF=mid(306,57)                                                             # 앞머리가 나오는 자리(가르마 앞 끝)
 PB=CR(0)                                                             # 뿌리는 옆가닥 밑으로 더 들어가 숨는다
 X=lambda x:[(350+(x-350)*.42,115),(350+(x-350)*.68,165),(x,235)]             # 가르마 끝에서 부챗살로 곧게 퍼진다
+# 이마 높이(FY0)에서의 각도를 가마까지 그대로 잇는다: 정면 좌표로만 놓으면 위에서 볼 때 가운데로 몰렸다가 이마에서만 벌어진다(긴생머리 15판과 같은 방법)
+FY0=1.16
+def fan(L):
+    c=curve(L,61);y=(HO+c*H2(c)[:,None])[:,1];h=np.hypot(c[:,0],c[:,2]);p=HO+c*H2(c)[:,None];a=np.arctan2(c[:,0],c[:,2]);i=int(np.argmin(np.abs(y-FY0)))
+    if abs(np.degrees(a[i]))>62:return L      # 옆머리 밑으로 들어가는 바깥 선은 그대로
+    w=ss(FY0-.05,FY0+.06,y);w[:3]=1;a=a*(1-w)+a[i]*w;print('각도 %.0f'%np.degrees(a[i]),end=' ')
+    return [q_ for q_ in np.stack([h*np.sin(a),c[:,1],h*np.cos(a)],1)]
+_petal=petal
+def petal(M,H,name,L,Rr,tip,**k):return _petal(M,H,name,fan(L),fan(Rr),tip,**k) if name.startswith('앞') else _petal(M,H,name,L,Rr,tip,**k)
 petal(M,H2,'앞2',PB+F_(*X(212),(196,290)),PB+F_(*X(255),(228,285)),F_((184,345))[0],**dict(kw,off=-.008))
 petal(M,H2,'앞6',PB+F_(*X(452),(478,295)),PB+F_(*X(500),(518,295)),F_((507,350))[0],**dict(kw,off=-.008))
 petal(M,H2,'앞1',mx(PB+S_((262,100),(272,200),(268,300),(262,370))),PB+F_(*X(217),(170,335)),mx(S_((270,350)))[0],**dict(kw,nc=9,off=-.014,bulge=.003))
