@@ -32,6 +32,8 @@ if _g.glob(D+'/maps/map_*.json'):_j.dump(POOL,open(D+'/pool.json','w'))
 import hashlib as _hl
 BV=_hl.md5(open(D+'/block3d.html','rb').read()+b''.join(open(D+'/'+_f,'rb').read() for _f in ('vil.js','myhome/furn2.js','myhome/kit.js','myhome/kit2.js','fac.js','kmod.js','tree.js'))).hexdigest()[:10]
 SFX={os.path.basename(_f)[:-4]:base64.b64encode(open(_f,'rb').read()).decode() for _f in sorted(_g.glob(D+'/sfx/*.wav'))}  # 효과음(tools/3d/sfx/mksfx.py)
+if 'bark' not in SFX:# 강아지 소리는 파일 재배포 금지라 저장소에 두지 않는다(2026-12-25) — 이미 만들어진 index.html에 실린 것을 그대로 이어 쓴다. index.html을 지우고 빌드하지 말 것
+    import re as _re;SFX['bark']=_j.loads(_re.search(r'id="sfx">(.*?)</script>',open(D+'/../../index.html',encoding='utf-8').read(),_re.S)[1])['bark']
 def _chr():# 주민 팩 + 새 몸 N1(char/n1game.json)
     a=open(D+'/char/pack.json',encoding='utf-8').read().rstrip();n=D+'/char/n1game.json'
     return a[:-1]+',"n1":'+open(n,encoding='utf-8').read()+'}' if os.path.exists(n) else a
