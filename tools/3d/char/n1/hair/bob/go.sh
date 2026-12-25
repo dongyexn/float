@@ -1,0 +1,1 @@
+cd /home/claude/new/bob && python3 paint.py; python3 bob.py && python3 reg.py && cd ../game && python3 pack.py >/tmp/pk.log 2>&1 && cd /home/claude/float/tools/3d && python3 tcli.py --reload | tail -1 && cd /home/claude/new/game && python3 bv.py $1
