@@ -37,26 +37,26 @@ Y0,Y1=.361,.643
 from scipy.spatial import cKDTree
 def top(kind,under=None):
     slv=kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
-    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0500,.0540),'긴팔티':(.0500,.0482)}.get(kind,(.05,.05))
-    kf=lambda p:.014+.022*sm(-.012,.032,(p-S0)@EUP)
+    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0470,.0520),'긴팔티':(.0470,.0480)}.get(kind,(.05,.05))
+    kf=lambda p:.011+.024*sm(-.012,.032,AX.side(p))
     if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500),kb=kf)
     else:
         def f(p):
-            q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),S0,.0430,.0470),.050)-off
+            q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500,.0945]),.0430,.0455),.050)-off
     ra=lambda t:r0+(r1-r0)*np.clip(t,0,None)/te if slv else 0*t+.05
-    hs,ht=(10,10) if slv else (12,16);j0=12 if slv else 11;ya,yb=(.473,.577) if slv else (.466,.600)
+    hs,ht=(10,10) if slv else (12,16);j0=12 if slv else 11;ya,yb=(.492,.580) if slv else (.482,.606) if not vest else (.474,.606)
     hem=HEM-(.004 if vest else 0);ys=np.r_[np.linspace(hem,ya,j0,endpoint=False),np.linspace(ya,yb,ht+1)];loop=None
     n0=neck(nh,0)
     if vest:   # 조끼 목둘레: 티 목보다 한 치 밖
         g=n0-[0,0,ZC];r=np.hypot(g[:,0],g[:,2]);c=np.cos(np.arctan2(g[:,0],g[:,2]));n0=n0+np.stack([g[:,0]/r*.016,-.010-.034*np.clip(c,0,1)**1.5,g[:,2]/r*.016],1);n0=proj(f,n0,4);n0[[0,-1],0]=0
     if not slv:
-        m=2*(hs+ht);ph=np.deg2rad(-52)-np.arange(m)*2*np.pi/m;L=np.stack([0*ph+.12,.5425+.0790*np.sin(ph),.0945+.0590*np.cos(ph)],1);L[:,1]+=.004*np.cos(2*ph)
+        m=2*(hs+ht);ph=np.deg2rad(-52)-np.arange(m)*2*np.pi/m;L=np.stack([0*ph+.12,(.5435+.0650*np.sin(ph) if not vest else .5390+.0720*np.sin(ph)),.0945+(.0560 if not vest else .0600)*np.cos(ph)],1);L[:,1]+=.003*np.cos(2*ph)
         x=np.linspace(.03,.20,600)
         for k in range(m):v=f(np.stack([x,np.full(600,L[k,1]),np.full(600,L[k,2])],1));i=np.nonzero((v[:-1]<0)&(v[1:]>=0))[0];L[k,0]=min(x[i[-1]] if len(i) else .1,.1335+off)
         L[:,0]=np.minimum(L[:,0],(.1335+off)*(1-sm(.545,.615,L[:,1]))+(.106+off*.35)*sm(.545,.615,L[:,1]))   # 어깨 끝은 팔 뿌리에서 끊는다
         for _ in range(12):L=(np.roll(L,1,0)+2*L+np.roll(L,-1,0))/4
         L=proj(f,L,4);loop=L
-    ts=np.linspace(.060,te,{'반팔티':7,'긴팔티':13}.get(kind,0)) if slv else []
+    ts=np.linspace(.040,te,{'반팔티':7,'긴팔티':13}.get(kind,0)) if slv else []
     M,G,rows,dr=grid(f,TEE,nh,hs,ys,None,ts,ra,[n0],j0=j0,upn=5 if not slv else 6,ht=ht,loop=loop)
     fix=set(G[-1])|set(G[0]) if False else set(G[-1])
     fix|=set(rows[-1]) if slv else set(rows[0])
@@ -65,8 +65,8 @@ def top(kind,under=None):
     g0=[M.V[i].copy() for i in G[0]];gd=proj(f,np.array(g0),4);gd[:,1]=hem
     for i,q in zip(G[0],gd):M.V[i]=q
     if slv:
-        rr=np.array([M.V[i] for i in rows[-1]]);
-        for k,i in enumerate(rows[-1]):M.V[i]=S0+U*te+dr[k]*ra(te)
+        PH=np.deg2rad(-45)-np.arange(len(dr))*2*np.pi/len(dr);rc0=AX.ring(te,PH,ra(te))
+        for k,i in enumerate(rows[-1]):M.V[i]=rc0[k]
     fix|=set(G[0]);want={i:M.V[i].copy() for i in G[-1]}
     relax(M,f,fix)
     # 목둘레 앞 네 줄을 턱 밑 고리에 부드럽게 맞춘다
@@ -85,7 +85,7 @@ def top(kind,under=None):
     V=lambda r:np.array([M.V[i] for i in r]);th=.006 if not vest else .0105
     h=V(G[0]);gn=grad(f,h);gn[:,1]=0;gn/=np.linalg.norm(gn,axis=1)[:,None];gn[[0,-1],0]=0;HR_=strip(G[0],[h-gn*.0012-[0,.0016,0],h-gn*(th-.0012)-[0,.0016,0],h-gn*th+[0,.0008,0],h-gn*th+[0,.013,0]],'b')
     if slv:
-        rc=lambda t,d:S0+U*t+dr*(ra(te)-d);CR=strip(rows[-1],[rc(te+.0016,.0012),rc(te+.0016,.0050),rc(te-.0006,.0064),rc(te-.014,.0064)],'c')
+        rc=lambda t,d:AX.ring(t,PH,ra(te)-d);CR=strip(rows[-1],[rc(te+.0016,.0012),rc(te+.0016,.0050),rc(te-.0006,.0064),rc(te-.014,.0064)],'c')
     else:
         e=V(rows[0]);c0=e.mean(0);gn=grad(f,e);gn/=np.linalg.norm(gn,axis=1)[:,None];inr=np.roll(e,-1,0)-np.roll(e,1,0);inr=np.cross(inr,gn);inr/=np.linalg.norm(inr,axis=1)[:,None];inr*=np.sign(((c0-e)*inr).sum(1))[:,None]
         CR=strip(rows[0],[e+inr*.0016-gn*.0012,e+inr*.0016-gn*(th-.0014),e-gn*th,e-inr*.010-gn*th],'c')
@@ -103,7 +103,7 @@ def top(kind,under=None):
     N=np.where(near[:,None],gN,N)
     # 무게
     armset={i for i,t in enumerate(tag) if t[0]=='a' or(t=='c' and slv)};hole=[mp[i] for i in rows[0]]
-    if slv:W,a=weights(X,Q,crease(TEE,lambda t:r0+(r1-r0)*np.clip(t,0,None)/te),hole,armset,tend=te-.0095)
+    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095)
     else:
         W,a=weights(X,Q,None);sX,sN,sW=under   # 진동 둘레는 밑에 있는 살(조끼는 티)의 무게를 그대로 받는다 — 팔을 들어도 겨드랑이 살이 옷 밖으로 나오지 않는다
         d=np.min(np.linalg.norm(X[:,None]-X[hole][None],axis=2),axis=1);dd,k=cKDTree(sX).query(X,14);w=1/(dd+.004)**2;w/=w.sum(1)[:,None];V2=(sW[k]*w[...,None]).sum(1);m=(sm(.034,.006,d) if vest else sm(.090,.070,d))[:,None];
@@ -116,14 +116,14 @@ def top(kind,under=None):
         for r in R[1:]:
             for k,i in enumerate(r):W[mp[i]]=W[mp[R[0][k]]]
     # 칠 자리
-    n=len(X);t=(X-S0)@U;y,x,z=X[:,1],X[:,0],X[:,2];dn=np.full(n,.05);
+    n=len(X);t,rr_=AX.q(X);y,x,z=X[:,1],X[:,0],X[:,2];dn=np.full(n,.05);
     lv=np.zeros(n)
     for v in G[-1]:dn[mp[v]]=.0185
     for a_ in range(1,5):
         for v in G[-1-a_]:dn[mp[v]]=.0185+.012*a_
     for r in NR[1:]:
         for v in r:dn[mp[v]]=.010
-    dc=np.full(n,.2);ar=np.full(n,1.5);af=np.zeros(n);pit=np.array([.1352,.4760]);nA=np.array([.050,.640]);dv=(pit-nA)/np.linalg.norm(pit-nA);ln=(x-nA[0])*-dv[1]+(y-nA[1])*dv[0]   # 목 → 겨드랑이 선(+ 팔 쪽)
+    dc=np.full(n,.2);ar=np.full(n,1.5);af=np.zeros(n);pit=np.array(pitpt(TEE,ra)[:2]);nA=np.array([.050,.640]);dv=(pit-nA)/np.linalg.norm(pit-nA);ln=(x-nA[0])*-dv[1]+(y-nA[1])*dv[0]   # 목 → 겨드랑이 선(+ 팔 쪽)
     ln=np.abs(ln)*np.sign(ln)
     if slv:
         A=np.array([i in armset for i in range(n)]);dc=te-t;dc[~A]=np.maximum(dc[~A],.03)
@@ -132,15 +132,15 @@ def top(kind,under=None):
         # 래글런: 목에서 겨드랑이까지 한 선. 겨드랑이 밑은 소매 구멍 둘레
         D=np.full(n,9.);hv=X[hole]
         for i in range(n):D[i]=np.min(np.linalg.norm(hv-X[i],axis=1))
-        q=X.copy();cr=(TEE.d(q)-(np.linalg.norm((q-S0)-t[:,None]*U,axis=1)-(r0+(r1-r0)*np.clip(t,0,None)/te)))*.62;cr=np.where(A&(D>.02),np.maximum(cr,D),cr)   # 팔통과 몸통이 만나는 골(+ 팔 쪽)
-        w=sm(.455,.535,y);rg=ln*w+(cr+.007)*(1-w);rg=np.where(A&(D>.025),np.maximum(rg,.02),rg);af=.5+8*np.clip(rg,-.06,.06);ar=2+np.clip(rg,-.5,.5)
+        q=X.copy();cr=(TEE.d(q)-(rr_-(r0+(r1-r0)*np.clip(t,0,None)/te)))*.62;cr=np.where(A&(D>.02),np.maximum(cr,D),cr)   # 팔통과 몸통이 만나는 골(+ 팔 쪽)
+        w=sm(pit[1]-.012,pit[1]+.055,y);rg=ln*w+(cr+.007)*(1-w);rg=np.where(A&(D>.025),np.maximum(rg,.02),rg);af=.5+8*np.clip(rg,-.06,.06);ar=2+np.clip(rg,-.5,.5)
     else:
         P=X[[mp[i] for i in rows[0]]];ar=2-np.min(np.linalg.norm(X[:,None]-P[None],axis=2),axis=1)
         for r in CR[1:]:
             for v in r:ar[mp[v]]=2.
     rp=np.stack([x*1.14,.256+(y-Y0)/(Y1-Y0)*.258,z],1)
     if slv:   # 줄무늬: 소매는 팔을 가로지르고 진동에서 몸판 줄과 이어진다
-        yS=.256+(.5747-Y0)/(Y1-Y0)*.258;yP=.256+(.4760-Y0)/(Y1-Y0)*.258;cS=te-((np.array([.118,.5747,.0945])-S0)@U);cP=te-((np.array([.1352,.4760,.0945])-S0)@U)
+        yS=.256+(.594-Y0)/(Y1-Y0)*.258;yP=.256+(pit[1]-Y0)/(Y1-Y0)*.258;cS=te-AX.q(np.array([[.128,.594,.0945]]))[0][0]-.012;cP=te-AX.q(np.array([[pit[0],pit[1],.0945]]))[0][0]-.020
         m=np.where(A,sm(-.004,.045,np.minimum(D,9)),0);rp[:,1]+=(yS+(dc-cS)*(yS-yP)/(cS-cP)-rp[:,1])*m
         for r in CR[1:]:
             for k,v in enumerate(r):rp[mp[v]]=rp[mp[CR[0][k]]]

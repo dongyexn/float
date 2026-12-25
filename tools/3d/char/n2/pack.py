@@ -7,7 +7,7 @@ b64=lambda a,t:base64.b64encode(np.asarray(a).astype(t).tobytes()).decode();P16=
 old=json.load(open(H+'/oldbody.json')) if os.path.exists(H+'/oldbody.json') else None
 OP=np.array(old['p']).reshape(-1,3);OT=cKDTree(OP);mv0=np.frombuffer(base64.b64decode(B['mv']),'<u2').reshape(-1,3) if len(base64.b64decode(B['mv']))//2//3>=B['nb'] else None
 f,X,N,Q,I=body();n=len(X);rows=I['rows'];arm={i for r in rows[1:] for i in r}|{i for i,t in enumerate(I['tag']) if t=='d'}
-W,a=weights(X,Q,crease(BODY,lambda t:0*t+.0395),rows[0],arm,legs=True,hand=True);W=midsym(X,W);XX,(NN,),QQ,o,sg=mirror(X,[N],Q);J,V=pack4(W,o,sg);tag=np.array(I['tag'])[o]
+W,a=weights(X,Q,crease(f),rows[0],arm,legs=True,hand=True);W=midsym(X,W);XX,(NN,),QQ,o,sg=mirror(X,[N],Q);J,V=pack4(W,o,sg);tag=np.array(I['tag'])[o]
 ft=((XX[:,1]<.118)&(np.abs(XX[:,0])<.18)&np.isin(tag,['l','s'])).astype(int)
 _,k=OT.query(XX);mv=mv0[k]
 full=lambda X,N,W:(np.vstack([X,X*[-1,1,1]]),np.vstack([N,N*[-1,1,1]]),np.vstack([W,W[:,FL]]))
@@ -21,7 +21,7 @@ for k in('반팔티','긴팔티','민소매','조끼','속옷'):
         TT=cKDTree(t['p']);ds,q=TT.query(XX,6);inn=((t['p'][q]-XX[:,None])*t['n'][q]).sum(2).mean(1)>0;L=[]
         half=t['half']
         for lp in t['loops'].values():L.append(t['p'][lp]*[1,1,1]);L.append(t['p'][lp]*[-1,1,1])
-        ed=cKDTree(np.vstack(L)).query(XX)[0];tt=(np.abs(XX)*[1,1,1]-S0)@U;h=(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.178}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=(np.abs(XX)*[1,1,1]-S0)@EUP;h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
+        ed=cKDTree(np.vstack(L)).query(XX)[0];tt=AX.q(np.abs(XX))[0];h=(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.178}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
         d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()),'/',len(XX))
         tees[k]=dict(p=t['p'].ravel().tolist(),n=t['n'].ravel().tolist(),j=t['j'].ravel().tolist(),w=t['w'].ravel().tolist(),i=tri(t['q']).tolist())
     T[k]=d

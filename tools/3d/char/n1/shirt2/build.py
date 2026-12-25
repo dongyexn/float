@@ -164,24 +164,24 @@ def front(T,par):
     return pl,pack(B,BQ,BW,np.array(BK))
 def cuffs(T,par):
     """소매는 새 격자(n2)에서 팔 축을 두른 곧은 통이라 단도 같은 축·같은 반지름으로 두른다. 무게는 밑의 소매 천에서 그 자리 것을 받는다"""
-    S0=np.array([.11892,.5507,.0945]);U=np.array([.6059,-.7956,0]);U/=np.linalg.norm(U);P=[];Q=[];W=[];K=[];te,r0,r1=par['tube'];NT=par['nt'];wd=par['w'];O=par['out']
+    sys.path.insert(0,H+'/../../n2');from body import AX;P=[];Q=[];W=[];K=[];te,r0,r1=par['tube'];NT=par['nt'];wd=par['w'];O=par['out']
     for sg in(1,-1):
-        m=np.array([sg,1,1]);e1=np.array([0,0,1.]);e2=np.cross(U,e1);o=len(P);tip=te+.0016;R=lambda d:r1+(r0-r1)*max(d,0)/te
+        m=np.array([sg,1,1]);o=len(P);tip=te+.0016;R=lambda d:r1+(r0-r1)*max(d,0)/te
         # (끝에서의 거리 = 소매 위쪽 +, 반지름 더하기, 밝기)
         prof=[(.016,-.0095,.45),(.004,-.0085,.6),(-.0012,-.0060,.85),(-.0026,O*.35,.97),(-.0010,O*.92,1.),(.0035,O*1.05,1.),(wd*.5,O*1.0,1.),(wd-.0035,O*1.10,1.),(wd-.0002,O*.95,.98),(wd+.0012,O*.45,.85),(wd-.0004,-.0006,.55)]
         for d,a,k in prof:
             for i in range(NT):
-                t=i/NT*2*np.pi;e=e1*np.cos(t)+e2*np.sin(t);P.append((S0+U*(tip-d)+e*(R(d)+a))*m);W.append(T.wt((S0+U*(tip-min(max(d,.003),.009))+e*R(d))*m));K.append(k)
+                t=i/NT*2*np.pi;u_=np.array([t]);P.append(AX.ring(tip-d,u_,R(d)+a)[0]*m);W.append(T.wt(AX.ring(tip-min(max(d,.003),.009),u_,R(d))[0]*m));K.append(k)
         for j in range(len(prof)-1):
             for i in range(NT):a,b=o+j*NT+i,o+j*NT+(i+1)%NT;Q.append([a,b,b+NT,a+NT])
-        q=Q[-NT*5];nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]]);c=(S0+U*te)*m
+        q=Q[-NT*5];nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]]);c=AX.at(te)*m
         if nn@(P[q[0]]-c)<0:
             k0=len(Q)-NT*(len(prof)-1);Q[k0:]=[x[::-1] for x in Q[k0:]]
     return pack(P,Q,W,np.array(K))
 col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=3)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
 OUT={}
-for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.1170,.0500,.0540))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1780,.0500,.0482)))):
+for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.1170,.0470,.0520))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1780,.0470,.0480)))):
     T=Tee(D[t]);pl,bt=front(T,fr);OUT[k]={'깃':collar(T,col),'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 def b64(a,ty):return base64.b64encode(np.array(a,ty).tobytes()).decode()

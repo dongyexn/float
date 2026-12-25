@@ -22,11 +22,11 @@ class Torso:
         z=p[...,2]-ZC;th=np.arctan2(p[...,0],z);r=np.hypot(p[...,0],z);y=p[...,1];R=s.R(y,th);g=(s.R(y+.003,th)-s.R(y-.003,th))/.006;return(r-R)/np.sqrt(1+g*g)
 YK=[.262,.285,.31 ,.34 ,.37 ,.40 ,.43 ,.46 ,.49 ,.52 ,.55 ,.575,.598,.617,.632,.647,.70]
 BODY=Torso(YK,
-   [.1232,.1247,.1274,.1296,.1292,.1272,.1256,.1240,.1218,.1184,.1115,.0990,.0800,.0585,.0440,.0385,.0374],
+   [.1232,.1247,.1274,.1296,.1292,.1272,.1250,.1220,.1185,.1150,.1095,.0990,.0800,.0585,.0440,.0385,.0374],
    [.1612,.1660,.1735,.1815,.1868,.1892,.1905,.1912,.1908,.1892,.1855,.1795,.1690,.1530,.1375,.1295,.1274],
    [.0320,.0272,.0185,.0110,.0075,.0062,.0055,.0055,.0066,.0092,.0145,.0220,.0335,.0468,.0565,.0605,.0615],
    [2.40,2.42,2.42,2.42,2.42,2.4,2.4,2.36,2.3,2.25,2.2,2.12,2.05,2.,2.,2.,2.])
-AR0,AR1=.0400,.0385
+AR0,AR1=.0385,.0385
 # 머리에 달린 목(그대로 쓴다)의 반지름: 어깨가 이 목으로 둥글게 타고 올라가 이음선이 보이지 않는다
 _NA=np.radians([-30,0,30,60,90,120,150,180,210]);_NY=np.array([.560,.628,.635,.642,.648,.654,.660]);_NR=np.array([[.0535,.0554,.0600,.0628,.0601,.0555,.0536],[.0535,.0554,.0600,.0628,.0601,.0555,.0536],[.0538,.0557,.0606,.0637,.0609,.0560,.0541],[.0544,.0563,.0618,.0658,.0626,.0574,.0554],[.0554,.0573,.0637,.0686,.0650,.0593,.0570],[.0571,.0591,.0671,.0729,.0683,.0619,.0594],[.0594,.0618,.0730,.0789,.0728,.0654,.0624]])
 from scipy.interpolate import RectBivariateSpline
@@ -34,8 +34,32 @@ _NS=RectBivariateSpline(_NY,_NA,np.c_[_NR[:,1],_NR,_NR[:,-2]],kx=1,ky=3,s=0)
 def neckR(y,th):return _NS.ev(np.clip(y,.56,.660),np.abs(th))+.0004
 def neckd(q):
     z=q[...,2]-.096;th=np.arctan2(q[...,0],z);y=q[...,1];r=np.hypot(q[...,0],z);d=r-neckR(y,th);return np.maximum(d,.575-y)
+# 팔 가운데 선: 어깨에서 옆으로 나와 둥글게 떨어진다. 곧은 선이면 비스듬히 내려가며 옆구리를 스쳐 팔 두께의 1.6배 높이로 붙는다(2026-12-25)
+class Axis:
+    def __init__(s,Pa,th0,rho):
+        s.Pa=np.array(Pa);s.th0=np.radians(th0);s.rho=rho;n=np.array([-np.sin(s.th0),-np.cos(s.th0)]);s.O=s.Pa+rho*n;H=HC[:2]
+        lo,hi=s.th0,np.radians(85)
+        for _ in range(60):   # 직선이 손 가운데를 지나는 각
+            m=(lo+hi)/2;P=s.O+rho*np.array([np.sin(m),np.cos(m)]);v=H-P;c=v[0]*-np.sin(m)-v[1]*np.cos(m)
+            if c>0:lo=m
+            else:hi=m
+        s.th1=lo;s.P1=s.O+rho*np.array([np.sin(lo),np.cos(lo)]);s.d1=np.array([np.cos(lo),-np.sin(lo)]);s.La=rho*(lo-s.th0);s.Ll=np.linalg.norm(H-s.P1);s.t0=L_ARM-s.La-s.Ll
+    def th(s,t):return s.th0+np.clip((np.asarray(t,float)-s.t0)/s.rho,0,s.th1-s.th0)
+    def at(s,t):
+        t=np.asarray(t,float);a=s.th(t);P=s.O+s.rho*np.stack([np.sin(a),np.cos(a)],-1);u=t-s.t0;P=P+np.minimum(u,0)[...,None]*np.array([np.cos(s.th0),-np.sin(s.th0)])+np.maximum(u-s.La,0)[...,None]*s.d1;return np.concatenate([P,np.full(P.shape[:-1]+(1,),HC[2])],-1)
+    def up(s,t):a=s.th(t);return np.stack([np.sin(a),np.cos(a),0*a],-1)
+    def ring(s,t,ph,r):t=np.asarray(t,float)+0*ph;return s.at(t)+(np.cos(ph)[:,None]*EZ+np.sin(ph)[:,None]*s.up(t))*(np.zeros(len(ph))+r)[:,None]
+    def q(s,p):   # → 선 위 자리 t(손 쪽으로 이어 잰다), 선에서 거리
+        v=p[...,:2]-s.O;a=np.clip(np.arctan2(v[...,0],v[...,1]),s.th0,s.th1);F=s.O+s.rho*np.stack([np.sin(a),np.cos(a)],-1);d0=np.linalg.norm(p[...,:2]-F,axis=-1);u=(p[...,:2]-s.P1)@s.d1;u=np.maximum(u,0);G=s.P1+u[...,None]*s.d1;d1=np.linalg.norm(p[...,:2]-G,axis=-1);k=d1<d0
+        return s.t0+np.where(k,s.La+u,s.rho*(a-s.th0)),np.hypot(np.where(k,d1,d0),p[...,2]-HC[2])
+    def d(s,p,ra,rb,te=None):
+        t,r=s.q(p);w=np.clip(t/(te or L_ARM),0,1);e=np.maximum(t-L_ARM,0);return np.hypot(r,e)-(ra+(rb-ra)*w)
+    def side(s,p):t,_=s.q(p);return ((p-s.at(t))*s.up(t)).sum(-1)   # 선 위(+)·아래(−)
 def armk(p):  # 팔 위쪽(어깨)은 넉넉히, 아래쪽(겨드랑이)은 좁게 잇는다
-    s=(p-S0)@EUP;return .022+.016*sm(-.012,.030,s)
+    s=AX.side(p);return .013+.023*sm(-.012,.030,s)
+AX=Axis((.126,.5525),7,.052)
+def pitpt(torso,r):   # 팔 아랫면이 옆구리와 만나는 점(x, y, 선 위 자리 t)
+    y=np.linspace(.42,AX.Pa[1],900);x=torso.A(y);p=np.stack([x,y,0*y+HC[2]],1);t,d=AX.q(p);k=np.nonzero(d-r(t)>0)[0][-1];return x[k],y[k],t[k]
 LX=.0652
 def leg(p):return capsule(p,np.array([LX-.0015,.300,.0965]),np.array([LX+.0025,.060,.0965]),.0575,.0555,.888)
 def foot(p):
@@ -44,8 +68,8 @@ def foot(p):
 def field(torso,ar0,ar1,off=0.,legs=True,hand=True,yoke=(.0330,.0400),kb=None,neck=False,arms=True):
     kf=kb or armk
     def f(p):
-        q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso.d(q);a=capsule(q,S0,HC,ar0,ar1)
-        y=capsule(q,np.array([.036,.6000,.0950]),S0,yoke[0],yoke[1]);up=smin(t,y,.050);k=kf(q);up=smin(up,a,k) if arms else t
+        q=p.copy();q[...,0]=np.abs(q[...,0]);t=torso.d(q);a=AX.d(q,ar0,ar1)
+        y=capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5480,.0945]),yoke[0],yoke[1]);up=smin(t,y,.050);k=kf(q);up=smin(up,a,k) if arms else t
         if neck:up=np.where(q[...,1]>.56,smin(up,neckd(q),.026*sm(.56,.60,q[...,1])+1e-4),up)
         if hand:up=smin(up,np.linalg.norm(q-HC,axis=-1)-HR,.016)
         if legs:
@@ -79,11 +103,12 @@ def grid(f,torso,nh,hs,ys,ytop,ts,r_arm,neck_y,i0=None,j0=None,upn=6,ht=None,loo
     for j in range(j0+1,j0+ht):
         for i in range(i0+1,i0+hs):M.V[G[j,i]]=None
     per=[G[j0,i] for i in range(i0,i0+hs)]+[G[j,i0+hs] for j in range(j0,j0+ht)]+[G[j0+ht,i] for i in range(i0+hs,i0,-1)]+[G[j,i0] for j in range(j0+ht,j0,-1)]
-    m=2*(hs+ht);ph=np.deg2rad(-45)-np.arange(m)*2*np.pi/m;dr=np.cos(ph)[:,None]*EZ+np.sin(ph)[:,None]*EUP;t0=.030-.034*np.sin(ph)
-    for k,i in enumerate(per):M.V[i]=loop[k] if loop is not None else S0+U*t0[k]+dr[k]*r_arm(t0[k]);M.tag[i]='h'
+    m=2*(hs+ht);ph=np.deg2rad(-45)-np.arange(m)*2*np.pi/m;dr=np.cos(ph)[:,None]*EZ+np.sin(ph)[:,None]*AX.up(L_ARM);tw_=AX.q(np.array([[float(torso.A(.54)),.54,HC[2]]]))[0][0];t0=tw_+.004-.014*np.sin(ph)
+    P0_=AX.ring(t0,ph,r_arm(t0))
+    for k,i in enumerate(per):M.V[i]=loop[k] if loop is not None else P0_[k];M.tag[i]='h'
     rows=[per]
     for a,t in enumerate(ts):
-        w=sm(0,1,min(1,(a+1)/5));tt=(t0+(t-.030))*(1-w)+t*w;tt=np.maximum(tt,t0+.006*(a+1));rows.append([M.add(S0+U*tt[k]+dr[k]*r_arm(tt[k]),'a%d'%a) for k in range(m)])
+        w=sm(0,1,min(1,(a+1)/5));tt=(t0+(t-tw_))*(1-w)+t*w;tt=np.maximum(tt,t0+.006*(a+1));rows.append([M.add(q,'a%d'%a) for q in AX.ring(tt,ph,r_arm(tt))])
     for A,B in zip(rows,rows[1:]):
         for k in range(m):M.Q.append([A[k],A[(k+1)%m],B[(k+1)%m],B[k]])
     return M,G,rows,dr
@@ -123,16 +148,16 @@ def harmonic(n,Q,fixed):
     if len(fr):x[fr]=sl.spsolve(Lp[fr][:,fr].tocsc(),-(Lp[fr][:,fx]@val))
     return x
 def body():
-    f=field(BODY,AR0,AR1,neck=True);ra=lambda t:AR0+(AR1-AR0)*t/L_ARM
-    nh=44;hs=10;j0=16;yb=.284;ya=.492;ys=np.r_[np.linspace(yb,ya,j0,endpoint=False),np.linspace(ya,.572,hs+1)]
-    tw=L_ARM-HR*.86;ts=np.linspace(.044,tw-.004,16)
+    f=field(BODY,AR0,AR1,neck=True);ra=lambda t:AR0+(AR1-AR0)*np.clip(t,0,None)/L_ARM
+    nh=44;hs=10;j0=17;yb=.284;ya=.501;ys=np.r_[np.linspace(yb,ya,j0,endpoint=False),np.linspace(ya,.576,hs+1)]
+    tw=L_ARM-HR*.86;ts=np.linspace(.036,tw-.004,17)
     th=np.linspace(0,np.pi,nh+1);nr=lambda y,o:np.stack([np.sin(th)*(neckR(y,th)+o),0*th+y,.096+np.cos(th)*(neckR(y,th)+o)],1)*np.where(np.isin(np.arange(nh+1),[0,nh]),0,1)[:,None]**np.array([1,0,0])
     M,G,rows,dr=grid(f,BODY,nh,hs,ys,None,ts,ra,[nr(.6335,.0),nr(.6415,0),nr(.6495,0),nr(.6545,-.0022)],j0=j0,upn=7)
     fix=set(G[-1])
     # 손: 공 위 고리 + 네모 뚜껑
     m=4*hs;rw=ra(tw);p0=np.arcsin(rw/HR)
     for k,ph in enumerate(np.linspace(p0+.20,np.pi*.78,11)):
-        r=[M.add(HC+HR*(-U*np.cos(ph)+dr[a]*np.sin(ph)),'d') for a in range(m)];fix|=set(r) if k>1 else set()
+        r=[M.add(HC+HR*(-np.r_[AX.d1,0]*np.cos(ph)+dr[a]*np.sin(ph)),'d') for a in range(m)];fix|=set(r) if k>1 else set()
         for a in range(m):M.Q.append([rows[-1][a],rows[-1][(a+1)%m],r[(a+1)%m],r[a]])
         rows.append(r)
     def cap(loop,n1,n2,center,R,tag,flat=None):
