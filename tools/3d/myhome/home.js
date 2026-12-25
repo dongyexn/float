@@ -602,7 +602,7 @@ const rZoom=f=>{IN.cam.zm=Math.max(.22,Math.min(1.5,IN.cam.zm*f));roomCam();},rW
 const pinchMove=e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size<2)return false;eat(e);const [a,b]=[...PT.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pin){rZoom(pin.d/Math.max(1,d));roomPan(m[0]-pin.m[0],m[1]-pin.m[1]);}pin={d,m};LV=null;return true;};
 const roomTurn=()=>{const c=IN.cam;if(c.to!==undefined||IN.vt)return;c.f=c.a;c.to=c.a+Math.PI/2;IN.lt=liftOf();c.t=performance.now();snd('rotate');};
 /* 주민 고르기: 조작하던 주민 → 마지막으로 들어간 주민 → 첫 주민 */
-const whoIn=p=>p||(CTL&&!CTL.hid?CTL:null)||(PPL&&lastWho&&PPL.P.includes(lastWho)?lastWho:null)||(PPL&&PPL.P.find(q=>!q.hid&&!q.held&&!(q.away>0)&&q.b15))||null;
+const whoIn=p=>p||(CTL&&!CTL.hid?CTL:null)||(PPL&&PPL.P.find(q=>q.me&&q.b15))||null;/* 집에 들어가는 사람은 언제나 내 캐릭터(2026-12-25) */
 const enter=async(id,p0)=>{const E=EN.get(id);if(BUSY||IN||ON||!E||!E.H||CZ)return;BUSY=true;try{css();ctxClose();setSel([]);selObj(null);goChip();camStop();const p=whoIn(p0),walk=!!p0&&p===CTL,q=doorAt(E);
  if(walk&&q){p.hd=Math.atan2(q.in.x-p.px,q.in.z-p.pz);p.mv=0;}
  if(!walk&&!T3.on&&q){const k0=V.k,x0=V.tx,z0=V.tz,k1=Math.min(V.k,4.2),y=q.out.y+.25;V.tx=q.out.x-Math.cos(V.a)*y*1.3576;V.tz=q.out.z-Math.sin(V.a)*y*1.3576;const x1=V.tx,z1=V.tz;V.tx=x0;V.tz=z0;tween(520,t=>{const e=easeOut(t);V.k=k0+(k1-k0)*e;V.tx=x0+(x1-x0)*e;V.tz=z0+(z1-z0)*e;setCam();},()=>{},'mhcam');await wt(380);}
