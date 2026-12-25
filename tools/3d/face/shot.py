@@ -1,7 +1,7 @@
 import json,subprocess,sys
 R='/home/claude/fp/'
 def go(items,out,cols,px):      # items: [(chShot 인자 JS, svg 만들 JS 또는 None/'hide')]
-    js=open(R+'face.js').read()+open(R+'facedata.js').read()
+    js=open(R+'face.js').read()+open(R+'presets.js').read()
     body="(async()=>{%s;const T=__dbg.T3(),L=[%s],I=[];for(const [q,f] of L){let im=null;if(f&&f!=='hide'){const s=typeof f==='string'?f:FACE.svg(f);im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"768\" viewBox=\"0 0 2048 1536\">'+s+'</svg>');await im.decode();}if(f)q.fx=((o0)=>(a,b,o)=>{if(o0)o0(a,b,o);const m=o.g.getObjectByName('face01');if(f==='hide'){m.visible=false;return;}const c=document.createElement('canvas');c.width=1024;c.height=768;c.getContext('2d').drawImage(im,0,0);const t=new T.CanvasTexture(c),old=m.material.map;t.colorSpace=old.colorSpace;t.flipY=old.flipY;t.anisotropy=8;m.material=m.material.clone();m.material.map=t;m.material.needsUpdate=true;})(q.fx);const u=__dbg.chShot(Object.assign({px:%d},q)),i=new Image();i.src=u;await i.decode();I.push(i);}const n=%d,c=document.createElement('canvas');c.width=n*%d;c.height=Math.ceil(I.length/n)*%d;const x=c.getContext('2d');I.forEach((i,k)=>x.drawImage(i,(k%%n)*%d,Math.floor(k/n)*%d));return c.toDataURL('image/png');})()"%(js,','.join('[%s,%s]'%(a,b if b else 'null') for a,b in items),px,cols,px,px,px,px)
     json.dump([["save",body,out]],open('/tmp/fs.json','w'));r=subprocess.run(['python3','/home/claude/float/tools/3d/tcli.py','@/tmp/fs.json'],capture_output=True,text=True);print((r.stdout+r.stderr)[-600:])
 if __name__=='__main__':
