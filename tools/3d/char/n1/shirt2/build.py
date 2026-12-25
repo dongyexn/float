@@ -184,6 +184,9 @@ OUT={}
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.1170,.0402,.0452))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1780,.0402,.0405)))):
     T=Tee(D[t]);pl,bt=front(T,fr);OUT[k]={'깃':collar(T,col),'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
+TT={'반팔셔츠':'반팔티','셔츠':'긴팔티'}
+def ga(b,k):   # 여자 체형으로 옮길 때의 팔 몫: 밑에 있는 티에서 받는다
+    d=D[TT[k]];D_,j=cKDTree(np.array(d['p'],float).reshape(-1,3)).query(np.array(b['p'],float).reshape(-1,3),4);w=1/(D_+.004)**2;return (np.array(d['g'],float)[j]*w).sum(1)/w.sum(1)
 def b64(a,ty):return base64.b64encode(np.array(a,ty).tobytes()).decode()
-R={k:{a:{'p':b64(np.round(np.array(b['p'])*16384),'<i2'),'n':b64(np.round(np.array(b['n'])*127),'i1'),'j':b64(b['j'],'u1'),'w':b64(np.round(np.array(b['w'])*255),'u1'),'i':b64(b['i'],'<u2'),'k':b64(np.round(np.array(b['k'])*255),'u1')} for a,b in v.items()} for k,v in OUT.items()}
+R={k:{a:{'p':b64(np.round(np.array(b['p'])*16384),'<i2'),'n':b64(np.round(np.array(b['n'])*127),'i1'),'j':b64(b['j'],'u1'),'w':b64(np.round(np.array(b['w'])*255),'u1'),'i':b64(b['i'],'<u2'),'k':b64(np.round(np.array(b['k'])*255),'u1'),'g':b64(np.round(np.clip(ga(b,k),0,1)*255),'u1')} for a,b in v.items()} for k,v in OUT.items()}
 f=os.path.join(H,'../../n1game.json');G=json.load(open(f));G['shirt2']=R;json.dump(G,open(f,'w'),ensure_ascii=False,separators=(',',':'));print('n1game.json 셔츠',len(json.dumps(R)))

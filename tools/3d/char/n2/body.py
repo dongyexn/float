@@ -9,7 +9,7 @@ from scipy.interpolate import PchipInterpolator as PC
 import scipy.sparse as sp, scipy.sparse.linalg as sl
 ZC=.096
 S0=np.array([.11892,.55069,.0945]);HC=np.array([.264,.360,.0945]);U=(HC-S0)/np.linalg.norm(HC-S0);L_ARM=np.linalg.norm(HC-S0);EUP=np.array([-U[1],U[0],0.]);EZ=np.array([0,0,1.])
-HR=.0675
+HR=.0645
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def capsule(p,a,b,ra,rb,sz=1.):
@@ -62,9 +62,13 @@ def pitpt(torso,r):   # 팔 아랫면이 옆구리와 만나는 점(x, y, 선 �
     y=np.linspace(.42,AX.Pa[1],900);x=torso.A(y);p=np.stack([x,y,0*y+HC[2]],1);t,d=AX.q(p);k=np.nonzero(d-r(t)>0)[0][-1];return x[k],y[k],t[k]
 LX=.0652
 def leg(p):return capsule(p,np.array([LX-.0015,.300,.0965]),np.array([LX+.0025,.060,.0965]),.0575,.0555,.888)
+smax=lambda a,b,k:-smin(-a,-b,k)
+FZ0,FZ1=.0400,.2125   # 발 뒤꿈치·앞코 끝
 def foot(p):
-    c=np.array([LX+.0035,.0385,.1250]);d=p-c;w=.0545;h=np.where(d[...,1]>0,.0480-.012*sm(-.01,.085,d[...,2]),.0385);l=np.where(d[...,2]>0,.0880,.0880);n=2.6
-    e=(np.abs(d[...,0]/w)**n+np.abs(d[...,1]/h)**n+np.abs(d[...,2]/l)**n)**(1/n);return(e-1)*.045
+    """발(2026-12-25 새 디자인): 통통한 찹쌀떡 모양 앞코를 평평한 바닥으로 자른다. 위에서 보면 앞볼이 넓은 달걀꼴이고 발끝이 아주 조금 안쪽을 본다"""
+    x=p[...,0]-(LX+.0035);y=p[...,1];z=p[...,2];u=np.clip((z-FZ0)/(FZ1-FZ0),0,1);w=.0465+.0115*sm(.15,.65,u);c=.0025*sm(.35,.95,u)
+    h=.0455+.0105*sm(.30,.70,u);n=2.5;e=(np.abs((x+c)/w)**n+np.abs((z-(FZ0+FZ1)/2)/((FZ1-FZ0)/2))**n+np.abs((y-.0215)/h)**n)**(1/n);return (e-1)*.044
+def footcut(d,p):return smax(d,-p[...,1],.017)   # 발바닥을 평평하게(모서리만 둥글게)
 def field(torso,ar0,ar1,off=0.,legs=True,hand=True,yoke=(.0330,.0400),kb=None,neck=False,arms=True):
     kf=kb or armk
     def f(p):
@@ -73,7 +77,7 @@ def field(torso,ar0,ar1,off=0.,legs=True,hand=True,yoke=(.0330,.0400),kb=None,ne
         if neck:up=np.where(q[...,1]>.56,smin(up,neckd(q),.026*sm(.56,.60,q[...,1])+1e-4),up)
         if hand:up=smin(up,np.linalg.norm(q-HC,axis=-1)-HR,.016)
         if legs:
-            L=smin(leg(q),foot(q),.030);L=np.where(p[...,0]<-.02,1,L);w=sm(.250,.360,q[...,1]);up0=up;up=L*(1-w)+up*w   # 골반~허벅지: 두 식을 높이로 섞는다(합치면 턱이 진다)
+            L=footcut(smin(leg(q),foot(q),.034),q);L=np.where(p[...,0]<-.02,1,L);w=sm(.250,.360,q[...,1]);up0=up;up=L*(1-w)+up*w   # 골반~허벅지: 두 식을 높이로 섞는다(합치면 턱이 진다)
             up=np.where(q[...,1]<.250,L,up);up=np.where(q[...,0]>.165,up0,up)
         return up-off
     return f

@@ -147,4 +147,4 @@ def top(kind,under=None):
     E=np.array(sorted(edges(Q)));L=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1);c=edges(Q);q=X[Q];n1=np.cross(q[:,1]-q[:,0],q[:,3]-q[:,0]);n2=np.cross(q[:,3]-q[:,2],q[:,1]-q[:,2])
     print(kind,'반쪽 점',n,'면',len(Q),'변',np.percentile(L*1000,[1,50,99]).round(1),'셋 이상',sum(v>2 for v in c.values()),'뒤집힘',int(((n1*n2).sum(1)<0).sum()),'목 어긋남 mm',np.abs(np.linalg.norm(dl,axis=1)).max().round(4)*1000)
     XX,(NN,PP),QQ,o,sg=mirror(X,[N,rp],Q);J,V_=pack4(W,o,sg)
-    return dict(half_=(X,N,W),trunk=np.array([i not in armset for i in range(n)]),p=XX,n=NN,q=QQ,j=J,w=V_,rp=PP,dnk=dn[o],dcf=dc[o],arms=ar[o],armf=af[o],loops=dict(hem=[mp[i] for i in G[0]],cuff=[mp[i] for i in rows[-1]],neck=[mp[i] for i in G[-1]]),half=n)
+    return dict(o=o,half_=(X,N,W),trunk=np.array([i not in armset for i in range(n)]),p=XX,n=NN,q=QQ,j=J,w=V_,rp=PP,dnk=dn[o],dcf=dc[o],arms=ar[o],armf=af[o],loops=dict(hem=[mp[i] for i in G[0]],cuff=[mp[i] for i in rows[-1]],neck=[mp[i] for i in G[-1]]),half=n)
