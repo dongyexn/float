@@ -16,8 +16,7 @@ def raw(p, rate=1., lo=150, hi=6500, cut=None):
     if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
     x = lp(hp(x, lo), hi); n = int(.05 * S); x[-n:] *= np.linspace(1, 0, n) ** 1.5; return x / np.abs(x).max()
 def meow(): return raw('cat-meow-short.wav')   # skymary, freesound.org/s/412017
-def bark():   # pauliuw, opengameart.org/content/dog-sounds — 서로 다른 두 번을 이어 '왕, 왕'
-    d = 'z/dog-sounds/dog/Dog/Dog Bark '; return seq([(0, raw(d + '3.wav', 1.1, 180, 4800, .24), 1), (.27, raw(d + '2.wav', 1.1, 180, 4800, .24), .85)])
+def bark(): return raw('shihtzu.wav', 1., 90, 9000, .82)   # Glitchedtones, freesound.org/s/372529 — 시추가 실제로 연달아 두 번 짖은 부분 그대로(음 올리기·이어 붙이기 없음)
 def needle():  # 턴테이블 바늘: 톡 얹고 지직
     n = int(.75 * S); c = np.zeros(n); i = R.integers(int(.06 * S), n - 200, 26); c[i] = R.uniform(-1, 1, 26) * R.uniform(.3, 1, 26) ** 2; c = bp(c, 700, 4500) * 14; t = np.arange(n) / S
     return seq([(0, thump(150, .016), .8), (0, B.burst(.03, 500, 2200, .004), .35), (0, c * np.clip((.75 - t) / .4, 0, 1), .22), (0, bp(R.standard_normal(n), 300, 2500) * .012 * np.clip((.75 - t) / .5, 0, 1), 1)])
@@ -42,6 +41,7 @@ OUT = dict(
     hello=(lambda: seq([(0, boing(494, .85, 1.1, .035, .035), .75), (.1, boing(392, .85, 1.1, .035, .035), .7), (.2, boing(588, .8, 1.25, .06, .045), .9)]), -5))
 if __name__ == '__main__':
     for k, (f, g) in OUT.items():
+        if len(sys.argv) > 2 and k not in sys.argv[2:]: continue   # mkmore.py <SFX Kit 폴더> bark — 하나만 다시
         x = hp(f(), 50); e = np.abs(x) > np.abs(x).max() * .004; x = x[max(0, int(np.argmax(e)) - 48):len(x) - int(np.argmax(e[::-1]))].copy(); x[:24] *= np.linspace(0, 1, 24); n = min(len(x) // 3, int(.02 * S)); x[-n:] *= np.linspace(1, 0, n)
         y = resample_poly(x * 10 ** ((REF + g - lk(x)) / 20), 1, 2); assert np.abs(y).max() < .99, k; sf.write(f'{D}/{k}.wav', y, 24000, subtype='PCM_16')
         F = np.abs(np.fft.rfft(y)) ** 2; q = np.fft.rfftfreq(len(y), 1 / 24000); print(f'{k:7}{len(y)/24000:.2f}s 피크{np.abs(y).max():.2f} 중심{(F*q).sum()/F.sum():.0f}Hz')
