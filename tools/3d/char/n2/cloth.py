@@ -37,12 +37,12 @@ Y0,Y1=.361,.643
 from scipy.spatial import cKDTree
 def top(kind,under=None):
     slv=kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
-    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0470,.0520),'긴팔티':(.0470,.0480)}.get(kind,(.05,.05))
+    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0402,.0452),'긴팔티':(.0402,.0405)}.get(kind,(.05,.05))
     kf=lambda p:.011+.024*sm(-.012,.032,AX.side(p))
     if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500),kb=kf)
     else:
         def f(p):
-            q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500,.0945]),.0430,.0455),.050)-off
+            q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500 if vest else .5480,.0945]),.0430,.0420 if vest else .0415),.050)-off
     ra=lambda t:r0+(r1-r0)*np.clip(t,0,None)/te if slv else 0*t+.05
     hs,ht=(10,10) if slv else (12,16);j0=12 if slv else 11;ya,yb=(.492,.580) if slv else (.482,.606) if not vest else (.474,.606)
     hem=HEM-(.004 if vest else 0);ys=np.r_[np.linspace(hem,ya,j0,endpoint=False),np.linspace(ya,yb,ht+1)];loop=None
@@ -50,10 +50,10 @@ def top(kind,under=None):
     if vest:   # 조끼 목둘레: 티 목보다 한 치 밖
         g=n0-[0,0,ZC];r=np.hypot(g[:,0],g[:,2]);c=np.cos(np.arctan2(g[:,0],g[:,2]));n0=n0+np.stack([g[:,0]/r*.016,-.010-.034*np.clip(c,0,1)**1.5,g[:,2]/r*.016],1);n0=proj(f,n0,4);n0[[0,-1],0]=0
     if not slv:
-        m=2*(hs+ht);ph=np.deg2rad(-52)-np.arange(m)*2*np.pi/m;L=np.stack([0*ph+.12,(.5435+.0650*np.sin(ph) if not vest else .5390+.0720*np.sin(ph)),.0945+(.0560 if not vest else .0600)*np.cos(ph)],1);L[:,1]+=.003*np.cos(2*ph)
+        m=2*(hs+ht);ph=np.deg2rad(-52)-np.arange(m)*2*np.pi/m;L=np.stack([0*ph+.12,(.5450+.0570*np.sin(ph) if not vest else .5410+.0670*np.sin(ph)),.0945+(.0500 if not vest else .0560)*np.cos(ph)],1);L[:,1]+=.003*np.cos(2*ph)
         x=np.linspace(.03,.20,600)
         for k in range(m):v=f(np.stack([x,np.full(600,L[k,1]),np.full(600,L[k,2])],1));i=np.nonzero((v[:-1]<0)&(v[1:]>=0))[0];L[k,0]=min(x[i[-1]] if len(i) else .1,.1335+off)
-        L[:,0]=np.minimum(L[:,0],(.1335+off)*(1-sm(.545,.615,L[:,1]))+(.106+off*.35)*sm(.545,.615,L[:,1]))   # 어깨 끝은 팔 뿌리에서 끊는다
+        L[:,0]=np.minimum(L[:,0],(.1335+off)*(1-sm(.545,.615,L[:,1]))+((.097 if vest else .106)+off*.35)*sm(.545,.615,L[:,1]))   # 어깨 끝은 팔 뿌리에서 끊는다
         for _ in range(12):L=(np.roll(L,1,0)+2*L+np.roll(L,-1,0))/4
         L=proj(f,L,4);loop=L
     ts=np.linspace(.040,te,{'반팔티':7,'긴팔티':13}.get(kind,0)) if slv else []
