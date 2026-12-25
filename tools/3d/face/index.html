@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>FLOAT 얼굴 조합</title>
+<meta name="claude:search" content="FLOAT 게임 캐릭터의 얼굴을 눈, 눈썹, 입, 홍조, 꾸밈 부위로 나눠 조합하는 페이지. 게임 머리 위에 부위를 골라 얹고 눈동자·머리색을 바꾸고 표정 버튼을 눌러 본다. 눈매·속눈썹·눈동자 무늬를 따로 고르고, 원본 그림과 새로 그린 얼굴 23쌍 비교, 캐릭터 꾸미기, 아바타 메이커.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1614);--ink:light-dark(#3a2a22,#f6ece4);--sub:light-dark(#75625a,#c3b0a4);--line:light-dark(#efe5dd,#3b302b);--sky:light-dark(#8fd6f5,#1d5878);--skin:#f6cfae}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:26px}p{margin:6px 0 0;max-width:62ch}
+.in{max-width:1180px;margin:auto}button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--sky);padding:22px max(16px,4vw) 0}#stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:6px}
+#head{position:relative;aspect-ratio:1;max-width:480px;width:100%;margin:auto;overflow:hidden;touch-action:pan-y}#head img,#head div{position:absolute;inset:0;width:100%;height:100%}#head svg{position:absolute;display:block}
+#ctl{padding-bottom:22px}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.row button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:#3a2a22}.row button[aria-pressed=true]{background:#3a2a22;color:#fff}
+@media(max-width:680px){#stage{grid-template-columns:minmax(0,1fr)}#head{max-width:340px}}
+</style>
+<section id="top"><div class="in"><h1>얼굴 조합</h1><p>눈을 눈매·속눈썹·눈동자로 나눴습니다. 부위를 섞고 표정을 눌러 보세요.</p>
+<div id="stage"><div id="head"><img id="h0" alt="게임 캐릭터 머리"><div id="fc"></div><img id="h1" alt=""></div>
+<div id="ctl"><b>표정</b><div class="row" id="ex"></div><b>머리</b><div class="row" id="hd"></div><div class="row"><button id="rnd">무작위 조합</button><button id="cp">조합 복사</button></div><span id="msg" role="status"></span></div></div></div></section>
+<style>
+#pick{padding:20px max(16px,4vw)}#tab{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:4px}#tab button{flex:none;background:var(--line);color:var(--ink)}#tab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px;min-height:230px;align-content:start}
+#opt button{padding:0;border-radius:14px;overflow:hidden;background:var(--skin);color:#3a2a22;border:4px solid transparent;font-size:13px}#opt button[aria-pressed=true]{border-color:var(--ink)}#opt svg{display:block;width:100%}#opt span{display:block;padding:0 4px 5px}
+#opt .col{aspect-ratio:auto;height:52px;border-radius:26px}#opt h3{grid-column:1/-1;margin:6px 0 0;font:inherit;color:var(--sub)}
+</style>
+<section id="pick"><div class="in"><div class="row" id="tab"></div><div id="opt"></div></div></section>
+<style>
+#cmp{padding:20px max(16px,4vw) 48px}#pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}.pr{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;background:var(--skin);color:#3a2a22;padding:0;text-align:start;width:100%}.pr img,.pr svg{display:block;width:100%}.pr span{font-size:13px;padding:6px 8px 0}
+</style>
+<section id="cmp"><div class="in"><h2>원본과 새 얼굴</h2><p>왼쪽이 지금 게임의 그림, 오른쪽이 새 부위를 조합한 얼굴입니다. 누르면 위에서 그 얼굴로 시작합니다.</p><div id="pairs"></div></div></section>
+<script src="face.js"></script><script src="presets.js"></script><script src="assets.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i),F=FACE.F,K=Object.keys(F);
+const EX={'기본':{},'미소':{m:'미소'},'웃음':{m:'방긋',bp:[0,0,-14]},'활짝':{gag:'활짝',m:'활짝',bp:[0,0,-22]},'윙크':{wink:1,m:'방긋',bp:[0,0,-10]},'말하기':{m:'작은 웃음'},'화남':{bp:[17,14,104],lid:17,open:.8,m:'이 악문',x:'화남 표시'},'삐짐':{bp:[13,8,80],lid:11,open:.84,m:'빵빵',gx:-34},'슬픔':{bp:[-15,0,4],lid:-9,open:.86,gy:14,m:'시무룩',x:'눈물 맺힘'},'울음':{bp:[-17,0,0],lid:-8,open:.9,m:'엉엉',x:'펑펑'},'놀람':{is:.66,bp:[0,0,-44],m:'놀란 입'},'부끄러움':{c:'코까지',bp:[-11,0,-4],gx:38,gy:10,m:'우물쭈물'},'졸림':{open:.42,bp:[-4,0,16],m:'하품',x:'눈물 맺힘'},'잠':{gag:'감음',m:'작은 고양이',x:'콧물방울'},'시큰둥':{open:.58,bp:[0,0,18],m:'일자'},'능청':{gx:52,m:'고양이',bp:[0,0,-12]},'꺅':{gag:'꺅',m:'활짝',bp:[0,0,-16]},'메롱':{wink:1,m:'메롱'},'반짝':{ir:'별',m:'활짝',bp:[0,0,-20],x:'반짝반짝'},'반함':{gag:'하트',c:'발그레',m:'방긋',bp:[-6,0,-16]},'땀 삐질':{x:'식은땀',m:'물결',bp:[-10,0,0],gx:-30},'어질':{gag:'뱅글',m:'물결',bp:[-10,0,-10]}};
+const EYE={'원래 색':'','갈색':'#8a5a3a','호박색':'#d98a2b','초록':'#5c9a55','청록':'#2f9a9a','파랑':'#4478c8','보라':'#8a68c0','분홍':'#d8708e','회색':'#7d8490','검정':'#3a3438'},HAIR={'원래 색':'','검정':'#2c2728','짙은 갈색':'#4a3329','밝은 갈색':'#8a5c3c','금발':'#c89a4a','은색':'#9aa0aa','분홍':'#c86f88','파랑':'#4a6a9c'},BL={'기본':'','분홍':'#ff8fa8','주황':'#ff9a66','빨강':'#f26b5e'};
+const base=k=>({c:'없음',x:'없음',...F[k]});let src=F.F06,cur=base('F06'),ex='기본',hd=3,tab='sh',blink=1,look=[0,0];
+const T={sh:'눈매',la:'속눈썹',ir:'눈동자',b:'눈썹',m:'입',c:'홍조',x:'꾸밈',col:'색'};
+const live=()=>{const e=EX[ex],f={...cur,...e};if(!e.gag&&!cur.gag){f.open=(e.open??1)*blink;f.gx=(e.gx||0)+look[0];f.gy=(e.gy||0)+look[1];if(f.open<.2)f.gag='감음';}return f;};
+let raf=0;const draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const [l,t,w,h]=HEADS.m;$('fc').innerHTML=FACE.el(live());Object.assign($('fc').firstChild.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});$('fc').firstChild.setAttribute('preserveAspectRatio','none');});};
+const press=(box,fn)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',!!fn(b));};
+const crop=(f,vb)=>FACE.el(f).replace('0 0 2048 1536',vb);
+const opts=()=>{const o=$('opt');let h='';const B=(v,s,n='')=>`<button data-v="${v}">${s}${n&&`<span>${n}</span>`}</button>`;
+ const {sh,la,ir,eye,eye2,lash,brow}=cur,E={sh,la,ir,eye,eye2,lash},V='150 350 760 540',N=Object.keys;
+ if(tab==='sh')h=N(FACE.SH).map(k=>B(k,crop({...E,sh:k},V),k)).join('')+B('점눈',crop({gag:'점눈',lash},V),'점눈');
+ if(tab==='la')h=N(FACE.LA).map(k=>B(k,crop({...E,la:k},V),k)).join('');
+ if(tab==='ir')h=N(FACE.IR).map(k=>B(k,crop({...E,ir:k},V),k)).join('');
+ if(tab==='b')h=N(FACE.BR).map(k=>B(k,crop({b:k,sh,brow},'230 60 720 500'),k)).join('')+B('',`<svg viewBox="0 0 720 500"></svg>`,'없음');
+ if(tab==='m')h=N(FACE.MO).map(k=>B(k,crop({m:k},'664 850 720 480'),k)).join('');
+ if(tab==='c')h=[...N(FACE.CH),'코까지'].map(k=>B(k,crop({c:k,blush:cur.blush},'0 700 2048 640'),k)).join('');
+ if(tab==='x')h=N(FACE.EX).map(k=>B(k,crop({...E,gag:cur.gag,x:k},XV[k]||'1150 560 860 620'),k)).join('');
+ if(tab==='col'){const C=(t,q,L)=>`<h3>${t}</h3>`+Object.entries(L).map(([n,c])=>`<button class="col" data-q="${q}" data-v="${c}" style="background:${c||'#fff'};color:${c&&n!=='금발'&&n!=='은색'&&n!=='기본'?'#fff':'#3a2a22'}">${n}</button>`).join('');h=C('눈동자','eye',EYE)+C('눈썹·속눈썹','brow',HAIR)+C('홍조','blush',BL);}
+ o.innerHTML=h;mark();};
+const XV={'없음':'0 260 2048 1200','눈물 맺힘':'150 480 860 620','또르르':'150 560 860 620','펑펑':'150 600 860 620','주근깨':'594 700 860 620','콧물방울':'694 720 860 620','눈밑 글리터':'150 560 860 620','다크서클':'150 560 860 620','아이섀도':'150 300 860 620','고양이 수염':'150 640 860 620','입가 점':'694 720 860 620','눈물점':'1150 520 860 620'};
+const mark=()=>{press($('opt'),b=>b.dataset.q?(cur[b.dataset.q]||'')===b.dataset.v:tab==='sh'?(cur.gag||cur.sh)===b.dataset.v:(cur[tab]||'')===b.dataset.v);press($('ex'),b=>b.dataset.v===ex);press($('hd'),b=>+b.dataset.v===hd);press($('tab'),b=>b.dataset.v===tab);};
+$('ex').innerHTML=Object.keys(EX).map(k=>`<button data-v="${k}">${k}</button>`).join('');$('hd').innerHTML=HEADS.h.map((h,i)=>`<button data-v="${i}">${h[0]}</button>`).join('');$('tab').innerHTML=Object.entries(T).map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');
+const head=()=>{$('h0').src=HEADS.h[hd][1];$('h1').src=HEADS.h[hd][2];};
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);mark();draw();}});
+on('ex',b=>ex=b.dataset.v);on('hd',b=>{hd=+b.dataset.v;head();});on('tab',b=>{tab=b.dataset.v;opts();});
+on('opt',b=>{const v=b.dataset.v,q=b.dataset.q;if(q){cur[q]=v;if(q==='eye'){delete cur.eye2;if(!v)Object.assign(cur,{eye:src.eye,eye2:src.eye2});}if(q==='brow')cur.lash=v&&FACE.mix(v,'#1c1416',.45);}else if(tab==='sh'){if(v==='점눈')cur.gag=v;else{delete cur.gag;cur.sh=v;}}else cur[tab]=v;});
+const any=a=>a[Math.floor(Math.random()*a.length)];
+$('rnd').onclick=()=>{const N=Object.keys;cur={sh:any(N(FACE.SH)),la:any(N(FACE.LA)),ir:any([...N(FACE.IR),'맑은','또렷','촉촉','맑은','또렷']),b:any(N(FACE.BR)),m:any(['미소','잔잔','한쪽 미소','방긋','작은 웃음','고양이','작은 고양이','끊긴 미소','일자','뾰로통']),c:any(['없음','은은','동그랑','빗금','점점','윤기']),x:any(['없음','없음','없음','주근깨','눈물점','눈밑 글리터']),eye:any(Object.values(EYE).slice(1))};src=cur;src={...cur};ex='기본';opts();draw();};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(cur));$('msg').textContent='복사했습니다. 채팅에 붙여 넣어 주세요';}catch(e){$('msg').textContent='복사가 막혀 있습니다';}};
+$('pairs').innerHTML=Object.keys(ORG).map(k=>`<button class="pr" data-k="${k}"><span>${k} 원본</span><span>새 얼굴</span><img loading="lazy" src="${ORG[k]}" alt="">${FACE.el(F[k])}</button>`).join('');
+$('pairs').onclick=e=>{const b=e.target.closest('.pr');if(b){cur=base(b.dataset.k);src=F[b.dataset.k];ex='기본';hd=b.dataset.k[0]==='F'?3:0;head();opts();draw();$('top').scrollIntoView({behavior:'smooth'});}};
+$('head').addEventListener('pointermove',e=>{const r=$('head').getBoundingClientRect();look=[((e.clientX-r.left)/r.width-.5)*70,((e.clientY-r.top)/r.height-.62)*44];draw();});$('head').addEventListener('pointerleave',()=>{look=[0,0];draw();});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const wink=()=>{const t0=performance.now(),st=t=>{const u=(t-t0)/190;blink=u>=1?1:Math.abs(1-2*u);draw();if(u<1)requestAnimationFrame(st);};requestAnimationFrame(st);setTimeout(wink,2200+Math.random()*2600);};if(!still)setTimeout(wink,1500);
+head();opts();draw();
+</script></body></html>
