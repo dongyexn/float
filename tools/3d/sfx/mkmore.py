@@ -16,7 +16,10 @@ def raw(p, rate=1., lo=150, hi=6500, cut=None):
     if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
     x = lp(hp(x, lo), hi); n = int(.05 * S); x[-n:] *= np.linspace(1, 0, n) ** 1.5; return x / np.abs(x).max()
 def meow(): return raw('cat-meow-short.wav')   # skymary, freesound.org/s/412017
-def bark(): return raw('gamebark.wav', 1., 120, 6000)   # Brandon Morris(HaelDB 올림), opengameart.org/content/dog-barking-mono — 게임용 짧은 '멍멍'. 거친 짖음은 화난 것처럼, 낑낑은 평범하지 않아 쓰지 않는다(2026-12-25 사용자)
+def bark(v=0):   # freewavesamples.com 'Dog Bark'(Jason Champion) — 게임 안 효과음으로 써도 되는 무료 소리(원본 파일 배포는 금지, CC0 아님). 2026-12-25 사용자 확정: 1번 '멍멍'
+    # 갈래는 같은 개 목소리로 리듬만 바꾼다(높이 차이 4% 안): 멍멍 / 멍 / 멍, 멍 / 멍멍멍. 거친 짖음은 화난 것처럼, 낑낑은 평범하지 않아 쓰지 않는다
+    if v == 0: return raw('gamebark.wav', 1., 120, 6000)
+    one = lambda r: raw('gamebark.wav', r, 120, 6000, .26); return seq([[(0, one(1.02), 1)], [(0, one(1.), 1), (.43, one(.97), .85)], [(0, one(1.), .9), (.24, one(1.03), 1), (.48, one(.98), .8)]][v - 1])
 def needle():  # 턴테이블 바늘: 톡 얹고 지직
     n = int(.75 * S); c = np.zeros(n); i = R.integers(int(.06 * S), n - 200, 26); c[i] = R.uniform(-1, 1, 26) * R.uniform(.3, 1, 26) ** 2; c = bp(c, 700, 4500) * 14; t = np.arange(n) / S
     return seq([(0, thump(150, .016), .8), (0, B.burst(.03, 500, 2200, .004), .35), (0, c * np.clip((.75 - t) / .4, 0, 1), .22), (0, bp(R.standard_normal(n), 300, 2500) * .012 * np.clip((.75 - t) / .5, 0, 1), 1)])
@@ -35,7 +38,10 @@ def flush():   # 물 내림: 쏴 하고 꾸르륵 잦아듦
 OUT = dict(
     cloth=(lambda: rec('foley/foley-fabric-slide', 1.1, 150, 6500), -11),
     soft=(lambda: seq([(0, rec('foley/foley-fabric-touch', .8, 60, 2400), .7), (.012, thump(92, .045), .8)]), -5),
-    meow=(meow, -10), bark=(bark, -10), needle=(needle, -10), fanon=(lambda: fan(True), -14), fanoff=(lambda: fan(False), -14),
+    meow=(meow, -10), bark=(bark, -10),
+    bark2=(lambda: bark(1), -10), bark3=(lambda: bark(2), -10), bark4=(lambda: bark(3), -10),
+    meow2=(lambda: raw('catkvv.wav'), -10), meow3=(lambda: raw('catnos.wav'), -10), meow4=(lambda: raw('catq.wav'), -10),   # KVV_Audio freesound 728095 · Therealnoshoes 650748(두 군데), 모두 CC0
+    needle=(needle, -10), fanon=(lambda: fan(True), -14), fanoff=(lambda: fan(False), -14),
     water=(water, -13), flush=(flush, -13), tub=(lambda: rec('everyday-props/props-splash', .82, 80, 3600), -11),
     fridge=(lambda: seq([(0, rec('foley/foley-fabric-touch', 1.3, 200, 2600), .35), (.035, rec('impacts/impact-light-soft', .72, 50, 750), .9), (.05, rec('foley/foley-wood-touch', .8, 100, 1300), .2)]), -8),
     hello=(lambda: seq([(0, boing(494, .85, 1.1, .035, .035), .75), (.1, boing(392, .85, 1.1, .035, .035), .7), (.2, boing(588, .8, 1.25, .06, .045), .9)]), -5))
