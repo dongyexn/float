@@ -1,4 +1,4 @@
-<div id="ld" role="progressbar" aria-label="섬 불러오는 중"><div class="lb"></div><div class="lm"><div class="ls"><i class="lh"></i><div class="lp"><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><div class="sw"><i class="st"></i><i class="lf"></i><i class="lf r"></i><i class="lf"></i><div class="tp"><i class="sp"></i><i class="sp r"></i><i class="bd"></i><i class="fl"></i></div></div><i class="pt"></i></div><div class="lc"><div class="hp"><i class="m"></i><i class="j"></i></div></div></div><b id="ldn"></b><button type="button" id="ldx" hidden>다시 열기</button></div><i class="k k0"></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i></div>
+<div id="ld" role="progressbar" aria-label="섬 불러오는 중"><div class="lb"></div><div class="lm"><div class="ls"><i class="lh"></i><div class="lp"><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><i class="dr"></i><div class="sw"><i class="st"></i><i class="lf"></i><i class="lf r"></i><i class="lf"></i><div class="tp"><i class="sp"></i><i class="sp r"></i><i class="bd"></i><i class="fl"></i></div></div><i class="pt"></i></div><div class="lc"><div class="hp"><i class="m"></i><i class="j"></i></div></div></div><b id="ldn"></b><button type="button" id="ldx" hidden>다시 열기</button></div><i class="k k0"></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i></div>
 <style>
 /* 불러오기(2026-12-24 둘째 판): 구름이가 비를 내려 화분의 꽃을 키운다. 자란 만큼이 진행이고, 다 되면 꽃이 피고 구름이 걷힌다.
    섬을 짓는 동안 화면이 멈춰도 끊기지 않게 transform·opacity로만 움직인다(합성 스레드가 따로 돌린다) */
@@ -6,7 +6,7 @@
 #ld .lb{position:absolute;inset:0;background:linear-gradient(#7fd0ff,#3fa2f5 55%,#1f6fe0);transition:opacity .5s .15s}#ld.n .lb{background:linear-gradient(#1b2452,#31407f 55%,#5a5f9e)}
 #ld .lm{position:absolute;left:50%;top:50%;width:340px;z-index:1;margin:-214px 0 0 -170px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
 #ld .ls{position:relative;width:340px;height:396px}#ld .ls i{position:absolute;display:block}
-#ld .lh{left:26px;bottom:-12px;width:280px;height:188px;background:var(--c2) 50%/contain no-repeat}
+#ld .lh{left:58px;bottom:-26px;width:224px;height:150px;background:var(--c2) 50%/contain no-repeat}
 #ld .lp{position:absolute;left:0;right:0;bottom:62px;height:360px}#ld .pt{left:114px;bottom:0;width:112px;height:103px;background:url("@POT@") 50%/100% 100%}
 /* 줄기 뿌리 = 화분 흙(아래에서 84px), 다 자란 키 84px */
 #ld .sw{position:absolute;left:170px;bottom:84px;width:0;height:0;animation:ldw 3.4s ease-in-out infinite alternate;z-index:1}@keyframes ldw{from{transform:rotate(-2.200deg)}to{transform:rotate(2.200deg)}}
@@ -22,14 +22,15 @@
 #ld b{margin-top:30px;font:800 20px/1.200 "MONG","Noto Sans KR",system-ui,sans-serif;text-shadow:0 2px 0 rgba(20,70,140,.45);white-space:nowrap}
 /* 다 됨: 비가 그치고, 웃으며 폴짝 */#ld.fin .dr{opacity:0!important;animation:none}#ld.fin .hp .m{opacity:0}#ld.fin .hp .j{opacity:1}#ld.fin .hp{overflow:visible;animation:ldh .5s cubic-bezier(.3,0,.4,1)}@keyframes ldh{0%{transform:scale(1.060,.92)}45%{transform:translateY(-20px) scale(.97,1.050)}80%{transform:translateY(0) scale(1.040,.95)}100%{transform:none}}
 #ld button{margin-top:22px;border:0;border-radius:16px;padding:10px 22px;background:#fff;color:#2E7AA8;font:800 16px "MONG",system-ui,sans-serif;box-shadow:0 3px 0 rgba(20,70,140,.4)}#ld button[hidden]{display:none}
-/* 구름: 기다리는 동안 가장자리에서 천천히 흐르고, 다 되면 양옆으로 걷힌다. 그림은 게임 구름(puffGeo)을 곱게 구운 것(2026-12-25), 여섯 → 넷 */
-#ld .k{position:absolute;aspect-ratio:3/2;width:max(46vw,340px);background:var(--c0) 50%/contain no-repeat;transition:transform .95s cubic-bezier(.45,0,.7,.3),opacity .3s .65s;will-change:transform}
-#ld .k0{left:-20vw;top:-9vh}#ld .k1{right:-19vw;top:-12vh;background-image:var(--c1)}#ld .k2{left:-23vw;bottom:-7vh;background-image:var(--c2)}#ld .k3{right:-22vw;bottom:-12vh}
-#ld .k{translate:0;animation:ldk 9s ease-in-out infinite alternate}#ld .k1,#ld .k3{animation-direction:alternate-reverse}@keyframes ldk{from{translate:-10px 0}to{translate:14px 0}}
-#ld.in .k0,#ld.in .k2{transform:translateX(-62vw)}#ld.in .k1,#ld.in .k3{transform:translateX(62vw)}#ld.in .lb,#ld.in .lm{opacity:0}#ld.sh .k{transition:transform .5s cubic-bezier(.2,.7,.3,1)}#ld.sh .lb,#ld.sh .lm{transition:opacity .3s}
-/* 끝: 구름이 가운데로 한 번 모였다가 걷힌다 */
-#ld.ok{pointer-events:none}#ld.ok .lb,#ld.ok .lm{opacity:0}#ld.ok .lm{transform:translateY(-26px) scale(1.080)}#ld.ok .k{opacity:0}#ld.ok .k0,#ld.ok .k2{transform:translateX(-66vw) scale(1.300)}#ld.ok .k1,#ld.ok .k3{transform:translateX(66vw) scale(1.300)}
-@media (max-width:600px){#ld .lm{zoom:.88}#ld .k0{left:-34vw;top:-3vh}#ld .k1{right:-36vw;top:3vh}#ld .k2{left:-44vw;bottom:-5vh}#ld .k3{right:-42vw;bottom:-7vh}#ld.ok .k0,#ld.ok .k2,#ld.in .k0,#ld.in .k2{transform:translateX(-110vw)}#ld.ok .k1,#ld.ok .k3,#ld.in .k1,#ld.in .k3{transform:translateX(110vw)}}
+/* 구름(2026-12-25 셋째 판): 구름이도 구름이라 큰 구름이 네 귀에 있으면 주인공이 묻힌다 — 가운데는 비우고 멀고 가까운 작은 구름 다섯을 어긋나게 둔다.
+   먼 것(k0·k3·k4)은 작고 옅고 느리게, 가까운 것(k1·k2)은 조금 크고 빠르게. 게임의 바람처럼 모두 한쪽(왼→오)으로 흐르고, 다 되면 그대로 흘러 사라진다 */
+#ld .k{position:absolute;aspect-ratio:2.1;background:var(--c0) 50%/contain no-repeat;transition:transform .95s cubic-bezier(.45,0,.7,.3),opacity .7s .1s;will-change:transform;animation:ldk 60s linear infinite}
+#ld .k0{left:15%;top:15%;width:clamp(84px,9vw,130px);opacity:.72;--d:5vw}#ld .k1{left:73%;top:27%;width:clamp(130px,14vw,200px);background-image:var(--c1);--d:12vw}#ld .k2{left:12%;top:71%;width:clamp(120px,13vw,190px);background-image:var(--c2);--d:13vw}#ld .k3{left:83%;top:62%;width:clamp(90px,10vw,140px);opacity:.8;--d:6vw}#ld .k4{left:60%;top:8%;width:clamp(60px,6vw,86px);background-image:var(--c2);opacity:.55;--d:3vw}
+@keyframes ldk{from{translate:0}to{translate:var(--d) 0}}
+#ld.in .k{transform:translateX(-14vw);opacity:0}#ld.in .lb,#ld.in .lm{opacity:0}#ld.sh .k{transition:transform .5s cubic-bezier(.2,.7,.3,1)}#ld.sh .lb,#ld.sh .lm{transition:opacity .3s}
+/* 끝: 구름은 가던 쪽으로 흘러가고 섬이 나타난다 */
+#ld.ok{pointer-events:none}#ld.ok .lb,#ld.ok .lm{opacity:0}#ld.ok .lm{transform:translateY(-26px) scale(1.080)}#ld.ok .k{opacity:0}#ld.ok .k{transform:translateX(18vw)}
+@media (max-width:600px){#ld .lm{zoom:.88}#ld .k0{left:7%;top:12%;width:19vw}#ld .k1{left:73%;top:21%;width:33vw}#ld .k2{left:-9%;top:72%;width:36vw}#ld .k3{left:70%;top:83%;width:21vw}#ld .k4{left:52%;top:8%;width:13vw}}
 @media (prefers-reduced-motion:reduce){#ld .k,#ld .lc,#ld .sw,#ld .dr,#ld .hp,#ld .hp .m{animation:none}#ld .k{transition:opacity .3s}#ld.ok .k,#ld.in .k{transform:none;opacity:0}}
 @media (max-height:620px){#ld .lm{zoom:.74}}
 </style>
