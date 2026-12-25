@@ -16,7 +16,7 @@ def raw(p, rate=1., lo=150, hi=6500, cut=None):
     if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
     x = lp(hp(x, lo), hi); n = int(.05 * S); x[-n:] *= np.linspace(1, 0, n) ** 1.5; return x / np.abs(x).max()
 def meow(): return raw('cat-meow-short.wav')   # skymary, freesound.org/s/412017
-def bark(): return raw('happyyip.wav', 1., 90, 9000)   # Caap, freesound.org/s/427127 — 기분 좋아 낑낑대는 강아지 녹음 그대로. 경계하며 짖는 소리는 화난 것처럼 들려 쓰지 않는다(2026-12-25 사용자)
+def bark(): return raw('gamebark.wav', 1., 120, 6000)   # Brandon Morris(HaelDB 올림), opengameart.org/content/dog-barking-mono — 게임용 짧은 '멍멍'. 거친 짖음은 화난 것처럼, 낑낑은 평범하지 않아 쓰지 않는다(2026-12-25 사용자)
 def needle():  # 턴테이블 바늘: 톡 얹고 지직
     n = int(.75 * S); c = np.zeros(n); i = R.integers(int(.06 * S), n - 200, 26); c[i] = R.uniform(-1, 1, 26) * R.uniform(.3, 1, 26) ** 2; c = bp(c, 700, 4500) * 14; t = np.arange(n) / S
     return seq([(0, thump(150, .016), .8), (0, B.burst(.03, 500, 2200, .004), .35), (0, c * np.clip((.75 - t) / .4, 0, 1), .22), (0, bp(R.standard_normal(n), 300, 2500) * .012 * np.clip((.75 - t) / .5, 0, 1), 1)])
