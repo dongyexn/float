@@ -367,7 +367,7 @@ const ui=()=>{if(!ON)return;const s=$h('mhside'),h=$h('mhhand');s.replaceChildre
  if(P){el('div','nm',h).textContent=d.n;
   if(!d.wall&&!d.hide){const q=el('div','rt',h);B(q,{i:'l',a:'왼쪽으로 돌리기',k:'Q',f:()=>turn(-1)});q.append(canF(P)&&free()?'15° 회전':'90° 회전');B(q,{i:'r',a:'오른쪽으로 돌리기',k:'E',f:()=>turn(1)});}
   if(!hand&&!d.hide){const w=two(),num=(l,f,g,a,z,st=1)=>{const q=el('div','rt s',w);B(q,{i:'mi',a:l+' 줄이기',dis:g(P)-st<a-1e-6,f:()=>resize(l,f,g(P)-st)});q.append(l);B(q,{i:'pl',a:l+' 늘리기',dis:g(P)+st>z+1e-6,f:()=>resize(l,f,g(P)+st)});};
-   if(d.hang)num('높이',(Q,v)=>{if(v)Q.dr=-v;else delete Q.dr;},p=>-(p.dr||0),-3,2);
+   if(d.hang&&window.__MHALL/* 7.5점: 시험판에서만 */)num('높이',(Q,v)=>{if(v)Q.dr=-v;else delete Q.dr;},p=>-(p.dr||0),-3,2);
    if(d.lite)num('크기',(Q,v)=>{Q.sz=v;},p=>p.sz||1,.6,1.6,.1);
    else if(P.k==='louver')num('높이',(Q,v)=>{Q.h=v*.125;},p=>Math.round((p.h||.75)*8),1,12);if(!w.children.length)w.remove();}
   if(d.vs){const g=el('div','vr',h);d.vs.forEach((n,i)=>{if(!okV(P.k,i)&&(P.v||0)!==i)return;const b=B(g,{a:n,on:(P.v||0)===i,f:()=>{if(P.k==='stair')return stV(i);const f=Q=>{if(i)Q.v=i;else delete Q.v;};if(hand){f(hand.P);show();snd('item');ui();}else edit(f,'item');}}),m=el('img','',b);m.alt='';m.src=thumbOf(P.k+(i?'@'+i:'')+(P.c!==undefined&&typeof P.c==='number'?'#'+P.c:''));});}
@@ -545,10 +545,10 @@ const wt=ms=>new Promise(r=>setTimeout(r,ms));
 /* 문 앞에 선 조작 주민 */
 const doorAt=E=>{const P=doorOf(E.H);if(!P)return null;const D=DIRS[P.d],w=(P.w||PARTS[P.k].w)*U,o=faceOrg(P.x,P.y,P.z,D,E.H.base*.125),q=c=>E.g.localToWorld(new THREE.Vector3(o[0]+D.t[0]*w/2+D.n[0]*c,o[1],o[2]+D.t[2]*w/2+D.n[2]*c));return {out:q(.2),in:q(-.1),top:q(.05)};};
 /* 조작 주민이 마당에서 쓸 수 있는 것(2026-12-25): 선베드에 눕기 · 수영장에 들어가기 · 의자·소파·그네에 앉기. 위치는 세계 좌표로 돌려준다 */
-const LNG={sunb:['lie','눕기'],pool:['pool','물에 들어가기'],sofa:['sit','앉기'],arm:['sit','앉기'],chair:['sit','앉기'],swing:['sit','앉기'],seat:['sit','앉기']};
+/* 눕기·수영은 채점 7.5점이라 아직 시험판에서만 */const LNG={...(window.__MHALL?{sunb:['lie','눕기'],pool:['pool','물에 들어가기']}:{}),sofa:['sit','앉기'],arm:['sit','앉기'],chair:['sit','앉기'],swing:['sit','앉기'],seat:['sit','앉기']};
 const lounge=p=>{if(BUSY||IN||ON)return null;let best=null,bd=.30;const v=new THREE.Vector3();for(const E of EN.values()){if(!E.H||!E.b||Math.abs(p.px-E.b[1]-E.b[3]/2)>E.b[3]/2+.5||Math.abs(p.pz-E.b[2]-E.b[4]/2)>E.b[4]/2+.5)continue;fitHome();const g=E.g;g.updateWorldMatrix(true,false);v.set(p.px,g.position.y,p.pz);g.worldToLocal(v);const X=v.x,Z=v.z,yp=surfY(E.H,(X-O)/U,(Z-O)/U,1);
   for(const P of E.H.P){const t=LNG[P.k];if(!t||P.on)continue;const d=PARTS[P.k],m=P.f?[P.x,P.z]:midOf(P),a=P.f?P.rot||0:angOf(P),c=Math.cos(a),s=Math.sin(a),mx=O+m[0]*U,mz=O+m[1]*U,hw=P.f?.10:(P.w||d.w)*U/2,hd=P.f?.10:(P.d||d.d)*U/2,ex=X-mx,ez=Z-mz,u=ex*c-ez*s,w=ex*s+ez*c,q=Math.hypot(Math.max(0,Math.abs(u)-hw),Math.max(0,Math.abs(w)-hd)),y0=P.f?surfY(E.H,P.x,P.z,1):hostY(E.H,P);if(q>=bd||Math.abs(y0-yp)>.13)continue;bd=q;
-   const toW=(lx,ly,lz)=>g.localToWorld(new THREE.Vector3(mx+lx*c+lz*s,y0+ly,mz-lx*s+lz*c)),toLc=(x,z)=>{const k=g.worldToLocal(new THREE.Vector3(x,g.position.y+y0,z)),e=k.x-mx,f=k.z-mz;return [e*c-f*s,e*s+f*c];},hd0=a+g.rotation.y,L={t:'hl',k:t[0],l:t[1],E,P,toW,toLc,hw,hd,hdg:hd0};
+   const toW=(lx,ly,lz)=>g.localToWorld(new THREE.Vector3(mx+lx*c+lz*s,y0+ly,mz-lx*s+lz*c)),toLc=(x,z)=>{const k=g.worldToLocal(new THREE.Vector3(x,g.position.y+y0,z)),e=k.x-mx,f=k.z-mz;return [e*c-f*s,e*s+f*c];},hd0=a+g.rotation.y,L={t:'hl',k:t[0],l:t[1],E,P,toW,toLc,hw,hd,hdg:hd0,wall:(x,z)=>{const k=g.worldToLocal(new THREE.Vector3(x,g.position.y,z)),a=Math.floor((k.x-O)/U),b=Math.floor((k.z-O)/U);for(let e=-1;e<2;e++)for(let f=-1;f<2;f++)if(E.H.V[key(a+e,2,b+f)])return true;return false;}};
    if(t[0]==='lie'){L.at=toW(0,.146,-.040);L.pos=toW(0,.52,0);}
    else if(t[0]==='pool'){L.ia=hw-.105;L.ib=hd-.105;L.ob=[[-L.ia*.42,L.ib*.22,.112],[L.ia*.34,L.ib*.30,.050]];L.bot=.016;L.wat=.101;L.pos=toW(Math.max(-L.ia,Math.min(L.ia,u)),.34,Math.max(-L.ib,Math.min(L.ib,w)));}
    else if(P.k==='swing'||P.k==='seat'){L.at=toW(P.k==='swing'?Math.max(-hw+.2,Math.min(hw-.2,u)):0,P.k==='swing'?.176:.105,P.k==='swing'?.012:0);L.pos=toW(0,.55,0);}
