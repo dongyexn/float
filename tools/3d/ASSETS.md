@@ -37,3 +37,5 @@
 - 글꼴 몽글몽글(`uinote/Mong.woff2`): 학교안심 몽글몽글, SIL OFL 1.1 — npm @kfonts/hakgyoansim-monggeulmonggeul KS 완성형 2350자로 줄이고 크기·가운데 맞춤(size-adjust·ascent-override)은 mkplay.py
 - 양피지 `uinote/paper.webp`·코르크 `uinote/cork.webp`·나뭇결 `uinote/wood.webp`: 직접 만든 무늬(잡음 + 가는 결, 이어 붙음)
 - 불러오기 그림 `uinote/load/*.webp`(구름이 낮·밤 띠, 하늘 구름, 화분·줄기·잎·봉오리·꽃): 게임 모델과 직접 만든 모델을 구운 것
+| 통통 효과음 세트(버튼·블록·도로·나무·건물·칠하기·높이·지우기·돌리기·되돌리기·다시하기·안 됨·하트·부탁·가구, 2026-12-25) | `sfx/*.wav` 15개 | 직접 합성 | `sfx/mkbounce.py` | 외부 재료 없음(예전 96종 팩·SFX Kit 소리를 대체) |
+| 빈 동작 소리 12개(옷·푹신한 가구·고양이·강아지·턴테이블·선풍기·수도·물 내림·욕조·냉장고·새 이웃, 2026-12-25) | `sfx/cloth·soft·meow(1~4)·bark(1~4)·needle·fanon·fanoff·water·flush·tub·fridge·hello.wav` | 옷·가구·욕조·냉장고는 wyzowl SFX Kit(github.com/wyzowl/sfx-kit), 고양이는 skymary(freesound.org/s/412017), 강아지는 freewavesamples.com 'Dog Bark'(Jason Champion, 무료·게임 효과음 사용 허용·원본 파일 배포 금지 — CC0 아님), 고양이 갈래는 KVV_Audio(freesound 728095)·Therealnoshoes(650748) CC0, 나머지는 직접 합성 | `sfx/mkmore.py` | CC0(강아지만 freewavesamples 무료 이용 조건) |
