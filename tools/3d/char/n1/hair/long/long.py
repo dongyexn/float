@@ -241,6 +241,9 @@ _bz=np.maximum(np.array(_bz)*np.interp(_by,[.3,.7,.95],[1.07,1.085,1.085]),np.in
 _fb_=fit(_by,_bz,-_ep[:,2],.85,1.15,.25,1.412,(1.415,1.36))
 _V[:,0]*=_fx_;_V[:,2]*=np.where(_V[:,2]<0,_fb_,1.)
 _bk0=np.array([n.startswith('뒤') for n in _n])[z['K']];_sx=np.abs(_V[:,0])/np.maximum(np.interp(_y,_wy[::-1],_wx[::-1]),.1);_V[:,2]+=_bk0*.075*ss(.50,.24,_y)**1.5*ss(.45,.95,_sx)      # 양옆 끝이 앞으로 돌아와 몸을 감싼다
+# 뒤 시안: 귀 밑에서 한 번 잘록하게 들어갔다가 어깨에서 살짝 퍼지고 끝은 안으로 모인다(스케치 겹침으로 잰 시안/게임 폭 비율, 뒷머리에만)
+_bn=np.array([n.startswith('뒤') or n=='뒷머리' for n in _n])[z['K']];_ny=np.array([.24,.29,.32,.35,.38,.41,.44,.50,.56,.60,.63,.66,.69,.72,.75,.78,.82,.88,.95]);_nr=np.array([.80,.83,.855,.875,.893,.905,.913,.924,.922,.914,.908,.902,.900,.918,.940,.960,.980,.993,1.])
+_V[_bn,0]*=PC(_ny,_nr)(np.clip(_y[_bn],.24,.95))
 # 뒤통수: 겉면이 살보다 .026은 밖에 있도록, 방향마다 같은 만큼(가닥의 겉·옆·속이 함께) 부드럽게 민다
 from scipy.ndimage import gaussian_filter as _gf,maximum_filter as _mf,map_coordinates as _mc
 _bk=np.array([n.startswith('뒤') for n in _n])[z['K']];_qb=z['Q'][_bk[z['Q'][:,0]]];_A2,_E2=np.meshgrid(np.arange(60,301,2.),np.arange(-20,89,2.));_dd=dirv(_A2.ravel(),_E2.ravel())

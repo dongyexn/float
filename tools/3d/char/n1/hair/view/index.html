@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>FLOAT 긴생머리 보기</title>
+<meta name="claude:search" content="FLOAT 주민 캐릭터 한 명만 따로 떼어 돌려 보는 3D 보기 페이지. 긴생머리를 앞·옆·뒤·위에서 보고 확대하며, 걷기와 고개 돌리기에서 머리가 따라오는 모습을 확인하고, 머리색을 바꿀 수 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe6ee,#27333d);--ink:light-dark(#23303a,#eaf0f4);--card:light-dark(#ffffff,#33434f);--on:light-dark(#523629,#f0c9a4);--onk:light-dark(#ffffff,#2a1c14);--sub:light-dark(#4c5d69,#b7c6d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#v{position:relative;touch-action:none;cursor:grab}#v canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1{position:absolute;left:14px;top:8px;margin:0;font-size:16px;font-weight:700;pointer-events:none}
+#w{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:17px;color:var(--sub)}#w[hidden]{display:none}
+#p{background:var(--card);padding:10px 14px 12px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center}
+.g{display:flex;gap:4px;align-items:center}
+.g>b{font-size:14px;font-weight:600;color:var(--sub);margin-right:4px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 13px;border:0;border-radius:12px;background:color-mix(in srgb,var(--bg) 70%,var(--card));color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onk);font-weight:700}
+button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#hc button{width:36px;min-height:44px;padding:0;background:none;display:grid;place-items:center}
+#hc i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0003}
+#hc button[aria-pressed=true] i{outline:3px solid var(--on);outline-offset:2px}
+@media(max-width:600px){#p{gap:4px 12px;padding:6px 8px 8px;justify-content:flex-start}.g>b{display:none}button{padding:0 11px;font-size:14px}#hc button{width:38px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<main id="v"><h1>FLOAT 긴생머리</h1><div id="w" role="status">캐릭터를 불러오는 중…</div></main>
+<section id="p" aria-label="보기 설정">
+<div class="g" id="cam"><b>시점</b><button data-v="front">앞</button><button data-v="q">비스듬</button><button data-v="side">옆</button><button data-v="back">뒤</button><button data-v="top">위</button></div>
+<div class="g" id="far"><b>거리</b><button data-v="all">전신</button><button data-v="head">머리</button></div>
+<div class="g" id="pose"><b>동작</b><button data-v="stand">서기</button><button data-v="walk">걷기</button><button data-v="turn">고개</button></div>
+<div class="g" id="spin"><button data-v="1">자동 회전</button></div>
+<div class="g" id="hc" aria-label="머리색"><b>머리색</b></div>
+</section>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=i=>document.getElementById(i),v=$('v'),S={cam:'q',far:'all',pose:'stand',hc:'#523629',spin:false};
+const fail=e=>{$('w').hidden=false;$('w').textContent='캐릭터를 불러오지 못했습니다. 새로고침해 주세요. ('+(e&&e.message||e)+')';};
+try{
+// 게임의 캐릭터 그리기판과 같은 조명·톤
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.setPixelRatio(Math.min(2,devicePixelRatio));v.prepend(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,.1,60),oc=new OrbitControls(cam,R.domElement);
+sc.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+sc.add(new THREE.HemisphereLight('#ffffff','#b8c4d0',1.3));const sun=new THREE.DirectionalLight('#fff6e8',2.4);sun.position.set(-2,8,7);sc.add(sun);
+oc.enableDamping=true;oc.enablePan=false;oc.autoRotateSpeed=2.4;
+const res=await fetch('char.json');if(!res.ok)throw new Error(res.status);const D=await res.json();
+const TA={Float32Array,Uint16Array,Uint32Array,Uint8Array,Int8Array,Int16Array,Uint8ClampedArray};
+const at=D.at.map(a=>{const b=atob(a.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new THREE.BufferAttribute(new TA[a.t](u.buffer),a.s,a.n);});
+const geo=D.geo.map(g=>{const q=new THREE.BufferGeometry();for(const k in g.a)q.setAttribute(k,at[g.a[k]]);if(g.i>=0)q.setIndex(at[g.i]);return q;});
+const tex=await Promise.all(D.tex.map(async t=>{const i=new Image();i.src=t.u;await i.decode();const x=new THREE.Texture(i);x.flipY=t.f;x.colorSpace=t.cs;[x.wrapS,x.wrapT]=t.w;x.minFilter=t.mf;x.generateMipmaps=t.g;x.anisotropy=8;x.repeat.fromArray(t.r);x.offset.fromArray(t.o);x.premultiplyAlpha=t.pm;x.needsUpdate=true;return x;}));
+const val=u=>u===null||typeof u==='number'?u:u.v===2?new THREE.Vector2(...u.a):u.v===3?new THREE.Vector3(...u.a):u.v===4?new THREE.Vector4(...u.a):u.v==='c'?new THREE.Color().fromArray(u.a):u.v==='l'?u.a.map(val):u.v==='t'?tex[u.a]:null;
+const size=[],hairU=[];
+const mat=(m,i)=>{const basic=m.ty==='MeshBasicMaterial',o={vertexColors:m.vc,side:m.sd,transparent:m.tr,opacity:m.op,depthWrite:m.dw,depthTest:m.dt,alphaTest:m.at,polygonOffset:m.po[0],polygonOffsetFactor:m.po[1],polygonOffsetUnits:m.po[2],toneMapped:m.tm,blending:m.bl};
+ if(!basic)Object.assign(o,{roughness:m.ro,metalness:m.me,envMapIntensity:m.env,flatShading:m.fs});const M=basic?new THREE.MeshBasicMaterial(o):new THREE.MeshStandardMaterial(o);M.color.fromArray(m.c);if(m.map>=0)M.map=tex[m.map];if(!basic&&m.em){M.emissive.fromArray(m.em);M.emissiveIntensity=m.ei;}
+ const U={};for(const k in m.U)U[k]={value:val(m.U[k])};if(U.olR)size.push(U.olR.value);if(U.hlq)hairU.push(U);
+ M.onBeforeCompile=s=>{Object.assign(s.uniforms,U);if(m.vs)s.vertexShader=m.vs;if(m.frag)s.fragmentShader=m.frag;};M.customProgramCacheKey=()=>'c'+i;return M;};
+const setT=(o,x)=>{o.position.fromArray(x,0);o.quaternion.fromArray(x,3);o.scale.fromArray(x,7);};
+const N=D.N.map((n,i)=>{const o=n.k==='b'?new THREE.Bone():n.k==='s'?new THREE.SkinnedMesh(geo[n.g],mat(n.m,i)):n.k==='m'?new THREE.Mesh(geo[n.g],mat(n.m,i)):new THREE.Group();o.name=n.n;o.visible=n.vi;o.renderOrder=n.ro;o.frustumCulled=false;
+ if(n.au)setT(o,D.stand[i]);else{o.matrixAutoUpdate=false;o.matrix.fromArray(n.mx);}return o;});
+D.N.forEach((n,i)=>{if(n.p>=0)N[n.p].add(N[i]);});const root=N[0];sc.add(root);root.updateMatrixWorld(true);
+D.N.forEach((n,i)=>{if(!n.sk)return;const s=new THREE.Skeleton(n.sk.b.map(b=>N[b]),n.sk.i.map(m=>new THREE.Matrix4().fromArray(m)));N[i].bindMode=n.sk.mode;N[i].bind(s,new THREE.Matrix4().fromArray(n.sk.bm));});
+const hair=N[D.N.findIndex(n=>n.n==='head01')],HB=N[D.head],q0=new THREE.Quaternion().fromArray(D.q0),hR=new THREE.Quaternion();
+{const a=new THREE.Vector3(),b=new THREE.Vector3();hair.matrix.decompose(a,hR,b);const p=new THREE.Vector3().applyMatrix4(hair.matrix.clone().invert());for(const u of hairU)u.hlp.value.copy(p);}
+// 고개가 돌아도 어깨 아래 머리는 몸 쪽에 남는다(게임과 같은 계산)
+const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),hairTick=()=>{q1.copy(HB.quaternion).invert().multiply(q0);q2.copy(hR).invert().multiply(q1).multiply(hR);if(q2.w<0)q2.set(-q2.x,-q2.y,-q2.z,-q2.w);for(const u of hairU)u.hlq.value.set(q2.x,q2.y,q2.z,q2.w);};
+const box=new THREE.Box3(),body=N.find(o=>o.name==='chrBody');geo[D.N[N.indexOf(hair)].g].computeBoundingBox();box.copy(hair.geometry.boundingBox).applyMatrix4(hair.matrixWorld);const top=box.max.y,H=top;oc.minDistance=H*.8;oc.maxDistance=H*9;
+const A={front:[0,.06],q:[.62,.12],side:[Math.PI/2,.04],back:[Math.PI,.06],top:[Math.PI,.95]};
+const dv=new THREE.Vector3(),look=()=>{if(!S.cam)dv.copy(cam.position).sub(oc.target).normalize();const[a,e]=A[S.cam]||[Math.atan2(dv.x,dv.z),Math.asin(dv.y)],hd=S.far==='head',h=hd?H*.90:H*1.08,w=(box.max.x-box.min.x)*(hd?1.2:1.42),t=Math.tan(cam.fov*Math.PI/360),d=Math.max(h/2/t,w/2/t/cam.aspect);oc.target.set(0,hd?H*.58:H*.5,0);cam.position.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(d).add(oc.target);oc.update();};
+const sz=()=>{const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();for(const s of size)s.set(w,h);};
+const T=new THREE.Quaternion(),X=[],lerp=(a,b,k)=>{for(let i=0;i<10;i++)X[i]=a[i]+(b[i]-a[i])*k;const s=a[3]*b[3]+a[4]*b[4]+a[5]*b[5]+a[6]*b[6]<0?-1:1;T.set(a[3]+(s*b[3]-a[3])*k,a[4]+(s*b[4]-a[4])*k,a[5]+(s*b[5]-a[5])*k,a[6]+(s*b[6]-a[6])*k).normalize().toArray(X,3);return X;};
+const up=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),pose=t=>{for(const i of D.wi)setT(N[i],D.stand[i]);setT(HB,D.stand[D.head]);
+ if(S.pose==='walk'){const f=t*1.15%1*24,a=Math.floor(f);D.wi.forEach((n,j)=>setT(N[n],lerp(D.walk[a%24][j],D.walk[(a+1)%24][j],f-a)));}
+ if(S.pose==='turn')HB.quaternion.multiply(up.setFromAxisAngle(Y,Math.sin(t*1.5)*.8));hairTick();};
+$('hc').insertAdjacentHTML('beforeend',Object.keys(D.hc).map((c,i)=>`<button data-v="${c}" aria-label="머리색 ${i+1}"><i style="--c:${c}"></i></button>`).join(''));
+const sync=()=>{for(const g of['cam','far','pose','hc'])for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===S[g]));$('spin').firstElementChild.setAttribute('aria-pressed',String(S.spin));oc.autoRotate=S.spin;hair.material.color.fromArray(D.hc[S.hc]);};
+$('p').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('.g').id;if(g==='spin')S.spin=!S.spin;else S[g]=b.dataset.v;if(g==='cam'||g==='far')look();sync();});
+oc.addEventListener('start',()=>{S.cam='';sync();});
+sz();look();sync();let first=true;new ResizeObserver(()=>{sz();if(first||S.cam)S.cam&&look();first=false;}).observe(v);$('w').hidden=true;
+window.__v={S,look,sync,cam,oc,R,sc};
+const t0=performance.now();R.setAnimationLoop(()=>{pose((performance.now()-t0)/1000);oc.update();{const a=Math.atan2(cam.position.x-oc.target.x,cam.position.z-oc.target.z),c=Math.cos(a),n=Math.sin(a);sun.position.set(-2*c+7*n,8,2*n+7*c);}/* 빛은 보는 쪽을 따라온다: 어느 쪽에서 봐도 결이 보이게 */R.render(sc,cam);});
+}catch(e){fail(e);console.error(e);}
+</script></body></html>
