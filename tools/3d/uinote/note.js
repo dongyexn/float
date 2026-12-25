@@ -64,7 +64,7 @@ const cats=$('cats'),ci=()=>{for(const b of cats.querySelectorAll('.cscr>button'
 /* 화면이 크면 UI도 함께 커진다. 1280×800에서 1.14배가 기준(1.36은 컸고 1은 작았다) */
 /* UI 크기(2026-12-24, 설정에서 고름): 작게 .85 · 보통 1 · 크게 1.15. 폰은 화면이 좁아 절반만큼만 */const UZK='isle3d-uiz';let uz=.85;/* 기본 = 작게(2026-12-24 사용자 결정) */try{const v=+localStorage.getItem(UZK);if(v>=.8&&v<=1.15)uz=v;}catch(e){}
 const zs=()=>{const w=innerWidth,h=innerHeight,ph=w<=600&&h>w,mb=document.documentElement.classList.contains('mob')||navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900,z=mb?.96+(uz-.85)*.6:ph?1+(uz-1)*.5:uz*Math.max(1,Math.min(1.8,1.14*Math.min(w/1280,h/800)));window.__UZ=ph?1:z/1.14;document.documentElement.style.setProperty('--z',z.toFixed(3));document.documentElement.style.setProperty('--zn',Math.min(z,Math.max(.8,(h-160*z)/445)).toFixed(3));/* 이웃 다이어리는 위아래 단추 사이에 들어가는 만큼만 */};zs();addEventListener('resize',zs);
-window.__FF='MONG';if(document.fonts)document.fonts.load('800 14px MONG','가1');
+window.__FF='MISO';if(document.fonts)document.fonts.load('800 14px MISO','가1').then(()=>document.fonts.load('600 14px MISO','가1'));
 /* 폰: 되돌리기·다시하기·시점은 오른쪽 위에 바로 꺼내 두고, 왼쪽 아래 팻말에는 이웃·섬·설정만 */
 {const mq=matchMedia('(max-width:600px)'),pt=document.createElement('div');pt.id='ptop';pt.setAttribute('role','toolbar');pt.setAttribute('aria-label','편집');document.body.append(pt);const L=['undo','redo','rotv'].map(k=>[$(k),$(k).parentNode,$(k).nextSibling]),f=()=>{if(mq.matches)pt.append(...L.map(x=>x[0]));else for(const [e,p,s] of [...L].reverse())p.insertBefore(e,s&&s.parentNode===p?s:null);};f();mq.addEventListener('change',f);
  const hb=$('hamb'),nn=()=>{hb.dataset.n=$('nbb').dataset.n||'';};new MutationObserver(nn).observe($('nbb'),{attributes:true,attributeFilter:['data-n']});nn();}
