@@ -2,7 +2,7 @@
 import sys;sys.path.insert(0,'/home/claude/new/game')
 from gs import go
 from PIL import Image
-B="hc:'#523629',top:'반팔티',body:'#3d5a8a',hr:%s,fk:54"%(sys.argv[1] if len(sys.argv)>1 else 5)
+B="hc:'#523629',top:'반팔티',body:'#3d5a8a',hr:%s,fk:54,bt:'fem'"%(sys.argv[1] if len(sys.argv)>1 else 5)
 S=["{%s,hh:.56,f:[0,.5],ry:%s,cam:[0,%s,4]}"%(B,r,c) for r,c in((0,.05),(-1.5708,.05),(3.14159,.05),(3.14159,4.2))]
 go(S,'/tmp/x.png',4,900);go(S,'/tmp/u.png',4,900)
 g=Image.open('/tmp/u.png').convert('RGB');c=Image.new('RGB',(3600,1800));c.paste(g,(0,900))
