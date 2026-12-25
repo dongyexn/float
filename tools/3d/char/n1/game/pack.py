@@ -92,7 +92,7 @@ r0=hd.r0(dr);S1=hd.surf(dr)-[0,.015,0];out['head']=dict(nu=NU,nv=NV,c=[0,float(h
 TE=np.load('/tmp/tee.npy',allow_pickle=True).item() if __import__('os').path.exists('/tmp/tee.npy') else json.load(open('/home/claude/new/tee/tee.json'))
 out['tee']={k:dict(p=p16(t['X']),n=n8(t['N']),j=b64(t['J'].astype('u1')),w=b64(np.round(t['W']*255).astype('u1')),top=t['top'],h=b64(np.packbits(t['hide'][:len(X)],bitorder='little'))) for k,t in TE.items()}
 out['hairs']=[]
-for hid in('garma','dandy','bob'):
+for hid in('garma','dandy','bob','long'):
     g=json.load(open('/home/claude/float/tools/3d/char/n1/hairs/%s.json'%hid));gm=g['mesh'];GP=reg.d(gm,'p','<i2').reshape(-1,3)/20000+[0,.015,0]
     # 풀기: surf(d)+d*(l-r0)*S = GP
     dn=GP-hd.C0;dn/=np.linalg.norm(dn,axis=1)[:,None]
@@ -112,5 +112,5 @@ for hid in('garma','dandy','bob'):
         no_=n8(_n)
     if hid=='garma' and __import__('os').environ.get('COMB','1')!='0':
         import comb;no_=n8(comb.low(z,reg.d(gm,'no','i1').reshape(-1,3)/127,None,y0=.86,y1=.76))
-    out['hairs'].append(dict(p=p16(z),n=no_,i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷','bob':'보브컷'}[hid],fy=1 if hid=='garma' else 0,f=int(hid=='bob'),inn=gm.get('inn',''),ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
+    out['hairs'].append(dict(p=p16(z),n=no_,i=gm['i'],uv=gm['uv'],sw=gm['sw'],k=gm['k'],lk=gm['lk'],col=gm['col'],tex=g['texture'],id=g['id'],name={'garma':'가르마','dandy':'댄디컷','bob':'보브컷','long':'긴생머리'}[hid],fy=1 if hid=='garma' else 0,f=int(hid in('bob','long')),inn=gm.get('inn',''),lg=int(hid=='long'),ro=g.get('ro',.82),kc=g.get('kc',.80),ts=g.get('ts',1.7),ao=gm['ao'] if 'ao' in gm else b64((np.clip(reg.d(gm,'c','<u2').reshape(-1,3)[:,0]/65535,0,1)**.6*255).astype('u1'))))
 s=json.dumps(out,separators=(',',':'));open(__import__('os').environ.get('OUT','/home/claude/float/tools/3d/char/n1game.json'),'w').write(s);print({k:len(json.dumps(v)) for k,v in out.items()},len(s))

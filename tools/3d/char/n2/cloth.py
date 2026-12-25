@@ -37,12 +37,12 @@ Y0,Y1=.361,.643
 from scipy.spatial import cKDTree
 def top(kind,under=None):
     slv=kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
-    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0470,.0520),'긴팔티':(.0470,.0480)}.get(kind,(.05,.05))
-    kf=lambda p:.011+.024*sm(-.012,.032,AX.side(p))
+    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0402,.0452),'긴팔티':(.0402,.0405)}.get(kind,(.05,.05))
+    kf=lambda p:.016+.020*sm(-.036,.036,AX.side(p))
     if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500),kb=kf)
     else:
         def f(p):
-            q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500,.0945]),.0430,.0455),.050)-off
+            q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500 if vest else .5480,.0945]),.0430,.0420 if vest else .0415),.050)-off
     ra=lambda t:r0+(r1-r0)*np.clip(t,0,None)/te if slv else 0*t+.05
     hs,ht=(10,10) if slv else (12,16);j0=12 if slv else 11;ya,yb=(.492,.580) if slv else (.482,.606) if not vest else (.474,.606)
     hem=HEM-(.004 if vest else 0);ys=np.r_[np.linspace(hem,ya,j0,endpoint=False),np.linspace(ya,yb,ht+1)];loop=None
@@ -50,10 +50,10 @@ def top(kind,under=None):
     if vest:   # 조끼 목둘레: 티 목보다 한 치 밖
         g=n0-[0,0,ZC];r=np.hypot(g[:,0],g[:,2]);c=np.cos(np.arctan2(g[:,0],g[:,2]));n0=n0+np.stack([g[:,0]/r*.016,-.010-.034*np.clip(c,0,1)**1.5,g[:,2]/r*.016],1);n0=proj(f,n0,4);n0[[0,-1],0]=0
     if not slv:
-        m=2*(hs+ht);ph=np.deg2rad(-52)-np.arange(m)*2*np.pi/m;L=np.stack([0*ph+.12,(.5435+.0650*np.sin(ph) if not vest else .5390+.0720*np.sin(ph)),.0945+(.0560 if not vest else .0600)*np.cos(ph)],1);L[:,1]+=.003*np.cos(2*ph)
+        m=2*(hs+ht);ph=np.deg2rad(-52)-np.arange(m)*2*np.pi/m;L=np.stack([0*ph+.12,(.5485+.0520*np.sin(ph) if not vest else .5410+.0670*np.sin(ph)),.0945+(.0500 if not vest else .0560)*np.cos(ph)],1);L[:,1]+=.003*np.cos(2*ph)
         x=np.linspace(.03,.20,600)
-        for k in range(m):v=f(np.stack([x,np.full(600,L[k,1]),np.full(600,L[k,2])],1));i=np.nonzero((v[:-1]<0)&(v[1:]>=0))[0];L[k,0]=min(x[i[-1]] if len(i) else .1,.1335+off)
-        L[:,0]=np.minimum(L[:,0],(.1335+off)*(1-sm(.545,.615,L[:,1]))+(.106+off*.35)*sm(.545,.615,L[:,1]))   # 어깨 끝은 팔 뿌리에서 끊는다
+        for k in range(m):v=f(np.stack([x,np.full(600,L[k,1]),np.full(600,L[k,2])],1));i=np.nonzero((v[:-1]<0)&(v[1:]>=0))[0];L[k,0]=min(x[i[-1]] if len(i) else .1,(.1335 if vest else .1315)+off)
+        L[:,0]=np.minimum(L[:,0],((.1335 if vest else .1315)+off)*(1-sm(.545,.615,L[:,1]))+((.097 if vest else .106)+off*.35)*sm(.545,.615,L[:,1]))   # 어깨 끝은 팔 뿌리에서 끊는다
         for _ in range(12):L=(np.roll(L,1,0)+2*L+np.roll(L,-1,0))/4
         L=proj(f,L,4);loop=L
     ts=np.linspace(.040,te,{'반팔티':7,'긴팔티':13}.get(kind,0)) if slv else []
@@ -103,7 +103,7 @@ def top(kind,under=None):
     N=np.where(near[:,None],gN,N)
     # 무게
     armset={i for i,t in enumerate(tag) if t[0]=='a' or(t=='c' and slv)};hole=[mp[i] for i in rows[0]]
-    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095)
+    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095,name=dict(반팔티='tee',긴팔티='long')[kind])
     else:
         W,a=weights(X,Q,None);sX,sN,sW=under   # 진동 둘레는 밑에 있는 살(조끼는 티)의 무게를 그대로 받는다 — 팔을 들어도 겨드랑이 살이 옷 밖으로 나오지 않는다
         d=np.min(np.linalg.norm(X[:,None]-X[hole][None],axis=2),axis=1);dd,k=cKDTree(sX).query(X,14);w=1/(dd+.004)**2;w/=w.sum(1)[:,None];V2=(sW[k]*w[...,None]).sum(1);m=(sm(.034,.006,d) if vest else sm(.090,.070,d))[:,None];
@@ -147,4 +147,4 @@ def top(kind,under=None):
     E=np.array(sorted(edges(Q)));L=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1);c=edges(Q);q=X[Q];n1=np.cross(q[:,1]-q[:,0],q[:,3]-q[:,0]);n2=np.cross(q[:,3]-q[:,2],q[:,1]-q[:,2])
     print(kind,'반쪽 점',n,'면',len(Q),'변',np.percentile(L*1000,[1,50,99]).round(1),'셋 이상',sum(v>2 for v in c.values()),'뒤집힘',int(((n1*n2).sum(1)<0).sum()),'목 어긋남 mm',np.abs(np.linalg.norm(dl,axis=1)).max().round(4)*1000)
     XX,(NN,PP),QQ,o,sg=mirror(X,[N,rp],Q);J,V_=pack4(W,o,sg)
-    return dict(half_=(X,N,W),trunk=np.array([i not in armset for i in range(n)]),p=XX,n=NN,q=QQ,j=J,w=V_,rp=PP,dnk=dn[o],dcf=dc[o],arms=ar[o],armf=af[o],loops=dict(hem=[mp[i] for i in G[0]],cuff=[mp[i] for i in rows[-1]],neck=[mp[i] for i in G[-1]]),half=n)
+    return dict(o=o,half_=(X,N,W),trunk=np.array([i not in armset for i in range(n)]),p=XX,n=NN,q=QQ,j=J,w=V_,rp=PP,dnk=dn[o],dcf=dc[o],arms=ar[o],armf=af[o],loops=dict(hem=[mp[i] for i in G[0]],cuff=[mp[i] for i in rows[-1]],neck=[mp[i] for i in G[-1]]),half=n)
