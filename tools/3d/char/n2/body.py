@@ -56,7 +56,7 @@ class Axis:
         t,r=s.q(p);w=np.clip(t/(te or L_ARM),0,1);e=np.maximum(t-L_ARM,0);return np.hypot(r,e)-(ra+(rb-ra)*w)
     def side(s,p):t,_=s.q(p);return ((p-s.at(t))*s.up(t)).sum(-1)   # 선 위(+)·아래(−)
 def armk(p):  # 팔 위쪽(어깨)은 넉넉히, 아래쪽(겨드랑이)은 좁게 잇는다
-    s=AX.side(p);return .013+.023*sm(-.012,.030,s)
+    s=AX.side(p);return .015+.021*sm(-.034,.034,s)
 AX=Axis((.126,.5525),7,.052)
 def pitpt(torso,r):   # 팔 아랫면이 옆구리와 만나는 점(x, y, 선 위 자리 t)
     y=np.linspace(.42,AX.Pa[1],900);x=torso.A(y);p=np.stack([x,y,0*y+HC[2]],1);t,d=AX.q(p);k=np.nonzero(d-r(t)>0)[0][-1];return x[k],y[k],t[k]

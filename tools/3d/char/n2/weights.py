@@ -14,7 +14,7 @@ def crease(f0):
     def f(p):
         d=p[:,:2]-P0;sg=np.where(d[:,0]-np.maximum(-d[:,1],0)*.30>0,1,-1);return sg*np.hypot(np.hypot(d[:,0],d[:,1]),np.maximum(np.abs(p[:,2]-HC[2])-.025,0))
     f.pt=AX.q(np.array([[P0[0]+.012,P0[1],HC[2]]]))[0][0];f.P0=P0;return f
-def weights(X,Q,crf,hole=(),arm=(),legs=False,hand=False,pit=.065,al=.046,tend=9):
+def weights(X,Q,crf,hole=(),arm=(),legs=False,hand=False,pit=.040,al=.024,tend=9):
     """X 오른쪽(+x) 반쪽. hole 구멍 둘레 점, arm 팔 쪽 점(구멍 제외) 집합"""
     n=len(X);p=X.copy();t=(p-S0)@U;s=(p-S0)@EUP;W=np.zeros((n,27));nb=defaultdict(list)
     for a,b in edges(Q):d=np.linalg.norm(X[a]-X[b]);nb[a].append((b,d));nb[b].append((a,d))

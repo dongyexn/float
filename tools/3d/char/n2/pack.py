@@ -1,7 +1,7 @@
 """새 몸·윗옷을 char/n1game.json의 n2에 담고, 셔츠 덧파츠용 /tmp/tees.json을 쓴다. 옛 몸(N1.body)은 바지·신발을 옮기는 자로만 남는다."""
 import json,base64,sys,os,numpy as np
 from scipy.spatial import cKDTree
-from body import *;from weights import *;import cloth as C,brief as BR
+from body import *;from weights import *;import cloth as C,brief as BR;from pose import PITC
 H=os.path.dirname(os.path.abspath(__file__));GJ=H+'/../n1game.json';G=json.load(open(GJ));B=G['body']
 b64=lambda a,t:base64.b64encode(np.asarray(a).astype(t).tobytes()).decode();P16=lambda a:b64(np.round(np.asarray(a).ravel()*16384),'<i2');N8=lambda a:b64(np.round(np.asarray(a).ravel()*127),'i1');W8=lambda a:b64(np.round(np.asarray(a).ravel()*255),'u1');tri=lambda Q:np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]],1).reshape(-1)
 old=json.load(open(H+'/oldbody.json')) if os.path.exists(H+'/oldbody.json') else None
@@ -25,6 +25,6 @@ for k in('반팔티','긴팔티','민소매','조끼','속옷'):
         d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()),'/',len(XX))
         tees[k]=dict(p=t['p'].ravel().tolist(),n=t['n'].ravel().tolist(),j=t['j'].ravel().tolist(),w=t['w'].ravel().tolist(),i=tri(t['q']).tolist())
     T[k]=d
-G['n2']=dict(body=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J,'u1'),w=W8(V),nb=len(XX),mv=b64(mv.ravel(),'<u2'),ft=b64(ft,'u1')),tops=T)
+G['n2']=dict(arm=PITC,body=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J,'u1'),w=W8(V),nb=len(XX),mv=b64(mv.ravel(),'<u2'),ft=b64(ft,'u1')),tops=T)
 if 'tee' in G:G['tee']={k:{'top':v['top']} for k,v in G['tee'].items()}
 json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));json.dump(tees,open('/tmp/tees.json','w'));print('몸 점',len(XX),'사각형',len(QQ),'n2',len(json.dumps(G['n2'])))
