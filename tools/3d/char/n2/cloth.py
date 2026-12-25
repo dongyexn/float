@@ -103,7 +103,7 @@ def top(kind,under=None):
     N=np.where(near[:,None],gN,N)
     # 무게
     armset={i for i,t in enumerate(tag) if t[0]=='a' or(t=='c' and slv)};hole=[mp[i] for i in rows[0]]
-    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095)
+    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095,name=dict(반팔티='tee',긴팔티='long')[kind])
     else:
         W,a=weights(X,Q,None);sX,sN,sW=under   # 진동 둘레는 밑에 있는 살(조끼는 티)의 무게를 그대로 받는다 — 팔을 들어도 겨드랑이 살이 옷 밖으로 나오지 않는다
         d=np.min(np.linalg.norm(X[:,None]-X[hole][None],axis=2),axis=1);dd,k=cKDTree(sX).query(X,14);w=1/(dd+.004)**2;w/=w.sum(1)[:,None];V2=(sW[k]*w[...,None]).sum(1);m=(sm(.034,.006,d) if vest else sm(.090,.070,d))[:,None];

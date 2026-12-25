@@ -9,7 +9,7 @@ from scipy.interpolate import PchipInterpolator as PC
 import scipy.sparse as sp, scipy.sparse.linalg as sl
 ZC=.096
 S0=np.array([.11892,.55069,.0945]);HC=np.array([.264,.360,.0945]);U=(HC-S0)/np.linalg.norm(HC-S0);L_ARM=np.linalg.norm(HC-S0);EUP=np.array([-U[1],U[0],0.]);EZ=np.array([0,0,1.])
-HR=.0705
+HR=.0675
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def capsule(p,a,b,ra,rb,sz=1.):
