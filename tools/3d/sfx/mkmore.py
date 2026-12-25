@@ -33,7 +33,8 @@ def water():   # 수도꼭지: 졸졸
 def flush():   # 물 내림: 쏴 하고 꾸르륵 잦아듦
     d = 1.5; t = T(d + .1); n = reson(R.standard_normal(len(t)), cur(t, [(0, 500), (.25, 1100), (.8, 620), (1.6, 260)]), 1.1); g = cur(t, [(0, 0), (.1, 1), (.55, .75), (1.1, .22), (1.6, 0)]); return seq([(0, thump(140, .02), .5), (0, lp(n / np.abs(n).max() * g, 2800), 1), (.55, drops(.85, 70, 260, 800, (1.5, 2)), .35)])
 OUT = dict(
-    cloth=(lambda: rec('foley/foley-fabric-slide', 1.1, 150, 6500), -11),
+    cloth=(lambda: seq([(0, boing(330, .7, 1.3, .04, .05), .8), (.1, boing(495, .75, 1.35, .06, .05), 1)]), -11),   # '뽀용'(2026-12-25 사용자 확정). 천 녹음(문지름·팔락)은 버림
+   
     soft=(lambda: seq([(0, rec('foley/foley-fabric-touch', .8, 60, 2400), .7), (.012, thump(92, .045), .8)]), -5),
     meow=(meow, -10), bark=(bark, -10),needle=(needle, -10), fanon=(lambda: fan(True), -14), fanoff=(lambda: fan(False), -14),
     water=(water, -13), flush=(flush, -13), tub=(lambda: rec('everyday-props/props-splash', .82, 80, 3600), -11),
