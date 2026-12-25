@@ -34,7 +34,7 @@
 | 환경음·물체 소리·정각 차임(2026-12-19) | `amb/*.mp3`(빌드 시 루트 `amb/`로 복사) | 직접 제작(외부 재료) | `sfx/mkamb.py` — 파도(오션 드럼)·차임(튜뷸러 벨)·건널목 종(아고고)·새(볼 휘슬)·기적(장난감 기차 호루라기)은 VCSL, 바람은 HYOSIN 96종 팩, 새 지저귐·귀뚜라미·매미·비·잎·개울·분수·바퀴·엔진은 직접 합성 | VCSL CC0 / HYOSIN 상업 이용 가능 |
 | 놓기 재질·이어 놓기 반짝(2026-12-19) | `sfx/mat_*.wav`·`sfx/spark.wav` | 직접 가공 | `sfx/mkamb.py` — 우드블록·트라이앵글·마크 트리는 VCSL, 유리잔·물방울은 HYOSIN 96종 팩(돌·풀·흙·모래는 기존 발소리 재사용) | VCSL CC0 / HYOSIN 상업 이용 가능 |
 | 환경음·물체 소리·정각 차임(2026-12-19, 지금 게임에서 쓰는 것은 빗소리 `rainl.mp3`뿐) | `amb/*.mp3`(빌드 시 루트 `amb/`로 복사) | 직접 제작(외부 재료) | `sfx/mkamb.py` — 파도(오션 드럼)·차임(튜뷸러 벨)·건널목 종(아고고)·새(볼 휘슬)·기적(장난감 기차 호루라기)은 VCSL, 바람은 HYOSIN 96종 팩, 새 지저귐·귀뚜라미·매미·비·잎·개울·분수·바퀴·엔진은 직접 합성 | VCSL CC0 / HYOSIN 상업 이용 가능 |
-- 글꼴 몽글몽글(`uinote/Mong.woff2`): 학교안심 몽글몽글, SIL OFL 1.1 — npm @kfonts/hakgyoansim-monggeulmonggeul KS 완성형 2350자로 줄이고 크기·가운데 맞춤(size-adjust·ascent-override)은 mkplay.py
+- 글꼴 둥근미소(`uinote/MisoM.woff2`·`MisoB.woff2`): 학교안심 둥근미소(KERIS), SIL OFL 1.1 — github.com/projectnoonnu/2408-5. `uinote/mkfont.py`로 KS 완성형 2350자+기호만 남기고, 보통 굵기는 작은 글씨용으로 획을 2% 굵힘. 크기·가운데 맞춤은 mkplay.py
 - 양피지 `uinote/paper.webp`·코르크 `uinote/cork.webp`·나뭇결 `uinote/wood.webp`: 직접 만든 무늬(잡음 + 가는 결, 이어 붙음)
 - 불러오기 그림 `uinote/load/*.webp`(구름이 낮·밤 띠, 하늘 구름, 화분·줄기·잎·봉오리·꽃): 게임 모델과 직접 만든 모델을 구운 것
 | 통통 효과음 세트(사진·저장·버튼·블록·도로·나무·건물·칠하기·높이·지우기·돌리기·되돌리기·다시하기·안 됨·하트·부탁·가구, 2026-12-25) | `sfx/*.wav` 17개 | 직접 합성 | `sfx/mkbounce.py` | 외부 재료 없음(예전 96종 팩·SFX Kit 소리를 대체) |
