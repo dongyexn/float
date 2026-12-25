@@ -552,7 +552,7 @@ body:not(.t3on) #lgw,.mob #lgw{display:none}.mob #lf{mix-blend-mode:normal;opaci
 /* 건축 단추(2026-12-25): 평소는 숄더뷰라 도구 줄 대신 나무 단추 하나, 누르면 쿼터뷰와 도구 줄. 폰은 도구 줄 자리 */
 body:not(.bld) :is(#bar,#pick,#undo,#redo){display:none!important}
 /* 건축 단추(2026-12-25): 오른쪽 위 단추 줄에 — 나무망치, 짓는 동안은 초록 완료 표시 */
-#top #bldb{order:7}body :is(#top,#ptop) #bldb{width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#D98A4E;box-shadow:0 3px 0 #A65F2B,0 6px 10px rgba(50,40,24,.24)}body :is(#top,#ptop) #bldb svg{width:31px;height:31px;grid-area:1/1}#bldb .ck,body.bld #bldb .hm{display:none}body.bld #bldb .ck{display:block}#bldb .tl{display:none}
+#top #bldb{order:7}body :is(#top,#ptop) #bldb{width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#D98A4E;box-shadow:0 3px 0 #A65F2B,0 6px 10px rgba(50,40,24,.24)}body :is(#top,#ptop) #bldb svg{width:31px;height:31px;grid-area:1/1}body :is(#top,#ptop) #bldb .hm{--a:#fff!important;--b:#FBDDB9!important}#bldb .ck,body.bld #bldb .hm{display:none}body.bld #bldb .ck{display:block}#bldb .tl{display:none}
 body.bld :is(#top,#ptop) #bldb{background:#6FAE3E;box-shadow:0 3px 0 #4B8024,0 6px 10px rgba(40,60,15,.3);order:10}body.nt:not(.bld) :is(#top,#ptop) #bldb{background:#AD6C3B;box-shadow:0 3px 0 #7C4720,0 6px 12px rgba(10,16,34,.4)}
 #bldb:focus-visible{outline:3px solid #2E7AA8;outline-offset:3px}body #bldb[hidden]{display:none!important}
 /* 시점 회전은 짓는 동안만 */body:not(.bld) #rotv{display:none!important}
