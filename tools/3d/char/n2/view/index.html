@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>FLOAT 몸 보기</title>
-<meta name="claude:search" content="FLOAT 주민의 몸 메시만 따로 돌려 보는 3D 보기 페이지. 남자·여자 몸을 바꾸고, 팔을 들거나 걷고 앉는 자세에서 겨드랑이와 목, 옆선을 가까이 확인하며, 사각형 와이어를 겹쳐 볼 수 있다.">
+<meta name="claude:search" content="FLOAT 주민의 몸 메시만 따로 돌려 보는 3D 보기 페이지. 팔을 들거나 걷고 앉는 자세에서 겨드랑이와 목, 옆선을 가까이 확인하며, 사각형 와이어를 겹쳐 볼 수 있다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#cfe0ea,#22303a);--ink:light-dark(#23303a,#e9f0f4);--card:light-dark(#ffffff,#2f404c);--on:light-dark(#1f6f9c,#8fd0f2);--onk:light-dark(#fff,#13232d);--sub:light-dark(#4c606d,#b4c5cf)}
@@ -23,7 +23,6 @@ input[type=range]{width:180px;height:44px;accent-color:var(--on)}
 </style></head><body>
 <main id="v"><h1 id="t">FLOAT 몸 보기</h1><div id="w" role="status">몸을 불러오는 중…</div></main>
 <section id="p" aria-label="보기 설정">
-<div class="g" data-k="sex"><b>체형</b><button data-v="m">남자</button><button data-v="f">여자</button></div>
 <div class="g" data-k="pose"><b>자세</b><button data-v="arm">서기·팔 들기</button><button data-v="walk">걷기</button><button data-v="sit">앉기</button><button data-v="wave">인사</button></div>
 <label id="a">팔 높이 <input id="r" type="range" min="0" max="100" value="7"><output id="ro"></output></label>
 <div class="g" data-k="cam"><b>시점</b><button data-v="front">앞</button><button data-v="side">옆</button><button data-v="back">뒤</button><button data-v="pit">겨드랑이</button><button data-v="neck">목</button></div>
