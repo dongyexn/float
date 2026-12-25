@@ -35,26 +35,27 @@ h1,h2{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;line-heig
 <script src="face.js"></script><script src="presets.js"></script><script src="assets.js"></script>
 <script type="module">
 const $=i=>document.getElementById(i),F=FACE.F,K=Object.keys(F);
-const EX={'기본':{},'미소':{m:'미소'},'웃음':{m:'방긋',bp:[0,0,-14]},'활짝':{gag:'활짝',m:'활짝',bp:[0,0,-22]},'윙크':{wink:1,m:'방긋',bp:[0,0,-10]},'말하기':{m:'작은 웃음'},'화남':{bp:[17,14,104],lid:17,open:.8,m:'이 악문',x:'화남 표시'},'삐짐':{bp:[13,8,80],lid:11,open:.84,m:'빵빵',gx:-34},'슬픔':{bp:[-15,0,4],lid:-9,open:.86,gy:14,m:'시무룩',x:'눈물 맺힘'},'울음':{bp:[-17,0,0],lid:-8,open:.9,m:'엉엉',x:'펑펑'},'놀람':{is:.66,bp:[0,0,-44],m:'놀란 입'},'부끄러움':{c:'코까지',bp:[-11,0,-4],gx:38,gy:10,m:'우물쭈물'},'졸림':{open:.42,bp:[-4,0,16],m:'하품',x:'눈물 맺힘'},'잠':{gag:'감음',m:'작은 고양이',x:'콧물방울'},'시큰둥':{open:.58,bp:[0,0,18],m:'일자'},'능청':{gx:52,m:'고양이',bp:[0,0,-12]},'꺅':{gag:'꺅',m:'활짝',bp:[0,0,-16]},'메롱':{wink:1,m:'메롱'},'반짝':{ir:'별',m:'활짝',bp:[0,0,-20],x:'반짝반짝'},'반함':{gag:'하트',c:'발그레',m:'방긋',bp:[-6,0,-16]},'땀 삐질':{x:'식은땀',m:'물결',bp:[-10,0,0],gx:-30},'어질':{gag:'뱅글',m:'물결',bp:[-10,0,-10]}};
+const EX=FACE.FX;
 const EYE=Object.fromEntries(Object.keys(FACE.EY).map(k=>[k,k])),HAIR={'원래 색':'','검정':'#3f3a3c','짙은 갈색':'#5a4640','밝은 갈색':'#8f6a52','금발':'#c89a4a','은색':'#9aa0aa','분홍':'#c86f88','파랑':'#4a6a9c'},BL={'기본':'','분홍':'#ec7892','주황':'#f2854f','빨강':'#dc5a4c'};
 const base=k=>({c:'없음',x:'없음',...F[k]});let src=F.F06,cur=base('F06'),ex='기본',hd=3,tab='sh',blink=1,look=[0,0];
 const T={sh:'눈매',la:'속눈썹',ir:'눈동자',b:'눈썹',m:'입',c:'홍조',x:'꾸밈',col:'색'};
 const live=()=>{const e=EX[ex],f={...cur,...e};if(!e.gag&&!cur.gag){f.open=(e.open??1)*blink;f.gx=(e.gx||0)+look[0];f.gy=(e.gy||0)+look[1];if(f.open<.2)f.gag='감음';}return f;};
 let raf=0;const draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const [l,t,w,h]=HEADS.m;$('fc').innerHTML=FACE.el(live());Object.assign($('fc').firstChild.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});$('fc').firstChild.setAttribute('preserveAspectRatio','none');});};
 const press=(box,fn)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',!!fn(b));};
-const crop=(f,vb)=>FACE.el(f).replace('0 0 2048 1536',vb);
-const opts=()=>{const o=$('opt');let h='';const B=(v,s,n='')=>`<button data-v="${v}">${s}${n&&`<span>${n}</span>`}</button>`;
+const jobs=[],memo=new Map();let jid=0;const crop=(f,vb)=>{const k=JSON.stringify(f)+vb;if(memo.has(k))return memo.get(k);const i=++jid;jobs.push([i,f,vb,k]);const [,,w,hh]=vb.split(' ');return `<svg data-j="${i}" viewBox="0 0 ${w} ${hh}"></svg>`;};
+const work=()=>{const t=performance.now();while(jobs.length&&performance.now()-t<9){const [i,f,vb,k]=jobs.shift(),e=document.querySelector(`[data-j="${i}"]`),s=FACE.el(f).replace('0 0 2048 1536',vb);if(memo.size>260)memo.clear();memo.set(k,s);if(e)e.outerHTML=s;}if(jobs.length)requestAnimationFrame(work);};
+const opts=()=>{const o=$('opt');let h='';jobs.length=0;const B=(v,s,n='')=>`<button data-v="${v}">${s}${n&&`<span>${n}</span>`}</button>`;
  const {sh,la,ir,eye,lash,brow}=cur,E={sh,la,ir,eye,lash},V='150 350 760 540',N=Object.keys;
  if(tab==='sh')h=N(FACE.SH).map(k=>B(k,crop({...E,sh:k},V),k)).join('')+B('점눈',crop({gag:'점눈',lash},V),'점눈');
  if(tab==='la')h=N(FACE.LA).map(k=>B(k,crop({...E,la:k},V),k)).join('');
  if(tab==='ir')h=N(FACE.IR).map(k=>B(k,crop({...E,ir:k},V),k)).join('');
  if(tab==='b')h=N(FACE.BR).map(k=>B(k,crop({b:k,sh,brow},'230 60 720 500'),k)).join('')+B('',`<svg viewBox="0 0 720 500"></svg>`,'없음');
  if(tab==='m')h=N(FACE.MO).map(k=>B(k,crop({m:k},'664 850 720 480'),k)).join('');
- if(tab==='c')h=[...N(FACE.CH),'코까지'].map(k=>B(k,crop({c:k,blush:cur.blush},'0 700 2048 640'),k)).join('');
+ if(tab==='c')h=[...N(FACE.CH),'얼굴 가득'].map(k=>B(k,crop({c:k,blush:cur.blush},'150 600 1748 560'),k)).join('');
  if(tab==='x')h=N(FACE.EX).map(k=>B(k,crop({...E,gag:cur.gag,x:k},XV[k]||'1150 560 860 620'),k)).join('');
  if(tab==='col'){const C=(t,q,L)=>`<h3>${t}</h3>`+Object.entries(L).map(([n,c])=>`<button class="col" data-q="${q}" data-v="${c}" style="background:${c||'#fff'};color:${c&&n!=='금발'&&n!=='은색'&&n!=='기본'?'#fff':'#3a2a22'}">${n}</button>`).join('');h='<h3>눈동자</h3>'+N(FACE.EY).map(k=>`<button data-q="eye" data-v="${k}">${crop({...E,eye:k},V)}<span>${k}</span></button>`).join('')+C('눈썹·속눈썹','brow',HAIR)+C('홍조','blush',BL);}
- o.innerHTML=h;mark();};
-const XV={'성난 주름':'510 330 1180 850','입가 보조개':'594 800 860 620','없음':'0 260 2048 1200','눈물 맺힘':'150 480 860 620','또르르':'150 560 860 620','펑펑':'150 600 860 620','주근깨':'594 700 860 620','콧물방울':'694 720 860 620','눈밑 글리터':'150 560 860 620','다크서클':'150 560 860 620','아이섀도':'150 300 860 620','고양이 수염':'150 640 860 620','입가 점':'694 720 860 620','눈물점':'1150 520 860 620'};
+ o.innerHTML=h;mark();requestAnimationFrame(work);};
+const XV={'이마 땀':'1180 300 860 620','미간 주름':'594 330 860 620','진주 눈물':'150 560 860 620','떨림':'100 520 860 620','그늘':'510 100 1180 850','하트 둥둥':'1150 640 860 620','성난 주름':'510 330 1180 850','입가 보조개':'594 800 860 620','없음':'0 260 2048 1200','눈물 맺힘':'150 480 860 620','또르르':'150 560 860 620','펑펑':'40 620 1000 720','주근깨':'594 700 860 620','콧물방울':'694 720 860 620','눈밑 글리터':'150 560 860 620','다크서클':'150 560 860 620','아이섀도':'150 300 860 620','고양이 수염':'150 640 860 620','입가 점':'694 720 860 620','눈물점':'1150 520 860 620'};
 const mark=()=>{press($('opt'),b=>b.dataset.q?(cur[b.dataset.q]||'')===b.dataset.v:tab==='sh'?(cur.gag||cur.sh)===b.dataset.v:(cur[tab]||'')===b.dataset.v);press($('ex'),b=>b.dataset.v===ex);press($('hd'),b=>+b.dataset.v===hd);press($('tab'),b=>b.dataset.v===tab);};
 $('ex').innerHTML=Object.keys(EX).map(k=>`<button data-v="${k}">${k}</button>`).join('');$('hd').innerHTML=HEADS.h.map((h,i)=>`<button data-v="${i}">${h[0]}</button>`).join('');$('tab').innerHTML=Object.entries(T).map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');
 const head=()=>{$('h0').src=HEADS.h[hd][1];$('h1').src=HEADS.h[hd][2];};
@@ -65,7 +66,8 @@ const any=a=>a[Math.floor(Math.random()*a.length)];
 $('rnd').onclick=()=>{const N=Object.keys;cur={sh:any(N(FACE.SH)),la:any(N(FACE.LA)),ir:any([...N(FACE.IR),'기본','또렷','촉촉','기본','또렷']),b:any(N(FACE.BR)),m:any(['미소','잔잔','살짝 미소','한쪽 미소','방긋','작은 웃음','고양이','작은 고양이','끊긴 미소','일자','뾰로통']),c:any(['없음','은은','동그랑','빗금','점점','윤기']),x:any(['없음','없음','없음','주근깨','눈물점','눈밑 글리터']),eye:any(N(FACE.EY))};src=cur;src={...cur};ex='기본';opts();draw();};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(cur));$('msg').textContent='복사했습니다. 채팅에 붙여 넣어 주세요';}catch(e){$('msg').textContent='복사가 막혀 있습니다';}};
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lit" color-interpolation-filters="sRGB"><feComponentTransfer>${['R','G','B'].map(c=>`<feFunc${c} type="table" tableValues="${FACE.LIT}"/>`).join('')}</feComponentTransfer></filter></svg>`);
-$('pairs').innerHTML=Object.keys(ORG).map(k=>`<button class="pr" data-k="${k}"><span>${k} 원본</span><span>새 얼굴</span><img loading="lazy" src="${ORG[k]}" alt="">${FACE.el(F[k])}</button>`).join('');
+$('pairs').innerHTML=Object.keys(ORG).map(k=>`<button class="pr" data-k="${k}"><span>${k} 원본</span><span>새 얼굴</span><img loading="lazy" src="${ORG[k]}" alt=""><svg viewBox="0 0 2048 1536" data-f="${k}"></svg></button>`).join('');
+const see=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){see.unobserve(e.target);e.target.outerHTML=FACE.el(F[e.target.dataset.f]);}},{rootMargin:'300px'});for(const e of $('pairs').querySelectorAll('[data-f]'))see.observe(e);
 $('pairs').onclick=e=>{const b=e.target.closest('.pr');if(b){cur=base(b.dataset.k);src=F[b.dataset.k];ex='기본';hd=b.dataset.k[0]==='F'?3:0;head();opts();draw();$('top').scrollIntoView({behavior:'smooth'});}};
 $('head').addEventListener('pointermove',e=>{const r=$('head').getBoundingClientRect();look=[((e.clientX-r.left)/r.width-.5)*70,((e.clientY-r.top)/r.height-.62)*44];draw();});$('head').addEventListener('pointerleave',()=>{look=[0,0];draw();});
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const wink=()=>{const t0=performance.now(),st=t=>{const u=(t-t0)/190;blink=u>=1?1:Math.abs(1-2*u);draw();if(u<1)requestAnimationFrame(st);};requestAnimationFrame(st);setTimeout(wink,2200+Math.random()*2600);};if(!still)setTimeout(wink,1500);
