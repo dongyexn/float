@@ -167,6 +167,8 @@
     },
     /** 미리보기용: 키의 이미지(data URL)와 1배 크기 */
     image(k, l, fi) { const e = DATA[k]; return e ? { src: e.frames[fi || 0][l || 2], size: e.size.slice(), frames: e.frames.length } : null; },
+    /** 마우스를 움직이지 않아도 바로 보이게(시점에서 풀려난 순간) */
+    show() { if (!enabled) return; const t = document.elementFromPoint(x, y); domKey = domCursor(t); overUI = !!(t && t.tagName !== 'CANVAS'); vis(true); pick(); paint(true); wake(); },
     get current() { return wantKey; },
     get shown() { return shown; },
   };
