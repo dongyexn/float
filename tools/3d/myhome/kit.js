@@ -574,6 +574,7 @@ const HOUSES=[
 PARTS.lamp={n:'현관 등',w:1,d:1,hide:1};
 if(typeof MHF2!=='undefined')MHF2({U,RISE,RH,PARTS,PAL,VS,TOPS,FURN,FV,ROOMW2,MOV,GLW,WPS,FLS,X,M4,hsl,cyl,sph,sbox,plate,rring,plump,leafG,ivyG,clump,bloom,rng,colOf,coverOf,surfY,bedding,S,BLK,GLD,STL,DKW,rm:()=>RM,lo:()=>LO});
 if(typeof MHF3!=='undefined')MHF3({U,RISE,RH,PARTS,PAL,VS,TOPS,FURN,FV,ROOMW2,MOV,GLW,WPS,FLS,X,M4,hsl,cyl,sph,sbox,plate,leafG,ivyG,clump,bloom,rng,colOf,BLK,GLD,STL,DKW,rMat,FEN,midOf,angOf,HOUSES,ROOMS,fill,cut,key,wallHi:()=>WHI,live:()=>!!window.__PLV,rm:()=>RM,lo:()=>LO});
+if(typeof MHF4!=='undefined')MHF4({PARTS,VS,FURN,MOV,X,M4,hsl,sph,BLK,GLD,STL,colOf,rm:()=>RM,lo:()=>LO,sub:o=>(x,y,z,rx=0)=>furnCtx(o.A,X(o.G,M4(x,y,z,0,1,1,1,rx)),{k:'mbox'},1,1)});
 
 /* 견본의 소품을 자유 배치 값으로 바꾼다: x·z = 가운데(1/4칸 단위 소수), rot = 라디안, sz = 크기 */
 const fresh=i=>{const H=HOUSES[i].make();H.P.forEach((P,n)=>{const d=PARTS[P.k];if(!d.lite)return;P.x+=d.w/2;P.z+=d.d/2;P.f=1;P.rot=P.k==='palm'?(P.a||0)-.6:(P.r||0)*Math.PI/2;P.sz=P.k==='fir'?(P.s||1.15)/1.15:P.s||1;P.q=n*31+7;delete P.y;delete P.s;delete P.a;delete P.r;});return H;};
