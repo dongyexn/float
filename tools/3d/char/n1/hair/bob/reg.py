@@ -4,6 +4,7 @@ b=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode();import s
 a=np.where(np.array([n=='뒷머리' for n in z['names']])[z['K']],(1-(1-a)*.55)*.80,a);a=np.where(np.array([n.startswith('뒤사') for n in z['names']])[z['K']],a*.88,a)
 nm=[str(n) for n in z['names']];tk=np.array([n.endswith('_턱') and n[0] in '뒤앞옆' for n in nm])[z['K']];a=np.where(tk,a*(1-.26*np.clip((z['UV'][:,1]-.45)/.35,0,1)),a)      # 끝 안쪽 면은 겉보다 어둡게
 ib=(z['A']<.95)&np.array([n.endswith('_턱') or n=='뒷머리' for n in nm])[z['K']];a=np.where(ib,.70,a)      # 안쪽 면은 한 톤으로 조용히
+if ID=='long':a=np.where((z['A']<.85)&np.array([n.endswith('_턱') and n.startswith('뒤') for n in nm])[z['K']],.44,a)      # 뒤턱속: 앞에서 보이는 안쪽 세로줄이 창살처럼 튀지 않게
 # 겹침 순서(0~255): 모자에 눌려도 이 순서로 쌓인다. 옆면은 첫 줄만 겉면과 같고 안쪽 줄은 맨 아래
 def od(n):
     if n.endswith('속') and n[0] in '뒤앞옆' and n[:2]!='옆속' or n.endswith(('L속','R속')):return 20      # 판 속면

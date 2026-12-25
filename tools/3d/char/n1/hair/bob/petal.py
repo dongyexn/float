@@ -77,6 +77,8 @@ def finish(M,H,soft=.74,crown=None,H2=None,gn=None):
     if crown is not None:      # 가마 둘레는 모든 가닥이 자리만의 함수인 면 방향을 쓴다(이음이 안 보이게)
         an=np.arccos(np.clip((d*crown[0]).sum(1),-1,1));wc=ss(crown[1],crown[2],an);fr_=np.array([n.startswith('앞') for n in M.names])[K];rm=np.array([n.endswith('_턱') for n in M.names])[K];wc=np.where(rm,ss(.80,.40,an),wc);wc=np.where(fr_,ss(1.15,.66,an),wc);bk_=np.array([n.startswith('뒤') for n in M.names])[K];wc=np.where(bk_,ss(1.25,.60,an),wc);sd_=np.array([n.startswith('옆') for n in M.names])[K];wc=np.where(sd_&~rm,ss(.95,.40,an),wc);k=np.maximum(k,wc[:,None]);wu=np.where(bk_,ss(1.35,.65,an),0)+sd_*ss(1.10,.50,an)+~(bk_|sd_)*np.where(fr_,ss(1.22,.72,an),ss(crown[1]*1.5,.20,an));UV=UV.copy();UV[:,0]=.5+(UV[:,0]-.5)*(1-.8*wu);bs=np.array([n.startswith('밑머리') for n in M.names])[K];UV[:,1]=UV[:,1]+np.where(bs,.32-UV[:,1],np.clip(.32-UV[:,1],0,1))*wu
     NN=un(HN*k+N*(1-k));y=NN[:,1];NN=un(np.stack([NN[:,0],np.where((y<-.05)&((A>.72)|(UV[:,1]<.86)),-.05+(y+.05)*.30,y),NN[:,2]],1))      # 말려 들어간 끝이 새까매지지 않게
+    if gn is not None:
+        o_=un(HN*k+N*(1-k));y=o_[:,1];y=.35*y+.65*.16*(np.logaddexp(0,y/.16)-np.log(2));NN=un(np.stack([o_[:,0],y,o_[:,2]],1))      # 긴 머리: 아래를 보는 면이 가로 띠처럼 갑자기 어두워지지 않게 완만히
     if crown is not None:
         for th in(0,.03,.06,.1,.15,.2,.3):
             J=(np.abs(an-th)<.015);print('가마',th,'법선y',HN[J][:,1].min().round(2),HN[J][:,1].max().round(2),'z',HN[J][:,2].min().round(2),HN[J][:,2].max().round(2)) if J.any() else 0
