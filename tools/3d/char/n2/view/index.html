@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>FLOAT 몸 보기</title>
+<meta name="claude:search" content="FLOAT 주민의 몸 메시만 따로 돌려 보는 3D 보기 페이지. 남자·여자 몸을 바꾸고, 팔을 들거나 걷고 앉는 자세에서 겨드랑이와 목, 옆선을 가까이 확인하며, 사각형 와이어를 겹쳐 볼 수 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cfe0ea,#22303a);--ink:light-dark(#23303a,#e9f0f4);--card:light-dark(#ffffff,#2f404c);--on:light-dark(#1f6f9c,#8fd0f2);--onk:light-dark(#fff,#13232d);--sub:light-dark(#4c606d,#b4c5cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#v{position:relative;touch-action:none}#v canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#t{position:absolute;left:16px;top:12px;margin:0;font-size:20px;font-weight:700;pointer-events:none}
+#w{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;color:var(--sub)}
+#p{background:var(--card);padding:12px 16px 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center}
+.g{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.g>b{font-size:14px;font-weight:600;color:var(--sub);margin-right:4px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:color-mix(in srgb,var(--bg) 70%,var(--card));color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onk);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+input[type=range]{width:180px;height:44px;accent-color:var(--on)}
+#a{display:flex;align-items:center;gap:8px;font-size:15px}#a output{width:3.2em;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#p{gap:6px 10px;padding:8px 10px 10px;justify-content:flex-start}button{padding:0 11px;font-size:14px}.g>b{display:none}input[type=range]{width:150px}}
+</style></head><body>
+<main id="v"><h1 id="t">FLOAT 몸 보기</h1><div id="w" role="status">몸을 불러오는 중…</div></main>
+<section id="p" aria-label="보기 설정">
+<div class="g" data-k="sex"><b>체형</b><button data-v="m">남자</button><button data-v="f">여자</button></div>
+<div class="g" data-k="pose"><b>자세</b><button data-v="arm">서기·팔 들기</button><button data-v="walk">걷기</button><button data-v="sit">앉기</button><button data-v="wave">인사</button></div>
+<label id="a">팔 높이 <input id="r" type="range" min="0" max="100" value="7"><output id="ro"></output></label>
+<div class="g" data-k="cam"><b>시점</b><button data-v="front">앞</button><button data-v="side">옆</button><button data-v="back">뒤</button><button data-v="pit">겨드랑이</button><button data-v="neck">목</button></div>
+<div class="g" id="tg"><b>표시</b><button data-t="wire">와이어</button><button data-t="head">머리</button></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),v=$('v'),S={sex:'f',pose:'arm',arm:7,wire:false,wear:true,head:false};
+// 자세 표: 0~12 팔 들기, 13~36 걷기 한 바퀴, 37 앉기, 38~42 인사
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio));v.prepend(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.02,20),oc=new THREE.OrbitControls(cam,R.domElement);oc.enableDamping=true;oc.minDistance=.25;oc.maxDistance=5;
+sc.add(new THREE.HemisphereLight('#f4f8ff','#9a8d86',.46));const sun=new THREE.DirectionalLight('#fff3e2',.62);cam.add(sun);sun.position.set(-1.1,1.3,.6);sc.add(cam);
+const clay=new THREE.MeshStandardMaterial({color:'#d8c0ac',roughness:.85,side:THREE.DoubleSide}),white=new THREE.MeshStandardMaterial({color:'#f1f1ee',roughness:.9,side:THREE.DoubleSide}),line=new THREE.LineBasicMaterial({color:'#2b4a5c',transparent:true,opacity:.55});clay.polygonOffset=white.polygonOffset=true;clay.polygonOffsetFactor=white.polygonOffsetFactor=1;clay.polygonOffsetUnits=white.polygonOffsetUnits=1;
+const bin=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer);};
+// 이중 사원수(게임과 같은 뼈 계산)
+const dq=m=>{const M=new THREE.Matrix4().fromArray(m),q=new THREE.Quaternion().setFromRotationMatrix(M),x=m[12],y=m[13],z=m[14];return[q.x,q.y,q.z,q.w,.5*(x*q.w+y*q.z-z*q.y),.5*(-x*q.z+y*q.w+z*q.x),.5*(x*q.y-y*q.x+z*q.w),-.5*(x*q.x+y*q.y+z*q.z)];};
+const skin=(g,D,P,N)=>{const n=g.p.length/3,a=new Float64Array(8);for(let k=0;k<n;k++){a.fill(0);const b0=D[g.j[k*4]];for(let q=0;q<4;q++){let w=g.w[k*4+q];if(!w)continue;const b=D[g.j[k*4+q]];if(b[0]*b0[0]+b[1]*b0[1]+b[2]*b0[2]+b[3]*b0[3]<0)w=-w;for(let i=0;i<8;i++)a[i]+=w*b[i];}
+ const l=1/Math.hypot(a[0],a[1],a[2],a[3]);for(let i=0;i<8;i++)a[i]*=l;const[x,y,z,w,X,Y,Z,W]=a;
+ for(const[src,out,t]of[[g.p,P,1],[g.n,N,0]]){const px=src[k*3],py=src[k*3+1],pz=src[k*3+2],cx=y*pz-z*py+w*px,cy=z*px-x*pz+w*py,cz=x*py-y*px+w*pz;out[k*3]=px+2*(y*cz-z*cy)+t*2*(w*X-x*W+y*Z-z*Y);out[k*3+1]=py+2*(z*cx-x*cz)+t*2*(w*Y-y*W+z*X-x*Z);out[k*3+2]=pz+2*(x*cy-y*cx)+t*2*(w*Z-z*W+x*Y-y*X);}}};
+const mk=(b,mat,cut)=>{const g={p:bin(b.p,Float32Array),n:bin(b.n,Float32Array),j:bin(b.j,Uint8Array),w:bin(b.w,Float32Array)},I=bin(b.i,Uint32Array),A=[],B=[],E=[],H=[];
+ const top=t=>Math.max(g.p[I[t]*3+1],g.p[I[t+1]*3+1],g.p[I[t+2]*3+1]);
+ for(let t=0;t<I.length;t+=3){const qd=I[t+3]===I[t]&&I[t+4]===I[t+2],hd=cut&&Math.max(top(t),qd?top(t+3):0)>.6535;(hd?B:A).push(I[t],I[t+1],I[t+2]);const e=hd?H:E,a=I[t],b=I[t+1],c=I[t+2];if(I[t+3]===a&&I[t+4]===c){const d=I[t+5];e.push(a,b,b,c,c,d,d,a);(cut&&hd?B:A).push(a,c,d);t+=3;}else e.push(a,b,b,c,c,a);}
+ const pa=new THREE.BufferAttribute(new Float32Array(g.p.length),3),na=new THREE.BufferAttribute(new Float32Array(g.p.length),3),gr=new THREE.Group(),geo=(ix,l)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',pa);if(!l)q.setAttribute('normal',na);q.setIndex(ix);const o=l?new THREE.LineSegments(q,line):new THREE.Mesh(q,mat);o.frustumCulled=false;gr.add(o);return o;};
+ return{g,pa,na,gr,m:geo(A),e:geo(E,1),hm:B.length?geo(B):null,he:B.length?geo(H,1):null};};
+let DB=null,dirty=true;const P1=[],T0=performance.now();
+const at=(o,f0,f1,k)=>{const D=DB[S.sex].D,{g,pa,na}=o;skin(g,D[f0],pa.array,na.array);if(k>0){const P=new Float32Array(pa.array.length),N=new Float32Array(P.length);skin(g,D[f1],P,N);for(let i=0;i<P.length;i++){pa.array[i]+=(P[i]-pa.array[i])*k;na.array[i]+=(N[i]-na.array[i])*k;}}pa.needsUpdate=na.needsUpdate=true;};
+const pose=t=>{let f=0;const B=DB[S.sex];if(S.pose==='arm')f=S.arm/100*12;else if(S.pose==='walk')f=13+(t*1.1%1)*24;else if(S.pose==='sit')f=37;else f=38+(Math.sin(t*7)+1)*2;let a=Math.floor(f),b=a+1;const k=f-a;if(S.pose==='walk'&&b>36)b=13;b=Math.min(b,42);for(const o of[B.body,B.wear])if(o===B.body||S.wear)at(o,a,b,k);};
+const VW={front:[0,.40,1.55,0,.33],side:[1.6,.40,.02,0,.33],back:[0,.40,-1.55,0,.33],pit:[.42,.40,.72,.11,.50],neck:[.28,.62,.75,0,.60]};
+const look=k=>{const q=VW[k],a=(cam.aspect<.8?1.55:1)*(S.head&&!/pit|neck/.test(k)?1.75:1);const up=S.head&&!/pit|neck/.test(k)?.22:0;oc.target.set(q[3],q[4]+up,.095);cam.position.set(q[3]+(q[0]-q[3])*a,q[1]+up,.095+q[2]*a);oc.update();dirty=true;};
+const sync=()=>{for(const s of document.querySelectorAll('.g[data-k]'))for(const b of s.querySelectorAll('button'))b.setAttribute('aria-pressed',String(S[s.dataset.k]===b.dataset.v));for(const b of $('tg').querySelectorAll('button'))b.setAttribute('aria-pressed',String(S[b.dataset.t]));$('a').style.visibility=S.pose==='arm'?'':'hidden';$('ro').textContent=Math.round(-6+S.arm/100*86)+'°';
+ if(!DB)return;for(const k in DB){const b=DB[k],on=k===S.sex;b.body.gr.visible=on;b.wear.gr.visible=on&&S.wear;for(const o of[b.body,b.wear])o.e.visible=S.wire;if(b.body.hm){b.body.hm.visible=S.head;b.body.he.visible=S.head&&S.wire;}}dirty=true;};
+document.querySelectorAll('.g[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;S[k]=b.dataset.v;if(k==='cam')look(b.dataset.v);sync();});
+$('tg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S[b.dataset.t]=!S[b.dataset.t];if(b.dataset.t==='head'&&S.cam)look(S.cam);sync();});$('r').oninput=e=>{S.arm=+e.target.value;sync();};oc.addEventListener('start',()=>{S.cam='';sync();});
+const fit=()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true;};const ro=new ResizeObserver(fit);ro.observe(v);fit();S.cam='front';look('front');sync();
+const loop=()=>{requestAnimationFrame(loop);oc.update();if(!DB)return;const mv=S.pose==='walk'||S.pose==='wave';if(mv||dirty){pose((performance.now()-T0)/1000);dirty=false;}R.render(sc,cam);};loop();
+fetch('body.json').then(r=>r.json()).then(L=>{const o={};for(const x of L){o[x.id]={D:x.m.map(f=>{const a=[];for(let i=0;i<f.length;i+=16)a.push(dq(f.slice(i,i+16)));return a;}),body:mk(x.b,clay,true),wear:mk(x.c,white,false)};sc.add(o[x.id].body.gr,o[x.id].wear.gr);}DB=o;$('w').remove();sync();window.__ok=1;}).catch(e=>{$('w').textContent='몸 자료를 불러오지 못했습니다. 새로고침해 주세요.';console.error(e);});
+}
+</script></body></html>

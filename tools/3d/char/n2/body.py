@@ -9,7 +9,7 @@ from scipy.interpolate import PchipInterpolator as PC
 import scipy.sparse as sp, scipy.sparse.linalg as sl
 ZC=.096
 S0=np.array([.11892,.55069,.0945]);HC=np.array([.264,.360,.0945]);U=(HC-S0)/np.linalg.norm(HC-S0);L_ARM=np.linalg.norm(HC-S0);EUP=np.array([-U[1],U[0],0.]);EZ=np.array([0,0,1.])
-HR=.0705
+HR=.0645
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def capsule(p,a,b,ra,rb,sz=1.):
@@ -26,7 +26,7 @@ BODY=Torso(YK,
    [.1612,.1660,.1735,.1815,.1868,.1892,.1905,.1912,.1908,.1892,.1855,.1795,.1690,.1530,.1375,.1295,.1274],
    [.0320,.0272,.0185,.0110,.0075,.0062,.0055,.0055,.0066,.0092,.0145,.0220,.0335,.0468,.0565,.0605,.0615],
    [2.40,2.42,2.42,2.42,2.42,2.4,2.4,2.36,2.3,2.25,2.2,2.12,2.05,2.,2.,2.,2.])
-AR0,AR1=.0385,.0385
+AR0,AR1=.0315,.0305
 # 머리에 달린 목(그대로 쓴다)의 반지름: 어깨가 이 목으로 둥글게 타고 올라가 이음선이 보이지 않는다
 _NA=np.radians([-30,0,30,60,90,120,150,180,210]);_NY=np.array([.560,.628,.635,.642,.648,.654,.660]);_NR=np.array([[.0535,.0554,.0600,.0628,.0601,.0555,.0536],[.0535,.0554,.0600,.0628,.0601,.0555,.0536],[.0538,.0557,.0606,.0637,.0609,.0560,.0541],[.0544,.0563,.0618,.0658,.0626,.0574,.0554],[.0554,.0573,.0637,.0686,.0650,.0593,.0570],[.0571,.0591,.0671,.0729,.0683,.0619,.0594],[.0594,.0618,.0730,.0789,.0728,.0654,.0624]])
 from scipy.interpolate import RectBivariateSpline
@@ -56,15 +56,19 @@ class Axis:
         t,r=s.q(p);w=np.clip(t/(te or L_ARM),0,1);e=np.maximum(t-L_ARM,0);return np.hypot(r,e)-(ra+(rb-ra)*w)
     def side(s,p):t,_=s.q(p);return ((p-s.at(t))*s.up(t)).sum(-1)   # 선 위(+)·아래(−)
 def armk(p):  # 팔 위쪽(어깨)은 넉넉히, 아래쪽(겨드랑이)은 좁게 잇는다
-    s=AX.side(p);return .013+.023*sm(-.012,.030,s)
+    s=AX.side(p);return .015+.021*sm(-.034,.034,s)
 AX=Axis((.126,.5525),7,.052)
 def pitpt(torso,r):   # 팔 아랫면이 옆구리와 만나는 점(x, y, 선 위 자리 t)
     y=np.linspace(.42,AX.Pa[1],900);x=torso.A(y);p=np.stack([x,y,0*y+HC[2]],1);t,d=AX.q(p);k=np.nonzero(d-r(t)>0)[0][-1];return x[k],y[k],t[k]
 LX=.0652
 def leg(p):return capsule(p,np.array([LX-.0015,.300,.0965]),np.array([LX+.0025,.060,.0965]),.0575,.0555,.888)
+smax=lambda a,b,k:-smin(-a,-b,k)
+FZ0,FZ1=.0400,.2125   # 발 뒤꿈치·앞코 끝
 def foot(p):
-    c=np.array([LX+.0035,.0385,.1250]);d=p-c;w=.0545;h=np.where(d[...,1]>0,.0480-.012*sm(-.01,.085,d[...,2]),.0385);l=np.where(d[...,2]>0,.0880,.0880);n=2.6
-    e=(np.abs(d[...,0]/w)**n+np.abs(d[...,1]/h)**n+np.abs(d[...,2]/l)**n)**(1/n);return(e-1)*.045
+    """발(2026-12-25 새 디자인): 통통한 찹쌀떡 모양 앞코를 평평한 바닥으로 자른다. 위에서 보면 앞볼이 넓은 달걀꼴이고 발끝이 아주 조금 안쪽을 본다"""
+    x=p[...,0]-(LX+.0035);y=p[...,1];z=p[...,2];u=np.clip((z-FZ0)/(FZ1-FZ0),0,1);w=.0465+.0115*sm(.15,.65,u);c=.0025*sm(.35,.95,u)
+    h=.0455+.0105*sm(.30,.70,u);n=2.5;e=(np.abs((x+c)/w)**n+np.abs((z-(FZ0+FZ1)/2)/((FZ1-FZ0)/2))**n+np.abs((y-.0215)/h)**n)**(1/n);return (e-1)*.044
+def footcut(d,p):return smax(d,-p[...,1],.017)   # 발바닥을 평평하게(모서리만 둥글게)
 def field(torso,ar0,ar1,off=0.,legs=True,hand=True,yoke=(.0330,.0400),kb=None,neck=False,arms=True):
     kf=kb or armk
     def f(p):
@@ -73,7 +77,7 @@ def field(torso,ar0,ar1,off=0.,legs=True,hand=True,yoke=(.0330,.0400),kb=None,ne
         if neck:up=np.where(q[...,1]>.56,smin(up,neckd(q),.026*sm(.56,.60,q[...,1])+1e-4),up)
         if hand:up=smin(up,np.linalg.norm(q-HC,axis=-1)-HR,.016)
         if legs:
-            L=smin(leg(q),foot(q),.030);L=np.where(p[...,0]<-.02,1,L);w=sm(.250,.360,q[...,1]);up0=up;up=L*(1-w)+up*w   # 골반~허벅지: 두 식을 높이로 섞는다(합치면 턱이 진다)
+            L=footcut(smin(leg(q),foot(q),.034),q);L=np.where(p[...,0]<-.02,1,L);w=sm(.250,.360,q[...,1]);up0=up;up=L*(1-w)+up*w   # 골반~허벅지: 두 식을 높이로 섞는다(합치면 턱이 진다)
             up=np.where(q[...,1]<.250,L,up);up=np.where(q[...,0]>.165,up0,up)
         return up-off
     return f
