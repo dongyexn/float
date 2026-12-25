@@ -83,7 +83,7 @@ def finish(M,H,soft=.74,crown=None,H2=None,gn=None):
         for th in(0,.03,.06,.1,.15,.2,.3):
             J=(np.abs(an-th)<.015);print('가마',th,'법선y',HN[J][:,1].min().round(2),HN[J][:,1].max().round(2),'z',HN[J][:,2].min().round(2),HN[J][:,2].max().round(2)) if J.any() else 0
     if crown is not None:      # 겹쳐서 안 보이는 위쪽 옆면은 뺀다(틈으로 검게 비치지 않게)
-        Kq=K[Q[:,0]];hide=(rm&(wc>.35))[Q].all(1);print('뺀 옆면',int(hide.sum()));Q=Q[~hide]
+        Kq=K[Q[:,0]];kp_=np.array([H2 is not None and gn is not None and (n.startswith('옆') or n.startswith('앞') and n.endswith('_턱')) for n in M.names])[K];hide=(rm&(wc>.35)&~kp_)[Q].all(1);print('뺀 옆면',int(hide.sum()));Q=Q[~hide]
     import igl
     qn=un(np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]));dt=(qn*NN[Q].mean(1)).sum(1)
     for kk,nm in enumerate(M.names):
