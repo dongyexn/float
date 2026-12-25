@@ -577,3 +577,7 @@ html.mob body #bldb{bottom:var(--mb);height:44px}html.mob body.bld #bldb{right:v
 html.mob body.nt :is(#ctlb button,#jbtn,#joy i):not([data-k=act]):not([aria-pressed=true]){background:#DDD4C2;box-shadow:0 4px 0 #A79B84,0 7px 12px rgba(10,16,34,.4)}
 html.mob #coord{right:var(--mr);top:8px;bottom:8px}
 /* 수첩·설정을 펼친 동안엔 조작 단추를 치운다 */html.mob body:is(:has(#nb:not([hidden])),:has(#set:not([hidden])),:has(#isl:not([hidden]))) :is(#ctlb,#jbtn,#joy),html.mob body:has(#nb:not([hidden])) #bldb{display:none!important}
+/* 숄더뷰 단추의 글쇠 표(2026-12-25): 커서를 꺼내지 않아도 되게. 마우스 쓰는 기기에서만 */
+@media (hover:hover) and (min-width:601px){html:not(.mob) body.t3on #top :is(#islb,#setb,#mecz,#nbb){position:relative}
+html:not(.mob) body.t3on #top :is(#islb,#setb,#mecz,#nbb)::after{content:'M';position:absolute;right:-3px;bottom:-5px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:6px;font:800 10.5px/16px var(--font);text-align:center;background:#5E4A34;color:#FFF6E2;pointer-events:none}
+html:not(.mob) body.t3on #top #setb::after{content:'O'}html:not(.mob) body.t3on #top #mecz::after{content:'T'}html:not(.mob) body.t3on #top #nbb::after{content:'N'}}
