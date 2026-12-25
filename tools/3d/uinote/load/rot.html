@@ -1,0 +1,21 @@
+<script>
+/* 폰은 언제나 가로(2026-12-25 사용자 결정). 아이폰은 웹에서 화면 방향을 잠글 수 없어, 게임 전체를 틀(iframe) 안에 넣고 세로로 들었으면 틀째 눕힌다 —
+   틀 안에서는 폭·높이·누른 자리·CSS가 모두 진짜 가로 화면으로 보이므로 게임 쪽은 아무것도 몰라도 된다. 폰을 돌리면 그대로 이어진다.
+   바깥(window.__OUT) = 틀만 두는 껍데기: 게임 코드는 돌리지 않는다. 안쪽(window.name) = 진짜 게임 */
+(()=>{const mob=navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900,D=document,R=D.documentElement;
+if(window.name==='float-in'){/* 노치 여백은 바깥만 안다 */const g=()=>{try{const s=parent.__SA;if(s)for(const k in s)R.style.setProperty('--sa'+k,s[k]+'px');}catch(e){}};g();try{parent.__SAF=g;}catch(e){}
+ addEventListener('pointerup',()=>{try{parent.__FS&&parent.__FS();}catch(e){}},{capture:true});return;}
+if(!mob||/noframe/.test(location.hash))return;window.__OUT=1;
+const st=D.createElement('style');st.textContent='html,body{margin:0;height:100%;overflow:hidden;background:#7fd0ff;touch-action:none;overscroll-behavior:none}body>*:not(#ld):not(#rotf):not(#rotp){display:none!important}#rotf{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#7fd0ff}#ld{z-index:9}#ld .lm{zoom:.74!important}#rotp{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}';D.head.append(st);
+const pr=D.createElement('i');pr.id='rotp';let f=null;
+const fit=()=>{const w=innerWidth,h=innerHeight,p=h>w,L=[f,D.getElementById('ld')];for(const e of L)if(e){const s=e.style;s.inset='auto';s.left=s.top='0px';s.width=(p?h:w)+'px';s.height=(p?w:h)+'px';s.transformOrigin='0 0';s.transform=p?'translateX('+w+'px) rotate(90deg)':'none';}
+ if(!pr.parentNode&&D.body)D.body.append(pr);const c=getComputedStyle(pr),v=k=>parseFloat(c['padding'+k])||0,t=v('Top'),r=v('Right'),b=v('Bottom'),l=v('Left');window.__SA=p?{l:t,t:r,r:b,b:l}:{l,t,r,b};try{window.__SAF&&window.__SAF();}catch(e){}};
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));window.__ROTFIT=fit;
+/* 안드로이드: 처음 누를 때 전체 화면 + 진짜 가로 잠금(되는 곳에서만) */let fs=0;window.__FS=()=>{if(fs||!window.__PUB||!R.requestFullscreen||!(screen.orientation&&screen.orientation.lock))return;fs=1;R.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});};
+const mk=()=>{f=D.createElement('iframe');f.id='rotf';f.name='float-in';f.title='FLOAT';f.allow='autoplay; fullscreen; clipboard-write; web-share';return f;};
+if(window.__PUB){/* 공개판: 주소가 있으니 여기서 멈추고 틀이 같은 주소를 받는다 */window.stop();mk();f.src=location.href;D.body.append(f);fit();return;}
+fit();requestAnimationFrame(fit);
+addEventListener('DOMContentLoaded',()=>{const ld=D.getElementById('ld');st.remove();pr.remove();let h='<!doctype html>'+R.outerHTML;if(ld&&window.__L0)h=h.replace(ld.outerHTML,()=>window.__L0);D.head.append(st);
+ mk();f.srcdoc=h;h=null;D.body.append(f);fit();let n=0;const t=setInterval(()=>{let ok=++n>40;try{const q=f.contentDocument&&f.contentDocument.getElementById('ld');ok=ok||q&&f.contentWindow.__LD;}catch(e){}if(ok){clearInterval(t);setTimeout(()=>{if(ld)ld.style.display="none";for(const s of D.querySelectorAll('script'))s.remove();},350);}},100);});
+})();
+</script>
