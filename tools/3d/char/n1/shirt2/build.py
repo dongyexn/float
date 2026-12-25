@@ -163,35 +163,25 @@ def front(T,par):
         for i in range(NA//2-1):BQ.append([l+i,l+i+1,l+NA-2-i,l+NA-1-i])   # 가운데도 사각형 줄로
     return pl,pack(B,BQ,BW,np.array(BK))
 def cuffs(T,par):
-    P=[];Q=[];W=[];K=[];info=[]
-    for ci,l in enumerate(T.cuff):
-        lv,R=T.lev(l,24);c=T.P[T.f[l]].mean(0);X=T.P[T.f[l]];_,_,V=np.linalg.svd(X-c);n=V[2];n=n*(1 if n@(np.array([.6*(1 if ci==0 else -1),-.8,0]))>0 else -1)
-        e1=np.array([0,0,1.])-n*n[2];e1/=np.linalg.norm(e1);e2=np.cross(n,e1);A=[]
-        for k in range(4,24):
-            for w in R[k]:A.append(T.P[T.f[w]])
-        A=np.array(A);h=(A-c)@n;tip=max(((T.P[T.f[w]]-c)@n) for k in range(1,8) for w in R[k]);m=(h>tip-.036);A,h=A[m],h[m];q=A-c;x,y=q@e1,q@e2;t=np.arctan2(y,x);r=np.hypot(x,y)
-        hh=(tip-h)/.03;Fm=lambda t,hh:np.stack([np.ones_like(t),np.cos(t),np.sin(t),np.cos(2*t),np.sin(2*t),hh,hh*np.cos(t),hh*np.sin(t)],-1);co=np.linalg.lstsq(Fm(t,hh),r,rcond=None)[0]
-        NT=par['nt'];o=len(P);wd=par['w'];O=par['out'];
-        w0=np.zeros(27)
-        for w in R[2]:
-            v=T.f[w]
-            for q_ in range(4):w0[T.J[v,q_]]+=T.W[v,q_]
+    """소매는 새 격자(n2)에서 팔 축을 두른 곧은 통이라 단도 같은 축·같은 반지름으로 두른다. 무게는 밑의 소매 천에서 그 자리 것을 받는다"""
+    S0=np.array([.11892,.5507,.0945]);U=np.array([.6059,-.7956,0]);U/=np.linalg.norm(U);P=[];Q=[];W=[];K=[];te,r0,r1=par['tube'];NT=par['nt'];wd=par['w'];O=par['out']
+    for sg in(1,-1):
+        m=np.array([sg,1,1]);e1=np.array([0,0,1.]);e2=np.cross(U,e1);o=len(P);tip=te+.0016;R=lambda d:r1+(r0-r1)*max(d,0)/te
         # (끝에서의 거리 = 소매 위쪽 +, 반지름 더하기, 밝기)
-        prof=[(.016,-.0085,.45),(.004,-.0070,.6),(-.0012,-.0040,.85),(-.0026,O*.35,.97),(-.0010,O*.92,1.),(.0035,O*1.05,1.),(wd*.5,O*1.0,1.),(wd-.0035,O*1.10,1.),(wd-.0002,O*.95,.98),(wd+.0012,O*.45,.85),(wd-.0004,-.0004,.55)]
+        prof=[(.016,-.0095,.45),(.004,-.0085,.6),(-.0012,-.0060,.85),(-.0026,O*.35,.97),(-.0010,O*.92,1.),(.0035,O*1.05,1.),(wd*.5,O*1.0,1.),(wd-.0035,O*1.10,1.),(wd-.0002,O*.95,.98),(wd+.0012,O*.45,.85),(wd-.0004,-.0006,.55)]
         for d,a,k in prof:
             for i in range(NT):
-                tt=np.array(i/NT*2*np.pi);rr=(Fm(tt,np.array(max(d,0)/.03))@co)+a;P.append(c+n*(tip-d)+(e1*np.cos(tt)+e2*np.sin(tt))*rr);W.append(w0);K.append(k)
+                t=i/NT*2*np.pi;e=e1*np.cos(t)+e2*np.sin(t);P.append((S0+U*(tip-d)+e*(R(d)+a))*m);W.append(T.wt((S0+U*(tip-min(max(d,.003),.009))+e*R(d))*m));K.append(k)
         for j in range(len(prof)-1):
             for i in range(NT):a,b=o+j*NT+i,o+j*NT+(i+1)%NT;Q.append([a,b,b+NT,a+NT])
-        q=Q[-NT*5];nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]]);
+        q=Q[-NT*5];nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]]);c=(S0+U*te)*m
         if nn@(P[q[0]]-c)<0:
             k0=len(Q)-NT*(len(prof)-1);Q[k0:]=[x[::-1] for x in Q[k0:]]
-        info.append((c.round(4).tolist(),n.round(3).tolist(),float(tip)))
-    print('소매 단',info);return pack(P,Q,W,np.array(K))
+    return pack(P,Q,W,np.array(K))
 col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=3)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
 OUT={}
-for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0050)),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0032))):
+for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.1170,.0500,.0540))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1780,.0500,.0482)))):
     T=Tee(D[t]);pl,bt=front(T,fr);OUT[k]={'깃':collar(T,col),'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 def b64(a,ty):return base64.b64encode(np.array(a,ty).tobytes()).decode()
