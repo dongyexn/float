@@ -34,8 +34,13 @@ def mouth(k,p):
     f=flat(p);A=p[...,3].astype(np.float32)/255;L=f@LU;o=p.copy()
     if k in('F42','F43'):
         C=(A>.5)&(L<150);b=RT.nblur(f,C&(A>.9),14);c=cv2.morphologyEx(C.astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(121,15)))>0;a=np.where(L<150,A,0);add=c&~C;a=np.maximum(a,RT.smooth(add|C,1.6)*(cv2.dilate(add.astype(np.uint8),EL(5))>0));w=np.clip((L-95)/25,0,1)[...,None];o[...,:3]=np.where((A<.6)[...,None],b,f*(1-w)+b*w).clip(0,255);o[...,3]=(a*255).astype(np.uint8)
-    if k in('M37','M38','M42'):
-        d=cv2.distanceTransform(((A>.5)*1).astype(np.uint8),cv2.DIST_L2,5);w=np.clip((d-13)/5,0,1)*(np.abs(XX-1040)<400);g=(L>225);b=RT.nblur(f,g&(d>12),16);w=(w*np.clip((236-L)/16,0,1));w=cv2.GaussianBlur(cv2.dilate(w.astype(np.float32),EL(3)),(0,0),1.5)*np.clip((d-10)/5,0,1);o[...,:3]=(f*(1-w[...,None])+b*w[...,None]).clip(0,255)
+    if k in('M37','M38','M42','M18'):       # 이빨: 안쪽을 고른 흰색으로(노란·분홍 얼룩, 이 사이 자투리 없이)
+        d=cv2.distanceTransform(((A>.5)*1).astype(np.uint8),cv2.DIST_L2,5);ed=(d<20)&(L<120)&(A>.5);n,l,st,_=cv2.connectedComponentsWithStats(ed.astype(np.uint8));ed=l==1+np.argmax(st[1:,4]);w=np.median(d[(d>0)&ed&(cv2.dilate((d<1).astype(np.uint8),EL(3))>0)]) if ed.any() else 6
+        T=2*float(np.percentile(d[ed],50))+2;m=np.clip((d-T)/2.4+.5,0,1)[...,None];C=np.median(f[ed],0);b=C*np.ones_like(f);sh=np.clip(1-(d-T)/16,0,1)[...,None]*.16;W=np.array((254,251,248),np.float32)*(1-sh)+np.array((214,196,196),np.float32)*sh;o[...,:3]=(np.where((A>.6)[...,None],b*(1-m)+W*m,f)).clip(0,255);o[...,3]=(RT.smooth(cv2.morphologyEx((A>.5).astype(np.uint8),cv2.MORPH_OPEN,EL(5))>0,2.6)*255).astype(np.uint8)
+    if k=='U11':        # 입꼬리에서 떨어진 점
+        n,l,st,ce=cv2.connectedComponentsWithStats((A>.3).astype(np.uint8));q=1+np.argmin([ce[i][1] for i in range(1,n) if st[i,4]>200] or [0]);ids=[i for i in range(1,n) if st[i,4]>200];q=min(ids,key=lambda i:ce[i][1]);o[...,3]=np.where(cv2.dilate((l==q).astype(np.uint8),EL(4))>0,0,o[...,3]) if len(ids)>1 and st[q,4]<6000 else o[...,3]
+    if k=='M12':        # 혀에 낀 살색 얼룩
+        M_=cv2.morphologyEx((A>.5).astype(np.uint8),cv2.MORPH_CLOSE,EL(30));d=cv2.distanceTransform(M_,cv2.DIST_L2,5);z=(M_>0)&((A<.6)|(d>6)&(L>165))&(d>5);o[...,3]=np.maximum(o[...,3],RT.smooth(M_>0,2)*255);z=cv2.dilate(z.astype(np.uint8),EL(4))>0;good=(d>6)&~z&(L>90);b=RT.nblur(f,good,10);w=RT.g1(z,1.6)[...,None];o[...,:3]=(f*(1-w)+b*w).clip(0,255)
     return o
 SAVE={}
 for k in KEEP:
