@@ -238,6 +238,21 @@ def acov(C0,C,A):
     """테의 주황 찌꺼기는 살로 치고, 안쪽 색이 차지하는 비율만 덮임으로 본다"""
     U=C0*A[...,None]+SK*(1-A[...,None]);d=C-SK;n=(d*d).sum(-1);v=np.clip(((U-SK)*d).sum(-1)/np.maximum(n,1),0,1);di=cv2.distanceTransform(np.pad((A>.5).astype(np.uint8),1),cv2.DIST_L2,5)[1:-1,1:-1];k=(A>.02)&(di<2.6)&(n>60**2);o=A.copy();o[k]=np.minimum(A[k],v[k]);return o
 def err(C,A,lay):d=C*A[...,None]+SK*(1-A[...,None])-comp2(lay,A.shape,SK);h=lambda z:cv2.resize(z,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA);e=cbs(h(d))[h(A)>.1];return round(float(e.mean()),2),round(float(np.percentile(e,99)),1)
+def fit(G,F,n=4):
+    G.v[:]=G.down(F).reshape(G.v.shape)
+    for _ in range(n):G.v+=G.down(F-cv2.resize(G.v,(G.w,G.h),interpolation=cv2.INTER_LINEAR).reshape(F.shape)).reshape(G.v.shape)*.8;G.v=np.clip(G.v,0,255)
+    return G
+def dense(C0,A,cell=2.2,tag=0,i=0):
+    """작고 가는 부위(눈썹·쌍꺼풀·떨어진 속눈썹): 윤곽 하나 + 촘촘한 색 그물. 1~2화소 테두리까지 남는다"""
+    C=clean(C0,A,1.8);A_=acov(C0,C,A);sh=A.shape;r=np.clip(nd.maximum_filter(sm(A_,.4),3),.3,1);C=C*r[...,None]+SK*(1-r[...,None]);A_=np.clip(A_/r,0,1);bz=contours(sm(A_,.4)*np.where(r<.95,1.12,1),.3)
+    if not bz:return []
+    q=dict(tag=tag,i=i,sig=0,clip=None,bz=bz,own=9e9,mi=A_>.5);cov2(q,sh);b=cbox(q,sh)
+    if b is None:return []
+    w=np.clip((A_[b]-.55)/.4,0,1)**2+1e-6;F=C[b].astype(np.float32);k=A_[b]<.9;F[k]=field(C[b],w.astype(np.float32),1.2)[k];q['G']=fit(Grid(b,cell),F);q['dn']=1;return [q]
+def cheek2(C,A,cell=2.5):
+    """홍조: 투명도까지 가진 촘촘한 그물 한 장"""
+    ys,xs=np.nonzero(A>.02);b=(slice(max(0,ys.min()-3),ys.max()+4),slice(max(0,xs.min()-3),xs.max()+4));G=Grid(b,cell,4);P=np.dstack([C[b]*A[b][...,None],A[b]*255]).astype(np.float32);fit(G,P,4);a=G.v[...,3:];a[a<2]=0;c=np.clip(G.v[...,:3]*255/np.maximum(a,2),0,255)
+    _,(iy,ix)=nd.distance_transform_edt(a[...,0]<6,return_indices=True);c=np.where(a<6,c[iy,ix],c);G.v=np.dstack([c,a]).astype(np.float32);return [dict(tag=0,i=0,sig=0,clip=None,bz=None,G=G,cov=np.zeros(A.shape,np.float32),own=9e9,soft=1)]
 def trace(C,A,lam=0,zone=None,per=1.,tol=.45,minpx=24,sil=False,passes=(12,8),thr=12,rim=False,maxw=3.7,**k):
     C0=C;C=clean(C,A);A=acov(C0,C,A);sh=A.shape;S=strokes.find(C*A[...,None]+SK*(1-A[...,None]),A>.02,rim=rim,maxw=maxw);C9,A9=C,A;C,A,_=strokes.hide(C,A,S);M=A>.5;L=segE(C,M,thr,minpx);L=absorb(C,L,M);L=fuse(C,L,thr);tag={};Z=None;ok=M.astype(np.float32)
     if zone:
@@ -275,12 +290,22 @@ def trace(C,A,lam=0,zone=None,per=1.,tol=.45,minpx=24,sil=False,passes=(12,8),th
     for T in passes:
         if refine2(C,A,lay,T,Z,ok):lay.sort(key=lambda q:(q['tag'],q['i']//90000==1));solve2(C,A1,lay,6)
         lay=prune2(C,A1,lay,per);solve2(C,A1,lay,6)
-    tl=touch(C*A1[...,None]+SK*(1-A1[...,None]),comp2(lay,sh,SK),A1,Z);trace.err=err(C,A1,lay)+(len(tl),sum(q['G'].nx*q['G'].ny for q in tl));lay+=tl;lay.sort(key=lambda q:(q['tag'],q['i']//90000==1));return lay,None,L
-def touch(U,R,ok,Z=None,T=48,cell=2.,tags=None):
+    tl=touch(C*A1[...,None]+SK*(1-A1[...,None]),comp2(lay,sh,SK),A1,Z);
+    if zone:
+        inn=nd.binary_erosion(A1>.97,iterations=2).astype(np.float32);R_=np.zeros(sh+(3,),np.float32)+SK
+        for z_ in sorted(lay+tl,key=lambda q:(q['tag'],q['i']//90000==1)): # 화면과 같은 순서로 쌓아 본다
+            b_=z_['G'].s;u_=z_['G'].up();w_=u_[...,3:]/255 if z_.get('fine') else z_['cov'][b_][...,None];R_[b_]=R_[b_]*(1-w_)+u_[...,:3]*w_
+        tl+=[dict(z_,i=z_['i']+500,tag=4) for z_ in touch(C*A1[...,None]+SK*(1-A1[...,None]),R_,inn,None,T=TI[0],cell=1.7,big=140)]
+    if FORCE[0]:
+        for m_,U_,A_f,*tg_ in FORCE[0]:tl+=[dict(z_,i=z_['i']+900,tag=tg_[0] if tg_ and tg_[0] else 4 if zone else 0) for z_ in touch(C9*A9[...,None]+SK*(1-A9[...,None]) if U_ is None else U_,None,A1 if A_f is None else A_f,None,cell=1.6,force=m_)]
+    trace.err=err(C,A1,lay)+(len(tl),sum(q['G'].nx*q['G'].ny for q in tl));lay+=tl;lay.sort(key=lambda q:(q['tag'],q['i']//90000==1));return lay,None,L
+TI=[20];FORCE=[None]
+def touch(U,R,ok,Z=None,T=48,cell=2.,tags=None,big=400,force=None):
     """마지막 손질: 1024 크기에서 아직 티 나는 자리에만 촘촘한 색 그물(가장자리는 부드럽게)을 얹는다"""
-    d=U-R;e=cbs(np.dstack([sm(d[...,c],2.) for c in range(3)]))*(ok>.35);sh=e.shape;l,n=nd.label(e>T*.55,np.ones((3,3)));o=[]
-    if not n:return o
-    mx=nd.maximum(e,l,np.arange(n+1));sz=np.bincount(l.ravel(),np.maximum(0,e-T*.5).ravel(),n+1);keep=(mx>T)&(sz>400);keep[0]=False;m=keep[l]
+    d=U-(R if R is not None else U);e=cbs(np.dstack([sm(d[...,c],2.) for c in range(3)]))*(ok>.35);sh=e.shape;l,n=nd.label(e>T*.55,np.ones((3,3)));o=[]
+    if not n and force is None:return o
+    mx=nd.maximum(e,l,np.arange(n+1));sz=np.bincount(l.ravel(),np.maximum(0,e-T*.5).ravel(),n+1);keep=(mx>T)&(sz>big);keep[0]=False;m=keep[l]
+    if force is not None:m=force&(ok>.3)
     if not m.any():return o
     m=nd.binary_dilation(m,iterations=3);l,n=nd.label(m,np.ones((3,3)));tl=np.arange(sh[0])[:,None]//36*400+np.arange(sh[1])[None]//36;_,l2=np.unique(np.where(m,l.astype(np.int64)*200000+tl,0),return_inverse=True);l=l2.reshape(sh);n=l.max()
     for i in range(1,n+1):
@@ -307,6 +332,7 @@ def data(lay,ox,oy):
             c={'b':[int(round(2*(s[1].start+ox))),int(round(2*(s[0].start+oy))),2*G.w,2*G.h],'n':[G.nx,G.ny],'d':b64(G)}
             if v.shape[2]==4:c['a']=1
             if q.get('fine'):c['p']=1
+            if q.get('dn'):c['q']=1 # 휘어도 색이 윤곽을 따라간다
         e=[dpath(q['bz'],ox,oy) if q.get('bz') else '',q['sig'],dpath(q['cbz'],ox,oy) if q['clip'] is not None else 0,c]
         if q.get('op',1)<1:e.append({'o':q['op']})
         o.append(e)
@@ -330,7 +356,7 @@ def csoft(lay,sh):
 def softlines(C,A,lay,T=9,rounds=3):
     sh=A.shape;U=C*A[...,None]+SK*(1-A[...,None]);out=[];GR=grad(U,0)
     for rd in range(rounds):
-        R=csoft(lay+out,sh);d=U-R;e=cbs(np.dstack([sm(d[...,c],.9) for c in range(3)]))*(A>.03);t=T*(1.4 if rd==0 else 1);m=e>t*.45;l,n=nd.label(m);sz=np.bincount(l.ravel(),np.maximum(0,e-t*.8).ravel());big=np.isin(l,[i for i in range(1,n+1) if sz[i]>t*12])
+        R=csoft(lay+out,sh);d=U-(R if R is not None else U);e=cbs(np.dstack([sm(d[...,c],.9) for c in range(3)]))*(A>.03);t=T*(1.4 if rd==0 else 1);m=e>t*.45;l,n=nd.label(m);sz=np.bincount(l.ravel(),np.maximum(0,e-t*.8).ravel());big=np.isin(l,[i for i in range(1,n+1) if sz[i]>t*12])
         if not big.any():break
         L=segE(d+128,big,t,minpx=40,sig=1.);k=0
         for i in range(1,L.max()+1):
