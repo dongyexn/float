@@ -45,3 +45,4 @@
 | 오르골 곡 여섯(브람스 자장가·엘리제를 위하여·캐논·짐노페디 1번·야상곡 Op.9-2·고요한 밤) | `myhome/tunes.py` | 가락은 Mutopia Project 악보에서 음만 옮기고 반주는 새로 짬, 소리는 게임이 합성 | 원곡 저작권 만료(1694?~1888) |
 | FSR 1 화면 키우기 셰이더(EASU·RCAS, 2026-12-26) | `play_game.js`의 `fsrInit` | AMD FidelityFX FSR 1.0(github.com/GPUOpen-Effects/FidelityFX-FSR)을 WebGL2로 옮겨 적음 | MIT, © 2021 Advanced Micro Devices, Inc. |
 - `uinote/load/block.webp` — 불러오기 화면 잔디 블록. 게임 지형 재질·잎(`__TMAT`·`__TUFT`)을 직접 그려 찍은 것(자체 제작, 2026-12-26)
+- `uinote/load/blockf.webp` — 화분 밑동을 가리는 앞쪽 잎. 위 블록 그림의 잎을 `blockf.py`(OpenCV)로 옮겨 심은 것(자체 제작, 2026-12-26)
