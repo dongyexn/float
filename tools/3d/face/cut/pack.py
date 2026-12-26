@@ -2,6 +2,7 @@
 from cut import *
 from blush import *
 import base64,json,sys
+FIXPUT=put
 OUT=sys.argv[1] if len(sys.argv)>1 else 'parts.json'
 P={}
 def half(p):
@@ -33,4 +34,12 @@ for k in KEEP:
         for n,t in((k+'o',o),(k+'c',c)):
             u='eR' if t=='eL' else 'eL';q=pair(z[t],E[k+t[1]],k) if n[-1]=='o' else mirx(z[t])
             put(n,t,z[t],'top');put(n,u,q,'top')
+# 속눈썹 없는 얼굴의 반짝 눈: M44 눈에 F15의 별 눈동자
+z=load('M44');d=load('F15')['eL'];ed=E['F15L']
+for s in 'LR':
+    p,e=z['e'+s],E['M44'+s];I,lid=inner(p,e,8,.95);put('M44s','e'+s,FIXPUT(p,e,samp(flat(d),ed,e),I&~lid),'top')
+# 안 쓰는 조각은 싣지 않는다(cut/use.json: 화면·표정·모음에서 쓰는 것)
+import os
+if os.path.exists('use.json'):
+    U=json.load(open('use.json'));P={k:{t:v for t,v in p.items() if k+t in U} for k,p in P.items()};P={k:p for k,p in P.items() if p}
 json.dump(P,open(OUT,'w'),separators=(',',':'));import os;print(len(P),sum(len(v) for v in P.values()),os.path.getsize(OUT)//1024,'KB')
