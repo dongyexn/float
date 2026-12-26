@@ -96,7 +96,6 @@ def clean(k,s,p):
         m=B(290,430,640,535)&(A>40)&(rg>30)&(L>62);m=cv2.GaussianBlur(cv2.dilate(m.astype(np.uint8),el(3)).astype(np.float32),(0,0),1.5)[...,None];p[...,:3]=(p[...,:3]*(1-m)+np.array((80,57,55))*m).astype(np.uint8)
     if q=='F24R':cut(peach&(L>165)&(YY<512))
     if q=='F24L':cut(peach&(L>165)&(YY<560)&(XX>560))
-    if k=='M40':cut((L>105)&(rb>45)&(YY<640))
     if q=='U06R':o=cv2.dilate(cv2.morphologyEx((A>60).astype(np.uint8),cv2.MORPH_OPEN,el(40)),el(4))>0;p[...,3]=np.where(o,A,0)
     return p
 def fix(k):
