@@ -116,21 +116,26 @@ const LIT=THREE.ShaderChunk.lights_fragment_begin.replace(/(directLight\.visible
 /* 잎 바람 값(block3d windL): 수관 크기는 멀리 모양에서 잰다. 침엽수·야자는 세로축·잎 뿌리에서 잰다 */
 const windOf=name=>memo('wd'+name,()=>{const g=leaf(name,2);g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y,r=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2,c=v=>+v.toFixed(3);if(name==='palm')return {k:2,c:[.42,1.45,.04],R:[c(r),.9],a:.075};if(/^(firs?|meta)$/.test(name))return {k:1,c:[0,c(b.min.y),0],R:[c(r),c(h)],a:.030};if(name==='bush')return {k:3,c:[0,c(b.min.y+h/2),0],R:[c(r),c(h/2)],a:.020,tip:1};return {k:0,c:[0,c(b.min.y+h*.42),0],R:[c(r),c(h*.58)],a:.042,tip:1};});
 const leafMat=(name,wind,o={})=>{const S=window.__SEA,W_=windOf(name),p=T[name].p,U={value:p.flat().map(c=>new THREE.Vector3(c.r,c.g,c.b))},M=wind(new THREE.MeshStandardMaterial({vertexColors:true,map:leafTex,roughness:.82,envMapIntensity:.10,side:THREE.DoubleSide,shadowSide:THREE.DoubleSide}),W_),w0=M.onBeforeCompile;
- M.onBeforeCompile=s=>{w0(s);s.uniforms.uPal=U;s.uniforms.uAut=S.aut;s.uniforms.uSnow=S.snow;s.uniforms.uBlos=S.blos;
-  s.vertexShader='uniform vec3 uPal[30];uniform float uAut,uSnow,uBlos;varying float vSn;vec3 plt(int r,float t){t=clamp(t,0.,1.)*5.;float i=min(4.,floor(t));int k=r*6+int(i);return mix(uPal[k],uPal[k+1],t-i);}\n'+s.vertexShader.replace('#include <color_vertex>',`vSn=step(.5,color.b);if(vSn>.5)vColor=mix(vec3(1.),vec3(.485,.624,.839),color.r);else if(color.b>.15&&color.b<.32){vColor=mix(vec3(.90,.44,.54),vec3(1.06,.80,.85),color.r);}else{vec3 c0=mix(plt(0,color.r),plt(1,color.r),uBlos);
+ M.onBeforeCompile=s=>{w0(s);s.uniforms.uPal=U;s.uniforms.uAut=S.aut;s.uniforms.uSnow=S.snow;s.uniforms.uBlos=S.blos;s.uniforms.uSunD=SUND;
+  s.vertexShader='uniform vec4 uSunD;uniform vec3 uPal[30];uniform float uAut,uSnow,uBlos;varying float vSn;vec3 plt(int r,float t){t=clamp(t,0.,1.)*5.;float i=min(4.,floor(t));int k=r*6+int(i);return mix(uPal[k],uPal[k+1],t-i);}\n'+s.vertexShader.replace('#include <color_vertex>',`vSn=step(.5,color.b);if(vSn>.5)vColor=mix(vec3(1.),vec3(.485,.624,.839),color.r);else if(color.b>.15&&color.b<.32){vColor=mix(vec3(.90,.44,.54),vec3(1.06,.80,.85),color.r);}else{/* 송이 색은 나무 전체를 기준으로(2026-12-27 사용자 '또렷하게'): 해를 받는 바깥 송이는 노란 연두, 반대쪽과 속은 청록 — 세 가닥으로 살짝 끊는다. uSunD = 해 방향 + 세기(게임 applyEnv). 꽃·단풍·눈 철엔 약하게 */float cr=color.r,q_=0.,sw_=uSunD.w*(1.-.30*uBlos)*(1.-.60*max(uAut,uSnow));
 #ifdef USE_INSTANCING
-if(uAut>0.)c0=mix(c0,plt(fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5)<.22?3:2,color.r),uAut);
-#else
-if(uAut>0.)c0=mix(c0,plt(2,color.r),uAut);
+if(uSunD.w>0.){vec3 pn=(position-uWc)/vec3(uWr.x,uWr.y,uWr.x);float dp=length(pn);vec3 sl=normalize(transpose(mat3(instanceMatrix))*uSunD.xyz);q_=dot(pn/max(dp,.001),sl)*smoothstep(.15,.95,dp)-.30*(1.-smoothstep(.45,1.,dp));q_=mix(q_,(floor(q_*2.+.5)+smoothstep(.30,.70,fract(q_*2.+.5))-.5)*.5,.55);cr=clamp(cr+q_*(q_>0.?.20:.26)*sw_,0.,1.);}
 #endif
-if(uSnow>0.)c0=mix(c0,plt(4,color.r),uSnow);vColor=c0*color.g;
+vec3 c0=mix(plt(0,cr),plt(1,cr),uBlos);
+#ifdef USE_INSTANCING
+if(uAut>0.)c0=mix(c0,plt(fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5)<.22?3:2,cr),uAut);
+#else
+if(uAut>0.)c0=mix(c0,plt(2,cr),uAut);
+#endif
+if(uSnow>0.)c0=mix(c0,plt(4,cr),uSnow);
+c0*=mix(vec3(1.),q_>0.?vec3(1.14,1.05,.78):vec3(.66,.90,1.16),min(1.,abs(q_)*sw_));vColor=c0*color.g;
 #ifdef USE_INSTANCING_COLOR
 vColor*=instanceColor;
 #endif
 }`).replace('#include <begin_vertex>','#include <begin_vertex>\nif(color.b>.5)transformed-=objectNormal*.075*(1.-smoothstep(0.,1.,uSnow));/* 눈은 잎 속에서 부풀어 올라온다 */\nelse if(color.b>.15){float k_=color.b<.32?uBlos:uAut;transformed-=objectNormal*.18*(1.-smoothstep(0.,1.,k_));transformed=mix(vec3(0.,.5,0.),transformed,step(.02,k_));}else if(color.b>.05&&color.b<.15)transformed-=objectNormal*.014*uAut;/* 봄꽃: 봄이 아니면 줄기 속 한 점으로 */');
   s.fragmentShader='varying float vSn;\n'+s.fragmentShader.replace('#include <color_fragment>','if(vSn>.5)diffuseColor.rgb=vColor;else {diffuseColor.rgb*=vColor;float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=max(vec3(0.),mix(vec3(l),diffuseColor.rgb,1.22)*.95);}').replace('#include <lights_fragment_begin>',LIT).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal+vec3(1e-4));').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vSn>.5?vec3(.36,.42,.54)*.62*uLv:diffuseColor.rgb*(.36+.10*smoothstep(.45,.9,diffuseColor.r))*uLv;').replace('#include <opaque_fragment>','if(vSn<.5){float f0=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),up=smoothstep(-.1,.8,normal.y);outgoingLight+=diffuseColor.rgb*vec3(1.25,1.2,.85)*smoothstep(.55,1.,f0)*up*.16*uLv;}\n#include <opaque_fragment>').replace('#include <common>','#include <common>\nuniform float uLv;');s.uniforms.uLv=LV;};
  if(name!=='palm')M.userData.occ=1;/* 주민을 가릴 땐 점무늬 대신 잎이 줄어든다(play_game.js trCull) */M.customProgramCacheKey=()=>'tree7'+(W_.k+'')+(W_.tip||0);return M;};
-/* 스스로 내는 빛(잎을 지나온 빛)은 해가 지면 줄인다 — 게임이 값을 넣는다 */const LV=window.__TREELV||(window.__TREELV={value:1});
+/* 스스로 내는 빛(잎을 지나온 빛)은 해가 지면 줄인다 — 게임이 값을 넣는다 */const SUND=window.__TREESUN||(window.__TREESUN={value:new THREE.Vector4(0,1,0,0)}),LV=window.__TREELV||(window.__TREELV={value:1});
 const barkMat=()=>{/* 줄기·가지는 바람에 흔들리지 않는다(2026-12-26 사용자) */const M=new THREE.MeshStandardMaterial({vertexColors:true,map:barkTex,roughness:.9,envMapIntensity:.22}),w0=M.onBeforeCompile;M.onBeforeCompile=s=>{w0(s);s.uniforms.uLv=LV;s.vertexShader='varying float vBy;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvBy=position.y;');/* 밑동은 풀 그늘 색으로 스며들게 — 풀잎에 뜯긴 것처럼 보이던 것 */s.fragmentShader='varying float vBy;uniform float uLv;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.36,.50,.26),vec3(1.),smoothstep(.015,.17,vBy));').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.34*uLv;');};M.userData.occ=1;M.customProgramCacheKey=()=>'bark6';return M;};
 const CC=new Map(),memo=(k,f)=>{let g=CC.get(k);if(!g){g=f();CC.set(k,g);}return g;};
 /* 수관 모양: tier 0·1·2, sn 눈 */
