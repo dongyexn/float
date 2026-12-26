@@ -10,3 +10,5 @@
 #tab i{font-style:normal;font-weight:500;opacity:.75}#bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}#cnt b{font-weight:800;color:var(--fg)}#cnt{color:var(--fg2);font-size:14px}#sv{margin-left:8px;font-size:12px;color:var(--mut)}#bar .sg{grid-template-columns:1fr 1fr}#bar .sg button{padding:5px 14px;min-height:32px}
 .ob{padding:7px 12px;border-radius:10px;background:#c8503f;color:#fff;font-weight:700}.ob.on{background:var(--on);color:var(--onfg)}@media(hover:hover){.ob:hover:not(:disabled):not(.cd):not([aria-pressed=true]):not([aria-selected=true]){background:#b34434}.ob.on:hover:not(:disabled):not(.cd):not([aria-pressed=true]):not([aria-selected=true]){background:#bcdcee}}
 .emp{padding:28px 0;text-align:center;color:var(--mut)}
+.fg.pt canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#tab:has(:nth-child(6)):not(:has(:nth-child(7))){grid-template-columns:repeat(6,1fr)}
+.fg.pt .kn{top:auto;bottom:2px;background:none;opacity:.7}
