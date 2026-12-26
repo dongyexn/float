@@ -253,7 +253,7 @@ r("(vis<.5?(I.hi||[]).slice(0,1):I.hi||[])","(vis<.5?(I.hi||[]).slice(0,1):(o.li
 for a_,b_ in (("#4a2329","#54789c"),("#6d3038","#54789c"),("#4a3134","#54789c")):s=s.replace('stroke="'+a_+'"','stroke="'+b_+'"')
 s=s.replace("'#8a4a3c')","'#c59687')")
 
-f3=open('../face3.js').read()
+f3=open('face3.js').read()
 a=s.index('/* ── 꾸밈 */');b=s.index('/* 표정 = 바탕 얼굴 + 변화량');q=f3[f3.index('/* ── 꾸밈 */'):f3.index('/* ── 원본에서 옮긴 부위')]
 s=s[:a]+q+s[b:]
 s=s.replace("f.gag?46:","GA[f.gag]?30:").replace("f.gag?0:","GA[f.gag]?0:")
