@@ -6,9 +6,9 @@ const HN=['가르마','댄디컷','보브컷','긴생머리'],GP=[['M','남자']
 /* 뺀 얼굴: 이 기기(localStorage)와 아티팩트 저장소(triage/faces) 두 곳에. 아직 저장 못 한 고침(ops)은 다른 기기에서 온 값 위에 다시 얹는다 */
 let out=new Set(),ops=new Map(),doc=null,loaded=0,saving=0,stat='';try{out=new Set(JSON.parse(localStorage.getItem('float-face-out')||'[]').filter(k=>K.includes(k)));}catch(e){}
 const local=()=>{try{localStorage.setItem('float-face-out',JSON.stringify([...out]));}catch(e){}},status=t=>{stat=t;const e=root.getElementById('sv');if(e)e.textContent=t;};
-const save=async()=>{if(!doc||!loaded||saving||!ops.size)return;saving=1;while(ops.size){const w=new Map(ops);status('저장 중');try{await doc.set({out:K.filter(k=>out.has(k)),keep:K.length-out.size});}catch(e){status('이 기기에만 저장됨');break;}for(const [k,v] of w)if(ops.get(k)===v)ops.delete(k);status('저장됨');}saving=0;};
-(async()=>{let db=null;try{db=window.claude&&await window.claude.use('db');}catch(e){}if(!db){status('이 기기에만 저장됨');return;}doc=db.doc('triage/faces');const first=!loaded&&[...out];
- doc.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;if(s.exists){const n=new Set((s.data().out||[]).filter(k=>K.includes(k)));for(const [k,v] of ops)v?n.add(k):n.delete(k);const ch=n.size!==out.size||[...n].some(k=>!out.has(k));out=n;local();if(ch)marks();}else if(!loaded)for(const k of first)if(!ops.has(k))ops.set(k,true);loaded=1;if(ops.size)save();else status('저장됨');},()=>status('이 기기에만 저장됨'));})();
+const save=async()=>{if(!doc||!loaded||saving||!ops.size)return;saving=1;while(ops.size){const w=new Map(ops);status('저장 중');try{await doc.set({out:K.filter(k=>out.has(k)),keep:K.length-out.size});}catch(e){status('이 기기에만');break;}for(const [k,v] of w)if(ops.get(k)===v)ops.delete(k);status('저장됨');}saving=0;};
+(async()=>{let db=null;try{db=window.claude&&await window.claude.use('db');}catch(e){}if(!db){status('이 기기에만');return;}doc=db.doc('triage/faces');const first=!loaded&&[...out];
+ doc.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;if(s.exists){const n=new Set((s.data().out||[]).filter(k=>K.includes(k)));for(const [k,v] of ops)v?n.add(k):n.delete(k);const ch=n.size!==out.size||[...n].some(k=>!out.has(k));out=n;local();if(ch)marks();}else if(!loaded)for(const k of first)if(!ops.has(k))ops.set(k,true);loaded=1;if(ops.size)save();else status('저장됨');},()=>status('이 기기에만'));})();
 const of=g=>g==='X'?K.filter(k=>out.has(k)):K.filter(k=>k[0]===g);
 const say=t=>{const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>m.classList.remove('on'),1500);};
 /* 이미지가 다 읽힌 재질 */
