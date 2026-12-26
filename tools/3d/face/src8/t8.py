@@ -1,7 +1,7 @@
 import asyncio,sys,io,json
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont
-D='/home/claude/fp/v8/'
+D='/home/claude/float/tools/3d/face/'
 async def main(items,out,C=5,lit=0,vb='100 120 1848 1200',w=420):
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--no-sandbox']);h=int(w*float(vb.split()[3])/float(vb.split()[2]));pg=await b.new_page(viewport=dict(width=w,height=h));E=[];pg.on('pageerror',lambda e:print('ERR',str(e)[:300]))

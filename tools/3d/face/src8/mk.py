@@ -218,7 +218,7 @@ r("o.flat?[[0,'#c96f64'],[1,'#d67c70']]:","")
 r("LC=c=>{","LC=c=>{if(LIP)return LIP;")
 r("const LN='#3a1f22'","let LIP=null;const LN='#3a1f22'")
 s=s.replace("[[0,'#6a2c2c'],[.45,'#481f24'],[1,'#33161e']]","LIP?[[0,LIP],[1,mix(LIP,'#5a2030',.35)]]:[[0,'#6a2c2c'],[.45,'#481f24'],[1,'#33161e']]")
-r("if(MO[f.m]){const h=","if(MO[f.m]){LIP=f.lip&&f.m!=='도톰'?f.lip:null;const h=");r("s+=G('mo',h,[1024,1126]);}","LIP=null;s+=G('mo',h,[1024,1126]);}")
+r("if(MO[f.m]){const h=","if(MO[f.m]){LIP=f.lip&&f.m!=='입술'?f.lip:null;const h=");r("s+=G('mo',h,[1024,1126]);}","LIP=null;s+=G('mo',h,[1024,1126]);}")
 # 눈: 좁을 때 작은 빛은 숨기고, 하트 바탕은 분홍, 크게 뜬 눈은 아래 선을 이어 준다
 r("I.hi||[];HI.forEach(","(vis<.5?(I.hi||[]).slice(0,1):I.hi||[]);HI.forEach(")
 r("q.E(0,0,.95,.95,'#d8506c',.42,10)","q.E(0,0,1.02,1.02,'#b8455f',.78,6)")
@@ -253,6 +253,36 @@ r("(vis<.5?(I.hi||[]).slice(0,1):I.hi||[])","(vis<.5?(I.hi||[]).slice(0,1):(o.li
 for a_,b_ in (("#4a2329","#54789c"),("#6d3038","#54789c"),("#4a3134","#54789c")):s=s.replace('stroke="'+a_+'"','stroke="'+b_+'"')
 s=s.replace("'#8a4a3c')","'#c59687')")
 
+# ── 12회차(9판, 2026-12-26 사용자 정리): 눈매+속눈썹 단일화, 눈썹은 유형 몇 가지 + 두께·각도·위치, 홍조 넷, 입은 다문 입
+r("const o=P.o,N=o.length-1,T=[];for(const [d,len,bw,up] of L.s)","const o=P.o,N=o.length-1,T=[];for(const [d,len,bw,up] of L.s)")
+# 속눈썹: 가운데 위로 솟던 가시를 빼고 눈꼬리 쪽에 모은다
+r("'풍성':{s:[[.0,58,32,.1],[.11,56,26,.45],[.23,56,24,.7],[.37,48,20,.9]]}","'풍성':{s:[[.0,62,34,.12],[.10,56,28,.42],[.20,46,24,.62]]}")
+r("'인형':{s:[[.0,60,32,.05],[.12,60,28,.45],[.25,60,28,.7],[.41,50,24,.5]],low:3}","'인형':{s:[[.0,66,34,.08],[.11,58,28,.42],[.22,46,24,.62]],low:3}")
+r("'도도':{s:[[.02,92,50,.55],[.17,58,28,.75],[.38,50,22,.85]],low:3}","'도도':{s:[[.02,92,50,.55],[.13,44,24,.62]]}")
+# 눈썹: 조절값(두께 w·각도 r·높이 y·간격 x)을 모양 자체에 먹이고, 눈꺼풀을 덮으면 그만큼 올린다
+r("const HD=[0,0],LOW=[null,null];","{const rot=(B,r)=>{const R=r*Math.PI/180,c=Math.cos(R),s=Math.sin(R),A=[...B.t,...B.b],mx=A.reduce((a,q)=>a+q[0],0)/A.length,my=A.reduce((a,q)=>a+q[1],0)/A.length,f=q=>[mx+(q[0]-mx)*c-(q[1]-my)*s,my+(q[0]-mx)*s+(q[1]-my)*c];return {t:B.t.map(f),b:B.b.map(f)};};const dn=(B,y)=>({t:B.t.map(q=>[q[0],q[1]+y]),b:B.b.map(q=>[q[0],q[1]+y])});/* 앞머리에 가리지 않게 조금 내린다 */Object.assign(BR,{'아치':dn(BR['부드러운 아치'],44),'짧고 통통':dn(BR['짧고 통통'],34),'점 눈썹':dn(BR['점 눈썹'],40),'각':rot(BR['굵은 각'],-9),'가는 각':rot(BR['도도한 각'],-4)});}\nconst HD=[0,0],LOW=[null,null];")
+r("const B=BR[f.b];if(!B)return '';const c=f.brow||'#63504b'","const B0=BR[f.b];if(!B0)return '';const bt=(f.t&&f.t.br)||{},c=f.brow||'#5a4640'")
+r("let M=BM.get(f.b);","const bk=[f.b,f.gag==='점눈'?'':f.sh,bt.x||0,bt.y||0,bt.r||0,bt.w||1].join();let M=BM.get(bk);")
+r(" if(!M){const cl=B.t.map(",""" if(!M){const C=B0.t.map((q,i)=>[(q[0]+B0.b[i][0])/2,(q[1]+B0.b[i][1])/2]),cx=(C[0][0]+C[48][0])/2,cy=C.reduce((a,q)=>a+q[1],0)/49,w=bt.w||1,R=(bt.r||0)*Math.PI/180,cs=Math.cos(R),sn=Math.sin(R),T=(q,i)=>{const X=C[i][0]+(q[0]-C[i][0])*w-cx,Y=C[i][1]+(q[1]-C[i][1])*w-cy;return [cx+X*cs-Y*sn,cy+X*sn+Y*cs];};let B={t:B0.t.map(T),b:B0.b.map(T)},up=0;
+  if(S&&f.gag!=='점눈')for(let i=2;i<47;i++){const q=B.b[i];let m=1e9;for(const z of S.o)if(Math.abs(z[0]-q[0])<14)m=Math.min(m,z[1]);if(m<1e8)up=Math.min(up,m-16-q[1]);}
+  const mv=q=>[q[0]+(bt.x||0),q[1]+up+(bt.y||0)];B={t:B.t.map(mv),b:B.b.map(mv)};if(BM.size>300)BM.clear();const cl=B.t.map(""")
+r("BM.set(f.b,M={mx,","BM.set(bk,M={B,mx,")
+r("w:B.t[48][0]-B.t[0][0]});}","w:B.t[48][0]-B.t[0][0]});}\n const B=M.B;")
+r("LOW[fl?1:0]=r||p.y||up?B.b.map(","LOW[fl?1:0]=1?B.b.map(")
+r("flip,f.bp?P.o:null);}","flip,P.o);}")
+r("two(fl=>G('br',brow(f,fl)))","two(fl=>brow(f,fl))")
+# 눈 하나 = 눈매 + 정해진 속눈썹, 속눈썹 색은 하나
+r("const S=SH[f.sh]||SH['동글'],L=LA[f.la]||LA['깔끔']","const S=SH[f.sh]||SH['동글'],L=LA[f.la]||LA['깔끔']")
+r(" svg(f,lit){const bc=f.blush||'#ee8474'"," EYE:{'동글':'깔끔','강아지':'깔끔','당찬':'깔끔','열혈':'깔끔','날카':'깔끔','매서운':'깔끔','졸린':'깔끔','새초롬':'깔끔','별눈':'풍성','인형':'인형','온화':'꼬리','단아':'꼬리','새침':'도도','화려':'고양이 꼬리'},\n svg(f,lit){f={...f,la:this.EYE[f.sh]||'깔끔',lash:'#463833'};const bc='#ef8f7e'")
+# 표정에서도 성난 주름·미간 주름은 쓰지 않는다(꾸밈에서 뺀 것과 같은 까닭)
+s=s.replace(",px:['성난 주름']}",'}').replace("px:['성난 주름','화남 표시']","px:['화남 표시']").replace(",px:['미간 주름']}",'}')
+# 홍조 넷, 전체로 연하게
+r("CH={'빨간 빗금':","CH={'색':c=>soft(c,205,132,.62),'선':c=>slash(c),'둘 다':c=>soft(c,205,132,.58)+slash(c),'넓게':c=>soft(c,330,170,.62),'빨간 빗금':")
+s=s.replace("CH['발그레'](bc)","CH['색'](bc)")
+r("two(()=>G('ck',CH[f.c](bc))),L?.95:.8)","two(()=>G('ck',CH[f.c](bc))),L?1:.92)");r("L===1?.42:.75)","L===1?.5:.8)");r("s+=lay(nose(bc),.8)","s+=lay(nose(bc),.62)")
+# 다문 입
+r("const MO={'작은 일자':","const LL=y=>ln([[-40,y],[0,y+6],[40,y]],5.5,.3,.3,'#8a7470'),MO={'기본 입':()=>ln([[-100,-8],[-54,6],[0,11],[54,6],[100,-8]],12,.34,.34),'입꼬리':()=>ln([[-122,-28],[-108,-8],[-68,5],[0,9],[68,5],[108,-8],[122,-28]],12,.5,.5),'새부리':()=>ln([[-66,26],[-34,2],[0,-20,1],[34,2],[66,26]],12.5,.5,.5),'고양이 입':()=>ln([[-116,-24],[-102,4],[-62,18],[-24,6],[0,-16,1],[24,6],[62,18],[102,4],[116,-24]],12,.5,.5),'옅은 입술':()=>{const b=id();return `<filter id=\"${b}\" x=\"-30%\" y=\"-60%\" width=\"160%\" height=\"220%\"><feGaussianBlur stdDeviation=\"6\"/></filter>`+pa(cpath(loop([[-92,-2],[-44,-22],[-14,-27],[0,-21],[14,-27],[44,-22],[92,-2],[56,34],[0,46],[-56,34]])),'#e0857a',`opacity=\".62\" filter=\"url(#${b})\"`)+ln([[-100,-8],[-50,4],[0,7],[50,4],[100,-8]],10.5,.34,.34);},'넓은 미소':()=>ln([[-206,-26],[-110,8],[0,20],[110,8],[206,-26]],13,.3,.3)+LL(78),'입술':()=>`<g transform=\"scale(.8 .86)\">${MO['도톰']()}</g>`,'작은 일자':")
+
 f3=open('face3.js').read()
 a=s.index('/* ── 꾸밈 */');b=s.index('/* 표정 = 바탕 얼굴 + 변화량');q=f3[f3.index('/* ── 꾸밈 */'):f3.index('/* ── 원본에서 옮긴 부위')]
 s=s[:a]+q+s[b:]
@@ -265,4 +295,4 @@ i=s.index("'펑펑':f=>two(");s=s[:i]+s[i:].replace(".bot)+16-94)",".bot)*(f.gag
 s=s.replace("[0,'#6f9fb6',.62],[.7,'#6695ae',.6],[1,'#6695ae',.42]","[0,'#54789c',.9],[.7,'#54789c',.85],[1,'#54789c',.6]")
 s=s.replace("GA[f.gag]?30:","f.gag==='점눈'?-22:GA[f.gag]?30:")
 s=s.replace(".filter(x=>EX[x]);for(const x of X)",".filter(x=>EX[x]&&!((x==='입가 보조개'||x==='입가 주름')&&/om\\(|op2\\(/.test(String(MO[f.m]))));for(const x of X)")
-open('face.js','w').write(s);p=open('presets.js').read().replace("b:'갈래'","b:'치솟은 각'").replace("b:'각진',lash:'#35353a',m:'다문 미소',brow:'#4f4544'","b:'각진',lash:'#35353a',m:'다문 미소',brow:'#5d5052'").replace("brow:'#5a4039',m:'얇은","brow:'#63473f',m:'얇은");open('presets.js','w').write(p)
+open('../face.js','w').write(s)

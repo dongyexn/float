@@ -5,7 +5,7 @@ const SK=[222,138,110],WM=[168,104,84];/* 스미는 색 · 짙은 색이 향하�
 /* [1,2,1] 가우스: 한 번에 분산 .5, a로 섞어 세기를 이어지게 */
 const bl=(P,w,h,n)=>{for(;n>0;n--){const a=Math.min(1,n),c=1-a*.5,s=a*.25,R=w*4;for(let y=0;y<h;y++){const o=y*R;for(let i=0;i<4;i++){let p=P[o+i],q=p;for(let x=o+i,e=o+R;x<e;x+=4){const t=x+4<e?P[x+4]:q;P[x]=q*c+(p+t)*s;p=q;q=t;}}}
  for(let x=0;x<R;x++){let p=P[x],q=p;for(let y=x,e=R*h;y<e;y+=R){const t=y+R<e?P[y+R]:q;P[y]=q*c+(p+t)*s;p=q;q=t;}}}};
-window.FACETEX={W,H,soft:1,bake(img,k=this.soft){cx.clearRect(0,0,W,H);cx.drawImage(img,0,0,W,H);const D=cx.getImageData(0,0,W,H).data,P=T,O=new Uint8Array(N*4);for(let i=0;i<N*4;i+=4){const a=D[i+3]/255;P[i]=D[i]*a;P[i+1]=D[i+1]*a;P[i+2]=D[i+2]*a;P[i+3]=a;}
+window.FACETEX={W,H,soft:.5/* 2026-12-26 사용자: 또렷(0)과 은은(1)의 중간 */,bake(img,k=this.soft){cx.clearRect(0,0,W,H);cx.drawImage(img,0,0,W,H);const D=cx.getImageData(0,0,W,H).data,P=T,O=new Uint8Array(N*4);for(let i=0;i<N*4;i+=4){const a=D[i+3]/255;P[i]=D[i]*a;P[i+1]=D[i+1]*a;P[i+2]=D[i+2]*a;P[i+3]=a;}
  /* 넓은 번짐(1/4 크기) */const L=new Float32Array(w*h*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,j=((y>>2)*w+(x>>2))*4;for(let c=0;c<4;c++)L[j+c]+=P[i+c]/16;}
  bl(L,w,h,6);const F=L.slice();bl(F,w,h,60);/* 투명한 곳에 채울 색(밉맵 테두리 방지) */
  if(k>0)bl(P,W,H,k*3);
