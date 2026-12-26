@@ -14,7 +14,7 @@ s=s.replace("L.shadow.mapSize.set(4096,4096)","L.shadow.mapSize.set(SHM,SHM)")
 s="const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;\n"+s
 cdn='https://cdn.jsdelivr.net/npm/three@0.160.0/'
 import zlib,base64,json as _j
-_a=s.index("import {RoundedBoxGeometry}");_a=s.index('\n',_a)+1;s=s[:_a]+''.join(open(D+'/'+_f).read()+'\n' for _f in ('vil.js','myhome/furn2.js','myhome/furn3.js','myhome/toys.js','myhome/kit.js','myhome/kit2.js','fac.js','kmod.js','tree.js'))+s[_a:]  # 섬마을 건물(vil.js) + 건축 세트(kit·kit2) + 시설(fac.js)
+_a=s.index("import {RoundedBoxGeometry}");_a=s.index('\n',_a)+1;s=s[:_a]+''.join(open(D+'/'+_f).read()+'\n' for _f in ('vil.js','myhome/furn2.js','myhome/furn3.js','myhome/toys.js','myhome/kit.js','myhome/kit2.js','myhome/hanok.js','fac.js','kmod.js','tree.js'))+s[_a:]  # 섬마을 건물(vil.js) + 건축 세트(kit·kit2) + 시설(fac.js)
 KEEP=['N','HN','K','TWA','H','terr','kind','lvl','deco','ocean','LVL','lmkA']
 def _pack(sd):
     d=_j.load(open(D+'/map_%s.json'%sd));d={k:d[k] for k in KEEP};c=zlib.compressobj(9,zlib.DEFLATED,-15);return base64.b64encode(c.compress(_j.dumps(d,separators=(',',':')).encode())+c.flush()).decode()
@@ -30,7 +30,7 @@ for _p in sorted(_g.glob(D+'/maps/map_*.json')):
     if _l>=1800 and _b>=150:POOL['r'+_p.split('_')[-1][:-5]]=_packp(_p)
 if _g.glob(D+'/maps/map_*.json'):_j.dump(POOL,open(D+'/pool.json','w'))
 import hashlib as _hl
-BV=_hl.md5(open(D+'/block3d.html','rb').read()+b''.join(open(D+'/'+_f,'rb').read() for _f in ('vil.js','myhome/furn2.js','myhome/furn3.js','myhome/toys.js','myhome/kit.js','myhome/kit2.js','fac.js','kmod.js','tree.js'))).hexdigest()[:10]
+BV=_hl.md5(open(D+'/block3d.html','rb').read()+b''.join(open(D+'/'+_f,'rb').read() for _f in ('vil.js','myhome/furn2.js','myhome/furn3.js','myhome/toys.js','myhome/kit.js','myhome/kit2.js','myhome/hanok.js','fac.js','kmod.js','tree.js'))).hexdigest()[:10]
 SFX={os.path.basename(_f)[:-4]:base64.b64encode(open(_f,'rb').read()).decode() for _f in sorted(_g.glob(D+'/sfx/*.wav'))}  # 효과음(tools/3d/sfx/mksfx.py)
 if 'bark' not in SFX:# 강아지 소리는 파일 재배포 금지라 저장소에 두지 않는다(2026-12-25) — 이미 만들어진 index.html에 실린 것을 그대로 이어 쓴다. index.html을 지우고 빌드하지 말 것
     import re as _re;SFX['bark']=_j.loads(_re.search(r'id="sfx">(.*?)</script>',open(D+'/../../index.html',encoding='utf-8').read(),_re.S)[1])['bark']
