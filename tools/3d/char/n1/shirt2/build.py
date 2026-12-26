@@ -140,7 +140,9 @@ def collar(T,par):
     W=[T.wt(p) for p in P];return pack(P,Q,W,K.ravel())
 def front(T,par):
     """앞단: 옷 앞면을 따라가는 납작한 띠 + 단추"""
-    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));one=par.get('one');slit=lambda y:sw*max(0,(sy-y)/sh_)**(1. if one else 2.1)   # 밑단 가운데가 갈라져 벌어진다(char.js uNt와 같은 식)
+    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));one=par.get('one');
+    if one:of[0]=of[-1]=-.0045;kk[0]=kk[1]=.96   # 옆선이 천과 거의 같은 높이라 점선처럼 끊겼다: 더 깊이 묻고 가장자리 그늘을 뺀다
+    slit=lambda y:sw*max(0,(sy-y)/sh_)**(1. if one else 2.1)   # 밑단 가운데가 갈라져 벌어진다(char.js uNt와 같은 식)
     P=[];K=[];Q=[]
     for j,y in enumerate(np.linspace(y0,y1,ny)):
         for x,o,k in zip(xs,of,kk):
