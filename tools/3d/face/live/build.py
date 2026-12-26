@@ -1,0 +1,22 @@
+"""얼굴 조합을 실제 게임 위에서 보는 시험판. python3 tools/3d/face/live/build.py [나갈 파일]
+   mkplay.py가 만든 게임(play.html)을 그대로 쓰고 ① 옛 얼굴 그림·효과음을 빼고 ② 얼굴 재질·카메라 고리 셋만 끼운 뒤 ③ 얼굴 창을 얹는다. 게임 원본(play_game.js)은 고치지 않는다."""
+import os,re,sys,json,subprocess
+L=os.path.dirname(os.path.abspath(__file__));F=os.path.dirname(L);D=os.path.dirname(F);out=sys.argv[1] if len(sys.argv)>1 else os.path.join(L,'live.html');rd=lambda *a:open(os.path.join(*a),encoding='utf-8').read()
+subprocess.run([sys.executable,D+'/mkplay.py','11'],check=True,stdout=subprocess.DEVNULL);s=rd(D,'play.html')
+def R(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:90]);s=s.replace(a,b)
+i=s.index('/* 폰은 언제나 가로');i=s.rindex('<script>',0,i);j=s.index('</script>',i)+9;s=s[:i]+s[j:]  # 세로로 들고도 볼 수 있게 가로 고정 틀은 뺀다
+m=re.search(r'(id="sfx">)(.*?)(</script>)',s,re.S);s=s[:m.start(2)]+'{}'+s[m.end(2):]
+m=re.search(r'(id="b15">)(.*?)(</script>)',s,re.S);b=json.loads(m[2]);b['fx']['img']={};s=s[:m.start(2)]+json.dumps(b)+s[m.end(2):]
+R("const fxMat=k=>{if(FXM[k])return FXM[k];","const fxMat=k=>{if(window.__FC)return window.__FC.mat(k,THREE);if(FXM[k])return FXM[k];")
+R("P3.updateProjectionMatrix();P3.updateMatrixWorld();P3.layers.mask=cam.layers.mask;};","P3.updateProjectionMatrix();P3.updateMatrixWorld();P3.layers.mask=cam.layers.mask;if(window.__FCAM)window.__FCAM(P3);};")
+R("o.g.visible=vis;if(o.jp","if(p.me)vis=true;o.g.visible=vis;if(o.jp")  # 얼굴 가까이에선 몸 가운데가 화면 밖이라 안 그려졌다
+R("window.__dbg={hero:","window.__FG={need:()=>{need=true;},head:p=>czHead(p),hairs:()=>{const H=B15TT.head,n=['가르마','댄디컷','보브컷','긴생머리'],a=[];for(let i=H.NO;i<H.NH;i++){const k=n.indexOf(H.NAME(i));if(k>=0)a[k]=i;}return n.map((_,i)=>a[i]||H.NO);}};window.__dbg={hero:")
+html=rd(F,'index.html');k=html.index('<div id="coord"');pan='<div id="view" aria-label="끌어서 돌려 보기"></div><div id="vb"><div class="sg" id="vz" role="group" aria-label="거리"></div><div class="sg" id="vt" role="group" aria-label="시간"></div><div class="sg" id="vs" role="group" aria-label="선 느낌"></div></div>'+html[k:html.index('<script',k)]
+heads=rd(L,'heads.js')  # 목록 칸의 머리 그림
+add='<style>body.fcv>*:not(canvas):not(#fpanel):not(#ld):not(script):not(style){display:none!important}</style><script type="text/plain" id="fp-css">'+rd(L,'panel.css')+rd(L,'view.css')+'</script><template id="fp-html">'+pan+'</template>\n'
+js='<script>document.body.classList.add("fcv");try{if(!localStorage.getItem("isle3d-meta"))localStorage.setItem("isle3d-meta",JSON.stringify({cur:1,slots:{1:{seed:"g:city:bay:77:60:41",sty:"kr",t:1,name:"섬"}}}));if(!localStorage.getItem("isle3d-hero"))localStorage.setItem("isle3d-hero",JSON.stringify({nm:"섬지기",sex:"f",sk:"#eac2a3",hc:"#5f4433"}));}catch(e){}</script>\n'+''.join('<script>'+x+'</script>\n' for x in (rd(F,'face.js'),rd(F,'presets.js'),heads,rd(L,'soft.js'),rd(L,'ui.js'),rd(L,'glue.js')))
+i=s.index('<script type="module">');s=s[:i]+add+js+s[i:]
+t=s.index('</style>')+8;s='<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><title>FLOAT 얼굴 조합</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+s[:t]+'\n</head><body>\n'+s[t:]+'\n</body></html>'
+open(out,'w',encoding='utf-8').write(s);print(out,len(s.encode()))
