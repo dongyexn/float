@@ -291,7 +291,7 @@ for(const k in e){const S=SH[k];if(!S)continue;const [L,Rr,T,Bt,m=1]=e[k];S.e=[S
  const i=i0.map(F);S.o=S.o.map((q,j)=>[i[j][0]+q[0]-i0[j][0],i[j][1]+q[1]-i0[j][1],q[2]||0]);S.i=i;S.l=S.l.map(F);S.top=Math.min(...S.o.map(p=>p[1]));S.lid=Math.min(...S.i.map(p=>p[1]));S.bot=Math.max(...S.l.map(p=>p[1]));if(S.c)S.c=S.c.map(q=>[F(q)[0],q[1]+S.lid-lid0,q[2]||0]);}}
 const LOWY=(fl,x)""")
 # 놀라도 눈동자가 점처럼 작아지지 않게
-for a_,b_ in (("is:.76,open:1.12","is:.90,open:1.08"),("is:.54,open:1.17","is:.78,open:1.12"),("is:.62,open:1.06","is:.84,open:1.03"),("is:.46,open:1.10","is:.72,open:1.07")):r(a_,b_)
+for a_,b_ in (("is:.76,open:1.12","is:.94,open:1.07"),("is:.54,open:1.17","is:.87,open:1.10"),("is:.62,open:1.06","is:.90,open:1.0"),("is:.46,open:1.10","is:.82,open:1.05")):r(a_,b_)
 def IRset(k,v):
     global s
     i=s.index("'"+k+"':{",s.index("/* 눈동자 무늬"));j=s.index("\n'",i) if "\n'" in s[i:s.index("const iris=",i)] else s.index("};\nconst iris=",i);s=s[:i]+"'"+k+"':{"+v+"}"+(',' if s[j-1]==',' else '')+s[j:]
@@ -330,4 +330,16 @@ i=s.index("'펑펑':f=>two(");s=s[:i]+s[i:].replace(".bot)+16-94)",".bot)*(f.gag
 s=s.replace("[0,'#6f9fb6',.62],[.7,'#6695ae',.6],[1,'#6695ae',.42]","[0,'#54789c',.9],[.7,'#54789c',.85],[1,'#54789c',.6]")
 s=s.replace("GA[f.gag]?30:","f.gag==='점눈'?-22:GA[f.gag]?30:")
 s=s.replace(".filter(x=>EX[x]);for(const x of X)",".filter(x=>EX[x]&&!((x==='입가 보조개'||x==='입가 주름')&&/om\\(|op2\\(/.test(String(MO[f.m]))));for(const x of X)")
+# 14회차(10판 눈, 2026-12-26 사용자: 눈 퀄리티가 원래 얼굴보다 떨어진다) — 눈매·속눈썹·눈동자·칠을 eye10.js로 통째로 갈아 끼운다
+E10=open('eye10.js').read();part=lambda k:E10.split('/*@'+k+'*/\n')[1].split('/*@')[0]
+def cut(a,b,k):
+    global s
+    i=s.index(a);j=s.index(b,i);s=s[:i]+part(k)+s[j:]
+cut("{const e={'동글':[","const LOWY=",'SHAPE')
+cut("const lashPath=(S,L,P)","/* ── 눈동자 색",'LASH')
+cut("const dab0=dab,iris=","const has=",'IRIS')
+cut("const ink=(la,lo","const shade=",'INK')
+cut("const eye=(f,flip)=>","/* ── 표정용 눈",'EYE')
+r("lash:'#463833'","lash:'#312927'")
+r("'남색':['#3d4963','#2b303d','#647ba1']","'남색':['#33415e','#20273a','#5f7aa6']")
 open('../face.js','w').write(s)
