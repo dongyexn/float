@@ -24,7 +24,7 @@ for k in('반팔티','긴팔티','민소매','조끼','속옷'):
         TT=cKDTree(t['p']);ds,q=TT.query(XX,6);inn=((t['p'][q]-XX[:,None])*t['n'][q]).sum(2).mean(1)>0;L=[]
         half=t['half']
         for lp in t['loops'].values():L.append(t['p'][lp]*[1,1,1]);L.append(t['p'][lp]*[-1,1,1])
-        ed=cKDTree(np.vstack(L)).query(XX)[0];tt=AX.q(np.abs(XX))[0];h=(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.178}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
+        ed=cKDTree(np.vstack(L)).query(XX)[0];tt=AX.q(np.abs(XX))[0];h=(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.179}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
         d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()),'/',len(XX))
         tees[k]=dict(g=gt.tolist(),p=t['p'].ravel().tolist(),n=t['n'].ravel().tolist(),j=t['j'].ravel().tolist(),w=t['w'].ravel().tolist(),i=tri(t['q']).tolist())
     T[k]=d

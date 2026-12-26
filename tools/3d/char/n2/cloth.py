@@ -5,13 +5,13 @@ from weights import *
 H=os.path.dirname(os.path.abspath(__file__));NK=np.array(json.load(open(H+'/neck.json')))   # 목둘레 고리들(바깥 턱 밑 → 안쪽 끝), 반 바퀴 201점
 yt=np.array(YK[4:-1]);b=BODY
 TEE=Torso(np.r_[.330,yt],
-  np.r_[.1412,b.A(yt)+np.interp(yt,[.37,.46,.55,.63],[.0104,.0110,.0105,.0120])],
-  np.r_[.2030,b.F(yt)+np.interp(yt,[.37,.46,.55,.63],[.0145,.0108,.0100,.0110])],
-  np.r_[-.0085,b.B(yt)-np.interp(yt,[.37,.46,.55,.63],[.0145,.0105,.0100,.0110])],
+  np.r_[.1402,b.A(yt)+np.interp(yt,[.37,.46,.55,.63],[.0096,.0094,.0092,.0120])],
+  np.r_[.1968,b.F(yt)+np.interp(yt,[.37,.46,.55,.63],[.0098,.0088,.0088,.0110])],
+  np.r_[-.0020,b.B(yt)-np.interp(yt,[.37,.46,.55,.63],[.0098,.0088,.0088,.0110])],
   np.r_[2.42,b.N(yt)])
 def neck(nh,lv):
     P=NK[lv];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];u=np.linspace(0,s[-1],nh+1);q=np.stack([np.interp(u,s,P[:,k]) for k in range(3)],1);q[[0,-1],0]=0;return q
-HEM=.3665
+HEM=.3540
 def geoN(X,Q):
     N=np.zeros_like(X);fn=np.cross(X[Q[:,2]]-X[Q[:,0]],X[Q[:,3]]-X[Q[:,1]])
     for k in range(4):np.add.at(N,Q[:,k],fn)
@@ -33,11 +33,11 @@ def orientfix(X,N,Q,main):
     Q[flip]=Q[flip][:,::-1]
     return Q
 def attrs(X,dn,dc,ar,af,rpy):return dict(dnk=dn,dcf=dc,arms=ar,armf=af)
-Y0,Y1=.361,.643
+Y0,Y1=.3485,.643
 from scipy.spatial import cKDTree
 def top(kind,under=None):
     slv=kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
-    te={'반팔티':.1170,'긴팔티':.1780}.get(kind,0);r0,r1={'반팔티':(.0402,.0452),'긴팔티':(.0402,.0405)}.get(kind,(.05,.05))
+    te={'반팔티':.1170,'긴팔티':.1790}.get(kind,0);r0,r1={'반팔티':(.0386,.0418),'긴팔티':(.0386,.0374)}.get(kind,(.05,.05))
     kf=lambda p:.016+.020*sm(-.036,.036,AX.side(p))
     if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500),kb=kf)
     else:
