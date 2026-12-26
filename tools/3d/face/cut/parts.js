@@ -28,24 +28,24 @@ const plan=(f,ex='기본')=>{const X=FX[ex]||{},lash=f.e[0]==='F',t=f.t||{},L=[]
   /* 눈썹이 눈을 파고들지 않게: 원본에서 떨어져 있던 만큼(최대 20)은 지킨다 */for(const s of D){const b=P[f.b]['b'+s],e=P[ek(s)]&&P[ek(s)]['e'+s],o=P[f.b]['e'+s]||P[f.b+'o']&&P[f.b+'o']['e'+s];if(!b||!e||!e[5])continue;const g0=o&&o[5]?gap(o[5],b[5]):8,w=Math.max(-14,Math.min(20,g0)),g=gap(line(e,t.e||T0,s,1),line(b,tr,s,0));if(g<1e8&&g<w)up=Math.min(up,g-w);}
   if((u.y||0)>0)up=Math.min(0,up+u.y);tr.y+=up;for(const s of D)add(f.b,'b'+s,s,tr);}
  const mk=X.m||f.m;add(mk,'m','C',t.m);return L;};
-/* 색 바꾸기: f.c = {i 눈동자, l 속눈썹, b 눈썹, m 입, k 홍조} — 밝고 어두운 차례는 원본 그대로 두고 색만 바꾼다(빛점·이·흰자는 그대로) */
-const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},MIDC=new Map(),CI=new Map();
+/* 색 바꾸기: f.c = {i 눈동자, l 속눈썹, b 눈썹, m 입, k 홍조} — 밝고 어두운 차례는 원본 그대로 두고 색만 바꾼다(빛점·이·흰자는 그대로). 고르지 않으면 모두 갈색(DEF) */
+const DEF={i:'#643f2d',l:'#4a3530',b:'#5b4034',m:'#c96a60',k:'#f59a84'},LINE='#5a3a33'/* 선으로만 된 입의 기본색 */,PAT=['M18','F15','F23','F36','M44s']/* 별·하트·불꽃 눈은 고르기 전엔 제 색 */;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},CI=new Map();
 const read=i=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return [c,g,g.getImageData(0,0,c.width,c.height)];};
-/* 조각의 대표색(빛점·테두리 빼고) */const midOf=(d,ink)=>{let n=0,r=0,g=0,b=0;const H=new Uint32Array(256);for(let i=0;i<d.length;i+=16){if(d[i+3]<200)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11|0;if(ink?l<140:l>42&&l<205)H[l]++;}let t=0,c=0,m=80;for(const v of H)t+=v;for(let l=0;l<256;l++){c+=H[l];if(c>=t*(ink?.5:.62)){m=l;break;}}for(let i=0;i<d.length;i+=16){if(d[i+3]<200)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(Math.abs(l-m)<14){n++;r+=d[i];g+=d[i+1];b+=d[i+2];}}return [m,n?[r/n,g/n,b/n]:[80,60,55]];};
-const dye=(im,hex,mode)=>{const [c,g,D]=read(im),d=D.data,T=rgb(hex),[m]=midOf(d,mode==='ink'),tl=T[0]*.3+T[1]*.59+T[2]*.11;let red=0,all=0;if(mode==='mouth')for(let i=0;i<d.length;i+=16)if(d[i+3]>200){all++;if(d[i]>120&&d[i]-d[i+2]>45)red++;}const line=mode==='mouth'&&red<all*.12;
+/* 조각의 대표색(빛점·테두리 빼고) */const midOf=(d,ink,A=200)=>{let n=0,r=0,g=0,b=0;const H=new Uint32Array(256);for(let i=0;i<d.length;i+=16){if(d[i+3]<A)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11|0;if(ink?l<140:l>42&&l<(A<200?256:205))H[l]++;}let t=0,c=0,m=80;for(const v of H)t+=v;for(let l=0;l<256;l++){c+=H[l];if(c>=t*(ink?.5:.62)){m=l;break;}}for(let i=0;i<d.length;i+=16){if(d[i+3]<200)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(Math.abs(l-m)<14){n++;r+=d[i];g+=d[i+1];b+=d[i+2];}}return [m,n?[r/n,g/n,b/n]:[80,60,55]];};
+const dye=(im,hex,mode,thin)=>{const [c,g,D]=read(im),d=D.data;let T=rgb(hex);const [m]=midOf(d,mode==='ink',mode==='blush'?40:200),tl=T[0]*.3+T[1]*.59+T[2]*.11;let red=0,all=0;if(mode==='mouth')for(let i=0;i<d.length;i+=16)if(d[i+3]>200){all++;if(d[i]>120&&d[i]-d[i+2]>45)red++;}const line=mode==='mouth'&&(thin||red<all*.12);if(line&&hex===DEF.m)T=rgb(LINE);
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],G=d[i+1],b=d[i+2],l=r*.3+G*.59+b*.11,mx=Math.max(r,G,b),mn=Math.min(r,G,b);let w=1,v=l/m;
-  if(mode==='iris')w=1-ss(196,226,l)*(1-ss(60,120,mx-mn));else if(mode==='ink'||line){w=1-ss(118,168,l);v=.55+.45*Math.min(1.7,l/Math.max(24,m));}else if(mode==='mouth'){w=ss(26,60,mx-mn)*ss(58,96,l);v=l/125;}else if(mode==='blush')v=.35+.65*l/m;
-  if(w<=0)continue;const f=q=>v<=1?q*Math.pow(v,mode==='iris'?.92:1):q+(255-q)*Math.min(1,(v-1)*(mode==='iris'?.4+.22*(1-tl/255):.5));d[i]=r+(f(T[0])-r)*w;d[i+1]=G+(f(T[1])-G)*w;d[i+2]=b+(f(T[2])-b)*w;}
+  if(mode==='iris')w=1-ss(196,226,l)*(1-ss(40,72,mx-mn));else if(mode==='ink'||line){w=(1-ss(118,168,l))*(line?1:1-ss(62,100,mx-mn));v=.55+.45*Math.min(1.7,l/Math.max(24,m));}else if(mode==='mouth'){w=ss(26,60,mx-mn)*ss(58,96,l);v=l/125;}else if(mode==='blush')v=.35+.65*l/m;
+  if(w<=0)continue;const f=q=>v<=1?q*Math.pow(v,mode==='iris'?.92:1):.52*Math.min(255,q*Math.pow(v,.9))+.48*(q+(255-q)*Math.min(1,(v-1)*.58));d[i]=r+(f(T[0])-r)*w;d[i+1]=G+(f(T[1])-G)*w;d[i+2]=b+(f(T[2])-b)*w;}
  g.putImageData(D,0,0);return c;};
-/* 조각 하나를 제 색 또는 바꾼 색으로. 눈은 속눈썹(잉크)을 물들인 뒤 눈동자 조각을 다시 얹는다 */
+/* 조각 하나를 색 입혀서. 눈은 속눈썹(잉크)을 물들인 뒤 눈동자 조각을 다시 얹는다 */
 const own=async k=>{let q=MIDC.get(k);if(!q){const i=await img(k,'iL')||await img(k,'iR');q=i?midOf(read(i)[2].data,0)[1]:null;MIDC.set(k,q);}return q;},hexOf=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
-const part=async(k,p,f)=>{const C=f.c||{},t=p[0],i=await img(k,p);if(!i)return i;let L=null,I=null,hex=null,mode='';
- if(t==='e'){L=C.l;if(P[k]['i'+p[1]]&&(k===f.e||TEAR.includes(k))){I=C.i;if(!I&&TEAR.includes(k)&&!TEAR.includes(f.e)){const o=await own(f.e);if(o)I=hexOf(o);/* 우는 눈은 제 눈 색으로 */}}if(!L&&!I)return i;}
- else{hex=C[t];if(!hex)return i;mode=t==='b'?'ink':t==='m'?'mouth':'blush';}
- const id=k+p+(L||'')+'|'+(I||'')+(hex||'');let q=CI.get(id);if(q)return q;if(t!=='e')q=dye(i,hex,mode);else{const e=P[k][p],z=P[k]['i'+p[1]],b=L?dye(i,L,'ink'):read(i)[0];q=b;if(z){const a=await img(k,'i'+p[1]);b.getContext('2d').drawImage(I?dye(a,I,'iris'):a,z[0]-e[0],z[1]-e[1]);}}
- CI.set(id,q);if(CI.size>160)CI.delete(CI.keys().next().value);return q;};
+const part=async(k,p,f)=>{const C={...DEF,...f.c},t=p[0],i=await img(k,p);if(!i)return i;let L=null,I=null,hex=null,mode='';
+ if(t==='e'){L=C.l;if(P[k]['i'+p[1]]&&(k===f.e||TEAR.includes(k))&&(!PAT.includes(k)||(f.c||{}).i))I=C.i;/* 우는 눈도 제 눈 색 */}else{hex=C[t];mode=t==='b'?'ink':t==='m'?'mouth':'blush';}
+ const id=k+p+(L||'')+'|'+(I||'')+(hex||'');let q=CI.get(id);if(q)return q;if(t!=='e')q=dye(i,hex,mode,t==='m'&&P[k][p][3]<46);else{const e=P[k][p],z=P[k]['i'+p[1]],n=i.naturalWidth/e[2];q=dye(i,L,'ink');if(z){const a=await img(k,'i'+p[1]);q.getContext('2d').drawImage(I?dye(a,I,'iris'):a,Math.round((z[0]-e[0])*n),Math.round((z[1]-e[1])*n));}}
+ CI.set(id,q);if(CI.size>420)CI.delete(CI.keys().next().value);return q;};
 const paint=async(c,f,ex,Z)=>{const L=plan(f,ex),I=await Promise.all(L.map(q=>part(q[0],q[1],f)));c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';L.forEach(([k,p,e,t,s],i)=>{const [cx,cy]=box(e),m=s==='R'?-1:1;c.save();c.scale(Z,Z);c.translate(cx+(t.x||0)*(s==='C'?1:m),cy+(t.y||0));c.rotate((t.r||0)*m*Math.PI/180);c.scale(t.s||1,t.s||1);c.drawImage(I[i],-e[2]/2,-e[3]/2,e[2],e[3]);c.restore();});};
 /* 게임 텍스처(원본과 같은 512×384). 투명한 곳엔 가까운 색을 깔아 줄였을 때 테두리가 어두워지지 않게 */
 const W=512,H=384,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true});};
 const tex=async(f,ex,big)=>{const W=big?1024:512,H=W*.75,c=mk(W,H);await paint(c,f,ex,W/1024);const A=c.getImageData(0,0,W,H).data,S=[[128,96],[32,24],[4,3]].map(([w,h])=>{const q=mk(w,h);q.imageSmoothingQuality='high';q.drawImage(c.canvas,0,0,w,h);return [w,h,q.getImageData(0,0,w,h).data];}),O=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,z=((H-1-y)*W+x)*4;let r=150,g=112,b=98;if(A[i+3]>8){r=A[i];g=A[i+1];b=A[i+2];}else for(const [w,h,q] of S){const j=((y*h/H|0)*w+(x*w/W|0))*4;if(q[j+3]>6){r=q[j];g=q[j+1];b=q[j+2];break;}}O[z]=r;O[z+1]=g;O[z+2]=b;O[z+3]=A[i+3];}O.w=W;O.h=H;return O;};
-R.FP={own,hexOf,P,PICK,FACES,FACE,FX,TEAR,WINK,GAG,plan,paint,tex,W,H,mk,box};})(window);
+R.FP={DEF,P,PICK,FACES,FACE,FX,TEAR,WINK,GAG,plan,paint,tex,W,H,mk,box};})(window);

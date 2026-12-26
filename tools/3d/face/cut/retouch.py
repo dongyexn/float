@@ -3,11 +3,11 @@
 from fixeye import *
 E.update({'M01L':[430,478,744,840],'M02L':[437,540,716,768],'M04L':[508,560,698,740],'M19L':[480,520,744,780],'M23L':[460,500,750,764],'M28L':[474,490,750,797],'M30L':[572,560,702,718],'M34L':[467,465,766,848],'M39L':[488,540,730,775],'M40L':[533,545,720,711],'M43L':[478,520,735,773],'M47L':[576,547,743,775],'M48L':[450,520,750,802],'F07L':[442,505,755,803],'F18L':[450,560,733,828],'F22L':[434,520,756,818],'F42L':[470,550,738,815],'U17L':[480,560,722,733]})
 E['F12L']=D(3,4,1223,668,1366,836);E['F26L']=[468,480,787,826];E['U07L']=[436,517,772,815];E['F20L'][1]=525
-E.update({'F17L':[446,505,776,848],'F19L':[446,513,768,762],'F31L':[442,505,764,760],'F35L':[452,502,772,758],'F40L':[448,560,770,812],'U14L':[422,502,776,800]});E['M43L'][1]=572
+E.update({'F17L':[446,505,776,848],'F19L':[446,513,768,762],'F31L':[442,505,764,760],'F35L':[452,502,772,758],'F40L':[448,560,770,812],'U14L':[422,502,776,800]});E['F43L']=[450,484,772,862];E['M43L'][1]=572
 RMAX={'M12':1.0,'F14':1.0,'F36':1.02,'F25':1.0}
 SIDEOF={'F21':'R'}
 # 눈꺼풀이 눈동자를 덮는 눈: 눈동자 왼끝·가운데·오른끝에서 속눈썹 아랫선의 높이. 없는 눈은 눈동자가 다 보인다
-LID={'M02':(632,630,632),'M04':(638,642,668),'M19':(592,602,632),'M23':(632,606,603),'M28':(557,560,605),'M30':(626,637,648),'M39':(625,626,642),'M40':(565,575,600),'M43':(585,603,645),'M48':(578,585,615),'F07':(597,556,570),'F18':(635,650,690),'F22':(590,562,585),'F42':(610,628,668),'M09':(543,546,627),'M12':(658,655,655),'M13':(650,604,617),'M18':(543,548,630),'M24':(585,590,606),'M38':(573,590,624),'M42':(513,512,593),'F26':(575,543,580),'F14':(580,550,555),'F20':(607,557,623),'F24':(590,596,627),'F33':(556,538,575),'F37':(581,598,640),'F41':(676,673,676),'U07':(677,640,638),'U17':(647,643,625)}
+LID={'M02':(632,630,632),'M04':(638,642,668),'M19':(592,602,632),'M23':(632,606,603),'M28':(557,560,605),'M30':(626,637,648),'M39':(625,626,642),'M40':(565,575,600),'M43':(585,603,645),'M48':(578,585,615),'F07':(597,556,570),'F18':(635,650,690),'F22':(590,562,585),'F42':(610,628,668),'M09':(543,546,627),'M12':(658,655,655),'M13':(650,604,617),'M18':(543,548,630),'M24':(585,590,606),'M38':(573,590,624),'M42':(513,512,593),'F26':(605,560,600),'F14':(580,550,555),'F20':(607,557,623),'F24':(590,596,627),'F33':(598,537,574),'F37':(581,598,640),'F41':(676,673,676),'U07':(677,640,638),'U17':(647,643,625)}
 g1=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s)
 def nblur(c,w,s):
     """가중 번짐. 가까이에 본이 없으면 더 넓게, 그래도 없으면 평균색"""
@@ -23,6 +23,7 @@ def side(k,s,z=None):
     z,o=fix(k) if z is None else z;p=o.get(s,z['e'+s]);return p,E[k+s]
 def layers(p,e,k=''):
     f=flat(p);A=p[...,3].astype(np.float32)/255;L=f@LU;mx=f.max(2);mn=f.min(2);sat=mx-mn;rb=f[...,0]-f[...,2];r=rho(e);cx,cy=(e[0]+e[2])/2,(e[1]+e[3])/2
+    if k=='F26':o=cv2.morphologyEx((A>.5).astype(np.uint8),cv2.MORPH_OPEN,el(3));A=np.where(cv2.dilate(o,el(3))>0,A,0)   # 긁힌 자국 같은 부스러기
     solid=A>.5
     # --- 눈동자 자리: 가운데에서 이어진, 흰자가 아닌 곳
     white=(~solid)|((mn>188)&(sat<66))|((L>150)&(r>.92)&(YY<cy));n,l,_,_=comp(white);q=np.unique(l[white&(r>1.08)&(r<1.6)]);W=np.isin(l,q[q>0])
@@ -41,7 +42,7 @@ def layers(p,e,k=''):
         if st[q,4]>120:keep[q]=True
     C=keep[l];near=cv2.distanceTransform((~C).astype(np.uint8),cv2.DIST_L2,5)
     mr=float(np.median(rb[C])) if C.any() else 20;red=(rb>max(40,mr+26))&(L>84)                                   # 붉은·주황 실선
-    low=YY>cy+(e[3]-e[1])*.12;ai=A*np.where(low,np.clip((165-L)/60,0,1),np.clip((146-L)/44,0,1)*np.where(red,np.clip((3.2-near)/2,0,1),1))*(~iris)
+    low=YY>cy+(e[3]-e[1])*.12;ai=A*np.where(low,np.clip((182-L)/60,0,1),np.clip((146-L)/44,0,1)*np.where(red,np.clip((3.2-near)/2,0,1),1))*(~iris)
     cov=solid&(r<1.05)&(YY<=lid)&(YY>lid-60)&((L<150)|(r<.97));ai=np.where(cov,1,ai);gap=solid&(L>96)&(r>.985)&(r<1.2)&(YY<e[1]+26)&(YY>e[1]-26) if k=='F25' else np.zeros_like(solid);ai=np.where(gap,0,ai)
     base=nblur(f,C&(rb<max(34,mr+12))&(L<92),26);w=np.clip((L-84)/14,0,1);w=np.maximum(w,np.clip((rb-max(30,mr+16))/14,0,1))[...,None];w=np.where((cov&(L>110))[...,None],1,w);ci=f*(1-w)+base*w
     # 속눈썹 안에 갇힌 밝은 얼룩은 메운다
@@ -92,6 +93,9 @@ def layers(p,e,k=''):
     if k=='F22':ai=np.maximum(ai,cv2.morphologyEx(ai.astype(np.float32),cv2.MORPH_CLOSE,el(11))*(H==0));ci=np.where(((L>110)|~solid)[...,None],base,ci)
     if k=='U17':low_=np.where((ai>.5).any(0),1536-np.argmax((ai>.5)[::-1],0),1536);hs=hs*(YY<low_[None]-2)
     return dict(cov=cov,ext=ext,k=k,iris=iris,f=f,ai=ai,ci=ci,cr=cr,cc=base,hs=hs,sc=sc,e=e,lid=lid)
+def tidy(ai):
+    """속눈썹 테두리의 이 빠진 자국·돌기를 고른다. 가는 끝과 가는 선은 그대로"""
+    b=(ai>.5).astype(np.uint8);k=cv2.dilate(cv2.morphologyEx(b,cv2.MORPH_OPEN,el(7)),el(5))>0;c=cv2.morphologyEx(b,cv2.MORPH_CLOSE,el(5));s1=smooth(cv2.morphologyEx(c,cv2.MORPH_OPEN,el(4))|(b&(~k)),3.4);w=g1(k,2.5);return ai*(1-w)+s1*w
 def build(D):
     """겹을 쌓아 한 장으로. 돌려주는 것: 완성 그림, 눈동자 조각(색 바꾸기용)"""
     im=D['iris'];ia=smooth(im,1.6);under=(cv2.dilate(im.astype(np.uint8),el(7))>0)&(D['ai']>.6)&(D['f']@LU<120)&((D['f'][...,0]-D['f'][...,2]<46)|D['cov']);ib=np.maximum(ia,smooth(im|under,1.2)*(under|im));O=np.zeros((1536,2048,4),np.float32)
@@ -99,7 +103,7 @@ def build(D):
         nonlocal O
         a=np.clip(a,0,1)[...,None];B=O[...,3:];o=a+B*(1-a);O[...,:3]=np.where(o>1e-4,(c*a+O[...,:3]*B*(1-a))/np.maximum(o,1e-4),c);O[...,3:]=o
     if D['ext'] is not None:lay(D['ext'][...,:3],D['ext'][...,3]/255.)
-    lay(D['sc'],D['hs']);lay(D['f'],ib);ai=np.maximum(np.clip((g1(D['ai'],1.1)-.5)*1.7+.5,0,1),g1(D['ai'],.7)*.95);lay(D['ci'],ai);lay(D['cc'],np.clip(g1(D['cr'],.9)*1.05,0,1)*.88)
+    lay(D['sc'],D['hs']);lay(D['f'],ib);ai=tidy(D['ai']);ai=np.maximum(np.clip((g1(ai,1.1)-.5)*1.7+.5,0,1),g1(ai,.7)*.95);lay(D['ci'],ai);lay(D['cc'],np.clip(g1(D['cr'],.9)*1.05,0,1)*.88)
     P=O.copy();P[...,3]*=255;q=np.concatenate([D['f'],(ia*(1-ai))[...,None]*255],2);return P.clip(0,255).astype(np.uint8),q.clip(0,255).astype(np.uint8)
 def one(k):
     s=SIDEOF.get(k,'L');p,e=side(k,s);D=layers(p,e,k);return s,e,D,*build(D)

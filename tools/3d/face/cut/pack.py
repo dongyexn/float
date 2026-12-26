@@ -54,4 +54,6 @@ for s,b in(('L',e),('R',t)):
 import os
 if os.path.exists('use.json'):
     U=json.load(open('use.json'));P={k:{t:v for t,v in p.items() if k+t in U or (t[0]=='i' and k+'e'+t[1] in U)} for k,p in P.items()};P={k:p for k,p in P.items() if p}
+from place import place
+place(P)                                                # 평균 자리·크기로
 json.dump(P,open(OUT,'w'),separators=(',',':'));import os;print(len(P),sum(len(v) for v in P.values()),os.path.getsize(OUT)//1024,'KB')
