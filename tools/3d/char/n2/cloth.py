@@ -38,7 +38,7 @@ def neck(nh,lv,kind,f):
 HEM=.3540
 # 오버핏 셔츠(2026-12-26 사용자 사진): 빼 입는 셔츠. 몸판은 가슴에서 밑단까지 곧게 떨어지고 엉덩이를 덮으며 옆 밑단이 둥글게 올라간다. 값은 완성 자리(체형을 입힌 뒤)에서 정하고 btG가 뺄 만큼 더해 둔다
 _yo=np.array([.270,.300,.330,.370,.410,.450,.490,.520,.550,.575,.598,.617,.632,.647]);_fw=np.interp(_yo,[.215,.26,.30,.34,.36,.38,.44,.50,.57,.61,.645],[0,.0032,.0080,.0136,.0161,.0183,.0232,.0262,.0266,.0195,.004]);_fd=np.interp(_yo,[.29,.35,.42,.48,.53,.58,.63,.67],[0,.0028,.0082,.0116,.0122,.0095,.0040,0])
-_ox=np.interp(_yo,[.270,.45,.50],[.1420,.1370,.1290]);_mix=sm(.585,.500,_yo);_tq=np.clip(_yo,.330,.70)
+_ox=np.interp(_yo,[.270,.45,.50],[.1400,.1300,.1210]);_mix=sm(.585,.500,_yo);_tq=np.clip(_yo,.330,.70)
 OVER=Torso(_yo,(_ox+_fw)*_mix+TEE.A(_tq)*(1-_mix),(np.interp(_yo,[.27,.45,.52],[.2030,.2000,.1960])+_fd)*_mix+TEE.F(_tq)*(1-_mix),(np.interp(_yo,[.27,.45,.52],[-.0095,-.0060,-.0020])-_fd)*_mix+TEE.B(_tq)*(1-_mix),np.full(len(_yo),2.42)*_mix+TEE.N(_tq)*(1-_mix))
 OHEM=.2850;ocv=lambda x:.0260*np.clip(np.abs(x)/.148,0,1)**2.4   # 밑단: 옆이 이만큼 올라간다
 def geoN(X,Q):
@@ -67,14 +67,14 @@ from scipy.spatial import cKDTree
 def top(kind,under=None):
     ov=kind[:2]=='오버';TEE=OVER if ov else globals()['TEE'];HEM=OHEM if ov else globals()['HEM']
     slv=ov or kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
-    te={'반팔티':.1040,'긴팔티':.1790,'오버반':.1270,'오버긴':.1700}.get(kind,0);r0,r1={'반팔티':(.0386,.0414),'긴팔티':(.0386,.0374),'오버반':(.0420,.0440),'오버긴':(.0465,.0440)}.get(kind,(.05,.05))
+    te={'반팔티':.0970,'긴팔티':.1790,'오버반':.1190,'오버긴':.1700}.get(kind,0);r0,r1={'반팔티':(.0386,.0414),'긴팔티':(.0386,.0374),'오버반':(.0408,.0428),'오버긴':(.0412,.0420)}.get(kind,(.05,.05))
     kf=lambda p:.016+.020*sm(-.036,.036,AX.side(p))
-    if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500) if not ov else (.0450,.0540),kb=kf)
+    if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500) if not ov else (.0445,.0512),kb=kf)
     else:
         def f(p):
             q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500 if vest else .5480,.0945]),.0430,.0420 if vest else .0375),.050 if vest else .075)-off
     ra=lambda t:r0+(r1-r0)*np.clip(t,0,None)/te if slv else 0*t+.05
-    hs,ht=(10,10) if slv else (12,16);j0=(18 if ov else 12) if slv else 11;ya,yb=((.474,.588) if ov else (.492,.580)) if slv else (.482,.606) if not vest else (.474,.606)
+    hs,ht=(10,10) if slv else (12,16);j0=(18 if ov else 12) if slv else 11;ya,yb=((.484,.584) if ov else (.492,.580)) if slv else (.482,.606) if not vest else (.474,.606)
     hem=HEM-(.004 if vest else 0);ys=np.r_[np.linspace(hem,ya,j0,endpoint=False),np.linspace(ya,yb,ht+1)];loop=None
     nk='tank' if kind=='민소매' else 'tee';n0=neck(nh,0,nk,f) if not vest else None
     if vest:   # 조끼 목둘레: 티 목보다 한 치 밖

@@ -140,18 +140,18 @@ def collar(T,par):
     W=[T.wt(p) for p in P];return pack(P,Q,W,K.ravel())
 def front(T,par):
     """앞단: 옷 앞면을 따라가는 납작한 띠 + 단추"""
-    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));slit=lambda y:sw*max(0,(sy-y)/sh_)**2.1   # 밑단 가운데가 갈라져 벌어진다(char.js uNt와 같은 식)
+    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));one=par.get('one');slit=lambda y:sw*max(0,(sy-y)/sh_)**(1. if one else 2.1)   # 밑단 가운데가 갈라져 벌어진다(char.js uNt와 같은 식)
     P=[];K=[];Q=[]
     for j,y in enumerate(np.linspace(y0,y1,ny)):
         for x,o,k in zip(xs,of,kk):
-            wv=slit(y);x=x+np.sign(x)*wv*(1-.35*abs(x)/hw);q,n=T.near(np.array([x,y,.21]));q=np.array([x,y,q[2]]) if abs(q[1]-y)<.004 else q;e=1 if 0<j<ny-1 else .15;P.append(q+np.array([0,.1,1])/1.005*(o*e if o>0 else o));K.append(k)
+            wv=slit(y);x=x+(wv if one else np.sign(x)*wv*(1-.35*abs(x)/hw));q,n=T.near(np.array([x,y,.21]));q=np.array([x,y,q[2]]) if abs(q[1]-y)<.004 else q;e=1 if 0<j<ny-1 else .15;P.append(q+np.array([0,.1,1])/1.005*(o*e if o>0 else o));K.append(k)
     m=len(xs)
     P=np.array(P).reshape(ny,m,3)
     for it in range(6):P[1:-1]+=.5*((P[:-2]+P[2:])/2-P[1:-1])
     P=P.reshape(-1,3)
     for j in range(ny-1):
         for i in range(m-1):
-            if i==4 and np.linspace(y0,y1,ny)[j+1]<sy:continue   # 갈라진 틈
+            if i==4 and not one and np.linspace(y0,y1,ny)[j+1]<sy:continue   # 갈라진 틈
             Q.append([j*m+i,(j+1)*m+i,(j+1)*m+i+1,j*m+i+1])
     pl=pack(P,Q,[T.wt(p) for p in P],np.array(K));B=[];BQ=[];BW=[];BK=[]
     for y in par['by']:
@@ -183,8 +183,8 @@ def cuffs(T,par):
 col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=3)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
 OUT={}
-fro=dict(fr,ny=52,by=[.553,.487,.421,.360],slit=(.3400,.0550,.0360))   # 오버핏: 틈이 더 길다
-for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.1040,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1270,.0420,.0440))),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0465,.0440)))):
+fro=dict(fr,ny=52,by=[.553,.487,.421,.360],slit=(.3420,.0570,.0090),one=1)   # 오버핏: 앞단이 달린 왼쪽 판이 통째로 위에 겹치고, 오른쪽 판이 그 밑에서 비스듬히 벌어진다(각진 모서리). char.js uNt 2와 같은 식
+for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428))),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
     T=Tee(D[t]);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':collar(T,col),'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 TT={'반팔셔츠|o':'오버반','셔츠|o':'오버긴','반팔셔츠':'반팔티','셔츠':'긴팔티'}
