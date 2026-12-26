@@ -36,6 +36,11 @@ def nkrings(kind,f):
 def neck(nh,lv,kind,f):
     P=nkrings(kind,f)[lv];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];u=np.linspace(0,s[-1],nh+1);q=np.stack([np.interp(u,s,P[:,k]) for k in range(3)],1);q[[0,-1],0]=0;return q
 HEM=.3540
+# 오버핏 셔츠(2026-12-26 사용자 사진): 빼 입는 셔츠. 몸판은 가슴에서 밑단까지 곧게 떨어지고 엉덩이를 덮으며 옆 밑단이 둥글게 올라간다. 값은 완성 자리(체형을 입힌 뒤)에서 정하고 btG가 뺄 만큼 더해 둔다
+_yo=np.array([.270,.300,.330,.370,.410,.450,.490,.520,.550,.575,.598,.617,.632,.647]);_fw=np.interp(_yo,[.215,.26,.30,.34,.36,.38,.44,.50,.57,.61,.645],[0,.0032,.0080,.0136,.0161,.0183,.0232,.0262,.0266,.0195,.004]);_fd=np.interp(_yo,[.29,.35,.42,.48,.53,.58,.63,.67],[0,.0028,.0082,.0116,.0122,.0095,.0040,0])
+_ox=np.interp(_yo,[.270,.45,.50],[.1420,.1370,.1290]);_mix=sm(.585,.500,_yo);_tq=np.clip(_yo,.330,.70)
+OVER=Torso(_yo,(_ox+_fw)*_mix+TEE.A(_tq)*(1-_mix),(np.interp(_yo,[.27,.45,.52],[.2030,.2000,.1960])+_fd)*_mix+TEE.F(_tq)*(1-_mix),(np.interp(_yo,[.27,.45,.52],[-.0095,-.0060,-.0020])-_fd)*_mix+TEE.B(_tq)*(1-_mix),np.full(len(_yo),2.42)*_mix+TEE.N(_tq)*(1-_mix))
+OHEM=.2850;ocv=lambda x:.0260*np.clip(np.abs(x)/.148,0,1)**2.4   # 밑단: 옆이 이만큼 올라간다
 def geoN(X,Q):
     N=np.zeros_like(X);fn=np.cross(X[Q[:,2]]-X[Q[:,0]],X[Q[:,3]]-X[Q[:,1]])
     for k in range(4):np.add.at(N,Q[:,k],fn)
@@ -60,15 +65,16 @@ def attrs(X,dn,dc,ar,af,rpy):return dict(dnk=dn,dcf=dc,arms=ar,armf=af)
 Y0,Y1=.3485,.643
 from scipy.spatial import cKDTree
 def top(kind,under=None):
-    slv=kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
-    te={'반팔티':.1170,'긴팔티':.1790}.get(kind,0);r0,r1={'반팔티':(.0386,.0418),'긴팔티':(.0386,.0374)}.get(kind,(.05,.05))
+    ov=kind[:2]=='오버';TEE=OVER if ov else globals()['TEE'];HEM=OHEM if ov else globals()['HEM']
+    slv=ov or kind in('반팔티','긴팔티');vest=kind=='조끼';off=.0135 if vest else 0.;nh=40
+    te={'반팔티':.1040,'긴팔티':.1790,'오버반':.1270,'오버긴':.1700}.get(kind,0);r0,r1={'반팔티':(.0386,.0414),'긴팔티':(.0386,.0374),'오버반':(.0420,.0440),'오버긴':(.0465,.0440)}.get(kind,(.05,.05))
     kf=lambda p:.016+.020*sm(-.036,.036,AX.side(p))
-    if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500),kb=kf)
+    if slv:f=field(TEE,r0,r1+(r1-r0)*(L_ARM/te-1),0.,False,False,yoke=(.0440,.0500) if not ov else (.0450,.0540),kb=kf)
     else:
         def f(p):
             q=p.copy();q[...,0]=np.abs(q[...,0]);return smin(TEE.d(q),capsule(q,np.array([.036,.6000,.0950]),np.array([.116,.5500 if vest else .5480,.0945]),.0430,.0420 if vest else .0375),.050 if vest else .075)-off
     ra=lambda t:r0+(r1-r0)*np.clip(t,0,None)/te if slv else 0*t+.05
-    hs,ht=(10,10) if slv else (12,16);j0=12 if slv else 11;ya,yb=(.492,.580) if slv else (.482,.606) if not vest else (.474,.606)
+    hs,ht=(10,10) if slv else (12,16);j0=(18 if ov else 12) if slv else 11;ya,yb=((.474,.588) if ov else (.492,.580)) if slv else (.482,.606) if not vest else (.474,.606)
     hem=HEM-(.004 if vest else 0);ys=np.r_[np.linspace(hem,ya,j0,endpoint=False),np.linspace(ya,yb,ht+1)];loop=None
     nk='tank' if kind=='민소매' else 'tee';n0=neck(nh,0,nk,f) if not vest else None
     if vest:   # 조끼 목둘레: 티 목보다 한 치 밖
@@ -80,7 +86,7 @@ def top(kind,under=None):
         L[:,0]=np.minimum(L[:,0],((.1290 if vest else .1262)+off)*(1-sm(.545,.615,L[:,1]))+((.1130 if vest else .106)+off*.35)*sm(.545,.615,L[:,1]))   # 어깨 끝은 팔 뿌리에서 끊는다
         for _ in range(12):L=(np.roll(L,1,0)+2*L+np.roll(L,-1,0))/4
         L=proj(f,L,4);loop=L
-    ts=np.linspace(.040,te,{'반팔티':7,'긴팔티':13}.get(kind,0)) if slv else []
+    ts=np.linspace(.040,te,{'반팔티':6,'긴팔티':13,'오버반':7,'오버긴':12}.get(kind,0)) if slv else []
     M,G,rows,dr=grid(f,TEE,nh,hs,ys,None,ts,ra,[n0],j0=j0,upn=5 if not slv else 6,ht=ht,loop=loop)
     fix=set(G[-1])|set(G[0]) if False else set(G[-1])
     fix|=set(rows[-1]) if slv else set(rows[0])
@@ -127,14 +133,19 @@ def top(kind,under=None):
     N=np.where(near[:,None],gN,N)
     # 무게
     armset={i for i,t in enumerate(tag) if t[0]=='a' or(t=='c' and slv)};hole=[mp[i] for i in rows[0]]
-    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095,name=dict(반팔티='tee',긴팔티='long')[kind])
+    if slv:W,a=weights(X,Q,crease(f),hole,armset,tend=te-.0095,name=dict(반팔티='tee',긴팔티='long',오버반='osh',오버긴='olo')[kind])
     else:
         W,a=weights(X,Q,None);sX,sN,sW=under   # 진동 둘레는 밑에 있는 살(조끼는 티)의 무게를 그대로 받는다 — 팔을 들어도 겨드랑이 살이 옷 밖으로 나오지 않는다
         d=np.min(np.linalg.norm(X[:,None]-X[hole][None],axis=2),axis=1);dd,k=cKDTree(sX).query(X,14);w=1/(dd+.004)**2;w/=w.sum(1)[:,None];V2=(sW[k]*w[...,None]).sum(1);m=(sm(.034,.006,d) if vest else sm(.090,.070,d))[:,None];
         if vest:p23=V2[:,23].copy();V2[:,23]=0;V2+=W*p23[:,None]   # 조끼 진동 밑은 옆구리에 남는다(반사 띠가 끌려 올라가지 않게)
         W=W*(1-m)+V2*m;A_=np.array(sorted(edges(Q)))
         for _ in range(8):S=np.zeros_like(W);c_=np.zeros(len(W));np.add.at(S,A_[:,0],W[A_[:,1]]);np.add.at(S,A_[:,1],W[A_[:,0]]);np.add.at(c_,A_[:,0],1);np.add.at(c_,A_[:,1],1);W+=.5*(S/c_[:,None]-W)
+    if kind=='오버반':W[:,6]+=W[:,7]*.65;W[:,7]*=.35   # 팔꿈치 위에서 끝나는 소매라 아래팔에 덜 끌린다
+    if ov:   # 엉덩이를 덮는 밑단: 바지와 같은 몫으로 허벅지를 따라간다(앉거나 걸을 때 다리가 뚫지 않게). 반대쪽 다리 몫은 가운데에서 반반
+        y_=X[:,1];x_=X[:,0];k_=sm(.392,.362,y_);pel=np.interp(y_,[.232,.25,.27,.29,.31,.33,.35,.37],[0,.06,.20,.39,.56,.74,.92,1.]);cn_=sm(.05,0,x_);pel=np.clip(pel+cn_*.14*sm(.235,.27,y_)*(1-pel)*2,0,1);cr_=.5+.5*sm(0,.030,x_);B_=np.zeros_like(W);B_[:,0]=pel;B_[:,13]=(1-pel)*cr_;B_[:,16]=(1-pel)*(1-cr_);am_=W[:,[6,7,8,23,25]].sum(1)[:,None];k_=k_[:,None]*(1-np.clip(am_*3,0,1));W=W*(1-k_)+B_*k_
     W=midsym(X,W)
+    if ov:
+        k_=(1-sm(OHEM,OHEM+.085,X[:,1]))*(X[:,1]<.40);X[:,1]+=ocv(X[:,0])*k_
     # 접힌 단은 겉 고리의 무게를 그대로
     for R in(HR_,CR,NR):
         for r in R[1:]:

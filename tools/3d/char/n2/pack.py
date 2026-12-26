@@ -15,7 +15,7 @@ tm=np.array([i not in arm for i in range(n)]);skin=lambda:full(X[tm],N[tm],W[tm]
 T={};tees={};bt=cKDTree(XX)
 G8=lambda a:b64(np.round(np.clip(a,0,1)*255),'u1');gaB=GA['body'][o]   # ga: 여자 체형으로 옮길 때 '팔 몫'(뼈 무게와 따로 둔다 — 보조 뼈 무게로 재면 목 밑에 골이 파인다)
 def gaT(k,t):return np.zeros(len(t['p'])) if k=='속옷' else gaAt(t['p'],np.array(t['n']))
-for k in('반팔티','긴팔티','민소매','조끼','속옷'):
+for k in('반팔티','긴팔티','오버반','오버긴','민소매','조끼','속옷'):
     t=BR.brief() if k=='속옷' else C.top(k,{'민소매':skin,'조끼':(lambda:tee)}.get(k,lambda:None)());m=len(t['p']);tee=full(*[a[t['trunk']] for a in t['half_']]) if k=='반팔티' else tee;d=dict(p=P16(t['p']),n=N8(t['n']),i=b64(tri(t['q']),'<u2'),j=b64(t['j'],'u1'),w=W8(t['w']),rp=P16(t['rp']))
     for a_ in('dnk','dcf','arms','armf'):d[a_]=b64(np.round(t[a_]*8192),'<i2')
     gt=gaT(k,t);d['g']=G8(gt);
@@ -25,7 +25,7 @@ for k in('반팔티','긴팔티','민소매','조끼','속옷'):
         half=t['half']
         for lp in t['loops'].values():L.append(t['p'][lp]*[1,1,1]);L.append(t['p'][lp]*[-1,1,1])
         ed=cKDTree(np.vstack(L)).query(XX)[0];tt=AX.q(np.abs(XX))[0];lk=t['p'][t['loops']['neck']];pn=np.arctan2(np.abs(XX[:,0]),XX[:,2]-ZC);op=np.argsort(np.arctan2(lk[:,0],lk[:,2]-ZC));yn=np.interp(pn,np.arctan2(lk[:,0],lk[:,2]-ZC)[op],lk[op,1])
-        h=(XX[:,1]<yn)&(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.179}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
+        h=(XX[:,1]<yn)&(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.104,'긴팔티':.179,'오버반':.127,'오버긴':.170}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
         d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()),'/',len(XX))
         tees[k]=dict(g=gt.tolist(),p=t['p'].ravel().tolist(),n=t['n'].ravel().tolist(),j=t['j'].ravel().tolist(),w=t['w'].ravel().tolist(),i=tri(t['q']).tolist())
     T[k]=d
