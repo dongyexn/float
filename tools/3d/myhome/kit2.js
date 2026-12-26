@@ -79,7 +79,7 @@ def('emb',{n:'돋을 문장',tab:'wall',wall:1,w:2,h:2,over:1,draw:(b,P,W,H)=>{c
  else if(t==='cup'){q.geo('wdD',cyl(r*.42,r*.3,r*.6,14),M4(-r*.06,0,e+.02,0,1,1,.3));q.geo('wdD',gc('ch'+r,()=>new THREE.TorusGeometry(r*.17,.013,6,12)),M4(r*.4,.0,e+.01));}}});
 def('lampB',{n:'갓등',tab:'wall',wall:1,w:1,h:1,over:1,draw:(b,P,W,H)=>b.lamp(0,0,W/2,H*.6)});
 def('lampR',{n:'등롱',tab:'wall',wall:1,w:1,h:1,over:1,draw:(b,P,W,H)=>{b.box('tim',W/2-.008,W/2+.008,H-.03,H-.014,0,.12,0);lantern(b,W/2,H*.5,.11,P.m||'lanR',P.s||1);}});
-def('ivy2',{n:'담쟁이',tab:'wall',wall:1,w:1,h:4,over:1,draw:(b,P,W,H)=>b.vine(0,0,W/2,0,H*.98,W*1.2)});
+def('ivy2',{n:'담쟁이',tab:'wall',wall:1,w:1,h:4,over:1,draw:(b,P,W,H)=>b.vine(0,0,W/2,0,H*.98,W*.92)});
 def('acB',{n:'실외기',tab:'wall',wall:1,w:1,h:1,over:1,draw:(b,P,W)=>acU(b,0,0,W/2,.05)});
 def('balc',{n:'작은 발코니',tab:'wall',wall:1,w:4,h:1,over:1,draw:(b,P,W)=>{const d=P.dp||.30,m=P.m||'cope',r=P.r||'metal';b.box(m,0,W,-.05,.012,-.02,d,.02);b.rail(r,.03,W-.03,d-.03,d-.03,.01,.21);b.rail(r,.03,.03,.02,d-.03,.01,.21);b.rail(r,W-.03,W-.03,.02,d-.03,.01,.21);if(P.f)for(const x of [.2,.8]){b.box('wd',W*x-.11,W*x+.11,.06,.14,d-.0,d+.1,.012);b.bush(W*x,.13,d+.05,.17,P.f);}}});
 def('gutt',{n:'홈통',tab:'wall',wall:1,w:1,h:3,over:1,draw:(b,P,W,H)=>{b.geo(P.m||'metal',cyl(.018,.018,H,8),M4(W/2,H/2,.03));for(const y of [.08,H-.1])b.box(P.m||'metal',W/2-.026,W/2+.026,y,y+.02,0,.05,.004);b.geo(P.m||'metal',cyl(.018,.018,.08,8),M4(W/2,.02,.055,0,1,1,1,1.1));}});
