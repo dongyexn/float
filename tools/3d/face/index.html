@@ -1,75 +1,67 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>FLOAT 얼굴 조합</title>
-<meta name="claude:search" content="FLOAT 게임 캐릭터의 얼굴을 눈, 눈썹, 입, 홍조, 꾸밈 부위로 나눠 조합하는 페이지. 게임 머리 위에 부위를 골라 얹고 눈동자·머리색을 바꾸고 표정 버튼을 눌러 본다. 눈매·속눈썹·눈동자 무늬를 따로 고르고, 원본 그림과 새로 그린 얼굴 23쌍 비교, 캐릭터 꾸미기, 아바타 메이커.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<meta name="claude:search" content="FLOAT 게임 캐릭터의 얼굴을 게임 안 캐릭터 수정 창에서 고르고 고치는 페이지. 눈매, 속눈썹, 눈동자, 눈썹, 입, 홍조, 꾸밈 부위를 바꾸고 크기·높이·위치·각도 슬라이더로 옮긴다. 원본 그림을 위에 겹쳐 비교하고 표정 31가지를 눌러 본다. 캐릭터 꾸미기, 아바타 메이커, 커스터마이징.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1614);--ink:light-dark(#3a2a22,#f6ece4);--sub:light-dark(#75625a,#c3b0a4);--line:light-dark(#efe5dd,#3b302b);--sky:light-dark(#8fd6f5,#1d5878);--skin:#efdfcc}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:MISO;font-weight:100 650;font-display:block;size-adjust:102%;ascent-override:89.1%;descent-override:24.5%;line-gap-override:0%;src:url(miso-m.woff2) format("woff2")}
+@font-face{font-family:MISO;font-weight:651 900;font-display:block;size-adjust:96%;ascent-override:94.6%;descent-override:26%;line-gap-override:0%;src:url(miso-b.woff2) format("woff2")}
+/* 게임 창 규칙 그대로(play_ui.html·uinote/note.css의 #coord) */
+:root{color-scheme:light;--font:"MISO","Noto Sans KR",system-ui,sans-serif;--fill:#FBF7EC;--fg:#4B4038;--fg2:#5E5146;--mut:#75675A;--hov:rgba(112,88,56,.09);--on:#CDE6F4;--onfg:#1F5877;--sub:rgba(112,88,56,.067);--z:.834;
+--wg:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%2284%22%3E%3Crect width=%22260%22 height=%2284%22 fill=%22%23CB9455%22/%3E%3Cg fill=%22none%22 stroke=%22%23B67D40%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M12 13h70M104 13h34M178 9h66M30 29h118M176 33h40M8 49h54M92 45h96M210 53h38M44 67h72M140 71h84%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23DBA96C%22 stroke-width=%221.500%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M60 20h52M190 21h44M10 39h60M120 38h50M70 58h60M176 62h50M18 78h58M150 79h60%22/%3E%3C/g%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:26px}p{margin:6px 0 0;max-width:62ch}
-.in{max-width:1180px;margin:auto}button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#8fd6f5;color:var(--fg);font:500 14px var(--font);word-break:keep-all;-webkit-user-select:none;user-select:none}
+button{font:600 14px var(--font);color:var(--fg2);background:none;border:0;border-radius:9px;padding:0;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s}
+button:focus-visible,input:focus-visible{outline:3px solid #2E7AA8;outline-offset:1px}
+button:disabled{opacity:.35;cursor:default}
+.glass{border:8px solid transparent;border-radius:14px;background:linear-gradient(var(--fill),var(--fill)) padding-box,var(--wg) border-box;box-shadow:#8f5f32 0 4px 0,rgba(60,40,15,.32) 0 9px 16px}
+/* 무대 */
+#stage{position:fixed;inset:0;overflow:hidden;background:#8fd6f5 url(bg.webp) 38% 50%/cover}
+#char{position:absolute;aspect-ratio:1;touch-action:none}#char>*{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#char canvas,#char #org{inset:auto}
+/* 창 */
+#coord{position:fixed;top:14px;bottom:14px;right:14px;width:392px;display:flex;flex-direction:column;gap:12px;zoom:var(--z)}
+#coord .ofcard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-top:10px}
+.ch{display:flex;align-items:center;gap:2px;padding:0 8px 8px 12px}.ch .nm{margin-right:auto;font:800 18px var(--font);color:var(--fg);border-bottom:1.5px dashed rgba(112,88,56,.45);border-radius:0;padding:2px 0}
+.ib{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}.ib svg{width:20px;height:20px;fill:none;stroke:currentcolor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){button:hover:not([aria-pressed=true]):not([aria-selected=true]):not(:disabled):not(.cd){background:var(--hov)}}
+.czb{flex:1 1 0;min-height:0;display:flex}
+.czr{flex:none;display:flex;flex-direction:column;gap:2px;padding:0 4px 10px 8px;overflow-y:auto;scrollbar-width:none}
+.czr button{flex:none;width:54px;height:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px}
+.czr svg{width:20px;height:20px;fill:none;stroke:currentcolor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.czr span{font-size:12.5px}
+.czr button[aria-selected=true]{background:var(--on);color:var(--onfg)}.czr button[aria-selected=true] span{font-weight:800}
+.czp{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 10px 10px 6px}
+.sg{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:2px;border-radius:12px;background:var(--sub)}.sg button{padding:7px 0;border-radius:10px;min-height:34px}
+.sg button[aria-pressed=true]{background:var(--on);color:var(--onfg);font-weight:800}
+#list{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d6c7a6 transparent;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.swr{display:flex;flex-wrap:wrap;gap:6px;padding:3px}.cd{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 1px rgba(112,88,56,.2)}.cd[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2.5px #4C9BCB}
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fg button{aspect-ratio:1;overflow:hidden;position:relative;border:2px solid transparent;background:rgba(112,88,56,.05);border-radius:10px}.fg button[aria-pressed=true]{border-color:#4C9BCB;background:rgba(46,122,168,.25)}
+.fg.pt button{aspect-ratio:1.18;background:#efdfcd}.fg.pt button[aria-pressed=true]{background:#efdfcd}
+.fg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.fg .no{display:grid;place-items:center;height:100%;font-weight:600;color:#75675A}
+.hd{position:absolute;left:-6%;top:-3%;width:112%;aspect-ratio:1}.hd img{object-fit:fill}.hd .f{inset:auto}
+/* 조절 */
+#adj{flex:none;display:grid;grid-template-columns:auto 1fr 40px;gap:3px 9px;align-items:center;padding:8px 4px 0;border-top:1.5px dashed rgba(112,88,56,.28)}
+#adj label{font-weight:600;color:var(--fg2)}#adj output{font-weight:600;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+#adj .hdr{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:30px;font-weight:800}#adj .hdr button{padding:5px 10px;font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:30px;width:100%;margin:0;touch-action:pan-y;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:#E6DBC0}input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:#E6DBC0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-6px;border-radius:50%;border:4px solid #fff;background:#69B1D9;box-shadow:0 2px 4px rgba(50,40,24,.35)}input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:4px solid #fff;background:#69B1D9;box-shadow:0 2px 4px rgba(50,40,24,.35)}
+#adj.one{grid-template-columns:auto 1fr 40px;padding-top:6px}#adj.one .hdr{gap:6px}#adj.one .sg{flex:1}#adj.one .sg button{min-height:32px;padding:5px 0;font-size:14px}
+/* 표정 줄 */
+#act{flex:none;display:flex;gap:4px;padding:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}#act button{flex:none;width:66px;padding:4px 0 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px}#act img{width:56px;height:44px;object-fit:contain;display:block}#act span{font-size:12.5px;font-weight:600}#act button[aria-pressed=true]{background:var(--on);color:var(--onfg)}
+/* 원본 겹치기 */
+#ov{position:fixed;left:14px;bottom:14px;zoom:var(--z);display:grid;grid-template-columns:auto 150px auto;gap:0 10px;align-items:center;padding:6px 12px}#ov b{font-weight:800}#ov button{padding:8px 11px;background:var(--sub);touch-action:none}#ov button.on{background:var(--on);color:var(--onfg)}
+#msg{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:var(--fill);box-shadow:0 4px 12px rgba(58,48,30,.25);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}#msg.on{opacity:1}
+@media(orientation:portrait) and (max-width:820px){
+ #coord{left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:auto;height:59%;zoom:1;gap:9px}#coord .ofcard{padding-top:6px}.glass{border-width:6px}
+ .czr button{width:50px;height:48px}.fg{grid-template-columns:repeat(4,1fr)}.czp{gap:6px;padding-bottom:6px}.ch{padding-bottom:4px}
+ #adj{gap:0 9px}#tab button{min-height:32px;padding:5px 0}.czr button:disabled{display:none}.swr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}.cd{flex:none;width:32px;height:32px}#act{padding:4px}#ov{left:8px;right:8px;bottom:auto;top:8px;zoom:1;grid-template-columns:auto 1fr auto;padding:3px 10px;border-width:5px}}
+@media(max-height:500px){#coord{width:430px}.sg#tab{display:flex;overflow-x:auto;scrollbar-width:none}#tab button{flex:none;padding:6px 12px}.swr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}.cd{flex:none}#act img{display:none}#act button{width:auto;padding:7px 11px}#adj .hdr{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<style>
-#top{background:var(--sky);padding:22px max(16px,4vw) 0}#stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:6px}
-#head{position:relative;aspect-ratio:1;max-width:480px;width:100%;margin:auto;overflow:hidden;touch-action:pan-y}#head img,#head div{position:absolute;inset:0;width:100%;height:100%}#head svg{position:absolute;display:block}
-#ctl{padding-bottom:22px}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.row button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:#3a2a22}.row button[aria-pressed=true]{background:#3a2a22;color:#fff}
-@media(max-width:680px){#stage{grid-template-columns:minmax(0,1fr)}#head{max-width:340px}}
-</style>
-<section id="top"><div class="in"><h1>얼굴 조합</h1><p>게임 조명에서 보이는 색 그대로입니다. 부위를 섞고 표정을 눌러 보세요.</p>
-<div id="stage"><div id="head"><img id="h0" alt="게임 캐릭터 머리"><div id="fc"></div><img id="h1" alt=""></div>
-<div id="ctl"><b>표정</b><div class="row" id="ex"></div><b>머리</b><div class="row" id="hd"></div><div class="row"><button id="rnd">무작위 조합</button><button id="cp">조합 복사</button></div><span id="msg" role="status"></span></div></div></div></section>
-<style>
-#pick{padding:20px max(16px,4vw)}#tab{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:4px}#tab button{flex:none;background:var(--line);color:var(--ink)}#tab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px;min-height:230px;align-content:start}
-#opt button{padding:0;border-radius:14px;overflow:hidden;background:var(--skin);color:#3a2a22;border:4px solid transparent;font-size:13px}#opt button[aria-pressed=true]{border-color:var(--ink)}#opt svg{display:block;width:100%}#opt span{display:block;padding:0 4px 5px}
-#opt .col{aspect-ratio:auto;height:52px;border-radius:26px}#opt h3{grid-column:1/-1;margin:6px 0 0;font:inherit;color:var(--sub)}
-</style>
-<section id="pick"><div class="in"><div class="row" id="tab"></div><div id="opt"></div></div></section>
-<style>
-#cmp{padding:20px max(16px,4vw) 48px}#pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}.pr{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;background:var(--skin);color:#3a2a22;padding:0;text-align:start;width:100%}.pr img,.pr svg{display:block;width:100%}.pr img{filter:url(#lit)}.pr span{font-size:13px;padding:6px 8px 0}
-</style>
-<section id="cmp"><div class="in"><h2>원본과 새 얼굴</h2><p>왼쪽이 지금 게임의 그림, 오른쪽이 새 부위를 조합한 얼굴입니다. 둘 다 게임 조명을 입혔습니다. 누르면 위에서 그 얼굴로 시작합니다.</p><div id="pairs"></div></div></section>
-<script src="face.js"></script><script src="presets.js"></script><script src="assets.js"></script>
-<script type="module">
-const $=i=>document.getElementById(i),F=FACE.F,K=Object.keys(F);
-const EX=FACE.FX;
-const EYE=Object.fromEntries(Object.keys(FACE.EY).map(k=>[k,k])),HAIR={'원래 색':'','검정':'#3f3a3c','짙은 갈색':'#5a4640','밝은 갈색':'#8f6a52','금발':'#c89a4a','은색':'#9aa0aa','분홍':'#c86f88','파랑':'#4a6a9c'},BL={'기본':'','분홍':'#ec7892','주황':'#f2854f','빨강':'#dc5a4c'};
-const base=k=>({c:'없음',x:'없음',...F[k]});let src=F.F06,cur=base('F06'),ex='기본',hd=3,tab='sh',blink=1,look=[0,0];
-const T={sh:'눈매',la:'속눈썹',ir:'눈동자',b:'눈썹',m:'입',c:'홍조',x:'꾸밈',col:'색'};
-const live=()=>{const e=EX[ex],f={...cur,...e};if(!e.gag&&!cur.gag){f.open=(e.open??1)*blink;f.gx=(e.gx||0)+look[0];f.gy=(e.gy||0)+look[1];if(f.open<.2)f.gag='감음';}return f;};
-let raf=0;const draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const [l,t,w,h]=HEADS.m;$('fc').innerHTML=FACE.el(live());Object.assign($('fc').firstChild.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});$('fc').firstChild.setAttribute('preserveAspectRatio','none');});};
-const press=(box,fn)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',!!fn(b));};
-const jobs=[],memo=new Map();let jid=0;const crop=(f,vb)=>{const k=JSON.stringify(f)+vb;if(memo.has(k))return memo.get(k);const i=++jid;jobs.push([i,f,vb,k]);const [,,w,hh]=vb.split(' ');return `<svg data-j="${i}" viewBox="0 0 ${w} ${hh}"></svg>`;};
-const work=()=>{const t=performance.now();while(jobs.length&&performance.now()-t<9){const [i,f,vb,k]=jobs.shift(),e=document.querySelector(`[data-j="${i}"]`),s=FACE.el(f).replace('0 0 2048 1536',vb);if(memo.size>260)memo.clear();memo.set(k,s);if(e)e.outerHTML=s;}if(jobs.length)requestAnimationFrame(work);};
-const opts=()=>{const o=$('opt');let h='';jobs.length=0;const B=(v,s,n='')=>`<button data-v="${v}">${s}${n&&`<span>${n}</span>`}</button>`;
- const {sh,la,ir,eye,lash,brow}=cur,E={sh,la,ir,eye,lash},V='150 350 760 540',N=Object.keys;
- if(tab==='sh')h=N(FACE.SH).map(k=>B(k,crop({...E,sh:k},V),k)).join('')+B('점눈',crop({gag:'점눈',lash},V),'점눈');
- if(tab==='la')h=N(FACE.LA).map(k=>B(k,crop({...E,la:k},V),k)).join('');
- if(tab==='ir')h=N(FACE.IR).map(k=>B(k,crop({...E,ir:k},V),k)).join('');
- if(tab==='b')h=N(FACE.BR).map(k=>B(k,crop({b:k,sh,brow},'230 60 720 500'),k)).join('')+B('',`<svg viewBox="0 0 720 500"></svg>`,'없음');
- if(tab==='m')h=N(FACE.MO).map(k=>B(k,crop({m:k},'664 850 720 480'),k)).join('');
- if(tab==='c')h=[...N(FACE.CH),'얼굴 가득'].map(k=>B(k,crop({c:k,blush:cur.blush},'150 600 1748 560'),k)).join('');
- if(tab==='x')h=N(FACE.EX).map(k=>B(k,crop({...E,gag:cur.gag,x:k},XV[k]||'1150 560 860 620'),k)).join('');
- if(tab==='col'){const C=(t,q,L)=>`<h3>${t}</h3>`+Object.entries(L).map(([n,c])=>`<button class="col" data-q="${q}" data-v="${c}" style="background:${c||'#fff'};color:${c&&n!=='금발'&&n!=='은색'&&n!=='기본'?'#fff':'#3a2a22'}">${n}</button>`).join('');h='<h3>눈동자</h3>'+N(FACE.EY).map(k=>`<button data-q="eye" data-v="${k}">${crop({...E,eye:k},V)}<span>${k}</span></button>`).join('')+C('눈썹·속눈썹','brow',HAIR)+C('홍조','blush',BL);}
- o.innerHTML=h;mark();requestAnimationFrame(work);};
-const XV={'이마 땀':'1180 300 860 620','미간 주름':'594 330 860 620','진주 눈물':'150 560 860 620','떨림':'100 520 860 620','그늘':'510 100 1180 850','하트 둥둥':'1150 640 860 620','성난 주름':'510 330 1180 850','입가 보조개':'594 800 860 620','없음':'0 260 2048 1200','눈물 맺힘':'150 480 860 620','또르르':'150 560 860 620','펑펑':'40 620 1000 720','주근깨':'594 700 860 620','콧물방울':'694 720 860 620','눈밑 글리터':'150 560 860 620','다크서클':'150 560 860 620','아이섀도':'150 300 860 620','고양이 수염':'150 640 860 620','입가 점':'694 720 860 620','눈물점':'1150 520 860 620'};
-const mark=()=>{press($('opt'),b=>b.dataset.q?(cur[b.dataset.q]||'')===b.dataset.v:tab==='sh'?(cur.gag||cur.sh)===b.dataset.v:(cur[tab]||'')===b.dataset.v);press($('ex'),b=>b.dataset.v===ex);press($('hd'),b=>+b.dataset.v===hd);press($('tab'),b=>b.dataset.v===tab);};
-$('ex').innerHTML=Object.keys(EX).map(k=>`<button data-v="${k}">${k}</button>`).join('');$('hd').innerHTML=HEADS.h.map((h,i)=>`<button data-v="${i}">${h[0]}</button>`).join('');$('tab').innerHTML=Object.entries(T).map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');
-const head=()=>{$('h0').src=HEADS.h[hd][1];$('h1').src=HEADS.h[hd][2];};
-const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);mark();draw();}});
-on('ex',b=>ex=b.dataset.v);on('hd',b=>{hd=+b.dataset.v;head();});on('tab',b=>{tab=b.dataset.v;opts();});
-on('opt',b=>{const v=b.dataset.v,q=b.dataset.q;if(q){cur[q]=v;if(q==='brow')cur.lash=v&&FACE.mix(v,'#2a1d1e',.42);}else if(tab==='sh'){if(v==='점눈')cur.gag=v;else{delete cur.gag;cur.sh=v;}}else cur[tab]=v;});
-const any=a=>a[Math.floor(Math.random()*a.length)];
-$('rnd').onclick=()=>{const N=Object.keys;cur={sh:any(N(FACE.SH)),la:any(N(FACE.LA)),ir:any([...N(FACE.IR),'기본','또렷','촉촉','기본','또렷']),b:any(N(FACE.BR)),m:any(['미소','잔잔','살짝 미소','한쪽 미소','방긋','작은 웃음','고양이','작은 고양이','끊긴 미소','일자','뾰로통']),c:any(['없음','은은','동그랑','빗금','점점','윤기']),x:any(['없음','없음','없음','주근깨','눈물점','눈밑 글리터']),eye:any(N(FACE.EY))};src=cur;src={...cur};ex='기본';opts();draw();};
-$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(cur));$('msg').textContent='복사했습니다. 채팅에 붙여 넣어 주세요';}catch(e){$('msg').textContent='복사가 막혀 있습니다';}};
-document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lit" color-interpolation-filters="sRGB"><feComponentTransfer>${['R','G','B'].map(c=>`<feFunc${c} type="table" tableValues="${FACE.LIT}"/>`).join('')}</feComponentTransfer></filter></svg>`);
-$('pairs').innerHTML=Object.keys(ORG).map(k=>`<button class="pr" data-k="${k}"><span>${k} 원본</span><span>새 얼굴</span><img loading="lazy" src="${ORG[k]}" alt=""><svg viewBox="0 0 2048 1536" data-f="${k}"></svg></button>`).join('');
-const see=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){see.unobserve(e.target);e.target.outerHTML=FACE.el(F[e.target.dataset.f]);}},{rootMargin:'300px'});for(const e of $('pairs').querySelectorAll('[data-f]'))see.observe(e);
-$('pairs').onclick=e=>{const b=e.target.closest('.pr');if(b){cur=base(b.dataset.k);src=F[b.dataset.k];ex='기본';hd=b.dataset.k[0]==='F'?3:0;head();opts();draw();$('top').scrollIntoView({behavior:'smooth'});}};
-$('head').addEventListener('pointermove',e=>{const r=$('head').getBoundingClientRect();look=[((e.clientX-r.left)/r.width-.5)*70,((e.clientY-r.top)/r.height-.62)*44];draw();});$('head').addEventListener('pointerleave',()=>{look=[0,0];draw();});
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const wink=()=>{const t0=performance.now(),st=t=>{const u=(t-t0)/190;blink=u>=1?1:Math.abs(1-2*u);draw();if(u<1)requestAnimationFrame(st);};requestAnimationFrame(st);setTimeout(wink,2200+Math.random()*2600);};if(!still)setTimeout(wink,1500);
-head();opts();draw();
-</script></body></html>
+<div id="stage"><div id="char"><img id="h0" alt="게임 캐릭터"><canvas id="fc" width="1536" height="1152"></canvas><img id="org" alt="" hidden><img id="h1" alt=""></div></div>
+<div id="ov" class="glass"><b>원본 겹치기</b><input id="ovr" type="range" min="0" max="100" value="0" aria-label="원본 겹치기 진하기"><button id="ovb" aria-label="누르고 있으면 원본">원본 보기</button></div>
+<div id="coord" role="dialog" aria-label="캐릭터 수정"><div class="ofcard glass"><div class="ch" id="ch"></div><div class="czb"><div class="czr" id="rail" role="tablist" aria-label="부위"></div><div class="czp"><div class="sg" id="tab"></div><div id="list"></div><div id="adj"></div></div></div></div><div id="act" class="glass" aria-label="표정"></div></div>
+<div id="msg" role="status"></div>
+<script src="tr.js"></script><script src="face.js"></script><script src="presets.js"></script><script src="assets.js"></script><script src="ui.js"></script>
+</body></html>
