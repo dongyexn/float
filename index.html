@@ -1555,7 +1555,7 @@ const cats=$('cats'),f=()=>{requestAnimationFrame(m);for(const s of it.querySele
 })(typeof window !== 'undefined' ? window : globalThis);
 }</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">if(window.__OUT)await new Promise(()=>{});window.__BV="f127f60cd7";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
+<script type="module">if(window.__OUT)await new Promise(()=>{});window.__BV="292acd82d8";const SHM=(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900)?2048:4096;window.MS2=1;window.NOCURB=1;
 
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -1661,10 +1661,9 @@ class B{constructor(seed=1){this.A=new Acc();this.R=rng(seed*7919+17);}
   if(o.shut){for(const s of [-1,1]){const sw=w*.36,x=s<0?-sw-.012:w+.012;f.b(o.shut,x,x+sw,.0,h,.0,.03,.012);for(let k=0;k<4;k++)f.b(o.shut,x+.02,x+sw-.02,h*(.1+k*.21),h*(.1+k*.21)+h*.13,.022,.04,.006);}}
   if(o.box)this.flowerBox(f,w,o.box);if(o.hood){f.b(o.hood,-.06,w+.06,h+.03,h+.075,-.01,.16,.018);f.b('wdD',.0,.03,h-.04,h+.04,0,.09,.006);f.b('wdD',w-.03,w,h-.04,h+.04,0,.09,.006);}return this;}
  flowerBox(f,w,cs){/* 창가 화분: 내 집 것과 같은 나무 상자 */f.b('wd',-.02,w+.02,-.135,-.050,.02,.145,.014);f.b('wdL',-.026,w+.026,-.066,-.046,.012,.153,.007);f.b('soil',.0,w,-.055,-.043,.03,.138,.002);this.potG((g,m,c,k='bhl')=>f.p(k,g,m,c),.0,w,-.046,.083,.105,.153,cs,.74,.072);}
- /* 화분에 넘치는 초록(2026-12-26, 내 집 창가 화분의 문법): 하트 잎이 위로 봉긋하고, 제라늄 꽃공이 솟고, 덩굴이 앞으로 늘어진다. y 흙 높이, zc·dz 흙 가운데·깊이, zf 앞턱, k 크기, dr 늘어지는 길이 */potG(p,x0,x1,y,zc,dz,zf,cs,k=1,dr=.11){const R=this.R,w=x1-x0,GC_=['#478f47','#5ca651','#79be5e'],lf=(x,yy,z,a,rx,s,c)=>p(hleaf(),M4(x,yy,z,a,s,s,s,rx),C3(c)),n=Math.max(2,Math.round(w/(.112*k)));
+ /* 화분에 넘치는 초록(2026-12-26, 내 집 창가 화분의 문법): 하트 잎이 위로 봉긋하고 제라늄 꽃공이 솟는다. 늘어지는 덩굴은 붙이지 않고 흙이 보일 만큼 성기게 심는다(2026-12-26 사용자). y 흙 높이, zc·dz 흙 가운데·깊이, zf 앞턱, k 크기, dr 늘어지는 길이 */potG(p,x0,x1,y,zc,dz,zf,cs,k=1,dr=.11){const R=this.R,w=x1-x0,GC_=['#478f47','#5ca651','#79be5e'],lf=(x,yy,z,a,rx,s,c)=>p(hleaf(),M4(x,yy,z,a,s,s,s,rx),C3(c)),n=Math.max(2,Math.round(w/(.165*k)));
   for(let i=0;i<n;i++){const x=x0+w*(i+.5)/n,b=(i%2)*.6+R()*.4;for(let q=0;q<4;q++){const a=b+.785+q*1.571+(R()-.5)*.3,sa=Math.sin(a),ca=Math.cos(a);lf(x+sa*.012,y+.012,zc+ca*dz*.16,a,1.02+R()*.22,(.118+R()*.014)*k,GC_[(q+i)%2]);}for(const q of [0,1]){const a=b+q*3.14+1.57;lf(x+Math.sin(a)*.004,y+.034*k,zc+Math.cos(a)*.006,a,.60+R()*.2,.100*k,GC_[2]);}}
-  const m=Math.max(1,Math.round(w/(.150*k)));for(let i=0;i<m;i++){const x=x0+w*(i+.5)/m+(R()-.5)*.02,z=zc+dz*(i%2?.14:-.12),s=(.043+(i%3===1?.005:0))*k;p(gera(),M4(x,y+(.092+(i%2)*.018)*k,z,R()*6,s),C3(cs[(i+(i>>2))%cs.length]),'bfl');}
-  const t=Math.max(1,Math.round(w/(.21*k)));for(let i=0;i<t;i++){const x=x0+w*(i+.5)/t+(R()-.5)*.06,L=dr*(.55+R()*.6),q=Math.max(1,Math.round(L/(.042*k)));for(let j=0;j<=q;j++){const u=j/q,s=(.080-.022*u)*k,d=j%2?1:-1;p(hleaf(),X(M4(x+Math.sin(i*3+u*3)*.010+d*.014*k,y+.018-L*u,zf+.012+.006*(j%2),0,1,1,1,0,d*(.35+R()*.25)),M4(0,0,0,0,s,s,s,2.62-.25*(1-u))),C3(['#83c866','#98d47a'][j%2]));}}}
+  const m=Math.max(1,Math.round(w/(.235*k)));for(let i=0;i<m;i++){const x=x0+w*(i+.5)/m+(R()-.5)*.02,z=zc+dz*(i%2?.14:-.12),s=(.043+(i%3===1?.005:0))*k;p(gera(),M4(x,y+(.092+(i%2)*.018)*k,z,R()*6,s),C3(cs[(i+(i>>2))%cs.length]),'bfl');}}
 
  door(dir,off,a,y,w,h,o={}){const f=this.F(dir,off,a-w/2,y),c=o.c||'teal',fr=o.f||'white';this.geo(fr,ring(w,h,.042,.06,!!o.arch),X(f.M,M4(0,-.03,-.006)));f.b(c,.04,w-.04,0,h-(o.arch?w*.42:.075),-.012,.022,.008);if(o.arch)this.raw('glassL',pane(w-.084,h-.084,true),X(f.M,M4(.042,.012,.004)));
   const gy=h*.5,gh=h*.3;this.raw('glassL',pane(w*.46,gh,false),X(f.M,M4(w*.27,gy,.0245)));this.geo(fr,ring(w*.52,gh+.05,.024,.022,false),X(f.M,M4(w*.24,gy-.025,.02)));f.b(fr,w*.5-.008,w*.5+.008,gy,gy+gh,.024,.036,.003);for(const x of [.22,.54])f.b(c,w*x,w*(x+.24),h*.1,h*.36,.016,.032,.008);
