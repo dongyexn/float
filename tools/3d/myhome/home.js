@@ -565,7 +565,7 @@ const lounge=p=>{if(BUSY||IN||ON)return null;let best=null,bd=.30;const v=new TH
    if(t[0]==='lie'){L.at=toW(0,.146,-.040);L.pos=toW(0,.52,0);}
    else if(t[0]==='pool'){L.ia=hw-.105;L.ib=hd-.105;{const q=E.pl&&E.pl.find(q=>q.P===P);L.pl=q?q.pl:null;L.ob=L.pl?null:[[-L.ia*.42,L.ib*.22,.112],[L.ia*.34,L.ib*.30,.050]];}L.bot=.016;L.wat=.101;L.pos=toW(Math.max(-L.ia,Math.min(L.ia,u)),.34,Math.max(-L.ib,Math.min(L.ib,w)));}
    else if(t[0]==='hp'&&!seatOf(P,X,Z)){/* 서서 하는 일: 앞에 발판을 놓고 선다 */const a=HPA(P.k,P.v,hk[0],hw*2,hd*2);L.st=1;L.stp=!!a[4];L.at=toW(a[0],a[1],a[2]);L.hdg=hd0+a[3];L.pos=toW(0,.52,0);}
-   else if(P.k==='swing'||P.k==='seat'){L.at=toW(P.k==='swing'?Math.max(-hw+.2,Math.min(hw-.2,u)):0,P.k==='swing'?.176:.105,P.k==='swing'?.012:0);L.pos=toW(0,.55,0);}
+   else if(P.k==='swing'||P.k==='seat'){L.at=toW(P.k==='swing'?Math.max(-hw+.2,Math.min(hw-.2,u)):-.055,P.k==='swing'?.176:.105,P.k==='swing'?.012:0);L.pos=toW(0,.55,0);}
    else{const S=[].concat(seatOf(P,X,Z)||[])[0];if(!S)continue;L.at=g.localToWorld(new THREE.Vector3(S.x,y0+S.h,S.z));L.hdg=S.hd+g.rotation.y;L.pos=toW(0,.58,0);}
    best=L;}}return best;};
 const doorNear=p=>{if(BUSY||IN)return null;for(const E of EN.values()){if(!E.H||!E.b||Math.abs(p.px-E.b[1]-E.b[3]/2)>E.b[3]/2+.7||Math.abs(p.pz-E.b[2]-E.b[4]/2)>E.b[4]/2+.7)continue;const q=doorAt(E);if(!q||Math.hypot(q.out.x-p.px,q.out.z-p.pz)>.42)continue;return {t:'mh',id:E.id,pos:[q.top.x,q.top.y+.6,q.top.z]};}return null;};
