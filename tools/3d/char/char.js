@@ -500,9 +500,30 @@ const shoeMat=c=>{const MJ=c.kind==='mj',RB=c.kind==='rb',BT=c.kind==='bt',AF=c.
   rp_('fd','float sv=(arm?vCf+.0072:y)/.046,sw=(arm?fwidth(vCf):fwidth(y))*15.2','float sv=(arm&&!nw?vCf+.0072:y)/.046,sw=(arm&&!nw?fwidth(vCf):fwidth(y))*15.2');rp_('fd','if(uF.z>.5&&(nk||vCf<.016))cc=uTr;','if(uF.z>.5){if(nw){float a=1.-smoothstep(-1.,1.,(vNk-.0185)/max(fwidth(vNk),1e-5));if(arm&&uK.z<.5)a=max(a,1.-smoothstep(-1.,1.,(vCf-.0175)/max(fwidth(vCf),1e-5)));if(uK.z>.5)a=max(a,smoothstep(-1.,1.,(vAs-2.+.0150)/max(fwidth(vAs),1e-5)));if(!gl_FrontFacing&&vNk<.05)a=1.;cc=mix(cc,uTr,a);}else if(nk||vCf<.016)cc=uTr;}');
   rp_('fd','vec2 au=vec2(((uP.w>.5?-vRp.x:vRp.x)-uP.x)/uP.z+.5,(y-uP.y)/(uP.z*.87)+.5);','vec2 au=nw?vec2(((uP.w>.5?-vPq.x:vPq.x)-uPq.x)/uPq.z+.5,(vPq.y-uPq.y)/uPq.z+.5):vec2(((uP.w>.5?-vRp.x:vRp.x)-uP.x)/uP.z+.5,(y-uP.y)/(uP.z*.87)+.5);');}}
  const shAA=kind=>{if(SHAA[kind]&&!window.__NOSH)return SHAA[kind];const S=PK['sh'+kind];if(window.__NOSH)return null;if(!S||window.__NOAA)return S;const o=Object.assign({},S);o.fc=S.fc+'\nfloat aaS(float x){return sin(x)*clamp(1.-fwidth(x)*.25,0.,1.);}';o.fd=S.fd.replace(/sin\(([^;]{0,80}?\*(\d{3,4})\.)\)/g,(m,g1,n)=>+n>=500?'aaS('+g1+')':m);return SHAA[kind]=o;};
- const clothMat=(kind,M,C,c)=>{const U=uniOf(kind,C,c,M.uWT||0),S=shAA(kind),m=new THREE.MeshStandardMaterial({color:col(kind?C.s:C.t),roughness:kind&&C.ptx===6?.8:kind&&C.ptx===7?.38:.85,metalness:0,side:THREE.DoubleSide});
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);if(!S)return;sh.vertexShader=sh.vertexShader.replace('#include <common>',S.vc).replace('#include <begin_vertex>',S.vb);sh.fragmentShader=sh.fragmentShader.replace('#include <common>',S.fc).replace('vec4 diffuseColor = vec4( diffuse, opacity );',S.fd);};
-  m.customProgramCacheKey=()=>'chr'+kind;m.userData.U=U;return m;};
+ /* 옷감(2026-12-26 시안): 뜨개 니트(상의)·능직 데님(하의)의 코를 셈으로만 짠다(텍스처 없음). 뜨개는 '한 줄의 실이 아랫줄 고리를 통과한다'는 원리(matsynth 소개 글 참고, 코드는 새로 씀)를 치비 크기에 맞춰 굵은 V로 줄였다.
+    자리는 지금 몸의 쉬는 자세 좌표 — 몸통은 둘레 각도와 높이, 소매는 팔 축 둘레와 소매 끝에서 잰 거리. 멀어서 코 하나가 화면 세 점보다 작아지면 저절로 민무늬가 된다 */
+ const DN0='cc*=.82+.16*smoothstep(-.3,.6,tw)+.06*tw2+nz;',DN1='cc*=.97+.05*sin(vRp.y*70.+sin(vRp.x*40.)*1.3)*.5;';
+ const FAB={fc:`
+uniform vec4 uFab;
+float fbK(vec2 q){float f=abs(fract(q.x)-.5)*2.,t=fract(q.y-f*.62),a=sin(3.14159*clamp(f*.94+.03,0.,1.)),b=sin(3.14159*t);return pow(a,.55)*(.38+.62*pow(b,.6));}
+float fbR(vec2 q){float c=.5+.5*cos(3.14159*q.x);return smoothstep(.12,.75,c)*(.88+.12*sin(6.28318*q.y));}
+float fbD(vec2 q){float t=abs(fract(q.y)-.5)*2.;return (1.-t*t)*(.90+.10*sin(6.28318*q.x));}`,
+  k:`if(uFab.x>.5&&vPq.y>.05){bool sl=vAs>2.;vec2 q;float N=46.,rb,AD_=0.;vec3 dA=dFdx(vPq),dB=dFdy(vPq);
+ if(sl){vec2 e=vec2(abs(vPq.x),vPq.y)-vec2(.200,.465);N=20.;AD_=dot(e,vec2(-.450,.893))+.052;q=vec2(atan(vPq.z-.095,dot(e,vec2(.893,.450)))/6.28318*N,AD_/.0130);rb=max(1.-smoothstep(.0215,.0225,vCf),0.);}
+ else{q=vec2(atan(vPq.x,vPq.z-.095)/6.28318*N,vPq.y/.0130);rb=1.-smoothstep(uFab.y+.0255,uFab.y+.0265,vPq.y);}
+ float nr=1.-smoothstep(.0165,.0175,vNk);rb=max(rb,nr);vec2 qx=dFdx(q),qy=dFdy(q);qx.x-=N*floor(qx.x/N+.5);qy.x-=N*floor(qy.x/N+.5);
+ float fw=max(length(vec2(qx.y,qy.y)),length(vec2(qx.x,qy.x))*.8),cw=length(vec2(length(dA),length(dB)))/max(length(vec2(qx.x,qy.x)),1e-5),w=(1.-smoothstep(.20,.46,fw))*(gl_FrontFacing?1.:.0)*(1.-.6*smoothstep(.021,.034,cw));
+ if(w>.003){float h=mix(fbK(q),fbR(q),rb),hu=mix(fbK(q+vec2(.06,0.)),fbR(q+vec2(.06,0.)),rb)-h,hv=mix(fbK(q+vec2(0.,.06)),fbR(q+vec2(0.,.06)),rb)-h;vec2 g=vec2(hu,hv)/.06;
+  float gr=1.;if(rb<.5||nr<.5){float ed=sl?abs(vCf-.022):abs(vPq.y-uFab.y-.026);ed=min(ed,abs(vNk-.017));gr=smoothstep(0.,.0026,ed);}{float aw=length(vec2(dFdx(vAs),dFdy(vAs)))/max(length(dA)+length(dB),1e-6)*1.4;gr=min(gr,smoothstep(0.,.0032,abs(vAs-2.)/max(aw,1e-4)));}
+  diffuseColor.rgb*=mix(1.,(.83+.21*h)*(.80+.20*gr),w);
+  vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition);float sc=length(pX)/max(length(dA),1e-6);vec2 dH=vec2(dot(g,qx),dot(g,qy))*uFab.w*sc*w;vec3 r1=cross(pY,normal),r2=cross(normal,pX);float dt=dot(pX,r1);
+  normal=normalize(abs(dt)*normal-sign(dt)*(dH.x*r1+dH.y*r2));}}`,
+  d:`if(uFab.x>1.5){float ax_=abs(vRp.x),rd_=length(vec2(vRp.z-.075,ax_-.095)),an_=atan(vRp.z-.075,(ax_-.095)*sign(vRp.x))*mix(.075,rd_,.6);vec2 q=vec2((an_+vRp.y)/.011,(vRp.y-an_)/.0052);vec2 qx=dFdx(q),qy=dFdy(q);float fw=max(length(vec2(qx.y,qy.y)),length(vec2(qx.x,qy.x)));if(fw<2.){float w=(1.-smoothstep(.20,.42,fw))*(uH.w>.5?smoothstep(.022,.026,vCf):1.);
+ if(w>.003){float h=fbD(q);vec2 g=vec2(fbD(q+vec2(.08,0.))-h,fbD(q+vec2(0.,.08))-h)/.08;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.92+.12*h)+vec3(.010,.011,.012)*(1.-h),w);
+  vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition);float sc=length(pX)/max(length(dFdx(vRp)),1e-6);vec2 dH=vec2(dot(g,qx),dot(g,qy))*uFab.w*sc*w;vec3 r1=cross(pY,normal),r2=cross(normal,pX);float dt=dot(pX,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dH.x*r1+dH.y*r2));}}}`};
+ const clothMat=(kind,M,C,c)=>{const fb=kind?(C.denim&&c.fab?2:0):(c.fab?1:0);const U=uniOf(kind,C,c,M.uWT||0),S=shAA(kind),m=new THREE.MeshStandardMaterial({color:col(kind?C.s:C.t),roughness:kind&&C.ptx===6?.8:kind&&C.ptx===7?.38:.85,metalness:0,side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);dqs(sh);if(!S)return;sh.vertexShader=sh.vertexShader.replace('#include <common>',S.vc).replace('#include <begin_vertex>',S.vb);sh.fragmentShader=sh.fragmentShader.replace('#include <common>',S.fc+(fb?FAB.fc:'')).replace('vec4 diffuseColor = vec4( diffuse, opacity );',fb===2?S.fd.replace(DN0,DN1):S.fd);if(fb){sh.uniforms.uFab={value:new THREE.Vector4(fb,.352,0,fb===2?.0004:.0034)};sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(fb===2?FAB.d:FAB.k));}};
+  m.customProgramCacheKey=()=>'chr'+kind+(fb?'f':'');m.userData.U=U;return m;};
  /* 셔츠 덧파츠(깃·받침·덧단·롤업)·단추: 단색 + 면 방향 음영(kk, 에디터에서 구운 값) */
  const partMat=(h,kk,rough)=>{const m=new THREE.MeshStandardMaterial({color:col(h),roughness:rough||.85,metalness:0,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{dqs(sh);if(!kk)return;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float kk;varying float vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kk;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse*vK, opacity );');};m.customProgramCacheKey=()=>'chrP'+(kk?1:0);return m;};
  /* 몸 재질: 살색 + 신발(쉬는 자세 높이로 칠함: 밑창·신발·양말 띠, 에디터 gShoe와 같은 높이) */
