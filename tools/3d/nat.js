@@ -44,7 +44,7 @@ const NAT=(()=>{const G=8,ST=2;/* 칸당 화소 · 그물 한 눈(화소) */
   for(let y=b0;y<b1;y++)for(let x=a0;x<a1;x++){F.WH[y*N+x]=q.WH[(y-oy)*w+x-ox];F.WL[y*N+x]=q.WL[(y-oy)*w+x-ox];}
   F.c=c;F.wat=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&c.land(x,y)&&c.riv(x,y);F.dry=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&c.land(x,y)&&!c.riv(x,y);return F;};
  /* 편집 뒤: 물가에서 세 칸 안의 땅이 바뀌었으면 물가를 다시 그린다 */
- const stale=()=>{if(!F||!SG)return false;const c=F.c,N=F.N,g=sigs(c);for(let i=0;i<N*N;i++)if(g[i]!==SG[i]){const x=i%N,y=(i/N)|0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(x+b>=0&&y+a>=0&&x+b<N&&y+a<N&&(g[(y+a)*N+x+b][0]==='w'||(SG[(y+a)*N+x+b]||'')[0]==='w'))return true;}return false;};
+ const stale=()=>{if(!F||!SG)return false;const c=F.c,N=F.N;if(c.beachUp)c.beachUp();/* 고친 칸이 해변이 되었는지·바다가 바뀌었는지 */const g=sigs(c);for(let i=0;i<N*N;i++)if(g[i]!==SG[i]){const x=i%N,y=(i/N)|0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(x+b>=0&&y+a>=0&&x+b<N&&y+a<N&&(g[(y+a)*N+x+b][0]==='w'||(SG[(y+a)*N+x+b]||'')[0]==='w'))return true;}return false;};
  /* 이 자리의 땅 높이(수면 위로 나왔거나 얕게 잠긴 곳만), 아니면 null */
  const at=(px,pz,A)=>{const {S}=F,x=Math.min(S-1.001,Math.max(0,px*G-.5)),y=Math.min(S-1.001,Math.max(0,pz*G-.5)),X=x|0,Y=y|0,u=x-X,v=y-Y,k=Y*S+X;return (A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+S]*(1-u)+A[k+S+1]*u)*v;};
  const lev=(x,y,cx,cy)=>{/* 수면 높이: 물을 그리는 식(block3d의 cw)과 같게 — 칸 모서리마다 같은 단의 물 칸 평균, 그 사이는 고르게 */const {N,WH,WL,wat}=F,h0=WH[cy*N+cx],l=WL[cy*N+cx],u=Math.min(1,Math.max(0,x-cx)),v=Math.min(1,Math.max(0,y-cy)),q=(X,Y)=>{let s=0,n=0;for(let a=-1;a<=0;a++)for(let b=-1;b<=0;b++)if(wat(X+b,Y+a)&&WL[(Y+a)*N+X+b]===l){s+=WH[(Y+a)*N+X+b];n++;}return n?s/n:h0;};const A=q(cx,cy),B=q(cx+1,cy),C=q(cx,cy+1),D=q(cx+1,cy+1);return (A*(1-u)+B*u)*(1-v)+(C*(1-u)+D*u)*v;};
