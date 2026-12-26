@@ -200,7 +200,7 @@ const STORE=(o={})=>{const TERRA=o.r||TR0,IC=o.ic||"ic_cup",IC2=o.ic2||"ic_flowe
 const H=(u,s)=>u*(1-s)+s*u*u;
 /* ---------- 골기와 지붕: 처마 곡선·모서리 들림. uk=1 모임, 0 맞배, 그 사이 팔작 ---------- */
 const kiwa=(b,o)=>{const {x0,x1,z0,z1,y,rise,k='kiwaK'}=o,ov=o.ov??.18,ox=o.ox??ov,uk=o.uk??0,sg=o.sag??.22,lf=o.lift??0,X0=x0-ox,X1=x1+ox,Z0=z0-ov,Z1=z1+ov,run=(Z1-Z0)/2,yb=y-(o.drop??.02),cx=(X0+X1)/2,cz=(Z0+Z1)/2,w=X1-X0,g0=o.gx??.0;
- const lift=(a,u)=>lf*Math.pow(Math.abs(a),3.2)*(1-u)*(1-u);const P=.105,NV=5;
+ const lift=(a,u)=>lf*Math.pow(Math.abs(a),3.2)*(1-u)*(1-u);const P=o.tp||.105,NV=5;
  const side=(half,u1,place,cut)=>{/* half: 처마 반폭, cut(u): 양옆이 안으로 드는 길이 */const n=Math.max(4,Math.round(half*2/P)),pr=[[-.5,0],[-.26,0],[-.17,.030],[0,.043],[.17,.030],[.26,0]],cols=[];for(let i=0;i<n;i++)for(const [q,h] of pr)cols.push([(-half+(i+.5+q)*half*2/n),h]);cols.push([half,0]);
   const p=[],uv=[],ix=[],row=cols.length;for(let v=0;v<=NV;v++){const u=u1*v/NV;for(const [a,h] of cols){const c=half-cut(u),k2=Math.abs(a)>c?1:0,aa=Math.max(-c,Math.min(c,a)),yy=yb+rise*H(u,sg)+lift(aa/half,u)+(k2?0:h)+.05;const q=place(aa,u);p.push(q[0],yy,q[1]);uv.push(a/.4,u*run*2.4);}}
   for(let v=0;v<NV;v++)for(let i=0;i+1<row;i++){const a=v*row+i;ix.push(a,a+1,a+row+1,a,a+row+1,a+row);}
