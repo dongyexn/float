@@ -4,9 +4,9 @@
    섬을 짓는 동안 화면이 멈춰도 끊기지 않게 transform·opacity로만 움직인다(합성 스레드가 따로 돌린다) */
 #ld{position:fixed;inset:0;z-index:900;overflow:hidden;--c0:url("@C0@");--c1:url("@C1@");--c2:url("@C2@");--g:url("@GDB@");color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}#ld[hidden]{display:none}#ld.n{--g:url("@GNB@");--c0:url("@N0@");--c1:url("@N1@");--c2:url("@N2@")}
 #ld .lb{position:absolute;inset:0;background:linear-gradient(#7fd0ff,#3fa2f5 55%,#1f6fe0);transition:opacity .5s .15s}#ld.n .lb{background:linear-gradient(#1b2452,#31407f 55%,#5a5f9e)}
-#ld .lm{position:absolute;left:50%;top:50%;width:340px;z-index:1;margin:-214px 0 0 -170px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
+#ld .lm{position:absolute;left:50%;top:50%;width:340px;z-index:1;margin:-226px 0 0 -170px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
 #ld .ls{position:relative;width:340px;height:396px}#ld .ls i{position:absolute;display:block}
-#ld .lh{left:58px;bottom:-26px;width:224px;height:150px;background:var(--c2) 50%/contain no-repeat}
+/* 화분 밑은 잔디 블록 한 개(2026-12-26 사용자, 예전엔 구름) */#ld .lh{left:71px;bottom:-60px;width:198px;height:167px;background:url("@BLOCK@") 50%/contain no-repeat}#ld .lh::after{content:"";position:absolute;left:50px;top:36px;width:104px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(22,60,10,.5) 45%,transparent)}
 #ld .lp{position:absolute;left:0;right:0;bottom:62px;height:360px}#ld .pt{left:114px;bottom:0;width:112px;height:103px;background:url("@POT@") 50%/100% 100%}
 /* 줄기 뿌리 = 화분 흙(아래에서 84px), 다 자란 키 84px */
 #ld .sw{position:absolute;left:170px;bottom:84px;width:0;height:0;animation:ldw 3.4s ease-in-out infinite alternate;z-index:1}@keyframes ldw{from{transform:rotate(-2.200deg)}to{transform:rotate(2.200deg)}}
@@ -21,8 +21,8 @@
 #ld .bb .bu{inset:auto;left:52%;top:66%;width:21%;height:21%;border-radius:50%;background:radial-gradient(circle at 33% 28%,#fff 0 9%,rgba(255,255,255,.25) 17%,rgba(190,225,255,.42) 62%,rgba(235,247,255,.85));transform-origin:12% 8%;transform:scale(0)}
 #ld .dr{width:9px;height:14px;top:62px;background:radial-gradient(circle at 36% 62%,#d9f2ff 0 1.500px,transparent 2px),linear-gradient(#8fd6ff,#4fb4f0);border-radius:50% 50% 50% 50%/68% 68% 34% 34%;opacity:0;animation:ldd 1.15s linear infinite;will-change:transform}#ld.n .dr{background:linear-gradient(#a9c4ff,#7392e0)}@keyframes ldd{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(8px) scale(1)}86%{opacity:1}100%{opacity:0;transform:translateY(152px) scale(.8)}}
 #ld .dr:nth-of-type(1){left:118px}#ld .dr:nth-of-type(2){left:190px;animation-delay:-.7s}#ld .dr:nth-of-type(3){left:148px;animation-delay:-.35s}#ld .dr:nth-of-type(4){left:214px;animation-delay:-.2s}#ld .dr:nth-of-type(5){left:166px;animation-delay:-.95s}#ld .dr:nth-of-type(6){left:134px;animation-delay:-.55s}
-#ld.n .pt,#ld.n .sw{filter:brightness(.78) saturate(.9)}
-#ld b{margin-top:30px;font:800 20px/1.200 "MISO","Noto Sans KR",system-ui,sans-serif;text-shadow:0 2px 0 rgba(20,70,140,.45);white-space:nowrap}
+#ld.n .pt,#ld.n .sw,#ld.n .lh{filter:brightness(.78) saturate(.9)}
+#ld b{margin-top:74px;font:800 20px/1.200 "MISO","Noto Sans KR",system-ui,sans-serif;text-shadow:0 2px 0 rgba(20,70,140,.45);white-space:nowrap}
 /* 다 됨: 비가 그치고, 웃으며 폴짝 */#ld.fin .dr{opacity:0!important;animation:none}#ld.fin .fo,#ld.fin .fs{opacity:0}#ld.fin .fj{opacity:1}#ld.fin .hp{animation:ldh .5s cubic-bezier(.3,0,.4,1)}@keyframes ldh{0%{transform:scale(1.060,.92)}45%{transform:translateY(-20px) scale(.97,1.050)}80%{transform:translateY(0) scale(1.040,.95)}100%{transform:none}}
 #ld button{margin-top:22px;border:0;border-radius:16px;padding:10px 22px;background:#fff;color:#2E7AA8;font:800 16px "MISO",system-ui,sans-serif;box-shadow:0 3px 0 rgba(20,70,140,.4)}#ld button[hidden]{display:none}
 /* 구름(2026-12-25 셋째 판): 구름이도 구름이라 큰 구름이 네 귀에 있으면 주인공이 묻힌다 — 가운데는 비우고 멀고 가까운 작은 구름 다섯을 어긋나게 둔다.
@@ -66,7 +66,7 @@ let AC=[];const act=n=>{for(const x of AC)x.cancel();AC=[];if(n<0||matchMedia('(
   if(q.e!==pe){for(const k in E){if(pe)E[k].push({offset:o,opacity:+(pe===k)});E[k].push({offset:o,opacity:+(q.e===k)});}pe=q.e;}}t+=d;}
  B.push({...B[0],offset:1});F.push({...F[0],offset:1});U.push({...U[0],offset:1});for(const k in E)E[k].push({offset:1,opacity:+(pe===k)});
  const go=(c,K)=>AC.push(L.querySelector(c).animate(K,{duration:D*1000,iterations:1/0}));go('.bb',B);go('.fw',F);go('.fo',E.o);go('.fs',E.s);go('.fj',E.j);if(n)go('.bu',U);};
-const look=nm=>{$('ldn').textContent=nm||'';const e=J('isle3d-env2',{}),h=typeof e.t==='number'?e.t:13;const n=h<5.5||h>=19.5;L.classList.toggle('n',n);act(+n);};
+const look=nm=>{$('ldn').textContent='';/* 섬 이름은 적지 않는다(2026-12-26 사용자). 이 자리는 받지 못했을 때 알림에만 */const e=J('isle3d-env2',{}),h=typeof e.t==='number'?e.t:13;const n=h<5.5||h>=19.5;L.classList.toggle('n',n);act(+n);};
 {const m=J('isle3d-meta',null),s=m&&m.slots&&m.slots[m.cur];look(s&&s.name||'도시섬 1');}
 const go=async k=>{rec();const s=ST[k];if(!s)return;cur=k;t0=performance.now();const ms=typeof s[2]==='string'?T[s[2]]*1.1:s[2];set(b0+(s[1]-b1)*(1-b0)/(1-b1),ms);await paint();};
 const show=async nm=>{clearTimeout(tm);look(nm);L.classList.remove('ok','sh','fin');L.classList.add('in');L.hidden=false;b0=.04;b1=.44;p0=p1=0;set(0,0);void L.offsetWidth;L.classList.add('sh');L.classList.remove('in');await new Promise(r=>setTimeout(r,430));};
