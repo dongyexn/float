@@ -372,10 +372,10 @@ const initT=()=>{const data=new Uint8Array(NL*PX*PX*4),tmp=cvs(PX,PX,()=>{}),tg=
  for(const k in SLOT)if(/^(ic_|s_)/.test(k))D(k,k,'#ffffff',{r:.6,n:4});D('s_dango','ic_cake','#ffffff',{r:.6,n:4});D('s_ramen','ic_bowl','#ffffff',{r:.6,n:4});for(const [k,l,c,o] of XM)D(k,l,c,o);};
 /* ---------- 재질 하나 ---------- */
 let MAT=null;const mat=()=>{if(MAT)return MAT;initT();MAT=new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:.85,metalness:0,envMapIntensity:.15,side:THREE.DoubleSide});MAT.userData.vil=1;const U0={winK:{value:0},winF:{value:.4}};
- MAT.onBeforeCompile=sh=>{const U=window.__BLDU||U0;sh.uniforms.tA={value:AT};sh.uniforms.uSnow=(window.__SEA||(window.__SEA={gt:{value:new THREE.Color(1,1,1)},snow:{value:0},aut:{value:0},blos:{value:1}})).snow;sh.uniforms.winK=U.winK;sh.uniforms.winF=U.winF;
+ MAT.onBeforeCompile=sh=>{const U=window.__BLDU||U0;sh.uniforms.tA={value:AT};sh.uniforms.uSnow=(window.__SEA||(window.__SEA={gt:{value:new THREE.Color(1,1,1)},snow:{value:0},aut:{value:0},blos:{value:1}})).snow;sh.uniforms.uSnC=window.__SNC||(window.__SNC={value:1});sh.uniforms.winK=U.winK;sh.uniforms.winF=U.winF;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 vuv;attribute vec4 vq;varying vec2 vUa;varying vec3 vL;flat varying vec4 vQ;flat varying vec2 vB;varying float vNy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNy=normal.y;vUa=vuv;vQ=vq;vL=position;vB=floor(modelMatrix[3].xz*2.);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform highp sampler2DArray tA;uniform float winK,winF,uSnow;varying float vNy;varying vec2 vUa;varying vec3 vL;flat varying vec4 vQ;flat varying vec2 vB;
+uniform highp sampler2DArray tA;uniform float winK,winF,uSnow,uSnC;varying float vNy;varying vec2 vUa;varying vec3 vL;flat varying vec4 vQ;flat varying vec2 vB;
 float vh2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh2(i),vh2(i+vec2(1,0)),f.x),mix(vh2(i+vec2(0,1)),vh2(i+vec2(1,1)),f.x),f.y);}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
 vec4 vT=texture(tA,vec3(vUa,floor(vQ.x+.5)));diffuseColor.rgb*=vT.rgb;{/* 게임 햇빛에서 바래 보이던 벽을 시안처럼 맑고 따뜻하게 */float g=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(g),diffuseColor.rgb,1.2)*vec3(1.045,1.0,.945);diffuseColor.rgb=max(diffuseColor.rgb,vec3(0.));}vec3 vE=vec3(0.);float vN=floor(vQ.y+.5),vF=vQ.w;
@@ -383,7 +383,8 @@ if(vF>127.5){vF-=128.;/* 벽: 옅은 붓얼룩 + 밑동은 땅빛 */vec2 q=vec2(
 if(vN>1.5&&vN<2.5)vE=vT.rgb*mix(vec3(.12),vec3(.92,.72,.5)*.75,winK);
 if(winK>.001){if(vN>.5&&vN<1.5){float h=vh2(vec2(vQ.z*.37,1.7)+vB*vec2(7.13,3.71));if(vQ.z>254.5||h<winF*1.6){float r=1.-smoothstep(0.,.75,length((vUa-vec2(.5,.45))*vec2(1.1,.9)));diffuseColor.rgb*=mix(1.,.32,winK);vE=mix(vec3(.95,.38,.08),vec3(1.2,.68,.22),r)*winK*(.7+.75*r)*(.85+.3*fract(h*91.3))*(.85+.6*vT.g);}else diffuseColor.rgb*=mix(vec3(1.),vec3(.36,.42,.55),winK*.8);}
  else if(vN>2.5&&vN<3.5)vE=vColor.rgb*vec3(1.25,.82,.4)*2.7*winK;else if(vN>3.5&&vN<4.5)vE=vT.rgb*vec3(1.1,.92,.7)*.66*winK;}
-if(vN>4.5&&uSnow>.001){float w=vvn(vL.xz*9.)*.22;float k=vN>6.5?smoothstep(.40,.62,vNy)*smoothstep(.40,.56,vvn(vL.xy*13.+vL.z*11.)):vN>5.5?1.:smoothstep(.34,.62,vNy+w-.10);diffuseColor.rgb=mix(diffuseColor.rgb*(vN>5.5&&vN<6.5?1.:mix(1.,.86,uSnow)),vec3(.93,.96,1.),min(1.,uSnow*1.1)*k);}`)
+if(vN>4.5&&vN<7.5&&uSnow>.001)/* 8 = 지붕 밑이라 눈이 안 쌓이는 바닥 */{float w=vvn(vL.xz*9.)*.22;float k=vN>6.5?smoothstep(.40,.62,vNy)*smoothstep(.40,.56,vvn(vL.xy*13.+vL.z*11.)):vN>5.5?1.:smoothstep(.34,.62,vNy+w-.10);diffuseColor.rgb=mix(diffuseColor.rgb*(vN>5.5&&vN<6.5?1.:mix(1.,.86,uSnow)),vec3(.93,.96,1.),min(1.,uSnow*1.1)*k);}
+else if(vN<.5&&uSnow>.001&&uSnC>.0){/* 겨울: 윗면마다 눈(2026-12-26) — 지붕·벤치·놀이기구는 소복이, 마당·운동장 바닥은 밟힌 자리가 비치게 */float w=vvn(vL.xz*6.)*.12,k=smoothstep(mix(.74,.50,step(.6,vL.y)),mix(.93,.66,step(.6,vL.y)),vNy+w-.06);/* 기운 지붕까지 고르게 */if(vL.y<.045){float n=vvn(vL.xz*1.1)*.55+vvn(vL.xz*3.3)*.3+vvn(vL.xz*9.)*.15;k*=smoothstep(.36,.46,n)*.95;}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.),uSnow*uSnC*k);}`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=vF/127.;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vE;');};
  MAT.customProgramCacheKey=()=>'village';return MAT;};
 const VSH=new THREE.MeshBasicMaterial({visible:false});/* 고르기·주민 충돌·움직임용 껍데기(그리지 않는다) */
