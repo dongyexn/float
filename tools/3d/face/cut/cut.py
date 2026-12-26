@@ -87,7 +87,7 @@ def seg(k):
     if k in('M38','M18'):sp={}
     for t,m in sp.items():
         if m.sum()>(700 if k in('U03','U18') else 2500):p=M.copy();p[...,3]=np.where(m,A,0);R[t]=p
-    mir=lambda p:p[:,::-1].copy()
+    mir=lambda p:cv2.warpAffine(p[:,::-1].copy(),np.float32([[1,0,33],[0,1,0]]),(2048,1536))   # 두 눈의 가운데는 x=1040
     if k=='M18':R['bL']=mir(R['bR'])
     if k=='M38':R['eR']=mir(R['eL']);R['bR']=mir(R['bL']);R.pop('ex',0)
     if k=='M37':R={t:R[t] for t in R if t=='mo'}
