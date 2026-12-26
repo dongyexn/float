@@ -379,7 +379,7 @@ const pplPose=()=>{if(!PPL)return;const on=V.k<=40;for(const m of PPL.meshes)m.v
   if(p.cart&&PPL.cart){_M.compose(_v.set(p.px+Math.sin(p.hd)*.13,y-(p.fall||0),p.pz+Math.cos(p.hd)*.13),_q,_s.set(p.hid?0:1,p.hid?0:1,p.hid?0:1));PPL.cart.setMatrixAt(p.ci,_M);}}
  for(const m of PPL.meshes)m.instanceMatrix.needsUpdate=true;b15Pose();};
 /* ---- 조작하기: 고른 주민을 WASD로 직접 걷게 한다(화면 기준 방향). 걸을 수 있는 땅·횡단보도·차도로 다니고 건물·물·턱은 막힌다. 화면이 주민을 따라간다. Esc로 끝 ---- */
-let CTL=null;const KHAN={'ㅈ':'KeyW','ㅉ':'KeyW','ㅁ':'KeyA','ㄴ':'KeyS','ㅇ':'KeyD','ㄷ':'KeyE','ㄸ':'KeyE','ㅍ':'KeyV','ㅔ':'KeyP'},KCD={87:'KeyW',65:'KeyA',83:'KeyS',68:'KeyD',69:'KeyE',86:'KeyV',80:'KeyP',16:'ShiftLeft'};
+let CTL=null;const KHAN={'ㅈ':'KeyW','ㅉ':'KeyW','ㅁ':'KeyA','ㄴ':'KeyS','ㅇ':'KeyD','ㄷ':'KeyE','ㄸ':'KeyE','ㅍ':'KeyV','ㅔ':'KeyP','ㅅ':'KeyT','ㅆ':'KeyT'},KCD={84:'KeyT',87:'KeyW',65:'KeyA',83:'KeyS',68:'KeyD',69:'KeyE',86:'KeyV',80:'KeyP',16:'ShiftLeft'};
 const ctlCode=e=>{const c=e.code||'';if(/^(Key|Shift|Arrow)/.test(c))return c;return KHAN[e.key]||KCD[e.keyCode||e.which]||c;};/* 한글 입력 상태에서도: 글쇠 자리(code)가 없으면 자모·keyCode로 */
 const KEYS=new Set(),CTLK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ShiftLeft:'snk',ShiftRight:'snk',ControlLeft:'run',ControlRight:'run'};/* 마인크래프트와 같게(2026-12-12): Shift 웅크리기 · Ctrl 달리기(한 번 누르면 멈출 때까지) */
 const PL={on:false,ul:0,sup:0};/* 마우스 시점(2026-12-12): 원근 시점에서 화면을 누르면 마우스를 붙잡아(포인터 고정) 움직임만으로 둘러본다. Esc로 풀기 */
@@ -2707,8 +2707,8 @@ addEventListener('beforeunload',e=>{if(CTL&&KEYS.has('run')){e.preventDefault();
 const plLock=t=>{PL.back=0;if(TOUCH||!cv.requestPointerLock||PL.on)return;clearTimeout(PL.rt);const no=()=>{if(t&&PL.rn<7&&T3.on&&CTL&&!PL.on&&!plBusy()){PL.rn++;PL.rt=setTimeout(go,240);}},go=()=>{if(PL.on||!T3.on||!CTL)return;try{/* 윈도우의 '포인터 정확도 향상'(가속)을 거치지 않은 손 움직임 그대로. 안 되는 브라우저는 보통 방식 */const raw=PL.raw!==0,r=raw?cv.requestPointerLock({unadjustedMovement:true}):cv.requestPointerLock();if(r&&r.catch)r.catch(e=>{if(raw&&e&&e.name==='NotSupportedError'){PL.raw=0;go();}else no();});}catch(_){no();}};PL.rn=0;go();};
 const plBusy=()=>!!(DIA.on||CZ||LTR||MH.on||MH.inside||BLD||panelAny()||!$('shot').hidden||$('ctx')&&!$('ctx').hidden||$('cfm'));
 setInterval(()=>{if(TOUCH)return;if(PL.on&&(DIA.on||LTR||panelAny()||$('cfm')))plUnlock();else if(PL.back&&!PL.on&&T3.on&&CTL&&!plBusy()&&document.hasFocus())plLock(1);},120);
-/* 숄더뷰 창 글쇠(2026-12-25): 마우스로 단추를 누르러 가지 않아도 되게 — M 섬 · N 이웃 수첩 · O 설정 (코디 T, 시점 V, 건축 B) */
-addEventListener('keydown',e=>{const id={KeyM:'islb',KeyN:'nbb',KeyO:'setb'}[ctlCode(e)];if(!id||e.repeat||e.ctrlKey||e.metaKey||e.altKey||BLD||CZ||LTR||MH.on||MH.inside||!CTL||!T3.on)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='range'||t.tagName==='TEXTAREA'))return;e.preventDefault();e.stopImmediatePropagation();plUnlock();$(id).click();},true);
+/* 숄더뷰 창 글쇠(2026-12-25): 마우스로 단추를 누르러 가지 않아도 되게 — M 섬 · N 이웃 수첩 · O 설정 · T 시간·날씨(2026-12-27) (코디 E, 시점 V, 건축 B) */
+addEventListener('keydown',e=>{const id={KeyM:'islb',KeyN:'nbb',KeyO:'setb',KeyT:'envb'}[ctlCode(e)];if(!id||e.repeat||e.ctrlKey||e.metaKey||e.altKey||BLD||CZ||LTR||MH.on||MH.inside||!CTL||!T3.on)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='range'||t.tagName==='TEXTAREA'))return;e.preventDefault();e.stopImmediatePropagation();plUnlock();$(id).click();},true);
 const plUnlock=()=>{if(document.pointerLockElement===cv){PL.own=1;PL.back=1;}if(document.pointerLockElement===cv)try{document.exitPointerLock();}catch(_){}};
 /* Tab = 커서 꺼내기·넣기(2026-12-24): 숄더뷰에서 메뉴를 누를 수 있게. 넣을 땐 열린 창을 닫는다 */
 const plTog=()=>{if(!T3.on||!CTL||CZ)return;if(PL.on){plUnlock();PL.back=0;return;}for(const [o] of PANELS)panelClose(o);if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();plLock();};
