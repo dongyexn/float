@@ -140,7 +140,7 @@ def collar(T,par):
     W=[T.wt(p) for p in P];return pack(P,Q,W,K.ravel())
 def front(T,par):
     """앞단: 옷 앞면을 따라가는 납작한 띠 + 단추"""
-    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0006,-hw,-hw+.0016,-hw*.33,hw*.33,hw-.0016,hw,hw+.0006];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,1,1,.88,.60]
+    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.33,hw*.33,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,1,1,.88,.60]
     P=[];K=[];Q=[]
     for j,y in enumerate(np.linspace(y0,y1,ny)):
         for x,o,k in zip(xs,of,kk):

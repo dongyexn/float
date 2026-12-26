@@ -24,10 +24,12 @@ for k in('반팔티','긴팔티','민소매','조끼','속옷'):
         TT=cKDTree(t['p']);ds,q=TT.query(XX,6);inn=((t['p'][q]-XX[:,None])*t['n'][q]).sum(2).mean(1)>0;L=[]
         half=t['half']
         for lp in t['loops'].values():L.append(t['p'][lp]*[1,1,1]);L.append(t['p'][lp]*[-1,1,1])
-        ed=cKDTree(np.vstack(L)).query(XX)[0];tt=AX.q(np.abs(XX))[0];h=(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.179}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
+        ed=cKDTree(np.vstack(L)).query(XX)[0];tt=AX.q(np.abs(XX))[0];lk=t['p'][t['loops']['neck']];pn=np.arctan2(np.abs(XX[:,0]),XX[:,2]-ZC);op=np.argsort(np.arctan2(lk[:,0],lk[:,2]-ZC));yn=np.interp(pn,np.arctan2(lk[:,0],lk[:,2]-ZC)[op],lk[op,1])
+        h=(XX[:,1]<yn)&(ds[:,0]<.045)&inn&(ed>(np.where(XX[:,1]<.50,.008,.014) if k=='민소매' else .014))&(XX[:,1]>C.HEM+.012);te={'반팔티':.117,'긴팔티':.179}.get(k,0);am=np.isin(np.arange(len(XX)),[i for i in range(len(o)) if o[i] in arm]);su=AX.side(np.abs(XX));h|=am&(tt<te-np.where(su<-.012,.003,.012))   # 소매 아랫면은 끝까지 가린다(팔을 흔들면 겨드랑이 살이 비쳤다)
         d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()),'/',len(XX))
         tees[k]=dict(g=gt.tolist(),p=t['p'].ravel().tolist(),n=t['n'].ravel().tolist(),j=t['j'].ravel().tolist(),w=t['w'].ravel().tolist(),i=tri(t['q']).tolist())
     T[k]=d
 G['n2']=dict(arm=np.round(ARMC['C'],5).tolist(),body=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J,'u1'),w=W8(V),nb=len(XX),mv=b64(mv.ravel(),'<u2'),ft=b64(ft,'u1'),g=G8(gaB)),tops=T)
 if 'tee' in G:G['tee']={k:{'top':v['top']} for k,v in G['tee'].items()}
 json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));json.dump(tees,open('/tmp/tees.json','w'));print('몸 점',len(XX),'사각형',len(QQ),'n2',len(json.dumps(G['n2'])))
+import pants;pants.main()   # 바지도 n2에 함께 담는다
