@@ -265,7 +265,7 @@ OUT={};CW=[];FOLD=[]
 OPEN=(0.5420,0.0580,0.0435);colo=dict(col,t0=0.540,tipx=1.10,wt=0.0470,gap=0.0042)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
 fro=dict(fr,ny=52,by=[.541,.481,.421,.360],open=OPEN,slit=(.3420,.0570,.0090),one=1)   # 오버핏: 앞단이 달린 왼쪽 판이 통째로 위에 겹치고, 오른쪽 판이 그 밑에서 비스듬히 벌어진다(각진 모서리). char.js uNt 2와 같은 식
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428),rigid=.45)),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
-    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
+    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'깃자켓':collar(T,dict(col,gap=.0168,lift=.0060,roll=.0026,wt=.036,ws=.024,tipx=.40)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 # 카라티(2026-12-27): 반팔티 몸판 + 부드러운 작은 깃 + 짧은 앞단(단추 둘). 소맷단 골은 char.js KNG가 그린다
 T=Tee(D['반팔티']);cp=dict(col,wb=.021,ws=.023,wt=.036,hf=.0020,hs=.0040,hb=.0060,lift=.0052,gap=.0036,roll=.0026,tipx=.75);pl,bt=front(T,dict(hw=.0125,th=.0026,ny=14,by=[.561,.531],br=.0072,y1=.5090,slit=(0,1,0)));OUT['카라티']={'깃':collar(T,cp),'깃조끼':collar(T,dict(cp,gap=.0265,lift=.0,roll=.001,wt=.034)),'앞단':pl,'단추':bt};print('카라티',{a:len(b['i'])//6 for a,b in OUT['카라티'].items()})
