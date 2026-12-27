@@ -182,11 +182,12 @@ def weightsOf(b,J):
     return W[b['src']],g[b['src']]
 def hang(X,W):
     """자켓은 어깨에 걸려 있다: 밑단이 골반이 아니라 윗몸(등뼈 1)을 따라간다. 골반에 두면 윗몸을 숙이는 달리기에서 넣어 입은 옷처럼 허리에서 꺾이고 등 아래가 튀어나온다(2026-12-27 사용자: 달리는 모습이 웃기다).
-    앞은 덜 옮긴다 — 많이 옮기면 숙일 때 앞자락이 배를 파고든다"""
-    W=W.copy();bk=sm(.150,.040,X[:,2]);k=sm(.475,.415,X[:,1])*(HANG[0]+(HANG[1]-HANG[0])*bk);m=W[:,0]*k;W[:,0]-=m;W[:,1]+=m
-    for j in(13,16):m=W[:,j]*bk*k;W[:,j]-=m;W[:,1]+=m   # 뒷밑단은 뒤로 뻗은 허벅지에도 안 끌린다
-    return W
-HANG=[float(v) for v in os.environ.get('HANG','.30,.92').split(',')]
+    앞판의 골반 몫은 가슴 아래(.53)부터 밑단까지 조금씩 는다 — 허리 4cm 안에서 바뀌면 앞섶·절개선이 거기서만 구부러지고(2026-12-27 사용자), 아예 없애면 숙일 때 앞 밑단이 바지에 묻힌다"""
+    W=W.copy();bk=sm(.150,.040,X[:,2]);y=X[:,1]
+    for j in(13,16):m=W[:,j]*bk*sm(.475,.415,y);W[:,j]-=m;W[:,1]+=m   # 뒷밑단은 뒤로 뻗은 허벅지에도 안 끌린다
+    u=np.clip((.53-y)/(.53-.35),0,1.05);h=(HANG[0]+(HANG[1]-HANG[0])*bk)*u**1.25;T=W[:,:3].sum(1);c=W[:,1]+W[:,2];r=np.where(c>1e-6,W[:,2]/np.maximum(c,1e-6),0)
+    W[:,0]=T*h;W[:,2]=T*(1-h)*r;W[:,1]=T*(1-h)*(1-r);return W
+HANG=[float(v) for v in os.environ.get('HANG','.60,.08').split(',')]   # 밑단에서의 골반 몫: 앞, 뒤
 def refine(b,J,W,dl):
     """게임 동작 자세에 맞춰 진동 둘레·소매·목의 무게를 다듬는다(posefit.py). 소매 시보리·밑단·앞뒤 가운데는 그대로 둔다. 입력이 같으면 jacket_fit.npz에서 읽는다"""
     import posefit,hashlib;X=b['X'][:b['n0']];t,_=AX.q(X);tee=J['n2']['tops']['긴팔티'];P,N,TW,_,_=cloth(tee);h_=P[:,0]>=-1e-5
