@@ -24,9 +24,9 @@ class Bd{constructor(){this.a=[];this.l=[];this.k=0;}
 /* ---------- 초록: 나무와 같은 잎 송이 ---------- */
 const K3=()=>window.__TREE3K||(window.__TREE3K=window.__TREE3(THREE));
 const five=(()=>{let g;return ()=>{if(g)return g;/* 도톰한 다섯 꽃잎 */const L=[];for(let k=0;k<5;k++){const q=new THREE.SphereGeometry(1,8,6);q.scale(.52,.24,.44);q.translate(.55,.05,0);q.rotateY(k*PI*.4);L.push(q.toNonIndexed());}g=merge(L);return g;};})();
-const FLW={coral:['#e8806c','#f2a08c'],cream:['#fbf1da','#f3d782'],violet:['#a98bd0','#c6aee2'],pink:['#ef9db4','#f7c3cf']};
+const FLW={coral:['#e8806c','#f2a08c'],cream:['#fbf1da','#f3d782'],violet:['#a98bd0','#c6aee2'],sky:['#f3f5fc','#b9d2f3'],pink:['#ef9db4','#f7c3cf']};
 const bushAt=(b,key,L,o,fl,n,sy=1.05,seed=1)=>{b.p(K3().bush('AL'+key,L,Object.assign({seed:5,N:6,sy},o)),'#fff',null,{keep:1});if(!fl)return;const Cs=FLW[fl];let k=0,t=0;while(k<n&&t<n*6){t++;const l=L[Math.floor(hs(seed*31+t)*L.length)],th=.16+hs(seed*17+t*3)*1.02,a=hs(seed*7+t*5)*2*PI,dx=Math.sin(th)*Math.cos(a),dy=Math.cos(th),dz=Math.sin(th)*Math.sin(a),x=l[0]+dx*l[3]*1.0,y=(l[1]+dy*l[3]*1.0)*sy,z=l[2]+dz*l[3]*1.0;
-  if(L.some(q=>q!==l&&Math.hypot(x-q[0],y/sy-q[1],z-q[2])<q[3]*.98))continue;const s=.052+hs(seed+t*9)*.016,m=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),V3(dx,dy,dz).normalize()),V3(s,s,s));b.p(five(),Cs[k%3?0:1],m,{t:.04});b.ball(s*.26,x+dx*s*.24,y+dy*s*.24,z+dz*s*.24,fl==='cream'?'#e3a94a':'#f7dd8e',1,1,1);k++;}};
+  if(L.some(q=>q!==l&&Math.hypot(x-q[0],y/sy-q[1],z-q[2])<q[3]*.98))continue;const s=.052+hs(seed+t*9)*.016,m=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),V3(dx,dy,dz).normalize()),V3(s,s,s));b.p(o&&o.five?o.five():five(),Cs[k%3?0:1],m,{t:.04});b.ball(s*.26,x+dx*s*.24,y+dy*s*.24,z+dz*s*.24,fl==='cream'?'#e3a94a':'#f7dd8e',1,1,1);k++;}};
 /* ---------- 계단: 뒤(+z)가 높다. 디딤판 다섯, 한 단(.6)을 한 칸에. v: 1 왼쪽(-x) 옆벽, 2 오른쪽(+x) 옆벽, 4 아래에 계단이 더 있음, 8 위에 계단이 더 있음 ---------- */
 const NS=5;
 const stair=(b,v,wood)=>{const R=LH/NS,D=1/NS;for(let k=0;k<NS;k++){const y=-LH+(k+1)*R,z=-.5+k*D,x0=-.5+(v&1?.05:0),x1=.5-(v&2?.05:0);
@@ -78,4 +78,5 @@ const F={stairS:(b,v)=>stair(b,v,0),stairW:(b,v)=>stair(b,v,1),railI:(b,v)=>rail
 /* 이름 = 메뉴 순서. au: 'e' 떨어지는 변, 's' 계단, 'w' 벽, 'l' 줄. lt: 땅에 번지는 빛의 크기(가로등=1) */
 const N=[['돌계단','stairS'],['나무계단','stairW'],['쇠난간','railI'],['나무난간','railW'],['낮은 돌담','railS'],['생울타리','railH'],['벽등','wallLamp'],['바닥등','floorLamp'],['줄전구','bulbs'],['깃발 줄','flags'],['나무통','barrels'],['짐수레','cart'],['과일 바구니','fruit'],['격자 울타리','trellis'],['나무 간판','sign'],['꽃덤불 산호','bushC'],['꽃덤불 크림','bushY'],['꽃덤불 보라','bushV']];
 const AU={stairS:'s',stairW:'s',railI:'e',railW:'e',railS:'e',railH:'e',wallLamp:'w',bulbs:'l',flags:'l'},LT={wallLamp:.62,floorLamp:.42,bulbs:.8},LC={wallLamp:[.85,.62,.38],floorLamp:[.85,.62,.40],bulbs:[.34,.23,.12]}/* 빛 색(호박빛) */,R={stairS:.001,stairW:.001,railI:.001,railW:.001,railS:.001,railH:.001,wallLamp:.06,floorLamp:.1,bulbs:.07,flags:.07,barrels:.28,cart:.3,fruit:.24,trellis:.001,sign:.12,bushC:.3,bushY:.3,bushV:.3};
-return {N,AU,LT,LC,R,has:f=>!!F[f],NS,draw:(f,G,v)=>{const b=new Bd();F[f](b,v===undefined?(AU[f]==='s'?3:AU[f]==='l'?1:0):v);b.put(G);}};};
+const SK=window.__SKYB?window.__SKYB(THREE,{Bd,C,V3,hs,PI,LH,NS,sides,sub,E,bushAt,five,K3}):null;if(SK){Object.assign(F,SK.F);N.push(...SK.N);Object.assign(AU,SK.AU);Object.assign(LT,SK.LT);Object.assign(LC,SK.LC);Object.assign(R,SK.R);}
+return {N,AU,LT,LC,R,has:f=>!!F[f],NS,draw:(f,G,v)=>{const b=new Bd();F[f](b,v===undefined?(AU[f]==='s'?3:AU[f]==='l'?1:AU[f]==='c'?5:0):v);b.put(G);}};};
