@@ -25,7 +25,7 @@ def cast(f,x,y,z1=.32):
 def cable(f,wt,loop):
     """꽈배기(전체): 앞·뒤·어깨·소매를 따라가는 도톰한 줄. 가운데가 굵고 양옆은 가늘다. 목단과 밑단 시보리 밑에서 나와 밑으로 들어간다.
     길은 세로 평면 x=c가 겉면과 만나는 선. loop = 목단이 붙는 자리(반쪽 고리)"""
-    P=[];Q=[];K=[];NC=5;HB=.3650
+    P=[];Q=[];K=[];NC=5;HB=.3672
     lz=loop[:,2]-ZC;fr=loop[lz>0];bk=loop[lz<=0];nx=loop[:,0].max();top=lambda x,front:np.interp(x,*[a[np.argsort((fr if front else bk)[:,0])] for a in((fr if front else bk)[:,0],(fr if front else bk)[:,1])])
     def trace(c):   # 앞 밑단 → 위 → 뒤 밑단
         o=np.array([c,.47,ZC]);A=np.linspace(-2.6,np.pi+2.6,1500);r=np.linspace(.02,.24,700);L=[]
