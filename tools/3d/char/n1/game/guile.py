@@ -146,9 +146,9 @@ def fall(name,w,q,sp,m,k=1.,drop=1.,a=12,**o):      # 세 가닥이 한 뿌리(�
     top=np.argmax(p[:,1]);x=(ARCH[0,0]-C[2])*np.sin(np.radians(a))+sp*ss(0,s_[top],s_)+m*np.where(np.arange(90)>top,p[top,1]-p[:,1],0);c=np.stack([x,p[:,1],C[2]+(p[:,0]-C[2])*np.cos(np.radians(a))],1)
     d=un(c-C);r=np.linalg.norm(c-C,axis=1);up=np.maximum(0,face(d)+.004+.013*ss(0,.16,s_)-r);c=c+d*(gf(np.maximum.reduce([np.roll(up,k)*(np.arange(90)>=k) for k in(0,3,6)]+[up]),5,mode='nearest')*ss(-.06,.03,s_))[:,None];lock(name,None,w,q,c3=c,r0=.45,nr=32,nc=9,sm=1,**o)
 if V_.get('lock',1):
-    fall('떨굼하나',.027,250,0,-.12,th=.012)
-    fall('떨굼둘',.022,248,-.020,-.42,k=.95,drop=.88,th=.011)
-    fall('떨굼셋',.018,246,.018,.16,k=.90,drop=.72,th=.010)
+    fall('떨굼하나',.019,250,-.008,-.26,k=.76,drop=.84,th=.009)
+    fall('떨굼둘',.016,248,-.036,-.98,k=.66,drop=.62,th=.008)
+    fall('떨굼셋',.013,246,.022,.36,k=.70,drop=.50,th=.008)
 # ---- 속 메움: 가닥이 만나는 틈으로 검은 속이 비치지 않게, 겉에서 6mm쯤 밑에 한 장
 from scipy.ndimage import median_filter,minimum_filter,gaussian_filter
 nb=72;w_=np.linspace(-180,180,nb+1);ext=np.where(np.abs(w_)<62,34,46);ext=np.r_[gaussian_filter(np.r_[ext[:-1]],2,mode='wrap'),0];ext[-1]=ext[0];g_=np.linspace(0,1,24)[:,None]
