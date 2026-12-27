@@ -137,6 +137,15 @@ inner('안왼',[(16.5,8.5,-1.8,1.6,.0025),(8.5,-1,-2.2,2.0,.003),(-1,-13,-2.6,2.
 inner('안오',[(16,22,-1.0,1.6,.0025),(22,32,-2.6,2.6,.005),(32,52,-3.2,.8,.007)],1,212)
 UP+=IN
 for sg in(1,-1):petal('귀앞',[(-57,34),(-58.5,18),(-61,4),(-65,-10)],[(-88,30),(-91,16),(-92,1),(-87,-14)],(-76,-27),210,sg=sg,off=-.005,dep=.009,bulge=.013,nr=28,nc=13,cr=((.36,.004),(.68,.003)),und=1,nf=1)      # 귀 앞 옆머리는 넓은 한 가닥
+# ---- 가르마 골: 좌우 뿌리가 만나는 들쭉날쭉한 틈 위에 매끈한 띠 하나
+def seam(n=54,q=236):
+    el=np.linspace(23,82,n);of=np.array([-3.,-2.2,-1.4,-.7,0,.7,1.4,2.2,3.]);c=dirv(np.full(n,16.4),el);tg=un(np.gradient(c,axis=0));sd=un(np.cross(tg,c));d=un(c[:,None]+sd[:,None]*np.radians(of)[None,:,None]);dd=d.reshape(-1,3)
+    o=np.max([cast(m,dd) for m in UP],0).reshape(n,-1);o=np.where(o>0,o,np.nan);md=np.nanmedian(o,0);o=np.where(np.isnan(o),md,o)
+    for _ in range(2):o=np.maximum(gaussian_filter(o,(2.6,.7),mode='nearest'),0)
+    hi=np.max(np.stack([np.roll(o,k,0) for k in(-1,0,1)]),0);hi[[0,-1]]=o[[0,-1]];e=np.abs(of)/3.;hi=.5*hi+.5*o;v=np.linspace(0,1,n)[:,None];r=hi+(.0018*(1-e**2)-.0042*(1-e)**2)[None]*ss(0,.08,v)*ss(1,.92,v)-.0045*(e[None]**6)-.006*(1-ss(0,.06,v)*ss(1,.94,v))
+    P=(C+d*r[...,None]).reshape(-1,3);qd=grid(d,0);f=np.cross(P[qd[:,2]]-P[qd[:,0]],P[qd[:,3]]-P[qd[:,1]]);qd=qd[:,::-1] if (f*(P[qd].mean(1)-C)).sum()<0 else qd
+    M.append(dict(name='가르마골',kind=0,P=P,U=np.stack(np.broadcast_arrays(.5+.12*of[None]/3.,.35+.2*v),-1).reshape(-1,2),A=np.tile(1-.38*(1-e)**1.5,n),S=np.zeros(len(P)),I=tri(qd),Q=np.full(len(P),q),d=dd,T=np.repeat(v,len(of),1).ravel()))
+seam()
 # ---- 이마로 흘러내린 잔가닥
 def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0,c3=None):      # pts: (방위, 높이각, 살 위 높이)
     if c3 is not None:l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c3,axis=0),axis=1))];c=PC(l,c3,axis=0)(np.linspace(0,l[-1],nr));dc=un(c-C)
