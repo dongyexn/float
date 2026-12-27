@@ -125,19 +125,20 @@ def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0,c3=None):      # pts:
     t=np.linspace(0,1,nr)
     tg=un(np.gradient(c,axis=0));hz=un(np.cross([0,1.,0],dc));sd=un(hz-tg*(hz*tg).sum(1)[:,None]);nn=un(np.cross(sd,tg));nn=nn*np.sign((nn[-nr//3:]*dc[-nr//3:]).sum());wd=w*(r0+(1-r0)*ss(0,.42,t))*(1-t**2.6)**.8+.0004;s=np.linspace(-1,1,nc)
     for k,(sgn,kd) in enumerate(((1,0),(-1,1))):
-        P=c[:,None]+sd[:,None]*(s[None,:,None]*wd[:,None,None])+nn[:,None]*((sgn*(th*(1-np.abs(s)**(2.8 if sm else 2))-(.0055 if sm else 0)*np.exp(-((s-.1)/.15)**2)-(.003 if sm else 0)*np.exp(-((s+.45)/.13)**2))[None]*(wd/w)[:,None]*(1. if sgn>0 else .45))[...,None]);V=P.reshape(-1,3);qd=grid(P,0);f=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]]);o=np.repeat(sgn*nn[:,None],nc,1).reshape(-1,3)[qd[:,0]];qd=qd[:,::-1] if (f*o).sum()<0 else qd
+        P=c[:,None]+sd[:,None]*(s[None,:,None]*wd[:,None,None])+nn[:,None]*((sgn*(th*(1-np.abs(s)**(2.8 if sm else 2))-(.0032 if sm else 0)*np.exp(-((s-.1)/.15)**2)-(.0018 if sm else 0)*np.exp(-((s+.45)/.13)**2))[None]*(wd/w)[:,None]*(1. if sgn>0 else .45))[...,None]);V=P.reshape(-1,3);qd=grid(P,0);f=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]]);o=np.repeat(sgn*nn[:,None],nc,1).reshape(-1,3)[qd[:,0]];qd=qd[:,::-1] if (f*o).sum()<0 else qd
         M.append(dict(name=name,kind=3+kd,P=V,U=np.stack(np.broadcast_arrays(.5+s[None]*.48,.30+.70*t[:,None]),-1).reshape(-1,2),A=np.full(len(V),1. if kd==0 or sm else .6),S=np.repeat(sw*ss(.15,1,t)**1.3,nc)*255,I=tri(qd),Q=np.full(len(V),q),d=un(V-C),T=np.repeat(t,nc)))
 def surf(a,e):d0=dirv(a,e)[None];return max([float(cast(m,d0)[0]) for m in UP])-float(skin(d0)[0])
 # 사용자가 옆모습에 그린 선(앞으로 z, 위로 y): 뿌리에서 올라갔다가 둥글게 넘어 내려온다
 ARCH=np.array([[.394,1.246],[.404,1.277],[.426,1.312],[.460,1.332],[.503,1.337],[.533,1.311],[.547,1.260],[.547,1.198],[.533,1.132],[.504,1.070]])
-def fall(name,a,w,q,k=1.,drop=1.,**o):      # a: 뿌리·꼭대기·끝 방위, k: 아치 크기, drop: 내려오는 길이
+def fall(name,w,q,sp,m,k=1.,drop=1.,a=12,**o):      # 세 가닥이 한 뿌리(방위 a)에서 나온다. sp: 꼭대기에서 옆으로 벌어진 거리, m: 내려가며 옆으로 가는 기울기(정면에서 곧은 선), k: 아치 크기, drop: 내려오는 길이
     from scipy.ndimage import gaussian_filter1d as gf
-    A=ARCH[0]+(ARCH-ARCH[0])*np.array([k,k]);tp=A[4,1];A[5:,1]=tp+(A[5:,1]-tp)*drop;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];s_=np.linspace(0,1,90);p=gf(PC(l/l[-1],A,axis=0)(s_),2.5,axis=0,mode='nearest');az=np.radians(PC([0,.38,.7,1],a)(s_))
-    R_=p[:,0]-C[2];c=np.stack([R_*np.sin(az),p[:,1],C[2]+R_*np.cos(az)],1);d=un(c-C);r=np.linalg.norm(c-C,axis=1);c=c+d*gf(np.maximum(0,skin(d)+.010-r)*np.clip(s_*5,0,1),3)[:,None];lock(name,None,w,q,c3=c,r0=.7,nr=52,nc=15,sm=1,**o)
+    A=ARCH[0]+(ARCH-ARCH[0])*k;tp=A[4,1];A[5:,1]=tp+(A[5:,1]-tp)*drop;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];s_=np.linspace(0,1,90);p=gf(PC(l/l[-1],A,axis=0)(s_),2.5,axis=0,mode='nearest')
+    top=np.argmax(p[:,1]);x=(ARCH[0,0]-C[2])*np.sin(np.radians(a))+sp*ss(0,s_[top],s_)+m*np.where(np.arange(90)>top,p[top,1]-p[:,1],0);c=np.stack([x,p[:,1],C[2]+(p[:,0]-C[2])*np.cos(np.radians(a))],1)
+    d=un(c-C);r=np.linalg.norm(c-C,axis=1);c=c+d*gf(np.maximum(0,skin(d)+.010-r)*np.clip(s_*5,0,1),3)[:,None];lock(name,None,w,q,c3=c,r0=.7,nr=52,nc=15,sm=1,**o)
 if V_.get('lock',1):
-    fall('떨굼하나',(12,8,2,5),.043,250,th=.018)
-    fall('떨굼둘',(5,0,-11,-15),.037,248,k=.95,drop=.88,th=.017)
-    fall('떨굼셋',(17,15.5,12,14.5),.029,246,k=.88,drop=.75,th=.015)
+    fall('떨굼하나',.027,250,0,-.12,th=.012)
+    fall('떨굼둘',.022,248,-.020,-.42,k=.95,drop=.88,th=.011)
+    fall('떨굼셋',.018,246,.018,.16,k=.90,drop=.72,th=.010)
 # ---- 가마 메움: 가닥 뿌리가 만나는 틈으로 속이 비치지 않게
 q0=dirv(180,82);qa=un(np.cross(q0,[1.,0,0]));qb=np.cross(q0,qa);g_=np.radians(np.linspace(0,17,7));w_=np.linspace(0,2*np.pi,25);d=un(q0+np.tan(g_)[:,None,None]*(np.cos(w_)[None,:,None]*qa+np.sin(w_)[None,:,None]*qb));dd=d.reshape(-1,3);r=np.where(floor(dd)>0,floor(dd),HM(dd))-.010
 for m in UP:x=cast(m,dd);r=np.where(x>0,np.minimum(r,x-.007),r)
