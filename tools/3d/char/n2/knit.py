@@ -101,7 +101,7 @@ def main(only=None):
     G=json.load(open(GJ));f,X,N,Q,I=body();n=len(X);rows=I['rows'];arm={i for r in rows[1:] for i in r}|{i for i,t in enumerate(I['tag']) if t=='d'}
     W,_=weights(X,Q,crease(f),rows[0],arm,legs=True,hand=True,name='body');W=midsym(X,W);XX,_,QQ,o,sg=mirror(X,[N],Q);T=G['n2']['tops'];KP=G['n2'].setdefault('knit',{});tee=None
     full=lambda X,N,W:(np.vstack([X,X*[-1,1,1]]),np.vstack([N,N*[-1,1,1]]),np.vstack([W,W[:,FL]]))
-    for k in('니트','맨투맨','폴라','니트조끼'):
+    for k in('니트','반팔니트','맨투맨','폴라','니트조끼'):
         if only and k not in only:continue
         if k=='니트조끼':tt=C.top('긴팔티');tee=full(*[a[tt['trunk']] for a in tt['half_']])
         t=C.top(k,tee);gt=gaAt(t['p'],np.array(t['n']));d=dict(p=P16(t['p']),n=N8(t['n']),i=b64(tri(t['q']),'<u2'),j=b64(t['j'],'u1'),w=W8(t['w']),rp=P16(t['rp']),g=G8(gt))
@@ -110,7 +110,8 @@ def main(only=None):
             TT=cKDTree(t['p']);ds,q=TT.query(XX,6);inn=((t['p'][q]-XX[:,None])*t['n'][q]).sum(2).mean(1)>0;ed=cKDTree(np.vstack([t['p'][lp]*[s,1,1] for q_,lp in t['loops'].items() if k!='폴라' or q_!='neck' for s in(1,-1)])).query(XX)[0]
             tt_=AX.q(np.abs(XX))[0];lk=t['p'][t['loops']['neck']];pn=np.arctan2(np.abs(XX[:,0]),XX[:,2]-ZC);la=np.arctan2(lk[:,0],lk[:,2]-ZC);op=np.argsort(la);yn=np.interp(pn,la[op],lk[op,1])+(.024 if k=='폴라' else 0);   # 목폴라는 목단 속 살까지 가린다(만세에서 비쳤다)
             te=C.KN[k]['te']
-            h=(XX[:,1]<yn)&(ds[:,0]<.045)&inn&(ed>.014)&(XX[:,1]>C.KN[k]['hem']+.012);am=np.isin(o,list(arm));su=AX.side(np.abs(XX));h|=am&(tt_<te-np.where(su<-.012,.003,.012));d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()))
+            h=(XX[:,1]<yn)&(ds[:,0]<.045)&inn&(ed>.014)&(XX[:,1]>C.KN[k]['hem']+.012);am=np.isin(o,list(arm));su=AX.side(np.abs(XX));h|=am&(tt_<te-np.where(su<-.012,.003,.012));h&=~((k=='반팔니트')&(tt_>te-np.where(su>-.004,.027,.013))&am);   # 짧은 소매는 단 속 팔을 남긴다(만세에서 잘린 살 끝이 보였다)
+            d['h']=base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();print(k,'가린 살',int(h.sum()))
         T[k]=d
         if k in('니트','맨투맨'):
             kn=C.KN[k];fs=field(kn['T'],kn['r'][0],kn['r'][1],0.,False,False,yoke=kn['yoke'],kb=lambda p:.016+.020*sm(-.036,.036,AX.side(p)));wt=surf(t)
