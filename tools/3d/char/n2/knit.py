@@ -53,36 +53,43 @@ def join(L):
     for p,q,k in L:o=len(P);P+=list(p);K+=list(k);Q+=[[i+o for i in r] for r in q]
     return np.array(P),Q,K
 def hood(f,wt):
-    """뒤로 넘긴 후드: 목을 감싸는 도톰한 말림이 등에서 자루처럼 늘어진다. 단면은 둘레 각(앞 0 → 뒤 π)마다 정한 둥근 고리"""
-    NU=72;NV=20;P=[];K=[];C0=np.array([0,0,ZC])
+    """뒤로 넘긴 후드: 목을 감싸는 도톰한 말림이 등에서 둥근 자루처럼 늘어진다. 단면은 둘레 각(앞 0 → 뒤 π)마다 정한 둥근 고리.
+    앞은 왼쪽 자락이 오른쪽 위로 겹치고, 뒤 윗면은 후드 입구라 가운데가 오목하다"""
+    NV=28;P=[];K=[];C0=np.array([0,0,ZC]);AN=np.r_[np.linspace(.0,.20,7)[:-1],np.linspace(.20,2*np.pi-.20,85),2*np.pi-np.linspace(.20,.0,7)[1:]]+.0;NU=len(AN);YT=[];YB=[]
     for u in range(NU):
-        a=2*np.pi*u/NU;d=abs((a+np.pi)%(2*np.pi)-np.pi)/np.pi;e=np.array([np.sin(a),0,np.cos(a)])   # d 0 앞 → 1 뒤
-        I=lambda *v:float(PC([0,.12,.30,.50,.72,.88,1.],v)(d))
+        a=AN[u];sa=a if a<np.pi and u<NU//2 else a-2*np.pi;d=abs(sa)/np.pi;e=np.array([np.sin(a),0,np.cos(a)])   # d 0 앞 → 1 뒤
+        I=lambda *v:float(PC([0,.12,.30,.50,.68,.84,1.],v)(d))
         ri=I(.066,.066,.063,.060,.058,.056,.055)      # 안쪽 자리(목에서)
-        w=I(.020,.023,.030,.038,.054,.064,.067)      # 안팎 두께
-        yt=I(.6090,.6225,.6430,.6540,.6580,.6560,.6550)   # 윗선
-        yb=I(.5800,.5890,.6020,.6000,.5560,.5170,.5060)   # 아랫선
+        w=I(.0235,.0290,.0370,.0440,.0560,.0660,.0690)      # 안팎 두께
+        yt=I(.6080,.6260,.6490,.6590,.6620,.6600,.6590)   # 윗선
+        yb=I(.5800,.5840,.5950,.5900,.5400,.5040,.4960)   # 아랫선
+        ov=np.exp(-(sa/.16)**2)*(1 if u<NU//2 else -1)   # 앞 겹침: 왼쪽 자락이 위
+        ri+=.0022*ov;yt-=.0030*ov;yb-=.0030*ov
         for v in range(NV):
-            b=2*np.pi*v/NV;co,si=np.cos(b),np.sin(b);k=2.3;s=(abs(co)**k+abs(si)**k)**(-1/k);r=ri+w*(.5-.5*co*s);y=(yt+yb)/2+(yt-yb)/2*si*s
-            r-=w*.34*max(0,si)*sm(.45,.9,d)*0;r-=.010*sm(.55,1,d)*max(0,-si)   # 자루 밑은 등 쪽으로 말려 들어간다
-            g=np.exp(-((1-d)*np.pi*.10/.0050)**2);r-=.0026*g*max(0,-co+.2)     # 뒤 가운데 솔기
-            P.append(C0+e*r+[0,y,0]);K.append((1-.16*g-.30*np.exp(-(a if a<np.pi else 2*np.pi-a)**2/.004))*(.80+.20*sm(-1,.1,si))*(1-.30*sm(.0,.10,.03-d)*0))
+            b=2*np.pi*v/NV;co,si=np.cos(b),np.sin(b);k=2.35;s_=(abs(co)**k+abs(si)**k)**(-1/k);r=ri+w*(.5-.5*co*s_);y=(yt+yb)/2+(yt-yb)/2*si*s_;bk=float(sm(.45,.80,d));ou=max(0,-co)
+            r-=(.006+.016*sm(.45,.9,d))*max(0,-si)**1.5            # 자루 밑은 등 쪽으로 말려 들어간다
+            y-=.0150*bk*np.exp(-((b-np.pi/2+.10)/.42)**2)   # 입구
+            g=np.exp(-((1-d)*np.pi*.10/.0050)**2)*(ou+.2);r-=.0024*g     # 뒤 가운데 솔기
+            q=(y-yb)/(yt-yb);h=np.exp(-((q-.60-.16*(1-d)*3)/.085)**2)*ou*float(sm(.58,.74,d));r-=.0034*h   # 가로로 늘어진 주름
+            un=(1 if u>=NU//2 else 0)*np.exp(-(sa/.10)**2)
+            P.append(C0+e*r+[0,y,0]);K.append((1-.12*g)*(1-.10*h)*(.82+.18*sm(-1,.0,si))*(1-.42*bk*np.exp(-((b-np.pi/2+.10)/.34)**2))*(1-.34*un))
     P=np.array(P)
-    for _ in range(3):   # 어깨·등 속으로 들어간 점은 겉면 밖으로
-        v=f(P);g=grad(f,P);g/=np.linalg.norm(g,axis=1)[:,None]+1e-9;P+=g*np.maximum(.0012-v,0)[:,None]
+    # 몸에 닿는 밑면은 겉면 밖으로 밀지 않고 몸 속에 묻는다: 겉면에 붙여 두면 두 면이 스쳐 경계가 톱니처럼 거칠다
     G=P.reshape(NU,NV,3)
-    for _ in range(4):G=G+.35*((np.roll(G,1,0)+np.roll(G,-1,0)+np.roll(G,1,1)+np.roll(G,-1,1))/4-G)
-    P=G.reshape(-1,3);v=f(P);g=grad(f,P);g/=np.linalg.norm(g,axis=1)[:,None]+1e-9;P+=g*np.maximum(.0008-v,0)[:,None]
-    Q=[[u*NV+v,((u+1)%NU)*NV+v,((u+1)%NU)*NV+(v+1)%NV,u*NV+(v+1)%NV] for u in range(NU) for v in range(NV)]
-    cen=G.mean(1);W=wt(P,24).reshape(NU,NV,27)
-    A=W[...,[6,7,8,10,11,12,23,24,25,26]].sum(-1);W=W.mean(1)[:,None]*np.ones((1,NV,1))   # 한 단면은 한 무게로(찌그러지지 않게)
-    for _ in range(10):W=(np.roll(W,1,0)+2*W+np.roll(W,-1,0))/4
-    k=.55;arm=[5,6,7,8,9,10,11,12,23,24,25,26];m=W[...,arm]*k;W[...,2]+=m.sum(-1);W[...,arm]-=m   # 팔을 들어도 후드는 덜 끌려간다
+    for _ in range(3):
+        D=(np.roll(G,1,1)+np.roll(G,-1,1))/2-G;D[1:-1]=(D[1:-1]+(G[:-2]+G[2:])/2-G[1:-1])/2;G=G+.35*D
+    P=G.reshape(-1,3)
+    Q=[[u*NV+v,(u+1)*NV+v,(u+1)*NV+(v+1)%NV,u*NV+(v+1)%NV] for u in range(NU-1) for v in range(NV)]
+    for o in(0,(NU-1)*NV):   # 앞 두 끝을 막는다
+        for q in range(NV//2-1):Q.append([o+q,o+q+1,o+NV-2-q,o+NV-1-q])
+    cen=G.mean(1);W=wt(P,24).reshape(NU,NV,27).mean(1)[:,None]*np.ones((1,NV,1))   # 한 단면은 한 무게로(찌그러지지 않게)
+    for _ in range(10):W[1:-1]=(W[:-2]+2*W[1:-1]+W[2:])/4;m=(W[0]+W[-1])/2;W[0]=W[-1]=m
+    arm=[5,6,7,8,9,10,11,12,23,24];m=W[...,arm]*.75;W[...,2]+=m.sum(-1);W[...,arm]-=m   # 팔은 덜 따라가되 어깨 위 보조 뼈(25·26)는 그대로 — 팔을 들면 어깨 살과 함께 올라앉는다
     ce=np.repeat(cen,NV,0);tc=cKDTree(P);fl=lambda c:c-ce[tc.query(c)[1]];return part(P,Q,W.reshape(-1,27),K,fl)
 def cords(f,wt):
     L=[]
-    for s,ln in((1,.080),(-1,.072)):
-        p=[];y0=.5960
+    for s,ln in((1,.076),(-1,.067)):
+        p=[];y0=.5775
         for t in np.linspace(0,1,22):
             y=y0-ln*t;x=s*(.0200+.0040*np.sin(t*2.4)+.002*t);z=cast(f,x,min(y,.600))+.0034;p.append([x,y,z-.0030*float(sm(.05,.0,t))])
         L.append(tube(p,.0045,wt,cap=.0095,end=1.40))
