@@ -22,11 +22,11 @@ def part(P,Q,W,K,flip=None):
 def cast(f,x,y,z1=.32):
     """앞에서 z 방향으로 겉면을 찾는다"""
     z=np.linspace(z1,.10,900);X=np.stack([np.full(900,x),np.full(900,y),z],1);v=f(X);k=np.nonzero(v<0)[0][0];return z[k-1]+(z[k]-z[k-1])*v[k-1]/(v[k-1]-v[k])
-def tube(pts,r,wt,n=8,cap=.006,end=1.35):
+def tube(pts,r,wt,n=8,cap=.006,end=1.35,sx=False):
     """끈: 점들을 잇는 둥근 줄, 끝은 도톰한 매듭"""
     P=[];Q=[];K=[];pts=np.array(pts);m=len(pts);T=np.gradient(pts,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
     for i in range(m):
-        a=np.cross(T[i],[0,0,1.]);a/=np.linalg.norm(a)+1e-9;b=np.cross(T[i],a);left=s[-1]-s[i];R=r*(end if left<cap else 1)*(1 if left>.0008 or cap==0 else .35)
+        a=np.cross(T[i],[0,0,1.]) if not sx else np.array([1.,0,0])-T[i]*T[i][0];a/=np.linalg.norm(a)+1e-9;b=np.cross(T[i],a);left=s[-1]-s[i];R=r*(end if left<cap else 1)*(1 if left>.0008 or cap==0 else .35)
         for q in range(n):th=2*np.pi*q/n;P.append(pts[i]+(a*np.cos(th)+b*np.sin(th))*R);K.append((.80 if left<cap+.001 and left>cap-.002 else 1.)*(.86+.14*np.sin(th+2.2)))
     for i in range(m-1):
         for q in range(n):a_=i*n+q;b_=i*n+(q+1)%n;Q.append([a_,b_,b_+n,a_+n])
@@ -51,7 +51,7 @@ def hood(f,wt,jk_=0):
         yb=I(.5800,.5840,.5950,.5880,.5300,.4990,.4930)   # 아랫선
         # 앞자락: 얇고 납작한 판. 윗선은 가운데를 지나 목선까지 곧게 내려가고, 아랫선(목 솔기)은 이어진 한 줄
         F=lambda *v:float(PC([-CR,-.13,0,.20,.45,.80,1.2],v)(sd));ov=1-float(sm(.10,.55,sd))
-        yt+=(F(.5870,.5960,.6045,.6150,.6295,.6450,.6540)-yt)*fr;yb+=((.5815 if lf else .5785)-yb)*(1-float(sm(.0,.60,sd)));w_=w;w+=(.0165-w)*fr;ri+=(w_-w)*.80+(.0105 if lf else .0036)*ov*float(sm(-CR-.10,-.14,sd))-.0010*float(sm(-.20,-CR,sd))+.0012*fr
+        yt+=(F(.5870,.5960,.6045,.6150,.6295,.6450,.6540)-yt)*fr;yb+=((.5815 if lf else .5785)-yb)*(1-float(sm(.0,.60,sd)));w_=w;w+=(.0105*(.28+.72*float(sm(-CR,-.10,sd)))-w)*fr;ri+=(w_-(.0105*fr+w_*(1-fr)))*.80+(max(0,.0105-w) if sd<0 else 0)*.5+(.0072 if lf else .0022)*ov*float(sm(-CR-.08,-.05,sd))+.0012*fr
         for v in range(NV):
             b=2*np.pi*v/NV;co,si=np.cos(b),np.sin(b);bk=float(sm(.45,.80,d));k=2.35-.30*bk+.9*fr;s_=(abs(co)**k+abs(si)**k)**(-1/k);r=ri+w*(.5-.5*co*s_);y=(yt+yb)/2+(yt-yb)/2*si*s_;ou=max(0,-co)
             r-=(.006+.016*sm(.45,.9,d))*max(0,-si)**1.5            # 자루 밑은 등 쪽으로 말려 들어간다
@@ -73,24 +73,34 @@ def hood(f,wt,jk_=0):
     for _ in range(10):W[1:-1]=(W[:-2]+2*W[1:-1]+W[2:])/4;m=(W[0]+W[-1])/2;W[0]=W[-1]=m
     arm=[5,6,7,8,9,10,11,12,23,24];m=W[...,arm]*.75;W[...,2]+=m.sum(-1);W[...,arm]-=m   # 팔은 덜 따라가되 어깨 위 보조 뼈(25·26)는 그대로 — 팔을 들면 어깨 살과 함께 올라앉는다
     HG[jk_]=P.copy();ce=np.repeat(cen,NV,0);tc=cKDTree(P);fl=lambda c:c-ce[tc.query(c)[1]];return part(P,Q,W.reshape(-1,27),K,fl)
-def cords(f,wt,hd,NV=44):
+def cords(f,wt,hd,NV=44,k=1.):
     """끈: 앞자락 단에 난 작은 구멍에서 나와 가슴으로 늘어진다"""
     L=[];G=hd.reshape(-1,NV,3);NU=len(G);hy=None
     for s,ln in((1,.088),(-1,.078)):
         x0=s*.0240;H=G[:NU//2] if s>0 else G[NU//2+1:];u=np.argmin(np.where(H[:,:,2].max(1)>ZC+.05,np.abs(H[:,NV//2,0]-x0),9));q=H[u];yt=q[:,1].max();hy=yt-.0112 if hy is None else hy;m=np.arange(NV)[(q[:,2]>np.median(q[:,2]))];m=m[np.argsort(q[m,1])];o=np.array([np.interp(hy,q[m,1],q[m,k]) for k in(0,1,2)])   # 두 구멍은 같은 높이
         near=hd[np.linalg.norm(hd-o,axis=1)<.008];c0=near-near.mean(0);n=np.linalg.svd(c0)[2][2];n*=np.sign(n[2]) or 1;c=o+n*.0004
-        a_=np.cross(n,[0,1.,0]);a_/=np.linalg.norm(a_);b_=np.cross(n,a_);ring=lambda R,h,m_=8:[c+n*h+(a_*np.cos(t)+b_*np.sin(t))*R for t in np.arange(m_)/m_*2*np.pi]
-        L.append((ring(.0038,.0016)+ring(.0004,.0014),[[k,(k+1)%8,(k+1)%8+8,k+8] for k in range(8)],[.30]*8+[.22]*8))   # 구멍 속
-        L.append(tube([c+(a_*np.cos(t)+b_*np.sin(t))*.0050 for t in np.linspace(0,2*np.pi+.5,20)],.0017,wt,cap=0,end=1));P_,Q_,K_=L[-1];L[-1]=(P_,Q_,[k*.62 for k in K_])   # 구멍 테: 끈보다 한 톤 어둡게
-        p=[c-n*.004,c+n*.0014-[0,.0004,0],c+n*.0036-[0,.0030,0]]
-        for t in np.linspace(.09,1,20):
-            y=c[1]-ln*t;x=c[0]+s*(.0035*np.sin(t*2.4)+.002*t);z=cast(f,x,min(y,.598))+.0030;w=float(sm(.10,.42,t));p.append([x,y,max(z,(c[2]+.0034)*(1-w)+z*w)])
-        L.append(tube(p,.0036,wt,cap=.0095,end=1.35))
+        a_=np.cross(n,[0,1.,0]);a_/=np.linalg.norm(a_);b_=np.cross(n,a_);M_=32;TT=np.arange(M_)/M_*2*np.pi
+        # 구멍: 매끈한 고리(둥근 단면) 하나와 그 안을 꽉 채운 어두운 면. 어두운 면 가장자리는 고리 속에 묻혀 톱니가 안 보인다
+        P_=[];K_=[]
+        for t in TT:
+            e=a_*np.cos(t)+b_*np.sin(t)
+            for q in range(12):f_=2*np.pi*q/12;P_.append(c+e*(.0050+.0015*np.cos(f_))+n*(.0016+.0013*np.sin(f_)));K_.append(.70+.12*np.sin(f_))
+        rq=[[u*12+q,((u+1)%M_)*12+q,((u+1)%M_)*12+(q+1)%12,u*12+(q+1)%12] for u in range(M_) for q in range(12)];L.append((P_,rq,K_))
+        L.append(([c+(a_*np.cos(t)+b_*np.sin(t))*(.0025+.0024*np.cos(2*np.pi*q/12))+n*(.0014+.0004*np.sin(2*np.pi*q/12)) for t in TT for q in range(12)],rq,[.20]*(12*M_)))
+        # 끈: 구멍에서 나와 앞자락과 가슴에 걸쳐 팽팽하게 드리운다. 걸리는 자리들의 볼록한 껍질을 따라가 꺾이지 않는다
+        ar=[c+n*(.0040*np.sin(f_)-.0012)-np.array([0,.0036*(1-np.cos(f_)),0]) for f_ in np.linspace(-.5,np.pi/2,9)];s0=ar.pop();ys=np.linspace(s0[1],s0[1]-ln,40);xs=c[0]*(1-(1-k)*(s0[1]-ys)/ln)
+        def lobe(x,y):m=(np.abs(hd[:,0]-x)<.006)&(np.abs(hd[:,1]-y)<.0045)&(hd[:,2]>ZC);return hd[m,2].max() if m.any() else -9
+        zs=np.array([max(cast(f,x,min(y,.598)),lobe(x,y))+.0034 for x,y in zip(xs,ys)]);zs[0]=s0[2];h=[0]
+        while h[-1]<len(ys)-1:   # 앞쪽 껍질
+            a0=h[-1];h.append(a0+1+int(np.argmax((zs[a0+1:]-zs[a0])/(ys[a0]-ys[a0+1:]))))
+        zz=np.interp(-ys,-ys[h],zs[h])
+        for _ in range(12):zz[1:-1]=np.maximum((zz[:-2]+2*zz[1:-1]+zz[2:])/4,zs[1:-1]-.0006)
+        L.append(tube(ar+[[x,y,z] for x,y,z in zip(xs,ys,zz)],.0034,wt,n=12,cap=.0095,end=1.35,sx=True))
     P,Q,K=join(L);W=wt(P,10);c=P.mean(0);ax=P*[1,1,1];return part(P,Q,W,K,None) if False else _tubefix(P,Q,W,K,L)
 def _tubefix(P,Q,W,K,L):
     # 바깥 방향: 줄의 가운데에서
     ce=[];
-    for p,_,_ in L:p=np.array(p).reshape(-1,8,3);ce.append(np.repeat(p.mean(1),8,0))
+    for p,_,_ in L:p=np.array(p).reshape(-1,12,3);ce.append(np.repeat(p.mean(1),12,0))
     ce=np.vstack(ce);t=cKDTree(P);return part(P,Q,W,K,lambda c:c-ce[t.query(c)[1]])
 def pocket(f,wt):
     """캥거루 주머니: 옷 앞면을 따라 덧댄 판. 위 폭이 좁고 손 넣는 옆선이 비스듬하다"""
