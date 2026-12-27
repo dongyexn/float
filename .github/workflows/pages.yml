@@ -1,0 +1,46 @@
+# main에 올리면 원본에서 index.html을 만들어 GitHub Pages로 내보낸다(2026-12-27).
+# 저장소 Settings > Pages > Source가 'GitHub Actions'일 때만 내보내고, 아니면 빌드가 되는지만 본다.
+name: 빌드와 배포
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: true}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs: {mode: '${{ steps.mode.outputs.mode }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: 빌드
+        run: |
+          python3 tools/3d/pages.py
+          sha1sum index.html
+          test $(stat -c%s index.html) -gt 15000000
+      - name: 문법 확인
+        run: |
+          python3 - <<'P'
+          import re
+          s=open('index.html',encoding='utf-8').read();m=max(re.findall(r'<script type="module">(.*?)</script>',s,re.S),key=len);open('/tmp/m.mjs','w').write(m)
+          P
+          node --check /tmp/m.mjs
+      - id: mode
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "mode=$(gh api repos/${{ github.repository }}/pages --jq .build_type)" | tee -a "$GITHUB_OUTPUT"
+      - name: 내보낼 것만 모으기
+        run: |
+          mkdir /tmp/site; git archive HEAD | tar -x -C /tmp/site; cp index.html /tmp/site/; cp -r bgm amb /tmp/site/
+          rm -rf /tmp/site/docs/pr /tmp/site/tools/3d/blender /tmp/site/.github; du -sh /tmp/site
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.mode.outputs.mode == 'workflow'
+        with: {path: /tmp/site}
+  deploy:
+    needs: build
+    if: needs.build.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
