@@ -1,9 +1,10 @@
-"""손 시안(2026-12-27). 공 손의 점을 새 모양(식) 위로 옮기고 엄지·손가락 자리만 네모를 넷으로 쪼갠다. 손목 위쪽 팔·소매·뼈 무게는 그대로.
- A 둥근 손+엄지 · B 벙어리장갑 · C 살짝 쥔 손 · D 뭉툭한 손가락. 엄지·손가락은 조금씩 자라게 하며 편다(SC) — 한 번에 붙이면 면이 접힌다.
- 먼저 body.py의 body()로 반쪽 격자를 /tmp/hb.npz(X,Q,d1)에 담는다. 결과는 n1game.json의 n2.body를 바꿀 묶음. 결재 전이라 게임에는 아직 없다."""
+"""손 시안(2026-12-27, 사용자: B·D에서 발전). B1~B3 벙어리장갑, D1·D2 손가락. 결재 전이라 게임에는 아직 없다.
+ 식(h*)을 네모로만 떠서(net) 팔의 마지막 고리에 잇는다. 손 점 자리를 먼저 다시 쓰고 모자란 만큼만 뒤에 붙이므로 다른 점 번호(소매 가림 표)는 그대로다.
+ 먼저 body.py의 body()로 /tmp/hb.npz(X,Q,N,rows=I['rows'][-13:],d1=AX.d1)를 만든다. 손 좌표: x 손끝 쪽, y 엄지(앞) 쪽, z 손등 쪽.
+ 공 격자를 당겨 만드는 방식은 가는 손가락에서 끝이 찢어져 버렸다."""
 import sys,json,base64,numpy as np
 from scipy.spatial import cKDTree
-Z=np.load('/tmp/hb.npz');X0=Z['X'];Q0=Z['Q'];d1=np.r_[Z['d1'],0];HC=np.array([.264,.360,.0945]);EZ=np.array([0,0,1.]);UP=np.array([-d1[1],d1[0],0]);R=np.stack([d1,EZ,UP])
+Z0=Z=np.load('/tmp/hb.npz');X0=Z['X'];Q0=Z['Q'];d1=np.r_[Z['d1'],0];HC=np.array([.264,.360,.0945]);EZ=np.array([0,0,1.]);UP=np.array([-d1[1],d1[0],0]);R=np.stack([d1,EZ,UP])
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def smax(a,b,k):return -smin(-a,-b,k)
 def ell(q,c,r,n=2.):
@@ -12,93 +13,94 @@ def cap(q,a,b,ra,rb):
     a=np.array(a,float);b=np.array(b,float);d=b-a;t=np.clip(((q-a)@d)/(d@d),0,1);return np.linalg.norm(q-a-t[...,None]*d,axis=-1)-(ra+(rb-ra)*t)
 arm=lambda q:cap(q,(-.30,0,0),(-.02,0,0),ARR,ARR)
 SC=[1.]
-TH={'A':((-.012,.028,-.004),(.020,.066,-.010),.0215,.0190),'B':((-.014,.026,-.004),(.018,.068,-.012),.0215,.0190),'C':((-.014,.036,-.002),(.026,.047,-.024),.0195,.0180),'D':((-.024,.022,-.006),(.012,.064,-.018),.0200,.0175)}
+TH={'B1':((-.012,.026,-.003),(.024,.063,-.012),.0205,.0178),'B2':((-.012,.026,-.004),(.023,.061,-.018),.0205,.0178),'B3':((-.014,.026,-.004),(.018,.061,-.018),.0200,.0172),'D1':((-.032,.016,-.006),(.002,.053,-.019),.0170,.0148),'D2':((-.032,.014,-.006),(.003,.046,-.020),.0150,.0130)}
 def thumb(q,n):
-    a,b,ra,rb=TH[n];a=np.array(a);b=np.array(b);t=SC[0];return cap(q,a*(.35+.65*t),a*(.35+.65*t)+(b-a*(.35+.65*t))*max(t,.05),ra,rb)
-def hA(q):   # 둥근 손 + 엄지
-    s=ell(q,(.002,-.002,0),(.0600,.0590,.0545),2.);return smin(smin(s,thumb(q,'A'),.014),arm(q),.018)
-def hB(q):   # 벙어리장갑
-    s=ell(q,(.005,-.003,0),(.0620,.0560,.0450),2.15);return smin(smin(s,thumb(q,'B'),.014),arm(q),.018)
-def hC(q):   # 살짝 쥔 손
-    s=ell(q,(-.001,-.002,.007),(.0560,.0560,.0450),2.08);r=ell(q,(.018,-.004,-.027*SC[0]),(.0330,.0500,.0300),2.15);return smin(smin(smin(s,r,.007),thumb(q,'C'),.007),arm(q),.018)
-def hD(q):   # 뭉툭한 손가락
-    s=ell(q,(-.014,-.002,0),(.0430,.0500,.0400),2.2);u=None;t=SC[0]
-    for b,a,sp in ((-.0385,.040,-.10),(-.0130,.054,-.03),(.0125,.056,.03),(.0375,.047,.09)):
-        e=np.array((a*(.25+.75*t),b+sp*.05,-.016*t));m=np.array((a*(.12+.38*t),b*.96,0.));c=np.minimum(cap(q,(-.010,b*.85,0),m,.0165,.0168),cap(q,m,e,.0168,.0158));u=c if u is None else smin(u,c,.004)
-    return smin(smin(smin(s,u,.012),thumb(q,'D'),.010),arm(q),.018)
+    a,b,ra,rb=TH[n];a=np.array(a);b=np.array(b);t=SC[0];a=a*(.35+.65*t);return cap(q,a,a+(b-a)*max(t,.05),ra,rb)
+def curl(q,k,a0=-.005):   # 손끝을 손바닥 쪽으로 휜다
+    q=q.copy();u=np.maximum(q[...,0]-a0,0);q[...,2]=q[...,2]+k*SC[0]*u*u;return q
+def mit(q,k,lx=.0585):return ell(curl(q,k),(.008,-.003,0),(lx,.0535,.0450),2.2)
+def hB1(q):return smin(smin(mit(q,0.),thumb(q,'B1'),.011),arm(q),.012)
+def hB2(q):return smin(smin(mit(q,3.0,.0600),thumb(q,'B2'),.011),arm(q),.012)
+def fing(q,bs,ln,r,k,cu,base=-.012):
+    p=curl(q,cu);u=None;t=SC[0]
+    for b,a,sp in zip(bs,ln,(-.0045,-.0015,.0015,.0045)):
+        c=cap(p,(base,b*.90,0),(a*(.25+.75*t),b+sp,0.),r*1.03,r*.94);u=c if u is None else smin(u,c,k)
+    return u
+def hB3(q):
+    s=ell(curl(q,3.0),(-.002,-.003,0),(.0500,.0530,.0440),2.2);u=fing(q,(-.0350,-.0120,.0110,.0340),(.0335,.0435,.0435,.0350),.0225,.0080,3.0);return smin(smin(smin(s,u,.018),thumb(q,'B3'),.011),arm(q),.012)
+def hD1(q):
+    s=ell(q,(-.016,-.003,0),(.0380,.0415,.0345),2.2);u=fing(q,(-.0330,-.0125,.0080,.0275),(.0400,.0555,.0590,.0490),.0142,.0030,3.0,-.014);return smin(smin(smin(s,u,.012),thumb(q,'D1'),.009),arm(q),.014)
+def hD2(q):
+    s=ell(q,(-.016,-.003,0),(.0370,.0365,.0305),2.2);u=fing(q,(-.0290,-.0110,.0068,.0240),(.0385,.0530,.0565,.0470),.0125,.0026,4.5,-.014);return smin(smin(smin(s,u,.011),thumb(q,'D2'),.008),arm(q),.016)
 _L=(X0-HC)@R.T;_m=(X0[:,0]>.15)&(_L[:,0]>-.10)&(_L[:,0]<-.072);ARR=float(np.hypot(_L[_m,1],_L[_m,2]).mean());print('팔 반지름',ARR,np.hypot(_L[_m,1],_L[_m,2]).std())
-F={'A':hA,'B':hB,'C':hC,'D':hD}
-def fine(name,p):   # 더 잘게 나눌 자리
-    m=(cap(p,*TH[name])<.008)&(p[:,1]>.026)
-    if name=='D':m|=p[:,0]>.000
-    return m
+F={'B1':hB1,'B2':hB2,'B3':hB3,'D1':hD1,'D2':hD2}
 def grad(f,p,e=4e-4):
     g=np.stack([(f(p+np.eye(3)[k]*e)-f(p-np.eye(3)[k]*e)) for k in range(3)],-1);return g/(np.linalg.norm(g,axis=-1,keepdims=True)+1e-12)
 def proj(f,p,n=6):
     for _ in range(n):p=p-grad(f,p)*(f(p))[:,None]*.9
     return p
+AC=-.0625
+def net(f,h):
+    """겉면을 네모로만 뜬다(surface nets) → 점, 네모, 손목 쪽 열린 고리"""
+    lo=np.array([-.085,-.075,-.075]);n=np.ceil((np.array([.095,.085,.075])-lo)/h).astype(int)+1;ax=[lo[k]+h*np.arange(n[k]) for k in range(3)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1);V=f(G.reshape(-1,3)).reshape(n);S=V<0
+    pos=np.zeros(tuple(n-1)+(3,));cnt=np.zeros(tuple(n-1))
+    for k in range(3):
+        o=[i for i in range(3) if i!=k]
+        for u in (0,1):
+            for v in (0,1):
+                a=[slice(None,-1)]*3;a[o[0]]=slice(u,n[o[0]]-1+u);a[o[1]]=slice(v,n[o[1]]-1+v);b=list(a);b[k]=slice(1,None);A=V[tuple(a)];B=V[tuple(b)];c=(A<0)!=(B<0);t=np.where(c,A/np.where(c,A-B,1),0);P=G[tuple(a)]+(G[tuple(b)]-G[tuple(a)])*t[...,None];pos+=np.where(c[...,None],P,0);cnt+=c
+    idx=-np.ones(tuple(n-1),int);m=cnt>0;idx[m]=np.arange(m.sum());X=pos[m]/cnt[m][:,None];Q=[]
+    for k in range(3):
+        o=[(k+1)%3,(k+2)%3];a=[slice(1,-1)]*3;a[k]=slice(None,-1);b=list(a);b[k]=slice(1,None);A=S[tuple(a)];B_=S[tuple(b)];w=np.argwhere(A!=B_)
+        for c in w:
+            c=c.copy();c[o[0]]+=1;c[o[1]]+=1;q=[]
+            for du,dv in ((-1,-1),(0,-1),(0,0),(-1,0)):
+                e=c.copy();e[o[0]]+=du;e[o[1]]+=dv;q.append(idx[tuple(e)])
+            Q.append(q if S[tuple(c)] else q[::-1])
+    Q=np.array(Q);Q=Q[(X[Q][...,0]>AC).all(1)];use=np.unique(Q);mp=-np.ones(len(X),int);mp[use]=np.arange(len(use));return X[use],mp[Q]
 def edges(Q):
     E=np.vstack([Q[:,[k,(k+1)%4]] for k in range(4)]);return np.unique(np.sort(E,1),axis=0)
-def make(name,sub,X1=None):
-    f=F[name];L=(X0-HC)@R.T;hand=(X0[:,0]>.15)&(L[:,0]>-.085);free=(X0[:,0]>.15)&(L[:,0]>-.076)
-    X=L.copy() if X1 is None else X1.copy();Q=Q0.copy();par=None
-    if sub:
-        core=free[Q].all(1)&fine(name,X[Q].mean(1));C=Q[core];E=edges(C);em={tuple(e):len(X)+i for i,e in enumerate(E)};Xm=X[E].mean(1);ci={i:len(X)+len(E)+i for i in range(len(C))};Xc=X[C].mean(1);PAR=[list(e) for e in E]+[list(c) for c in C]
-        nq=[]
-        for i,c in enumerate(C):
-            m=[em[tuple(sorted((c[k],c[(k+1)%4])))] for k in range(4)]
-            for k in range(4):nq.append([c[k],m[k],ci[i],m[k-1]])
-        # 경계 네모: 쪼개진 변이 있으면 세모로
-        rest=Q[~core];T=[]
-        for q in rest:
-            pts=[]
-            for k in range(4):
-                pts.append(q[k]);e=em.get(tuple(sorted((q[k],q[(k+1)%4]))))
-                if e is not None:pts.append(e)
-            if len(pts)==4:T+= [[q[0],q[1],q[2]],[q[0],q[2],q[3]]]
-            else:
-                j=[i for i,p in enumerate(pts) if p>=len(L)][0];o=pts[j:]+pts[:j]
-                for k in range(1,len(o)-1):T.append([o[0],o[k],o[k+1]])
-        X=np.vstack([X,Xm,Xc]);free=np.r_[free,np.ones(len(Xm)+len(Xc),bool)];Q=np.array(nq);tri=np.vstack([np.array(T),Q[:,[0,1,2]],Q[:,[0,2,3]]]);par=PAR;AQ=np.vstack([rest,Q])
-    else:tri=np.vstack([Q[:,[0,1,2]],Q[:,[0,2,3]]]);AQ=Q
-    # 가운데에서 뻗어 겉면에 닿는 자리(가장 바깥)
-    fi=np.where(free)[0]
-    SC[0]=1. if sub else 0.
-    if X1 is None:
-     p=X[fi];c0=np.array([-.004,0,0]);w=np.clip((p[:,0]+.062)/.03,0,1)
-     d=p-c0;r=np.linalg.norm(d,axis=1);d/=r[:,None];t=np.linspace(.12,.0,241);s=np.stack([f(c0+d*u) for u in t]);k=(s<0).argmax(0);tt=t[k];y=c0+d*tt[:,None];y=np.where((p[:,0]>-.030)[:,None],y,p);y=proj(f,y,5);X[fi]=y
-    else:X[fi]=proj(f,X[fi],5)
-    E=edges(AQ);n=len(X)
-    keep=free[E].any(1);E=E[keep]
-    IT=300 if sub else 420
-    for it in range(IT):
-        if not sub:SC[0]=min(1.,it/300)
-        S=np.zeros((n,3));C_=np.zeros(n);l=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1);wt=l**.8
-        for a_,b_ in ((0,1),(1,0)):np.add.at(S,E[:,a_],X[E[:,b_]]*wt[:,None]);np.add.at(C_,E[:,a_],wt)
-        g=grad(f,X[fi]);dd=S[fi]/C_[fi,None]-X[fi];dd-=g*(dd*g).sum(1)[:,None];Y=X[fi]+dd*.5;X[fi]=proj(f,Y,2)
-    SC[0]=1.
-    X[fi]=proj(f,X[fi],3);N=grad(f,X[fi]);W=X@R+HC;NW=N@R;print(name,'점',len(fi),'변(mm)',np.percentile(np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1)*1000,[1,50,99]).round(1),'오차',np.abs(f(X[fi])).max())
-    return W,NW,fi,tri,par,X
+def rim(Q):
+    d={}
+    for q in Q:
+        for k in range(4):d[(q[k],q[(k+1)%4])]=1
+    nx={a:b for a,b in d if (b,a) not in d};L=[next(iter(nx))]
+    while nx[L[-1]]!=L[0]:L.append(nx[L[-1]])
+    assert len(L)==len(nx),('고리',len(L),len(nx));return L
+def make(name,h):
+    f=F[name];X,Q=net(f,h);L=rim(Q);E=edges(Q);n=len(X);X=proj(f,X,8);fix=np.zeros(n,bool);fix[L]=1
+    for it in range(40):
+        S=np.zeros((n,3));C=np.zeros(n)
+        for a,b in ((0,1),(1,0)):np.add.at(S,E[:,a],X[E[:,b]]);np.add.at(C,E[:,a],1)
+        g=grad(f,X);d=S/C[:,None]-X;d-=g*(d*g).sum(1)[:,None];d[fix,0]*=0;X=proj(f,X+d*.5,2)
+    X=proj(f,X,10);N=grad(f,X,1.0e-3);l=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1)*1000;print(name,'점',n,'네모',len(Q),'변(mm)',np.percentile(l,[1,50,99]).round(1),'오차',np.abs(f(X)).max(),'고리',len(L));return X,N,Q,L
 J=json.load(open('/home/claude/float/tools/3d/char/n1game.json'))['n2']['body'];D=lambda k,t:np.frombuffer(base64.b64decode(J[k]),t)
-P=D('p',np.int16).reshape(-1,3);Nn=D('n',np.int8).reshape(-1,3);I=D('i',np.uint16).reshape(-1,3);j=D('j',np.uint8).reshape(-1,4);w=D('w',np.uint8).reshape(-1,4);mv=D('mv',np.uint16).reshape(-1,3) if len(D('mv',np.uint16))==3*len(P) else D('mv',np.uint16).reshape(len(P),-1);ft=D('ft',np.uint8);g=D('g',np.uint8);nb=len(P)
-kt=cKDTree(P/16384.);b64=lambda a:base64.b64encode(a.tobytes()).decode()
-def pack(name,sub):
-    X1=make(name,False)[5];W,NW,fi,tri,par,_=make(name,True,X1[:len(X0)]);p=P.copy();n=Nn.copy();A=[j,w,mv,ft.reshape(nb,-1),g.reshape(nb,-1)];n0=len(X0);out_i=[I];new=[];nn=[];ex=[[] for _ in A]
-    drop=np.zeros(len(I),bool)
+P=D('p',np.int16).reshape(-1,3);Nn=D('n',np.int8).reshape(-1,3);I=D('i',np.uint16).reshape(-1,3);j=D('j',np.uint8).reshape(-1,4);w=D('w',np.uint8).reshape(-1,4);nb=len(P);mv=D('mv',np.uint16).reshape(nb,-1);ft=D('ft',np.uint8);g=D('g',np.uint8);b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+KT=cKDTree(P/16384.)
+def pack(name,h):
+    X,N,Q,Lp=make(name,h);p=P.copy();n=Nn.copy();A=[j.copy(),w.copy(),mv.copy(),ft.reshape(nb,-1).copy(),g.reshape(nb,-1).copy()];I2=[];drop=np.zeros(len(I),bool)
     for sg in (1,-1):
-        mir=np.array([sg,1,1.]);_,ix=kt.query(X0*mir);a=fi[fi<n0];p[ix[a]]=np.round(W[a]*mir*16384);n[ix[a]]=np.round(NW[fi<n0]*mir*127)
-        if par:
-            base=nb+len(new);mp=np.r_[ix,base+np.arange(len(par))];pos={v:i for i,v in enumerate(fi)}
-            for k,pr in enumerate(par):
-                v=n0+k;new.append(np.round(W[v]*mir*16384));nn.append(np.round(NW[pos[v]]*mir*127));q=ix[pr]
-                for e,arr in zip(ex,A):e.append(arr[q[0]] if arr is mv or arr is j else np.round(arr[q].astype(float).mean(0)))
-            hv=np.zeros(nb,bool);hv[ix[(X0[:,0]>.15)&((X0-HC)@d1>-.10)]]=1;drop|=hv[I].all(1);hs=np.zeros(n0+len(par),bool);hs[:n0]=(X0[:,0]>.15)&((X0-HC)@d1>-.10);hs[n0:]=1
-            t=tri[hs[tri].all(1)];t=mp[t];out_i.append(t if sg>0 else t[:,::-1])
-    out_i[0]=I[~drop]
-    if par:p=np.vstack([p,new]).astype(np.int16);n=np.vstack([n,nn]).astype(np.int8);A=[np.vstack([a,np.array(e)]).astype(a.dtype) for a,e in zip(A,ex)]
-    ii=np.vstack(out_i).astype(np.uint16);print(name,'점',len(p),'세모',len(ii),'(원래',nb,len(I),')')
-    return dict(J,p=b64(p),n=b64(n),i=b64(ii),j=b64(A[0]),w=b64(A[1]),mv=b64(A[2]),ft=b64(A[3]),g=b64(A[4]),nb=len(p))
+        mir=np.array([sg,1,1.]);loc=(P/16384.*mir-HC)@R.T;side=P[:,0]*sg>.15*16384;ha=side&(loc[:,0]>-.0610)
+        # 남길 마지막 팔 고리와 그 너머(손)를 격자를 따라 가른다
+        rows=Z0['rows'];kk=[r for r in range(len(rows)) if ((X0[rows[r]]-HC)@d1).max()<AC-.002][-1];_,rg=KT.query(X0[rows[kk]]*mir);st=np.zeros(nb,bool);tip=int(np.where(side)[0][np.argmax(loc[side,0])]);wall=np.zeros(nb,bool);wall[rg]=1;st[tip]=1
+        while True:
+            t=I[st[I].any(1)].ravel();c=st.sum();st[t[~wall[t]]]=1
+            if st.sum()==c:break
+        dead=st;print('   고리',kk,'손 점',dead.sum(),'고리 자리',loc[rg,0].min().round(4),loc[rg,0].max().round(4)) if sg>0 else 0;drop|=dead[I].any(1);slot=np.where(dead)[0];k=len(slot);m=len(X);base=len(p);ids=np.r_[slot[:m],base+np.arange(max(0,m-k))]
+        arm_=side&(loc[:,0]>-.14);src=np.where(arm_)[0];oa=loc[src];nn=np.array([src[np.argmin((oa[:,0]-x[0])**2*4+((oa[:,1:]/np.maximum(np.linalg.norm(oa[:,1:],axis=1),1e-6)[:,None]-x[1:]/max(np.linalg.norm(x[1:]),1e-6))**2).sum(1)*2e-5)] for x in X])
+        Wp=np.round((X@R+HC)*mir*16384).astype(np.int16);Np=np.round(N@R*mir*127).astype(np.int8);new=[Wp,Np]+[a[nn] for a in (j,w,mv,ft.reshape(nb,-1),g.reshape(nb,-1))];cur=[p,n]+A;out=[]
+        for c,v in zip(cur,new):
+            c=c.copy();c[ids[:min(m,k)]]=v[:min(m,k)];out.append(np.vstack([c,v[k:]]) if m>k else c)
+        p,n,A=out[0],out[1],out[2:]
+        T=np.vstack([Q[:,[0,1,2]],Q[:,[0,2,3]]]);T=ids[T]
+        # 고리 잇기
+        ang=lambda q:np.arctan2(q[:,2],q[:,1])%(2*np.pi);ra=ang(loc[rg]);o1=rg[np.argsort(ra)];r1=np.sort(ra);la=ang(X[Lp]);o2=ids[np.array(Lp)[np.argsort(la)]];r2=np.sort(la);a=b=0;Z=[]
+        off=np.argmin(np.abs((r2-r1[0]+np.pi)%(2*np.pi)-np.pi));o2=np.roll(o2,-off);r2=np.roll(r2,-off);r2=np.unwrap(r2);r2-=2*np.pi*np.round((r2[0]-r1[0])/2/np.pi);r1=np.r_[r1,r1[0]+2*np.pi];r2=np.r_[r2,r2[0]+2*np.pi];o1=np.r_[o1,o1[0]];o2=np.r_[o2,o2[0]]
+        while a<len(o1)-1 or b<len(o2)-1:
+            if b==len(o2)-1 or (a<len(o1)-1 and r1[a+1]<=r2[b+1]):Z.append([o1[a],o1[a+1],o2[b]]);a+=1
+            else:Z.append([o1[a],o2[b+1],o2[b]]);b+=1
+        Z=np.array(Z);q=p[Z].astype(float);fn=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);bad=(fn*n[Z].astype(float).sum(1)).sum(1)<0;Z[bad]=Z[bad][:,::-1]
+        q=p[T].astype(float);fn=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);bad=(fn*n[T].astype(float).sum(1)).sum(1)<0;T[bad]=T[bad][:,::-1];I2+= [T,Z]
+    ii=np.vstack([I[~drop]]+I2).astype(np.uint16);print('   전체 점',len(p),'세모',len(ii),'(원래',nb,len(I),')');return dict(J,p=b64(p),n=b64(n),i=b64(ii),j=b64(A[0]),w=b64(A[1]),mv=b64(A[2]),ft=b64(A[3]),g=b64(A[4]),nb=len(p))
 if __name__=='__main__':
-    # hb.npz 만들기: import body as B; f,X,N,Q,I=B.body(); np.savez('/tmp/hb.npz',X=X,Q=Q,N=N,d1=B.AX.d1)
-    O={k:pack(k,True) for k in 'ABCD'};json.dump(O,open('/tmp/hands.json','w'))
-    O['0']=J;S=[["eval","window.__HB=%s;1"%json.dumps(O)]];json.dump(S,open('/tmp/hinj.json','w'))
+    O={k:pack(k,{'B':.0078,'D':.0050}[k[0]] if k!='B3' else .0058) for k in F};json.dump(O,open('/tmp/hands.json','w'));O['0']=J;json.dump([["eval","window.__HB=%s;1"%json.dumps(O)]],open('/tmp/hinj.json','w'))
