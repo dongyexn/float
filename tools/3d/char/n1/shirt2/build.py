@@ -144,7 +144,7 @@ def collar(T,par):
     W=[T.wt(p) for p in P];return pack(P,Q,W,K.ravel())
 def front(T,par):
     """앞단: 옷 앞면을 따라가는 납작한 띠 + 단추"""
-    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));one=par.get('one');
+    hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=par.get('y1') or T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));one=par.get('one');
     if one:of[0]=of[-1]=-.0045;kk[0]=kk[1]=.96   # 옆선이 천과 거의 같은 높이라 점선처럼 끊겼다: 더 깊이 묻고 가장자리 그늘을 뺀다
     slit=lambda y:sw*max(0,(sy-y)/sh_)**(1. if one else 2.1)   # 밑단 가운데가 갈라져 벌어진다(char.js uNt와 같은 식)
     vy,vh,va=par.get('open',(0,1,0));opn=lambda y:va*max(0,(y-vy)/vh) if va else 0   # 첫 단추를 푼 앞판: 두 판이 앞단째 좌우로 벌어진다(char.js 와 같은 식)
@@ -267,7 +267,9 @@ fro=dict(fr,ny=52,by=[.541,.481,.421,.360],open=OPEN,slit=(.3420,.0570,.0090),on
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428),rigid=.45)),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
     T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
-TT={'반팔셔츠|o':'오버반','셔츠|o':'오버긴','반팔셔츠':'반팔티','셔츠':'긴팔티'}
+# 카라티(2026-12-27): 반팔티 몸판 + 부드러운 작은 깃 + 짧은 앞단(단추 둘). 소맷단 골은 char.js KNG가 그린다
+T=Tee(D['반팔티']);cp=dict(col,wb=.021,ws=.023,wt=.036,hf=.0020,hs=.0040,hb=.0060,lift=.0052,gap=.0036,roll=.0026,tipx=.75);pl,bt=front(T,dict(hw=.0125,th=.0026,ny=14,by=[.561,.531],br=.0072,y1=.5090,slit=(0,1,0)));OUT['카라티']={'깃':collar(T,cp),'깃조끼':collar(T,dict(cp,gap=.0265,lift=.0,roll=.001,wt=.034)),'앞단':pl,'단추':bt};print('카라티',{a:len(b['i'])//6 for a,b in OUT['카라티'].items()})
+TT={'카라티':'반팔티','반팔셔츠|o':'오버반','셔츠|o':'오버긴','반팔셔츠':'반팔티','셔츠':'긴팔티'}
 def ga(b,k):   # 여자 체형으로 옮길 때의 팔 몫: 밑에 있는 티에서 받는다
     d=D[TT[k]];D_,j=cKDTree(np.array(d['p'],float).reshape(-1,3)).query(np.array(b['p'],float).reshape(-1,3),4);w=1/(D_+.004)**2;return (np.array(d['g'],float)[j]*w).sum(1)/w.sum(1)
 def b64(a,ty):return base64.b64encode(np.array(a,ty).tobytes()).decode()
