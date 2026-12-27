@@ -55,22 +55,23 @@ B['P'][nv]=C+(B['P'][nv]-C)*(r1/r)[:,None];LL=cat(sub(L,~old),{**sub(B,new),'K':
 
 # ==== 가르마
 G=ld(H['garma']);kg=G['K'][G['I'][:,0]];sheet=np.isin(kg,(0,1));wing=np.isin(kg,(2,3,4,5));gs=rmap(G['P'],G['I'][sheet]);HM=blur(fill(gs),E_.get('hs',1.8));HS=blur(fill(gs),4.)
+back=np.isin(kg,range(36,56));HB=blur(fill(rmap(G['P'],G['I'][sheet|back])),2.6)      # 뒷가닥까지 친 겉면(정수리 가닥용)
 def curve(P,n):
     P=dirv(*np.array(P,float).T);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];return un(PC(l,P,axis=0)(np.linspace(0,l[-1],n)))
-GV=lambda d:np.exp(-(d[...,0]/.036)**2)*(d[...,2]>-.1)      # 가르마 골
+GV=lambda d:np.exp(-(d[...,0]/.036)**2)*ss(.995,.955,d[...,1])      # 가르마 골
 M=[]
-def petal(name,F,Bk,tip,sg,layer,off=0.,bulge=.018,edge=.018,wrap=.024,nr=24,nc=9,root=.012,grow=.012,flare=0.,zi=0.,q=170,sw=1.):
+def petal(name,F,Bk,tip,sg,layer,off=0.,bulge=.018,edge=.018,wrap=.024,nr=24,nc=9,root=.012,grow=.012,flare=0.,zi=0.,hb=0,dep=.006,q=170,sw=1.):
     a=curve(list(F)+[tip],nr);c_=curve(list(Bk)+[tip],nr);t=np.linspace(0,1,nr);t=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.25),t);t=np.where(t<.3,.3*(t/.3)**1.5,t);f=np.linspace(0,1,nr)
     a,c_=[un(np.stack([np.interp(t,f,z[:,i]) for i in range(3)],1)) for z in(a,c_)];gw=grow*ss(0,.10,t)*ss(1,.55,t);x_=un(a-c_);c_=un(c_-x_*gw[:,None])      # 위 가장자리만 이웃 밑으로 넓힌다
     s=(1-np.cos(np.linspace(0,np.pi,nc)))/2*.5+np.linspace(0,1,nc)*.5;d=un(a[:,None]*(1-s)[None,:,None]+c_[:,None]*s[None,:,None]);d[...,0]*=1;w=np.linalg.norm(a-c_,axis=1);wf=np.clip(w/.24,0,1)[:,None]
-    T=t[:,None];up=ss(0,.12,T);ub=ss(0,.40,T);az,el=azel(d);h=smp(HM,az,el);c=1-np.abs(2*s-1)**2.1
+    T=t[:,None];up=ss(0,.12,T);ub=ss(0,.40,T);az,el=azel(d);HX=HB if hb else HM;h=smp(HX,az,el);c=1-np.abs(2*s-1)**2.1
     lay=ss(.02,.38,T);lz=ss(.03,.20,T);r=h+zi*lz-.004*(1-lay)+off*lay+bulge*c[None]*wf*ub+flare*ss(.55,1,T)**1.5;ee=np.zeros(nc);ee[0]=ee[-1]=1;r=r-edge*.35*ee[None]*np.maximum(wf,.35)*lay;r[-1]-=edge*.3
-    if UP:      # 위에 놓인 가닥 밑에서는 그보다 낮게(경계가 들쭉날쭉 엇갈리지 않게)
-        gu=rmap(np.concatenate([x[0] for x in UP]),np.concatenate([x[1]+o_ for x,o_ in zip(UP,np.cumsum([0]+[len(x[0]) for x in UP[:-1]]))]));do=smp(distance_transform_edt(np.concatenate([np.isnan(gu)]*3,1))[:,NA:2*NA]*1.5,az,el);lim=h+smp(blur(fill(gu-HM),.6),az,el)-.0025*lz-.006*ss(.12,.34,T)-.0004;r=r+(np.minimum(r,lim)-r)*ss(5,2.5,do)
+    for uP,uI in UP:      # 위에 놓인 가닥마다 그보다 낮게(한꺼번에 가장 높은 것에 맞추면 중간 가닥을 뚫는다)
+        gu=rmap(uP,uI);do=smp(distance_transform_edt(np.concatenate([np.isnan(gu)]*3,1))[:,NA:2*NA]*1.5,az,el);lim=h+smp(blur(fill(gu-HX),.6),az,el)-.0025*lz-dep*ss(.12,.34,T)-.0004;r=r+(np.minimum(r,lim)-r)*ss(5,2.5,do)*ss(.03,.14,T)
     r=r-E_.get('gv',.009)*GV(d)
     m=np.array([sg,1,1]);P=(C+d*r[...,None])*1.;ring=lambda x:np.concatenate([x[:,0],x[::-1,-1][1:]]);rd=ring(d);md=np.concatenate([d[:,nc//2],d[::-1,nc//2][1:]]);rr=ring(r);rw=.16+.84*ss(.02,.26,ring(np.repeat(T,nc,1)));rows=[ring(P)]
     rh=rr-ring(h)      # 턱도 바닥 면의 경사를 따라 말려 들어간다
-    for g,dp in((.03,.4),(.16,.85),(.42,1.)):dd=un(rd*(1-g)+md*g);rows.append(C+dd*(smp(HM,*azel(dd))+rh-wrap*dp*rw)[:,None])
+    for g,dp in((.03,.4),(.16,.85),(.42,1.)):dd=un(rd*(1-g)+md*g);rows.append(C+dd*(smp(HX,*azel(dd))+rh-wrap*dp*rw)[:,None])
     R=np.stack(rows,1);tt=np.concatenate([t,t[::-1][1:]]);side=np.r_[np.zeros(nr),np.ones(nr-1)];sy=sw*ss(.45,1,T)**1.4*np.ones((1,nc))
     def add(X,uv,ao,sy,kind):
         a_,b_=X.shape[:2];I=np.arange(a_*b_).reshape(a_,b_);qd=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);V=X.reshape(-1,3);n=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]]);ce=V[qd].mean(1)-(C if kind==0 else P.reshape(-1,3).mean(0))
@@ -85,6 +86,7 @@ LK=[('앞넷',((-1,50),(18,52),(35,43),(45,26),(51,8),(56.5,-6),(65,-17.5)),((-1
 ('앞셋',((-1,40),(14,41),(27,32),(34,16),(39.5,0),(43,-9.5),(49.5,-18)),((-1,56),(18,55),(36,45),(48.5,28),(57.5,8),(58.5,-4),(59.5,-12.5)),(69.5,-24),dict(flare=.014,q=170,off=-.002,zi=.0012)),
 ('앞둘',((-1,28),(10,29),(19,22),(24.5,8),(27.3,-4),(30,-11),(35.5,-17)),((-1,46),(14,44),(27,34),(35,18),(38.5,0),(39.8,-9.5)),(49.5,-21),dict(flare=.014,q=180,off=.002,zi=.0024)),
 ('앞하나',((-1,6.6),(5,6.8),(10,6.2),(12.3,2),(12.8,-3.5),(14.6,-9.5),(19.5,-15)),((-1,40),(9,36),(18,25),(24,9),(24.3,-1),(25.5,-9)),(33,-17.6),dict(flare=.014,q=190,off=.006,zi=.0036)),
+('윗셋',((-1,54),(22,58),(42,52),(60,38),(72,23),(80,10)),((-1,86),(50,82),(80,69),(95,50),(102,31),(103,14)),(98,-4),dict(q=205,off=-.0005,zi=.0010,hb=1,dep=.005,bulge=.015,edge=.007,nr=28,nc=13)),
 ('윗둘',((-1,44),(17,48),(33,41),(45,29),(55,17),(66,8)),((-1,62),(22,64),(44,57),(60,43),(70,28),(78,15)),(88,4),dict(q=215,off=.004,flare=.030,zi=.0048)),
 ('윗하나',((-1,33),(10,35),(20,29),(29,18),(38,7),(50,-1)),((-1,50),(16,50),(31,43),(43,29),(52,15),(62,4)),(74,-6),dict(q=230,off=.010,flare=.026,zi=.0060))]
 UP=[]      # 위층부터 짓는다(좌우 대칭이라 왼쪽 것 하나로 두 쪽을 본다)
@@ -100,8 +102,10 @@ gp=rmap(np.concatenate(pP),np.concatenate(pI));cm=~np.isnan(gp);din=distance_tra
 dou=smp(distance_transform_edt(np.concatenate([~cm]*3,1))[:,NA:2*NA]*1.5,a,e);w=ss(3.5,0,dou)*top;tg=np.minimum(r,pr-.006-(E_.get('gap',.018)-.006)*ss(1,8,dn))
 bx=ss(62,70,np.abs(a))*ss(100,93,np.abs(a))*ss(20,14,e)*ss(-22,-14,e)*top;k0=rmap(G['P'],G['I'][kg==0]);b2=ss(58,64,np.abs(a))*ss(94,86,np.abs(a))*ss(-4,-12,e)*(G['K']==1)*(smp(distance_transform_edt(np.concatenate([np.isnan(k0)]*3,1))[:,NA:2*NA],a,e)<1.5);tg=tg*(1-b2)+np.minimum(tg,smp(fill(k0),a,e)-.004)*b2;w=np.maximum(w,b2);tg=tg*(1-bx)+np.minimum(tg,smp(HS,a,e)-.014)*bx;w=np.maximum(w,bx)      # 옛 삐침이 붙어 있던 볼록한 자리
 P1=C+(G['P']-C)*((r*(1-w)+tg*w)/r)[:,None]
+bk=np.isin(G['K'],range(36,56));w=np.where(bk,ss(0,3,dn),w);tg=np.where(bk,np.minimum(r,pr-.006-.006*ss(1,8,dn)),tg);P1=C+(G['P']-C)*((r*(1-w)+tg*w)/r)[:,None]
 G['N']=un(G['N']+vn(P1,G['I'])-vn(G['P'],G['I']));G['P']=P1
 cut=(np.abs(a)<E_.get('ca',66))&(e<np.where(np.abs(a)>8,E_.get('ce',9),-90))&(G['K']==1)&(P1[:,2]>.0);dr=(cut[G['I']].any(1)&sheet)|wing
+in_=(dn>4.5)&(e>8);dr=dr|(in_[G['I']].all(1)&(sheet|back))      # 새 가닥에 깊이 덮인 옛 겉면은 뺀다
 # 면 방향: 제 면 + 매끈한 부피
 def hn(d):
     q=.03;t=un(np.cross(d,[0,1.,.013]));v=np.cross(d,t);f=lambda x:un(x)*smp(HS,*azel(un(x)))[:,None];n=un(np.cross(f(d+t*q)-f(d-t*q),f(d+v*q)-f(d-v*q)));return n*np.sign((n*d).sum(1))[:,None]
