@@ -48,6 +48,7 @@ KN={'니트':dict(T=puffT(KYS,[.0016,.0016,.0016,.0058,.0100,.0122,.0128,.0120,.
  '맨투맨':dict(T=puffT(KYS,[.0010,.0010,.0010,.0036,.0066,.0082,.0088,.0084,.0078,.0068,.0058,.0048,.0038,.0028,.0018,.0008,0]),hem=.3420,low=[.3420,.3475,.3530,.3585,.3632,.3658,.3700,.3765],te=.1795,r=(.0412,.0424),bulge=.0018,cuff=.0364,cl=.0190,nk='sweat',name='sweat',yoke=(.0446,.0512)),
  '폴라':dict(T=puffT(KYS,[-.0008,-.0008,-.0008,.0010,.0024,.0030,.0028,.0022,.0016,.0010,.0006,.0003,0,0,0,0,0]),hem=.3440,low=[.3440,.3490,.3540,.3590,.3632,.3658,.3700,.3765],te=.1790,r=(.0390,.0386),bulge=.0010,cuff=.0354,cl=.0200,nk='pola',name='pola',yoke=(.0440,.0500))}
 VKY=[.3340,.3400,.3560,.3595,.3650,.3750,.4000,.4400,.4900,.5400,.5750,.5980,.6170,.6320,.6470,.70]
+KN['반팔니트']=dict(KN['니트'],te=.1170,r=(.0430,.0450),bulge=.0020,cuff=.0418,cl=.0170,name='knits',ns=5)   # 반팔 니트: 몸판은 니트 그대로, 소매만 짧고 조금 넉넉하게
 KVT=puffT(VKY,[-.0058,-.0058,-.0056,-.0024,.0008,.0022,.0012,0,0,0,0,0,0,0,0,0])   # 니트 조끼: 조끼 겉면(off)에 더한다. 밑단 시보리는 조금 조인다
 def geoN(X,Q):
     N=np.zeros_like(X);fn=np.cross(X[Q[:,2]]-X[Q[:,0]],X[Q[:,3]]-X[Q[:,1]])
@@ -104,7 +105,7 @@ def top(kind,under=None):
         for _ in range(12):L=(np.roll(L,1,0)+2*L+np.roll(L,-1,0))/4
         L=proj(f,L,4);loop=L
     ts=np.linspace(.040,te,{'반팔티':6,'긴팔티':13,'오버반':7,'오버긴':12}.get(kind,13)) if slv else []
-    if kn and kn['low']:e_=te-kn['cl'];ts=np.r_[np.linspace(.040,e_-.016,10),e_-.0090,e_-.0040,e_-.0012,e_+.0012,e_+.0070,e_+.0135,te]
+    if kn and kn['low']:e_=te-kn['cl'];ts=np.r_[np.linspace(.040,e_-.016,kn.get('ns',10)),e_-.0090,e_-.0040,e_-.0012,e_+.0012,e_+.35*kn['cl'],e_+.675*kn['cl'],te]
     M,G,rows,dr=grid(f,TEE,nh,hs,ys,None,ts,ra,[n0],j0=j0,upn=5 if not slv else 6,ht=ht,loop=loop)
     fix=set(G[-1])
     for r in range(nlow):fix|=set(G[r])
@@ -178,6 +179,8 @@ def top(kind,under=None):
         if vest:p23=V2[:,23].copy();V2[:,23]=0;V2+=W*p23[:,None]   # 조끼 진동 밑은 옆구리에 남는다(반사 띠가 끌려 올라가지 않게)
         W=W*(1-m)+V2*m;A_=np.array(sorted(edges(Q)))
         for _ in range(8):S=np.zeros_like(W);c_=np.zeros(len(W));np.add.at(S,A_[:,0],W[A_[:,1]]);np.add.at(S,A_[:,1],W[A_[:,0]]);np.add.at(c_,A_[:,0],1);np.add.at(c_,A_[:,1],1);W+=.5*(S/c_[:,None]-W)
+    if kn and 'ns' in kn:   # 짧은 소매 단은 위팔을 따른다: 아래팔 몫이 단 안에서 커지면 팔꿈치를 굽힐 때 단이 늘어난다
+        ex=np.maximum(W[:,7]-.14,0)*np.array([i in armset for i in range(len(X))]);W[:,7]-=ex;W[:,6]+=ex
     if kn:
         tr_=np.array([i not in armset for i in range(len(X))]);y_=X[:,1]   # 옆구리: 겨드랑이 보조 뼈 몫을 아래로 갈수록 완만하게(급히 끊기면 팔을 들 때 옆선이 불룩·잘록하다)
         cp=np.where(tr_,.70*sm(.355,.505,y_)+(1-.70)*sm(.505,.545,y_),1.);cp=np.where(y_>.545,1.,cp);A_=np.array(sorted(edges(Q)))
