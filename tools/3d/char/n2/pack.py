@@ -33,3 +33,4 @@ G['n2']=dict(arm=np.round(ARMC['C'],5).tolist(),body=dict(p=P16(XX),n=N8(NN),i=b
 if 'tee' in G:G['tee']={k:{'top':v['top']} for k,v in G['tee'].items()}
 json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));json.dump(tees,open('/tmp/tees.json','w'));print('몸 점',len(XX),'사각형',len(QQ),'n2',len(json.dumps(G['n2'])))
 import pants;pants.main()   # 바지도 n2에 함께 담는다
+import knit;knit.main()   # 니트 계열과 덧조각
