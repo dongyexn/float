@@ -18,8 +18,8 @@ const FX={'기본':{},'미소':{m:'F33',b:{y:-4}},'웃음':{m:'M36',b:{y:-7}},'�
 '화남':{m:'M19',b:MAD},'버럭':{m:'M37',b:{r:13,to:24,y:13}},'삐짐':{m:'F24',b:{r:6,to:12,y:6},k:1},'질색':{e:'U02',m:'F17',b:{r:11,y:8}},'슬픔':{m:'M13',b:SAD},'울음':{w:'w4',m:'F35',b:{r:-12,to:-20,y:-6}},'울먹':{w:'w2',m:'F31',b:SAD,k:1},
 '놀람':{m:'M25',b:{y:-15}},'깜짝':{e:'U06',m:'U06',b:{y:-20}},'부끄러움':{m:'F33',b:{r:-9,y:-3},k:'U19'},'졸림':{e:'U11',m:'U08'},'쿨쿨':{e:'U23',m:'U11'},'시큰둥':{m:'M02',b:{y:7}},'능청':{m:'M39',b:{y:-3}},'곁눈질':{g:[1,0],b:{y:-2}},'꺅':{e:'U02',m:'M36',k:'U19',b:{y:-6}},'메롱':{e:'U02',m:'F16',b:{y:-6}},
 '반함':{e:'U10',m:'M36',k:'U19',b:{y:-14}},'반짝':{e:'M44s',e2:'F15',m:'M36',b:{y:-10}},'어질':{e:'U04',m:'F31',b:SAD},'멍':{e:'U20',m:'U20',b:{y:-8}}};
-/* 표정 이름 뒤 꼬리표(게임): ~ 눈 감음(깜빡임) · > < 시선 오른쪽·왼쪽. 감은 눈으로 바꾸는 표정에는 깜빡임이 없다 */
-const FXO=new Map(),fxo=ex=>{if(!ex)return FX['기본'];if(FX[ex])return FX[ex];let q=FXO.get(ex);if(q)return q;const m=/^(.*?)([~<>])$/.exec(ex),b=m&&FX[m[1]||'기본']||{};q=!m?b:m[2]==='~'?{...b,e:'U23',e2:'U23',R:null,R2:null}:{...b,g:[m[2]==='>'?.8:-.8,0]};FXO.set(ex,q);return q;};
+/* 표정 이름 뒤 꼬리표(게임): * 말하는 입(입만 벌리고 나머지는 그 표정 그대로) · ~ 눈 감음(깜빡임) · > < 시선 오른쪽·왼쪽. 겹쳐 쓸 때는 * 먼저. 감은 눈으로 바꾸는 표정에는 깜빡임이 없다 */
+const FXO=new Map(),fxo=ex=>{if(!ex)return FX['기본'];if(FX[ex])return FX[ex];let q=FXO.get(ex);if(q)return q;const m=/^(.*)([*~<>])$/.exec(ex),b=m?fxo(m[1]):{};q=!m?b:m[2]==='*'?{...b,m:'F39'}:m[2]==='~'?{...b,e:'U23',e2:'U23',R:null,R2:null}:{...b,g:[m[2]==='>'?.8:-.8,0]};FXO.set(ex,q);return q;};
 const box=e=>[e[0]+e[2]/2,e[1]+e[3]/2],T0={};
 /* 눈 윗선·눈썹 아랫선(16픽셀 칸)을 옮김까지 반영해 다시 센다 */
 const line=(e,t,s,top)=>{const o=new Array(64).fill(-1),[cx,cy]=box(e),z=t.s||1,r=(t.r||0)*(s==='L'?1:-1)*Math.PI/180,c=Math.cos(r)*z,n=Math.sin(r)*z,dx=(t.x||0)*(s==='L'?1:-1),dy=t.y||0;e[5].forEach((v,i)=>{if(v<0)return;const X=i*16+8-cx,Y=v-cy,x=cx+X*c-Y*n+dx,y=cy+X*n+Y*c+dy,j=Math.floor(x/16);for(const q of [j,j+1])if(q>=0&&q<64&&(o[q]<0||(top?y<o[q]:y>o[q])))o[q]=y;});return o;};
