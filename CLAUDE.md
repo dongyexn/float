@@ -9,10 +9,10 @@
 - `play/`: 10 틀·구름 · 15 차·신호 · 20 주민 걷기·내 캐릭터 · 25 조작(걷기·점프·벽·물) · 30 말풍선·일과·인구·역 · 35 몸·동작·동물 · 40 시간·날씨 · 45 버스·배·기차 · 50 접지 그늘 · 55 옥상 · 60 저장·편집·보기 · 65 놓기 반응·효과음 · 70 고르기 · 75 코디 · 80 숄더뷰 · 85 그리기·효과·테두리 · 90 UI · 95 음악 · 98 정보창·사진·섬 목록. 문서에 나오는 `play_game.js`는 이 조각들의 옛 이름이다.
 - 예전 통짜 `play_game.js`를 고치던 작업은 `python3 tools/3d/parts.py port 내것.js 시작한때것.js`로 옮긴다.
 - 빌드: `python3 tools/3d/pages.py` → `index.html`(산출물, 직접 고치지 않는다). 2D 옛판은 `src/` → `python3 tools/build.py` → `classic.html`.
-- 배포: main에 올리면 GitHub가 빌드해 보는 중이다(`.github/workflows/pages.yml`). **아직은 `index.html`도 함께 커밋해야 사이트가 바뀐다** — 저장소 설정의 Pages 소스를 GitHub Actions로 바꾼 뒤 이 줄과 커밋을 없앤다.
+- 배포: main에 올리면 GitHub가 원본에서 빌드해 1분쯤 뒤 사이트에 나간다(`.github/workflows/pages.yml`). **`index.html`은 커밋하지 않는다**(`.gitignore`). 합칠 때 `index.html`이 부딪치면 `git rm --cached index.html`. 올린 뒤 `gh run list --workflow pages.yml`이 success인지 본다 — 실패하면 사이트는 앞 판 그대로다.
 
 ## 올리는 순서
-고친 범위 확인 → 커밋 → main 합치기 → `sw.js` 판 번호 +1 → `perf_log.tsv` 한 줄 → 빌드 → 페이지 오류 0·폰 화면 확인 → main으로. 새 에셋은 `ASSETS.md`에 출처·라이선스 한 줄.
+고친 범위 확인 → 커밋 → main 합치기 → `sw.js` 판 번호 +1 → `perf_log.tsv` 한 줄 → 내 쪽에서 빌드해 페이지 오류 0·폰 화면 확인 → main으로 → 배포 성공 확인. 새 에셋은 `ASSETS.md`에 출처·라이선스 한 줄.
 
 ## 확인 — 고친 범위만
 - 언제나: 페이지 오류 0, 지형 셰이더 텍스처 16장 이하(실제 GPU 한도).
