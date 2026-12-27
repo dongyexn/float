@@ -841,7 +841,7 @@ float oN3(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(mix(oHs(i
 float sg(vec2 p,vec2 a,vec2 b){vec2 d=normalize(b-a),q=p-a;return q.x*d.y-q.y*d.x;}
 float ds(vec2 p,vec2 a,vec2 b){vec2 d=b-a,q=p-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}`).replace('vec4 diffuseColor = vec4( diffuse, opacity );',`vec4 diffuseColor = vec4( diffuse, opacity );{
 float inn=step(.5,vJb.w),pt=vJa.y*10.,dk=0.,hi=0.,x=abs(vOq.x),y=vOq.y;bool fr=vOq.z>.096;vec3 c=oB;
-if(pt>.5){float e=vJa.z;hi=(1.-smoothstep(.0006,.0030,abs(e)));dk=oSt(e-.0040,.00045)*.22;if(pt<1.5||pt>2.5)c=c*1.10+.007;/* 깃은 몸판보다 살짝 밝게 */}
+if(pt>.5){float e=vJa.z;hi=(1.-smoothstep(.0006,.0030,abs(e)));dk=oSt(e-.0040,.00045)*.22;if(pt>2.5){c=c*1.10+.007;if(fr)dk=max(dk,(oSt(ds(vec2(x,y),vec2(.0855,.5640),vec2(.0640,.5985)),.0006)*.55));/* 고지선 */}/* 깃은 몸판보다 살짝 밝게 */}
 else{dk=max(dk,oSt(vJa.x*.12,.0007)*.5);
  if(vJa.w<.19){hi=.6*(1.-smoothstep(0.,.0024,vJa.w));}
  else{vec2 q=vec2(x,y);hi=.6*(1.-smoothstep(.3035,.3062,y));

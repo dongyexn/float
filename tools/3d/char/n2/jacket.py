@@ -233,26 +233,45 @@ def extraButtons(b):
         return E
     f=b['f'];q=flapPt(b,np.array([.5]),np.array([.70]));n=un(grad(f,q));E=[(q[0]+n[0]*(FLAP['of']+.0006),n[0],.0062)]
     t=.1690;ph=np.deg2rad(-62.);q=AX.ring(np.array([t]),np.array([ph]),P_['cuff']+0*np.array([ph]))[0];n=q-AX.at(np.array([t]))[0];E.append((q+un(n)*.0004,un(n),.0052));return E
-# 블레이저 아랫깃: 앞에서 본 자리(x,y). GE 고지 끝(노치 안쪽 꼭지), CT 윗깃 끝, PK 아랫깃 봉우리
+# 블레이저 깃: 앞에서 본 자리(x,y). GE 고지 끝(노치 안쪽 꼭지), CT 윗깃 끝, PK 아랫깃 봉우리. 꺾임선에서 그 끝으로 가는 줄의 높이 YA
 GE,CT,PK=(.0855,.5640),(.1035,.5795),(.1085,.5480)
-def lapel(b):
-    """꺾임선(앞단)에서 바깥으로 눕는 한 장. 행은 첫 단추 위 → 목, 열은 꺾임선 → 바깥 끝. 꺾임선에서는 앞단을 둥글게 감싼다"""
-    from scipy.interpolate import PchipInterpolator as PI
-    f=b['f'];py,po=np.array(P_['open']).T;yb=.4300;eg=b['X'][[q[0] for q in b['rw']]];eg=eg[eg[:,1]>.40];yt=eg[-1,1];nv,nu=26,13;v=np.linspace(0,1,nv);u=np.linspace(0,1,nu);xo=lambda y:np.interp(y,py,po)
-    yl=yb+(yt-yb)*v;L3=np.stack([np.interp(yl,eg[:,1],eg[:,k]) for k in range(3)],1);Lf=L3[:,:2]   # 꺾임선 = 몸판 앞단 그대로(목 위 끝까지)
-    e=np.array([(.0375,.4305),(.0580,.4560),(.0790,.4890),(.0965,.5205),PK]);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(e,axis=0),axis=1))];s/=s[-1];Rt=np.stack([PI(s,e[:,k])(v) for k in(0,1)],1)
-    gx=np.array([Lf[-1],[Lf[-1,0]+.010,Lf[-1,1]-.0050],[GE[0]+.0005,GE[1]+.0060],[GE[0]+.0050,GE[1]-.0032],PK]);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(gx,axis=0),axis=1))];s/=s[-1];Tp=np.stack([np.interp(u,s,gx[:,k]) for k in(0,1)],1);Bt=Lf[0]+(Rt[0]-Lf[0])*u[:,None]
-    U_,V_=u[None,:,None],v[:,None,None];A=(1-U_)*Lf[:,None]+U_*Rt[:,None]+(1-V_)*Bt[None]+V_*Tp[None]-((1-U_)*(1-V_)*Lf[0]+U_*(1-V_)*Rt[0]+(1-U_)*V_*Lf[-1]+U_*V_*Rt[-1])
-    B=zf(f,A[...,0],A[...,1]);n=un(grad(f,B.reshape(-1,3))).reshape(B.shape)
-    wd=np.linalg.norm(B-B[:,:1],axis=2);B=B+(L3-B[:,0])[:,None]*np.exp(-(wd/.014)**2)[...,None]
-    wd=np.linalg.norm(B-B[:,:1],axis=2);am=(sm(0,.16,v)*(1-.80*sm(.80,.95,v)))[:,None];of=(.0036+.0034*np.exp(-(wd/.012)**2)*am)*(1-.55*sm(.80,.95,v)[:,None]*sm(.80,.60,u)[None]);of=of*(.45+.55*am);S_=B+n*of[...,None]
-    ot=np.array([-1.,0,0]);nl=n[:,0];wr=[B[:,0]-nl*(P_['th']+.0004)+ot*.0002,B[:,0]-nl*.0022+ot*(.0008+.0022*am),B[:,0]+nl*(.0030*am+.0008)+ot*(.0010+.0026*am)]
-    ew=np.minimum(np.linalg.norm(B-B[:,-1:],axis=2),np.where(np.arange(nu)[None]>nu*.45,np.linalg.norm(B-B[-1:],axis=2),.05))
-    ro=[S_[:,-1]-n[:,-1]*.0016+un(S_[:,-1]-S_[:,-2])*.0007,B[:,-1]-n[:,-1]*.0008]
-    G=np.concatenate([np.stack(wr,1),S_,np.stack(ro,1)],1);E=np.concatenate([np.full((nv,3),.05),ew,np.zeros((nv,1)),np.full((nv,1),-.01)],1)
-    # 위 끝(노치 아랫변)도 두께만큼 접는다. 윗깃 밑으로 숨는 쪽은 더 올려 목단과의 틈을 막는다
-    tn=np.concatenate([np.repeat(n[-1:,:1],3,1)[0],n[-1],np.repeat(n[-1:,-1:],2,1)[0]]);ty=un(G[-1]-G[-2]);xt=(.0007+.0105*np.r_[.30,.36,.42,sm(.46,.26,u)*(.5+.5*sm(0,.10,u)),0,0])[:,None];G=np.concatenate([G,(G[-1]-tn*(.0012-.0016*(xt>.002))+ty*xt)[None],(G[-1]-tn*.0050+ty*(xt-.0007))[None]]);E=np.concatenate([E,E[-1:],E[-1:]-.01])
-    a,c=G.shape[:2];return G.reshape(-1,3),[[i*c+k,i*c+k+1,(i+1)*c+k+1,(i+1)*c+k] for i in range(a-1) for k in range(c-1)],E.ravel(),(a//2)*c+c//2
+YA=(.5380,.5900)
+def suit(b,T,O,F,oh,h,Em,WT_,nn_):
+    """윗깃과 아랫깃을 한 장으로: 실제 옷도 고지선에서 꿰매 한 면으로 이어진다. 따로 만들어 얹으면 윗깃 앞이 떠서 두 겹으로 보인다(2026-12-27 사용자 지적).
+    행 = 꺾임선을 따라 첫 단추 위 → 목 앞 → 목 뒤, 열 = 안쪽 접힘 → 꺾임선 → 바깥 끝. 노치는 바깥 끝줄이 PK → GE → CT로 들어갔다 나오는 것뿐이고 고지선은 셰이더가 긋는다"""
+    from scipy.interpolate import PchipInterpolator as PI,CubicSpline
+    f=b['f'];th=P_['th'];eg=b['X'][[q[0] for q in b['rw']]];eg=eg[eg[:,1]>.40];yb=.4300;yt=T[0,1];m=len(T)
+    ln=lambda a,c,n:np.linspace(a,c,n,endpoint=False)
+    y1=yb+(YA[0]-yb)*np.linspace(0,1,22)[:-1];yl=np.r_[y1,ln(YA[0],YA[1],8),ln(YA[1],yt,7)];nl=len(yl);n1,n2=len(y1),len(y1)+8
+    L3=np.stack([np.interp(yl,eg[:,1],eg[:,k]) for k in range(3)],1)
+    e=np.array([(.0375,.4305),(.0580,.4560),(.0790,.4890),(.0965,.5205),PK]);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(e,axis=0),axis=1))];s/=s[-1]
+    u1=(y1-yb)/(YA[0]-yb);E1=np.stack([PI(s,e[:,k])(u1) for k in(0,1)],1);t2=ln(0,1,8)[:,None];t3=ln(0,1,7)[:,None];E2=np.array(PK)*(1-t2)+np.array(GE)*t2;E3=np.array(GE)*(1-t3)+np.array(CT)*t3
+    El=np.vstack([E1,E2,E3]);El=zf(f,El[:,0],El[:,1]);nr_=lambda P:un(grad(f,P))
+    # 옷 겉면 위의 시작점: 아랫깃은 앞단, 목 솔기 위쪽은 솔기 점(목단은 겉면 식 밖이다)
+    Bl=np.where((yl<O[0,1])[:,None],L3,O[0]);Bl=proj(f,Bl,2);En=np.vstack([El,Em]);Bs=np.vstack([Bl,O]);n=nl+m;lam=np.r_[np.linspace(0,1,nl),np.ones(m)]
+    K_=14;S=np.array([proj(f,Bs+(En-Bs)*k/K_,3) for k in range(K_+1)]);S[:,-1,0]=0;NS=np.array([nr_(q) for q in S])
+    am=sm(0,.20,np.r_[(yl-yb)/(yt-yb),np.ones(m)])[:,None];ne=nr_(Bl);ot=np.array([-1.,0,0])
+    # 안쪽 접힘 둘과 꺾임선
+    ti=th+.0008;mid=np.r_[np.linspace(0,1,nl)**6,np.ones(m)][:,None];TT=np.vstack([L3,T]);OH=np.vstack([un(ne*(1-mid[:nl])+oh[0]*mid[:nl]),oh]);hh=np.r_[np.full(nl,h[0]),h][:,None]
+    dl=L3-ne*(th+.0004)+ot*.0002;ml=L3-ne*.0022+ot*(.0008+.0022*am[:nl]);fl=L3+ne*(.0036*am[:nl]+.0006)+ot*(.0010+.0030*am[:nl])
+    dc=T-oh*ti-[0,.0120,0];mc_=T-oh*ti+[0,1,0]*(h*.30)[:,None];
+    IN=[np.vstack([dl,dc]),np.vstack([ml,mc_])];FF=np.vstack([fl,F]);lo=nl-9;hi=nl+5
+    for A in IN+[FF]:
+        for _ in range(40):A[lo:hi]=A[lo:hi]*.5+(A[lo-1:hi-1]+A[lo+1:hi+1])*.25
+    # 옷에서 뜨는 높이: 바깥 끝은 어디나 같고(고지선에서 턱이 지지 않게), 꺾임선 쪽만 뒷목으로 갈수록 높다
+    ph=np.arctan2(T[:,0],T[:,2]-ZC);hc=np.r_[np.full(nl,.0032)+.0010*sm(.7,1,lam[:nl]),.0042+.0046*sm(.45,1.6,ph)][:,None]*am;g0=(.0040-.0018*np.r_[np.zeros(nl),sm(.30,1.1,ph)][:,None])*(.45+.55*am);nv=14
+    KP=[FF,FF+OH*(.0016+.0036*np.r_[np.zeros(nl),sm(.45,1.6,ph)])[:,None]*am]+[S[int(round(v*K_))]+NS[int(round(v*K_))]*(g0+hc*(1-v)**1.5) for v in(.24,.5,.75,1.)];KP=np.array(KP)
+    fall=np.zeros((nv,n,3));vv=np.linspace(0,1,nv)**.92
+    for i in range(n):q=np.r_[0,np.cumsum(np.linalg.norm(np.diff(KP[:,i],axis=0),axis=1)+1e-7)];fall[:,i]=CubicSpline(q,KP[:,i])(vv*q[-1])
+    w=.5*(1-vv**4)[:,None,None]   # 끝줄(노치 모서리)은 그대로 두고 안쪽만 고르게
+    for _ in range(16):fall[:,1:-1]+=w*((fall[:,:-2]+fall[:,2:])*.5-fall[:,1:-1])
+    fall[:,-1,0]=0;eD=un(fall[-1]-fall[-2]);eD[-1,0]=0;nE=NS[-1]
+    R=np.array(IN+list(fall)+[fall[-1]-nE*.0016+eD*.0006,fall[-1]-nE*.0030-eD*.0004,S[int(K_*.80)]+NS[int(K_*.80)]*.0003]);R[:,-1,0]=0;nr=len(R)
+    ed=fall[-1];sg_=np.linspace(0,1,6)[:-1,None];ED=np.vstack([ed[i]*(1-sg_)+ed[i+1]*sg_ for i in range(n-1)]+[ed[-1:]]);d=cKDTree(ED).query(R.reshape(-1,3))[0].reshape(nr,n);d[:3]=.05;d[-3]=0;d[-2]=-.002;d[-1]=-.01
+    # 맨 아래 줄은 앞단 속으로 접어 넣는다
+    lo_=R[:,:1]-np.array([0,.0010,0])-ne[0]*.0030;R=np.concatenate([lo_,R],1);d=np.concatenate([d[:,:1],d],1);N_=n+1;P=R.reshape(-1,3)
+    Q=[[a*N_+i,a*N_+i+1,(a+1)*N_+i+1,(a+1)*N_+i] for a in range(nr-1) for i in range(N_-1)]
+    Wn,gn=nn_(P,8);k=np.zeros((nr,N_));k[:,nl+1:]=1;k[:,nl-7:nl+1]=np.linspace(0,1,8);vq=np.r_[0,0,vv,1,1,.7];k*=(1-.55*sm(.25,1.,vq))[:,None];k=k.reshape(-1,1);Wc=np.vstack([np.repeat(WT_[:1],nl+1,0),WT_]);Wc=np.tile(Wc,(nr,1));return P,Q,Wc*k+Wn*(1-k),gn,d.ravel(),((2+nv//2)*N_+n1//2,np.array([.2,.1,1.]))
 def parts(b,X,N,Q,W,g,ja,jb):
     f=b['f'];n0=b['n0'];ct=cKDTree(X[:n0]);rw=b['rw'];zz=b['G']-1;nn_=lambda P,k=6:(lambda d,j:(lambda w:((W[:n0][j]*w[:,:,None]).sum(1),(g[:n0][j]*w).sum(1)))((lambda w:w/w.sum(1)[:,None])(1/(d+.003)**2)))(*ct.query(P,k))
     out=[]
@@ -273,12 +292,12 @@ def parts(b,X,N,Q,W,g,ja,jb):
     for k in range(K_):
         q=S[-1];nq=un(grad(f,q));d=un(d0-nq*(d0*nq).sum(1)[:,None]);q=proj(f,q+d*(L/K_)[:,None],2);q[-1,0]=0;S.append(q)
     if BZ:   # 깃 끝줄: 앞 세 칸은 고지 끝 → 깃 끝(노치의 윗변), 그 뒤로 어깨를 돌아 뒷목 깃 폭으로
-        E_=S[-1].copy();nk=3;nj=15;p0=zf(f,*GE);p1=zf(f,*CT);
-        for i in range(nk+1):E_[i]=p0+(p1-p0)*i/nk
+        E_=S[-1].copy();nk=0;nj=15;p1=zf(f,*CT);E_[0]=p1
         m1=(E_[nj+1]-E_[nj-1])*.5*(nj-nk);m0=(E_[nj]-p1)*1.15-m1*.15
         for i in range(nk+1,nj):t=(i-nk)/(nj-nk);E_[i]=p1*(2*t**3-3*t*t+1)+m0*(t**3-2*t*t+t)+E_[nj]*(3*t*t-2*t**3)+m1*(t**3-t*t)
         for _ in range(30):E_[nk+1:nj+4]=E_[nk+1:nj+4]*.5+(E_[nk:nj+3]+E_[nk+2:nj+5])*.25
-        E_=proj(f,E_,3);E_[-1,0]=0;S=[O.copy()]+[proj(f,O+(E_-O)*(k+1)/K_,3) for k in range(K_)]
+        E_=proj(f,E_,3);E_[-1,0]=0;P,Qc,Wc,gc,ef,rf=suit(b,T,O,F,oh,h,E_,W[iT],nn_);add(P,Qc,Wc,gc,3,ef,rf)
+        S=[O.copy()]+[proj(f,O+(E_-O)*(k+1)/K_,3) for k in range(K_)]
         for q in S:q[-1,0]=0
     S=np.array(S);NS=np.array([un(grad(f,q)) for q in S])
     from scipy.interpolate import CubicSpline
@@ -303,8 +322,7 @@ def parts(b,X,N,Q,W,g,ja,jb):
     if not BZ:c1[:3]=R[:3,0]-al_*.0012;c2[:3]=R[:3,0]-al_*.0016-[0,.0012,0];c2[-1]=R[-1,0]-nrm[-1]*.0010
     ep=np.minimum(E,np.linalg.norm(R-R[:,:1],axis=2)+0);ep[:3]=.05;ep[nr-3:]=E[nr-3:]
     G=np.concatenate([c2[:,None],c1[:,None],R],1);Ep=np.concatenate([np.zeros((nr,2)),ep],1);mc=m+2;P=G.reshape(-1,3);Qc=[[a*mc+i,a*mc+i+1,(a+1)*mc+i+1,(a+1)*mc+i] for a in range(nr-1) for i in range(mc-1)]
-    WT_=W[iT];ci=np.r_[0,0,np.arange(m)];vv=np.r_[0,0,0,np.linspace(0,1,nv),1,1,.6];Wn,gn=nn_(P);k=np.repeat(.55*sm(.25,1.,vv),mc)[:,None];Wc=WT_[np.tile(ci,nr)]*(1-k)+Wn*k;gc=g[iT][np.tile(ci,nr)]*(1-k[:,0])+gn*k[:,0];rf=(3+nv//2)*mc+mc//2;add(P,Qc,Wc,gc,1,Ep.ravel(),(rf,np.array([.5,.6,-.2])));print('깃 앞 끝',fall[-1,0].round(4),'뒤 끝',fall[-1,-1].round(4))
-    if BZ:P,Qc,ef,rf=lapel(b);Wn,gn=nn_(P,8);add(P,Qc,Wn,gn,3,ef,(rf,np.array([.2,.1,1.])))
+    WT_=W[iT];ci=np.r_[0,0,np.arange(m)];vv=np.r_[0,0,0,np.linspace(0,1,nv),1,1,.6];Wn,gn=nn_(P);k=np.repeat(.55*sm(.25,1.,vv),mc)[:,None];Wc=WT_[np.tile(ci,nr)]*(1-k)+Wn*k;gc=g[iT][np.tile(ci,nr)]*(1-k[:,0])+gn*k[:,0];rf=(3+nv//2)*mc+mc//2;add(P,Qc,Wc,gc,1,Ep.ravel(),(rf,np.array([.5,.6,-.2])));out.pop() if BZ else 0;print('깃 앞 끝',fall[-1,0].round(4),'뒤 끝',fall[-1,-1].round(4))
     # 가슴 주머니 덮개
     us=np.r_[0,.035,.12,.25,.38,.5,.62,.75,.88,.965,1];vv=np.r_[0,.06,.3,.55,.78,.95,1];UU,VV=np.meshgrid(us,vv);S_=flapPt(b,UU,VV);ns=un(grad(f,S_.reshape(-1,3))).reshape(S_.shape);x0,x1=FLAP['x'];ex=np.minimum(np.minimum(UU,1-UU)*(x1-x0),(1-VV)*FLAP['h'][0]);of=FLAP['of']*np.minimum(1,.35+ex/.0014*.65);of=np.where(VV==0,.0004,np.where(VV<.1,FLAP['of']*.8,of));P=S_+ns*of[...,None];a_,c_=P.shape[:2];P=list(P.reshape(-1,3));Qf=[[r_*c_+i,r_*c_+i+1,(r_+1)*c_+i+1,(r_+1)*c_+i] for r_ in range(a_-1) for i in range(c_-1)];ef=list(np.where(VV<.02,.05,ex).ravel())
     rim=[r_*c_ for r_ in range(a_)]+[(a_-1)*c_+i for i in range(1,c_)]+[r_*c_+c_-1 for r_ in range(a_-2,-1,-1)];o=len(P);sf=S_.reshape(-1,3);nf=ns.reshape(-1,3)
