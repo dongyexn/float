@@ -110,28 +110,33 @@ SW=[('앞하나',[(8,28),(3,37),(-9,43),(-26,41),(-42,29),(-51,13)],[(17.5,27.5)
 ('옆위둘',[(PA-12,50),(42,64),(74,65),(92,49),(100,31),(105,17)],[(PA+60,86),(138,74),(126,62),(120,48),(120,30),(118,18)],(112,2),220,B(off=.001,und=1))]
 for n,F,Bk,t,q,o in SW:petal(n,F,Bk,t,q,**o)
 # ---- 이마로 흘러내린 잔가닥
-def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0):      # pts: (방위, 높이각, 살 위 높이)
-    Z=[]
-    for v in pts:      # 네 번째 값이 없으면 앞머리 겉면에서 잰 높이
-        d0=dirv(*v[:2])[None];Z.append((*d0[0],v[2] if len(v)>3 else max([float(cast(m,d0)[0]) for m in UP]+[float(skin(d0)[0])])-float(skin(d0)[0])+v[2]))
-    p=np.array(Z);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p[:,:3],axis=0),axis=1))];x=PC(l,p,axis=0)(np.linspace(0,l[-1],nr));
-    if sm:      # 꺾인 데 없이
-        from scipy.ndimage import gaussian_filter1d as gf
-        y=gf(x,sm,axis=0,mode='nearest');k_=np.minimum(np.arange(nr),np.arange(nr)[::-1])/4.;x=x+(y-x)*np.clip(k_,0,1)[:,None]
-    dc=un(x[:,:3]);c=C+dc*(skin(dc)+x[:,3])[:,None];t=np.linspace(0,1,nr)
+def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0,c3=None):      # pts: (방위, 높이각, 살 위 높이)
+    if c3 is not None:l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c3,axis=0),axis=1))];c=PC(l,c3,axis=0)(np.linspace(0,l[-1],nr));dc=un(c-C)
+    else:
+        Z=[]
+        for v in pts:      # 네 번째 값이 없으면 앞머리 겉면에서 잰 높이
+            d0=dirv(*v[:2])[None];Z.append((*d0[0],v[2] if len(v)>3 else max([float(cast(m,d0)[0]) for m in UP]+[float(skin(d0)[0])])-float(skin(d0)[0])+v[2]))
+        p=np.array(Z);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p[:,:3],axis=0),axis=1))];x=PC(l,p,axis=0)(np.linspace(0,l[-1],nr));
+        if sm:      # 꺾인 데 없이
+            from scipy.ndimage import gaussian_filter1d as gf
+            y=gf(x,sm,axis=0,mode='nearest');k_=np.minimum(np.arange(nr),np.arange(nr)[::-1])/4.;x=x+(y-x)*np.clip(k_,0,1)[:,None]
+        dc=un(x[:,:3]);c=C+dc*(skin(dc)+x[:,3])[:,None];
+    t=np.linspace(0,1,nr)
     tg=un(np.gradient(c,axis=0));hz=un(np.cross([0,1.,0],dc));sd=un(hz-tg*(hz*tg).sum(1)[:,None]);nn=un(np.cross(sd,tg));nn=nn*np.sign((nn[-nr//3:]*dc[-nr//3:]).sum());wd=w*(r0+(1-r0)*ss(0,.42,t))*(1-t**2.6)**.8+.0004;s=np.linspace(-1,1,nc)
     for k,(sgn,kd) in enumerate(((1,0),(-1,1))):
         P=c[:,None]+sd[:,None]*(s[None,:,None]*wd[:,None,None])+nn[:,None]*((sgn*(th*(1-s**2)-(.0035 if sm else 0)*np.exp(-((s-.1)/.16)**2))[None]*(wd/w)[:,None]*(1. if sgn>0 else .45))[...,None]);V=P.reshape(-1,3);qd=grid(P,0);f=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]]);o=np.repeat(sgn*nn[:,None],nc,1).reshape(-1,3)[qd[:,0]];qd=qd[:,::-1] if (f*o).sum()<0 else qd
         M.append(dict(name=name,kind=3+kd,P=V,U=np.stack(np.broadcast_arrays(.5+s[None]*.48,.30+.70*t[:,None]),-1).reshape(-1,2),A=np.full(len(V),1. if kd==0 or sm else .6),S=np.repeat(sw*ss(.15,1,t)**1.3,nc)*255,I=tri(qd),Q=np.full(len(V),q),d=un(V-C),T=np.repeat(t,nc)))
 def surf(a,e):d0=dirv(a,e)[None];return max([float(cast(m,d0)[0]) for m in UP])-float(skin(d0)[0])
-def fall(name,a,rt,w,q,tip,**k):      # 앞머리 뿌리(헤어라인)에서 앞머리에 붙어 솟았다가 둥글게 넘어 이마로 떨어지는 가닥. a: 뿌리·능선·이마·끝 방위, rt: 능선 높이각
-    e0=float(at(abs(a[0])))+.4;am=(a[0]+a[1])/2;H=surf(a[1],rt-2);A_=PC([0,.3,.65,1],a);print(name,'능선 높이',round(H,3));E=[(0,e0,.002),(.10,e0+(rt-e0)*.45,surf(am,e0+(rt-e0)*.45)+.008),(.18,e0+(rt-e0)*.78,H+.007),(.24,rt-.6,H+.011),(.30,rt,H+.017),(.36,rt-1.2,H+.023),(.43,rt-4.5,H+.025)]
-    E+=[(.43+.57*g,rt-4.5+(tip-rt+4.5)*g,.024+(H+.001)*h) for g,h in((.18,.92),(.38,.66),(.6,.34),(.8,.12),(1,.02))]
-    lock(name,[(float(A_(g)),e,h,1) for g,e,h in E],w,q,r0=.85,nr=56,nc=11,sm=1.6,**k)
+def fall(name,a,top,w,q,tip,bow=.030,**k):      # 앞머리 앞면(헤어라인 바로 위)에 묻혀 시작해 눈썹 위까지 완만한 활 하나로 흘러내리는 가닥(옆에서 꺾이면 안 된다). a: 뿌리·중간·끝 방위
+    from scipy.ndimage import gaussian_filter1d as gf
+    n0=dirv(a[0],top);n3=dirv(a[2],tip);nm=dirv(a[1],(top+tip)/2);P0=C+n0*(float(skin(n0[None])[0])+surf(a[0],top)-.012);P3=C+n3*(float(skin(n3[None])[0])+.014);sd=un(np.cross([0,1.,0],nm)[None])[0]
+    fw=un((nm-sd*(nm@sd))[None])[0];ax=un((P3-P0)[None])[0];fw=un((fw-ax*(fw@ax))[None])[0];x=(nm-dirv((a[0]+a[2])/2,(top+tip)/2))@sd;s_=np.linspace(0,1,60)[:,None];c=P0+(P3-P0)*s_+(4*s_*(1-s_))*(fw*bow+sd*x*.42)
+    d=un(c-C);r=np.linalg.norm(c-C,axis=1);lo=skin(d)+.012*np.minimum(1,.3+s_[:,0]*3);g=np.max([cast(m,d) for m in UP],0)+.004;g=np.where(s_[:,0]>.12,g,0);dr=np.maximum(0,np.maximum(lo,g)-r);print(name,'밀어낸 최대',dr.max().round(4));c=c+d*gf(dr,6)[:,None]*1.15
+    lock(name,None,w,q,c3=c,r0=.30,nr=44,nc=11,sm=1,**k)
 if V_.get('lock',1):
-    fall('떨굼하나',(12,7.5,0,5),32,.040,250,-12,th=.009)
-    fall('떨굼둘',(4,-2,-14,-17.5),31,.036,248,-5,th=.008)
-    fall('떨굼셋',(16,12.5,8.5,13.5),30.5,.027,246,3,th=.007)
+    fall('떨굼하나',(10,1,5),43,.044,250,-12,th=.015)
+    fall('떨굼둘',(5,-11,-17.5),42.5,.037,248,-6,th=.014)
+    fall('떨굼셋',(13,9.5,13.5),42,.028,246,2,th=.012)
 # ---- 가마 메움: 가닥 뿌리가 만나는 틈으로 속이 비치지 않게
 q0=dirv(180,82);qa=un(np.cross(q0,[1.,0,0]));qb=np.cross(q0,qa);g_=np.radians(np.linspace(0,17,7));w_=np.linspace(0,2*np.pi,25);d=un(q0+np.tan(g_)[:,None,None]*(np.cos(w_)[None,:,None]*qa+np.sin(w_)[None,:,None]*qb));dd=d.reshape(-1,3);r=np.where(floor(dd)>0,floor(dd),HM(dd))-.010
 for m in UP:x=cast(m,dd);r=np.where(x>0,np.minimum(r,x-.007),r)
@@ -145,7 +150,7 @@ X=[]
 for i,m in enumerate(M):
     N=vn(m['P'],m['I'])
     if m['kind']<3:H=hn(m['d']);k=(.5*ss(0,.7,(N*H).sum(1))*(0 if m['name'][:2]=='떨굼' else 1) if m['kind']==0 else np.full(len(N),.3 if m['kind']==1 else .6))[:,None];N=un(N*(1-k)+H*k)
-    if m['name'][:2]=='떨굼':w_=ss(.46,.30,m['T'])[:,None];N=un(N*(1-w_)+m['d']*w_)      # 솟는 쪽은 앞머리 벽과 같은 밝기로
+    if m['name'][:2]=='떨굼' and m['kind']==4:N=un(m['d']+.35*N)      # 안쪽 면도 바깥처럼 밝게
     X.append(dict(P=m['P'],N=N,U=m['U'],S=m['S'],K=np.full(len(N),i),A=m['A'],Q=m['Q'],I=m['I']))
 z=G['K']<2;zd=un(G['P']-C);za,ze=azel(zd);low=z&(np.abs(za)<62)&(ze<at(np.abs(za)));q=dirv(za[low],at(np.abs(za[low])));G['P'][low]=C+q*(skin(q)+.0008)[:,None]
 z=z&(ze>0)&(np.abs(za)<75);q=un(G['P'][z]-C);G['P'][z]=C+q*np.minimum(np.linalg.norm(G['P'][z]-C,axis=1),skin(q)+.001+.02*ss(0,12,hd_(q)))[:,None]
