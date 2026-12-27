@@ -261,10 +261,14 @@ def suit(b,T,O,F,oh,h,Em,WT_,nn_):
     # 안에 입은 옷에 파묻히지 않게: 둥글린 꺾임선이 티 속으로 들어가면 그 경계가 톱니처럼 각진다(2026-12-27 사용자 지적)
     J_=json.load(open(GJ));pt,nt,_,_,_=cloth(J_['n2']['tops']['긴팔티']);kt_=cKDTree(pt)
     def off(A,mg,a0,a1):
-        for _ in range(12):
-            d_,k_=kt_.query(A[a0:a1],6);w_=1/(d_+.0015)**2;w_/=w_.sum(1)[:,None];q_=(pt[k_]*w_[...,None]).sum(1);n_=un((nt[k_]*w_[...,None]).sum(1));s_=((A[a0:a1]-q_)*n_).sum(1);A[a0:a1]+=n_*np.maximum(mg-s_,0)[:,None]*.7
-            A[a0+1:a1-1]=A[a0+1:a1-1]*.6+(A[a0:a1-2]+A[a0+2:a1])*.2
-    off(FF,.0078,nl-22,nl+14);off(IN[1],.0042,nl-22,nl+14)
+        for _ in range(260):   # 팽팽하게 당긴 줄: 매번 곧게 펴고, 티에 닿는 데서만 밀려난다
+            A[a0+1:a1-1]=A[a0+1:a1-1]*.4+(A[a0:a1-2]+A[a0+2:a1])*.3
+            d_,k_=kt_.query(A[a0:a1],14);w_=1/(d_+.004)**2;w_/=w_.sum(1)[:,None];q_=(pt[k_]*w_[...,None]).sum(1);n_=un((nt[k_]*w_[...,None]).sum(1));s_=((A[a0:a1]-q_)*n_).sum(1);A[a0:a1]+=n_*np.maximum(mg-s_,0)[:,None]*.5
+    off(FF,.0062,nl-26,nl+18);
+    # 안쪽 접힘은 꺾임선 바로 뒤로 말아 넣는다: 따로 두면 목 앞에서 꺾임선보다 목 쪽으로 뾰족하게 나와 구겨진 안감처럼 보인다(2026-12-27 사용자 지적)
+    a0,a1=nl-30,nl+26;A=FF[a0:a1];d_,k_=kt_.query(A,14);w_=1/(d_+.004)**2;w_/=w_.sum(1)[:,None];nF=un((nt[k_]*w_[...,None]).sum(1));rd=un(S[5][a0:a1]-A);rd=un(rd-nF*(rd*nF).sum(1)[:,None]);u_=np.linspace(0,1,a1-a0);bw=(sm(0,.22,u_)*sm(1.,.72,u_))[:,None]
+    for q,(dn_,dr_) in zip((1,0),((.0034,.0010),(.0062,.0052))):IN[q][a0:a1]=IN[q][a0:a1]*(1-bw)+(A-nF*dn_+rd*dr_)*bw
+    b['roll']=FF[:nl+1].copy()
     # 옷에서 뜨는 높이: 바깥 끝은 어디나 같고(고지선에서 턱이 지지 않게), 꺾임선 쪽만 뒷목으로 갈수록 높다
     ph=np.arctan2(T[:,0],T[:,2]-ZC);hc=np.r_[np.full(nl,.0032)+.0010*sm(.7,1,lam[:nl]),.0042+.0046*sm(.45,1.6,ph)][:,None]*am;g0=(.0040-.0018*np.r_[np.zeros(nl),sm(.30,1.1,ph)][:,None])*(.45+.55*am);nv=14
     KP=[FF,FF+OH*(.0016+.0036*np.r_[np.zeros(nl),sm(.45,1.6,ph)])[:,None]*am]+[S[int(round(v*K_))]+NS[int(round(v*K_))]*(g0+hc*(1-v)**1.5) for v in(.24,.5,.75,1.)];KP=np.array(KP)
@@ -339,11 +343,19 @@ def parts(b,X,N,Q,W,g,ja,jb):
     c0=P[Qf];fnn=np.cross(c0[:,2]-c0[:,0],c0[:,3]-c0[:,1]);mid=P[:a_*c_].mean(0);want=np.where(np.arange(len(Qf))[:,None]<(a_-1)*(c_-1),np.array([[0,0,1.]]),c0.mean(1)-mid);fl=(fnn*want).sum(1)<0;Qf[fl]=Qf[fl][:,::-1];Wn,gn=nn_(P);add(P,Qf,Wn,gn,2,np.array(ef),((a_//2)*c_+c_//2,np.array([0,0,1.])))
     if BZ:   # 몸판 목 끝의 앞 귀는 깃 사이로 가시처럼 내민다 — 아랫깃 뒤로 내린다
         X=X.copy();sr=b['src'];Xb=b['X']
-        for jr,dy in((-1,.0085),(-2,.0060),(-3,.0035),(-4,.0015)):X[np.isin(sr,[v for v in rw[jr] if v>=0])]-=[0,dy,0]   # 목단 전체를 깃 속으로 내린다: 윗선이 깃 밖으로 내밀어 목 앞에서 각이 졌다
-        for r_ in rw:
-            for c_,q_ in((0,.0045),(1,.0034),(2,.0020),(3,.0008)):
+        Q=Q[~np.isin(sr[Q],[v for r_ in rw[b['G']:] for v in r_ if v>=0]).any(1)]   # 목 솔기 위의 목띠는 뗀다: 깃이 다 덮는 자리인데 꺾임선보다 목 쪽에 있어 구겨진 안감처럼 비어져 나왔다
+        rl=b['roll'];oy=np.argsort(rl[:,1]);rl=rl[oy]
+        for r_ in rw:   # 앞단 모서리는 꺾임선보다 안쪽·바깥쪽으로 물린다: 그대로 두면 라펠을 뚫고 나와 안감이 구겨진 듯 보인다(2026-12-27 사용자 지적)
+            v0=r_[0]
+            if v0<0 or Xb[v0,1]<.45:continue
+            y=min(Xb[v0,1],rl[-1,1]);tg=np.array([np.interp(y,rl[:,1],rl[:,k]) for k in range(3)])+[.0060,0,0]-un(b['N'][v0])*.0062;D_=(tg-Xb[v0])*float(sm(.45,.50,Xb[v0,1]))
+            for c_,q_ in((0,1.),(1,.85),(2,.60),(3,.32),(4,.12)):
                 v=r_[c_]
-                if v>=0:X[sr==v]-=b['N'][v]*q_*float(sm(.545,.580,Xb[v,1]))-np.array([.0030*(c_<2),0,0])*float(sm(.545,.580,Xb[v,1]))   # 앞단 모서리도 라펠 속으로
+                if v>=0:X[sr==v]+=D_*q_
+            pd=float(sm(.52,.56,Xb[v0,1]))*.0034
+            for c_ in range(1,9):
+                v=r_[c_]
+                if v>=0:X[sr==v]-=un(b['N'][v])*pd*(1-.5*(c_>6))   # 라펠에 덮이는 몸판은 눌러 둔다
     for P,nr,Qp,Wp,gp,a,c in out:Q=np.vstack([Q,Qp+len(X)]);X=np.vstack([X,P]);N=np.vstack([N,nr]);W=np.vstack([W,Wp]);g=np.r_[g,gp];ja=np.vstack([ja,a]);jb=np.vstack([jb,c])
     return X,N,Q,W,g,ja,jb
 def p4(W):i=np.argsort(-W,1)[:,:4];v=np.take_along_axis(W,i,1);return i,v/v.sum(1)[:,None]
@@ -389,7 +401,6 @@ def main():
         if k in J['n2'].get('knit',{}):put('니트_'+k,J['n2']['knit'][k],.006,.0)
     for k,q in J['shirt2'].items():
         for a_ in('앞단','단추','소매단'):put(k+'/'+a_,q[a_],.010,.006)
-        if DN and '깃타이' in q:put(k+'/깃타이',q['깃타이'],.0110,.004)
         if DN:put(k+'/깃',q['깃'],.0110,.004)   # 셔츠 깃은 데님 깃 안에: 앞섶에 덮이는 자리는 그리지 않는다
     # 무게는 16비트: 255단계로 반올림하면 팔을 든 자세에서 점이 .0008쯤 어긋나 가는 띠가 물결친다
     J.setdefault('outer',{})[KIND]=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J4,'u1'),w=b64(np.round(V4*65535),'<u2'),g=b64(np.round(np.clip(g[o],0,1)*255),'u1'),ja=P16(ja),jb=P16(jb),snap=dict(p=P16(SV),n=N8(SN),i=b64(tri(SQ),'<u2'),j=b64(sj,'u1'),w=W8(sw),g=b64(np.round(np.clip(SG,0,1)*255),'u1'),k=b64(np.round(SK*255),'u1')),hide=hd)

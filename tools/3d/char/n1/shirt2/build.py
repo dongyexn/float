@@ -82,7 +82,7 @@ def collar(T,par):
         q=dict(par);q.pop('tip');A=[];q['_rec']=A;collar(T,q);par=dict(par);par['_end']={sg:min((x for x in A if np.sign(x[1][0])==sg),key=lambda x:abs(x[0]-par['ta']))[1] for sg in(1,-1)}
     for u in U:
         s=1-abs(u);sg=1 if u<0 else -1   # s: 0 앞 → 1 뒤
-        s=s**1.12;col=[];kk=[]
+        s=s**par.get('pw',1.12);col=[];kk=[]
         th=lambda v:sg*((par['t0']+par['spread']*v)*(1-s)+np.pi*s);da=par['t0']-.045   # 첫 단추를 풀면 깃 앞 끝이 벌어진 앞판을 따라 옆에서 시작한다
         def P0(v):return interp_ring(R8,c,(th(v)+np.pi)%(2*np.pi)-np.pi,0)
         a0=abs(th(0))-da*(1-s);fr=Sm(1.15,.25,a0);bk=Sm(1.9,2.8,a0)
@@ -111,6 +111,8 @@ def collar(T,par):
         if par.get('tip') and a0<par['ta']:   # 뾰족한 깃: 끝줄을 깃 끝(tip)에서 어깨까지 곧게 긋고, 접힌 선에서 그 끝으로 곧장 내려온다. 걸어간 길이로만 정하면 끝이 꽃잎처럼 둥글다(2026-12-27 사용자: 블레이저와 안 어울린다)
             tx,ty=par['tip'];q_=max(0,(a0-abs(par['t0']))/(par['ta']-abs(par['t0'])));e0=T.near(np.array([tx*np.sign(t4),ty,.205]))[0]
             e1=par['_end'][int(np.sign(e0[0]))];E_=e0*(1-q_)+e1*q_+np.array([0,.0022,0])*np.sin(np.pi*q_)
+            sl=np.linalg.norm(E_-e0);R_=par['tr']   # 깃 끝은 살짝 둥글게: 끝에서 R_ 안쪽 줄은 원처럼 짧아진다
+            if sl<R_:u_=X[0]-E_;E_=E_+u_/np.linalg.norm(u_)*R_*.62*(1-np.sqrt(max(0,1-(1-sl/R_)**2)))
             m=len(X)-1;pts=[T.near(X[0]*(1-i/m)+E_*(i/m)) for i in range(m+1)];X=np.array([a for a,_ in pts]);NN=np.array([b for _,b in pts])
         if '_rec' in par:par['_rec'].append((a0,X[-1].copy()))
         for v in np.linspace(0,1,nvv):
@@ -148,7 +150,15 @@ def collar(T,par):
     # 바깥을 보게
     v=nU//2*M+7;q=Q[(nU//2)*(M-1)+6];n=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]]);
     if n@np.array([0,.5,-1])<0:Q=Q[:,::-1]
-    W=[T.wt(p) for p in P];return pack(P,Q,W,K.ravel())
+    K=K.ravel()
+    if par.get('tip'):   # 깃 받침 앞: 벌어진 두 깃 사이로 목살이 실처럼 비치지 않게 받침 띠를 한 장 댄다
+        B=[];nb,nr_=13,5;o=len(P);tm=par['t0']*2.2
+        for r in range(nr_):
+            for i in range(nb):
+                th=-tm+2*tm*i/(nb-1);b4=interp_ring(R4,c,th,0);ot=np.array([np.sin(th),0,np.cos(th)]);v=r/(nr_-1);B.append(b4+ot*(.0016+(par['gap']-col_gap)*.9)+np.array([0,-.0090+(.0090+par['hf']+.0006)*v,0]))
+        P=np.vstack([P,B]);K=np.r_[K,np.full(len(B),.95)];Qb=[[o+r*nb+i,o+r*nb+i+1,o+(r+1)*nb+i+1,o+(r+1)*nb+i] for r in range(nr_-1) for i in range(nb-1)];Q=np.vstack([Q,Qb])
+    W=[T.wt(p) for p in P];return pack(P,Q,W,K)
+col_gap=.0042
 def front(T,par):
     """앞단: 옷 앞면을 따라가는 납작한 띠 + 단추"""
     hw=par['hw'];y0=T.P[T.f[T.NR[6]]];y0=y0[np.argmax(y0[:,2])][1]+.001;y1=T.P[:,1].min()+.0022;ny=par['ny'];xs=[-hw-.0024,-hw,-hw+.0016,-hw*.40,-.0004,.0004,hw*.40,hw-.0016,hw,hw+.0024];of=[-.0016,par['th']*.62,par['th'],par['th'],par['th'],par['th'],par['th'],par['th'],par['th']*.62,-.0016];kk=[.60,.88,1,1,.96,.96,1,1,.88,.60];sy,sh_,sw=par.get('slit',(.3905,.0360,.0300));one=par.get('one');
@@ -266,14 +276,13 @@ def cuffs(T,par):
         if nn@(P[q[0]]-c)<0:
             k0=len(Q)-NT*(len(prof)-1);Q[k0:]=[x[::-1] for x in Q[k0:]]
     return pack(P,Q,W,np.array(K))
-col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=2,tip=(.0405,.5600),ta=1.30)
-TI=dict(t0=.150,lift=.0080,tip=(.0450,.5620))   # 넥타이를 맬 때: 두 깃 사이가 매듭 폭만큼 벌어져 매듭이 깃 밑으로 들어간다(맞붙은 깃에는 매듭이 위에 얹힌다, 2026-12-27 사용자 지적)
+col=dict(nu=26,nv=8,t0=.108,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=2,tip=(.0475,.5665),ta=1.30,tr=.0105,pw=1.5)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
 OUT={};CW=[];FOLD=[]
-OPEN=(0.5420,0.0580,0.0435);colo=dict({k:v for k,v in col.items() if k not in('tip','ta')},smooth=3,t0=0.540,tipx=1.10,wt=0.0470,gap=0.0042)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
+OPEN=(0.5420,0.0580,0.0435);colo=dict({k:v for k,v in col.items() if k not in('tip','ta','tr','pw')},smooth=3,t0=0.540,tipx=1.10,wt=0.0470,gap=0.0042)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
 fro=dict(fr,ny=52,by=[.541,.481,.421,.360],open=OPEN,slit=(.3420,.0570,.0090),one=1)   # 오버핏: 앞단이 달린 왼쪽 판이 통째로 위에 겹치고, 오른쪽 판이 그 밑에서 비스듬히 벌어진다(각진 모서리). char.js uNt 2와 같은 식
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428),rigid=.45)),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
-    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'깃자켓':collar(T,dict(col,gap=.0168,lift=.0060,roll=.0026,wt=.036,ws=.024,tipx=.40)),**({} if t[:2]=='오버' else {'깃타이':collar(T,dict(col,**TI)),'깃조끼타이':collar(T,dict(col,**{**TI,'gap':.0265,'lift':.0,'roll':.001,'wt':.040})),'깃자켓타이':collar(T,dict(col,**{**TI,'gap':.0168,'lift':.0060,'roll':.0026,'wt':.036,'ws':.024,'tipx':.40}))}),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
+    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'깃자켓':collar(T,dict(col,gap=.0168,lift=.0060,roll=.0026,wt=.036,ws=.024,tipx=.40)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 TT={'반팔셔츠|o':'오버반','셔츠|o':'오버긴','반팔셔츠':'반팔티','셔츠':'긴팔티'}
 def ga(b,k):   # 여자 체형으로 옮길 때의 팔 몫: 밑에 있는 티에서 받는다
