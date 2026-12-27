@@ -91,6 +91,9 @@ def collar(T,par):
         # 안쪽: 목 따라 선 받침
         col+=[b1+out*.0005+np.array([0,-.002,0]),np.array([b4[0],b4[1]+h*.3,b4[2]])-out*.0012,np.array([b4[0],b4[1]+h*.8,b4[2]])-out*.0006];kk+=[.72,.80,.92]
         col.append(F+np.array([0,yF-b4[1]+.0004,0])+out*.0008);kk.append(1.)
+        if da>.1:   # 풀린 깃: 앞 끝에서 안쪽 받침이 삐져나와 어두운 조각으로 보였다 → 끝으로 갈수록 접힌 선 뒤로 모은다
+            q=Sm(.12,.0,s)
+            for i_,dy in((0,.0060),(1,.0040),(2,.0020)):col[i_]=col[i_]*(1-q)+(col[3]-np.array([0,dy,0])-out*.0012)*q;kk[i_]=kk[i_]*(1-q)+q
         # 겉: 접힌 선에서 바깥으로 말려 옷 위로 눕는다
         nvv=par['nv'];pr=[]
         S=P0(0);x,n=T.near(S+out*.004);
@@ -170,9 +173,9 @@ def front(T,par):
         P=list(P);K=list(K)
         for o0,m3,sg in((0,m,1),(o,m2,-1)):
             pr=o0
-            for d in(.0045,.0090,.0130):
+            for d in(.0045,.0090,.0130,.0170,.0205):
                 o1=len(P)
-                for i in range(m3):b=P[o0+i];P.append(np.array([b[0]+sg*(opn(y0+d)-opn(y0)),b[1]+d,b[2]-.62*d-14*d*d]));K.append(K[o0+i])
+                for i in range(m3):b=P[o0+i];P.append(np.array([b[0]+sg*(opn(y0+d)-opn(y0))*.45,b[1]+d,b[2]-.62*d-14*d*d]));K.append(K[o0+i])
                 Q+=[[o1+i,pr+i,pr+i+1,o1+i+1] for i in range(m3-1)];pr=o1
     pl=pack(P,Q,[T.wt(p) for p in P],np.array(K));B=[];BQ=[];BW=[];BK=[]
     for y in par['by']:
@@ -209,7 +212,7 @@ def cuffs(T,par):
 col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=3)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
 OUT={};CW=[]
-OPEN=(.5390,.0610,.0295);colo=dict(col,t0=.235)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
+OPEN=(0.5420,0.0580,0.0435);colo=dict(col,t0=0.540,tipx=1.10,wt=0.0470,gap=0.0042)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
 fro=dict(fr,ny=52,by=[.541,.481,.421,.360],open=OPEN,slit=(.3420,.0570,.0090),one=1)   # 오버핏: 앞단이 달린 왼쪽 판이 통째로 위에 겹치고, 오른쪽 판이 그 밑에서 비스듬히 벌어진다(각진 모서리). char.js uNt 2와 같은 식
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428),rigid=.45)),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
     T=Tee(D[t]);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':collar(T,colo if t[:2]=='오버' else col),'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
