@@ -4,9 +4,9 @@
    섬을 짓는 동안 화면이 멈춰도 끊기지 않게 transform·opacity로만 움직인다(합성 스레드가 따로 돌린다) */
 #ld{position:fixed;inset:0;z-index:900;overflow:hidden;--c0:url("@C0@");--c1:url("@C1@");--c2:url("@C2@");--g:url("@GDB@");color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}#ld[hidden]{display:none}#ld.n{--g:url("@GNB@");--c0:url("@N0@");--c1:url("@N1@");--c2:url("@N2@")}
 #ld .lb{position:absolute;inset:0;background:linear-gradient(#7fd0ff,#3fa2f5 55%,#1f6fe0);transition:opacity .5s .15s}#ld.n .lb{background:linear-gradient(#1b2452,#31407f 55%,#5a5f9e)}
-#ld .lm{position:absolute;left:50%;top:50%;width:340px;z-index:1;zoom:.9;margin:-304px 0 0 -170px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
+#ld .lm{position:absolute;left:50%;top:50%;width:340px;z-index:1;zoom:.9;margin:-282px 0 0 -170px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}
 /* 로고(2026-12-28 사용자: 시안 4 말랑 글자, 작게): 아래 가운데. 그 자리만큼 가운데 장면을 위로 올렸다. 흘러가는 구름은 로고 뒤로 지나가지 않게 높이를 잡는다(흰 받침이 묻힌다) */
-#ld .lgo{position:absolute;z-index:1;left:50%;bottom:max(3.5%,calc(var(--sab,env(safe-area-inset-bottom,0px)) + 8px));width:var(--lw,350px);aspect-ratio:760/261;margin-left:calc(var(--lw,350px)/-2);background:url("@LOGO@") 50%/contain no-repeat;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}#ld.n .lgo{filter:brightness(.94)}#ld.in .lgo,#ld.ok .lgo,#ld.bad .lgo{opacity:0}#ld.ok .lgo{transform:translateY(14px)}#ld.sh .lgo{transition:opacity .3s}
+#ld .lgo{position:absolute;z-index:1;left:50%;bottom:max(3.5%,calc(var(--sab,env(safe-area-inset-bottom,0px)) + 8px));width:var(--lw,250px);aspect-ratio:760/261;margin-left:calc(var(--lw,250px)/-2);background:url("@LOGO@") 50%/contain no-repeat;transition:opacity .35s,transform .45s cubic-bezier(.5,0,.8,.4)}#ld.n .lgo{filter:brightness(.94)}#ld.in .lgo,#ld.ok .lgo,#ld.bad .lgo{opacity:0}#ld.ok .lgo{transform:translateY(14px)}#ld.sh .lgo{transition:opacity .3s}
 #ld .ls{position:relative;width:340px;height:396px}#ld .ls i{position:absolute;display:block}
 /* 화분 밑은 잔디 블록 한 개(2026-12-26 사용자, 예전엔 구름) */#ld .lh{left:71px;bottom:-60px;width:198px;height:167px;background:url("@BLOCK@") 50%/contain no-repeat}/* 앞쪽 잎이 화분 밑동을 가린다(blockf.py) */#ld .lg{left:71px;bottom:-60px;width:198px;height:167px;background:url("@BLOCKF@") 50%/contain no-repeat}#ld.n .lg{filter:brightness(.78) saturate(.9)}
 #ld .lp{position:absolute;left:0;right:0;bottom:56px;height:360px}#ld .pt{left:114px;bottom:0;width:112px;height:103px;background:url("@POT@") 50%/100% 100%}
@@ -36,9 +36,9 @@
 #ld.in .k{transform:translateX(-14vw);opacity:0}#ld.in .lb,#ld.in .lm{opacity:0}#ld.sh .k{transition:transform .5s cubic-bezier(.2,.7,.3,1)}#ld.sh .lb,#ld.sh .lm{transition:opacity .3s}
 /* 끝: 구름은 가던 쪽으로 흘러가고 섬이 나타난다 */
 #ld.ok{pointer-events:none}#ld.ok .lb,#ld.ok .lm{opacity:0}#ld.ok .lm{transform:translateY(-26px) scale(1.080)}#ld.ok .k{opacity:0}#ld.ok .k{transform:translateX(18vw)}
-@media (max-width:600px){#ld .lgo{--lw:min(270px,70vw)}#ld .lm{zoom:.88}#ld .k0{--x:5;--t:72s;top:12%;width:19vw}#ld .k1{--x:62;--t:46s;top:21%;width:33vw}#ld .k2{--x:-14;--t:42s;top:68%;width:34vw}#ld .k3{--x:66;--t:62s;top:74%;width:21vw}#ld .k4{--x:46;--t:84s;top:8%;width:13vw}}
+@media (max-width:600px){#ld .lgo{--lw:min(200px,52vw)}#ld .lm{zoom:.88}#ld .k0{--x:5;--t:72s;top:12%;width:19vw}#ld .k1{--x:62;--t:46s;top:21%;width:33vw}#ld .k2{--x:-14;--t:42s;top:68%;width:34vw}#ld .k3{--x:66;--t:62s;top:74%;width:21vw}#ld .k4{--x:46;--t:84s;top:8%;width:13vw}}
 @media (prefers-reduced-motion:reduce){#ld .k::before{animation-play-state:paused}#ld .lc,#ld .sw,#ld .dr,#ld .hp{animation:none}#ld .k{transition:opacity .3s}#ld.ok .k,#ld.in .k{transform:none;opacity:0}}
-@media (max-height:680px){#ld .lgo{--lw:clamp(150px,50vh,280px)}#ld .lm{zoom:min(.9,calc(100vh/680px));margin-top:-283px}#ld .k2{top:56%}#ld .k3{top:42%}}
+@media (max-height:680px){#ld .lgo{--lw:clamp(116px,36vh,210px)}#ld .lm{zoom:min(.9,calc(100vh/640px));margin-top:-262px}#ld .k2{top:56%}#ld .k3{top:42%}}
 </style>
 <script>
 /* window.__LD — dl(받은 비율) · go(단계) · show(이름) · done(). 꽃은 지난번에 걸린 시간에 맞춰 자란다 */
