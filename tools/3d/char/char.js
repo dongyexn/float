@@ -762,7 +762,7 @@ varying vec3 vPq;uniform vec4 uPK;float ln(float d,float w){float a=fwidth(d);re
  const vestMat=h=>{const m=new THREE.MeshStandardMaterial({color:col(h),roughness:.7,metalness:0,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{dqs(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+RPD+'attribute float dnk;attribute float arms;varying vec2 vVE;varying vec3 vVR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvVE=vec2(dnk,2.-arms);vVR='+RP+';');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vVE;varying vec3 vVR;').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, opacity );{float ax=abs(vVR.x),bd=step(.298,vVR.y)*step(vVR.y,.33),st=step(.33,vVR.y)*step(.066,ax)*step(ax,.098);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.92,.94),max(bd,st));if(ax<.0035&&vVR.z>.1)diffuseColor.rgb*=.62;/* 목·진동 바이어스 단 */if(vVE.x>.001){float e=max(1.-smoothstep(.0225,.0235,vVE.x),1.-smoothstep(.0085,.0095,vVE.y));diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.50,.46,.46),e);}}');};m.customProgramCacheKey=()=>'chrV';return m;};
  /* 아우터(2026-12-27, char/n2/jacket.py): 티 위에 덧입는 앞 열린 겉옷. 자리표 ja=(진동 고리에서 잰 거리 + 소매, 띠 반폭, 목 시보리 0~.05, 소매 끝까지), jb=(소매 둘레 방향 둘, 앞단 끝까지, 안쪽 면) */
- const OUTG={},outGeo=(k,sn)=>{const id=k+(sn?'|s':'');if(OUTG[id])return OUTG[id];const o=N1&&N1.outer&&N1.outer[k];if(!o)return null;const t=sn?o.snap:o,g=new THREE.BufferGeometry(),A=(n,a,c)=>g.setAttribute(n,new THREE.BufferAttribute(a,c)),P=P16(t.p);A('position',P,3);A('normal',N8(t.n),3);A('skinIndex',Uint16Array.from(u8(t.j)),4);A('skinWeight',W8(t.w),4);A('ga',G8(t.g),1);if(sn)A('kk',Float32Array.from(u8(t.k),v=>v/255),1);else{A('oq',P.slice(),3);A('ja',P16(t.ja),4);A('jb',P16(t.jb),4);}g.setIndex(new THREE.BufferAttribute(U16(t.i),1));return OUTG[id]=g;},
+ const OUTG={},outGeo=(k,sn)=>{const id=k+(sn?'|s':'');if(OUTG[id])return OUTG[id];const o=N1&&N1.outer&&N1.outer[k];if(!o)return null;const t=sn?o.snap:o,g=new THREE.BufferGeometry(),A=(n,a,c)=>g.setAttribute(n,new THREE.BufferAttribute(a,c)),P=P16(t.p);A('position',P,3);A('normal',N8(t.n),3);A('skinIndex',Uint16Array.from(u8(t.j)),4);A('skinWeight',sn?W8(t.w):Float32Array.from(U16(t.w),v=>v/65535),4);A('ga',G8(t.g),1);if(sn)A('kk',Float32Array.from(u8(t.k),v=>v/255),1);else{A('oq',P.slice(),3);A('ja',P16(t.ja),4);A('jb',P16(t.jb),4);}g.setIndex(new THREE.BufferAttribute(U16(t.i),1));return OUTG[id]=g;},
  OUTC={body:'#25272c',arm:'#25272c',band:'#f3f0e8',rib:'#25272c',line:'#f3f0e8',snap:'#e6e4de',w:1},
  outMat=c=>{const C=Object.assign({},OUTC,c),V=h=>({value:col(h)}),U={oB:V(C.body),oA:V(C.arm),oS:V(C.band),oR:V(C.rib),oL:V(C.line),oW:{value:C.w}},m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88,metalness:0,side:THREE.DoubleSide});m.userData.U=U;m.onBeforeCompile=sh=>{dqs(sh);Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 oq;attribute vec4 ja;attribute vec4 jb;varying vec3 vOq;varying vec4 vJa;varying vec4 vJb;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOq=oq;vJa=ja;vJb=jb;');
@@ -777,7 +777,7 @@ float bnd=oEd(bn.x);
 vec3 c=mix(oB,oA,oEd(bn.y));
 c=mix(c,oS,bnd);
 /* 솔기: 흰 띠의 두 선, 앞단·주머니 */
-dk=max(dk,oSt(bn.x,.0007)*.42);
+dk=max(dk,oSt(bn.x,.0042)*.42);/* ja.x·ja.y는 띠 조각 반폭을 .1로 맞춘 비율 */
 float bd=1.-rib;
 dk=max(dk,oSt(vJb.z-.0205,.0006)*.34);
 /* 비스듬한 입술 주머니 */
