@@ -43,9 +43,9 @@ if 'bark' not in SFX:# 강아지 소리는 파일 재배포 금지라 저장소�
         assert r.returncode==0,'강아지 소리를 꺼낼 옛 index.html을 못 찾음: '+r.stderr.decode()[:200]
         return r.stdout.decode()
     BARK='6f749f7d780729ec6d72adbd46f4f74504876c3b';SFX['bark']=_j.loads(_re.search(r'id="sfx">(.*?)</script>',_old(),_re.S)[1])['bark']
-def _chr():# 주민 팩 + 새 몸 N1(char/n1game.json)
+def _chr():# 주민 팩 + 새 몸 N1(char/n1game.json) + 새 얼굴(char/nface)
     a=open(D+'/char/pack.json',encoding='utf-8').read().rstrip();n=D+'/char/n1game.json'
-    return a[:-1]+',"n1":'+open(n,encoding='utf-8').read()+'}' if os.path.exists(n) else a
+    return a[:-1]+',"n1":'+open(n,encoding='utf-8').read()+',"nf":'+open(D+'/char/nface/nface.json').read()+'}' if os.path.exists(n) else a
 sys.path.insert(0,D+'/uinote');import auto as _au  # 하늘 수첩 UI(uinote/): 글꼴 + 종이 색 덮어쓰기 + 단추 그림
 _ui=open(D+'/play_ui.html').read();_u=lambda f:open(D+'/uinote/'+f).read();_b=lambda f:base64.b64encode(open(D+'/uinote/'+f,'rb').read()).decode()
 _ui+='<style id="uinote">'+''.join('@font-face{font-family:MISO;font-weight:%s;size-adjust:%s%%;ascent-override:%s%%;descent-override:%s%%;line-gap-override:0%%;src:url(data:font/woff2;base64,%s) format("woff2")}'%(_w,_z,_a,_d,_b(_f)) for _w,_z,_a,_d,_f in (('100 650',102,89.1,24.5,'MisoM.woff2'),('651 900',96,92.7,28,'MisoB.woff2')))+''+_au.make(_ui[:_ui.index('</style>')].split('<style>',1)[1])+_u('note.css').replace('@PAPER@','data:image/webp;base64,'+_b('paper.webp')).replace('@WOOD@','data:image/webp;base64,'+_b('wood.webp')).replace('@CORK@','data:image/webp;base64,'+_b('cork.webp'))+'</style><script>window.__NIC='+_u('icons.json')+'</script><script>if(!window.__OUT){'+_u('isomap.js')+_u('cloud3d.js')+_u('note.js')+'}</script>\n'
