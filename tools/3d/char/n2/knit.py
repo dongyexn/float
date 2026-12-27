@@ -52,7 +52,7 @@ def join(L):
     P=[];Q=[];K=[]
     for p,q,k in L:o=len(P);P+=list(p);K+=list(k);Q+=[[i+o for i in r] for r in q]
     return np.array(P),Q,K
-def hood(f,wt):
+def hood(f,wt,jk=0):
     """뒤로 넘긴 후드: 목을 감싸는 도톰한 말림이 등에서 둥근 자루처럼 늘어진다. 단면은 둘레 각(앞 0 → 뒤 π)마다 정한 둥근 고리.
     앞은 왼쪽 자락이 오른쪽 위로 겹치고, 뒤 윗면은 후드 입구라 가운데가 오목하다"""
     NV=28;P=[];K=[];C0=np.array([0,0,ZC]);AN=np.r_[np.linspace(.0,.20,7)[:-1],np.linspace(.20,2*np.pi-.20,85),2*np.pi-np.linspace(.20,.0,7)[1:]]+.0;NU=len(AN);YT=[];YB=[]
@@ -63,6 +63,8 @@ def hood(f,wt):
         w=I(.0235,.0290,.0370,.0440,.0560,.0660,.0690)      # 안팎 두께
         yt=I(.6080,.6260,.6490,.6590,.6620,.6600,.6590)   # 윗선
         yb=I(.5800,.5840,.5950,.5900,.5400,.5040,.4960)   # 아랫선
+        if jk:   # 자켓 위로 꺼낸 후드: 자켓 등판·목 시보리만큼 밖으로
+            o_=I(.0040,.0085,.0125,.0140,.0155,.0165,.0165);ri+=o_*.55;w+=o_*.75;yt+=.0020*float(sm(.1,.4,d));yb+=I(.0040,.0060,.0110,.0150,.0140,.0120,.0110)
         ov=np.exp(-(sa/.16)**2)*(1 if u<NU//2 else -1)   # 앞 겹침: 왼쪽 자락이 위
         ri+=.0022*ov;yt-=.0030*ov;yb-=.0030*ov
         for v in range(NV):
@@ -126,6 +128,6 @@ def main(only=None):
         if k in('니트','맨투맨'):
             kn=C.KN[k];fs=field(kn['T'],kn['r'][0],kn['r'][1],0.,False,False,yoke=kn['yoke'],kb=lambda p:.016+.020*sm(-.036,.036,AX.side(p)));wt=surf(t)
             if k=='니트':KP['꽈배기']=cable(fs,wt)
-            else:KP['후드']=hood(fs,wt);KP['끈']=cords(fs,wt);KP['주머니']=pocket(fs,wt)
+            else:KP['후드']=hood(fs,wt);KP['후드겉']=hood(fs,wt,1);KP['끈']=cords(fs,wt);KP['주머니']=pocket(fs,wt)
     json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(base64.b64decode(v['i']))//12 for k,v in KP.items()})
 if __name__=='__main__':main(sys.argv[1:] or None)
