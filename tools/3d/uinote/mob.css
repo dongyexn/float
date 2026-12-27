@@ -26,7 +26,7 @@ html.mob #mpop{display:none;position:absolute;right:0;top:56px;width:152px;flex-
 html.mob body #top #mpop button,html.mob body.nt #top #mpop button{position:relative;width:100%;height:48px;padding:0 14px 0 12px;display:flex;align-items:center;justify-content:flex-start;gap:11px;border-radius:14px;background:var(--wg);box-shadow:inset 0 2px 0 #E9BD86,0 4px 0 #8F5F32,0 7px 9px rgba(60,40,15,.3);color:#402508;font:800 16px var(--font)}html.mob #top #mpop .tl{display:inline}html.mob #top #mpop button svg{width:29px;height:29px}html.mob body #top #mpop #nbb svg{--a:#4C9BCB!important;--b:#2E7AA8!important}
 html.mob #top #mpop #nbb{order:0}
 /* 창이 열리면 창이 위, 닫기 단추는 그 위 */
-html.mob #nb{top:8px!important;height:calc(100% - 20px)!important}html.mob #top{z-index:32}
+html.mob #nb{top:8px!important;height:calc(100% - 26px)!important}html.mob #top{z-index:32}
 /* 설정: 가로로 넓게 두 줄 — 스크롤 없이 한눈에, 손가락 크기로 */
 html.mob body #set,html.mob body.nt #set{zoom:1;box-sizing:border-box;top:70px;right:var(--mr);width:min(590px,calc(100% - var(--ml) - var(--mr)));max-height:calc(100% - 80px);padding:16px 14px 12px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:12px 14px;align-items:start}html.mob body #set[hidden]{display:none!important}
 html.mob body #set .memo.m1{grid-area:1/1}html.mob body #set .memo.m3{grid-area:2/1}html.mob body #set .memo.m2{grid-area:1/2/3/2}html.mob body #set .memo{padding:12px 13px 9px;gap:5px}
@@ -47,3 +47,4 @@ html.mob #env{z-index:31}html.mob body:has(#nb:not([hidden])) #envb{visibility:h
 html.mob body.nt #top #mnb{background:#99693A;box-shadow:0 3px 0 #6B4726,0 6px 12px rgba(10,16,34,.4)}html.mob body.nt #top #mnb.x{background:#B94A37;box-shadow:0 3px 0 #8A3625,0 6px 12px rgba(10,16,34,.4)}html.mob body.nt #top #mecz{background:#C79C43;box-shadow:0 3px 0 #8F6A22,0 6px 12px rgba(10,16,34,.4)}
 /* 내 집: 방 안엔 점프가 없고, 꾸미는 동안엔 조작판이 가구 칸을 덮었다 */
 html.mob body.mh #jbtn,html.mob body.mh.mhe :is(#joy,#jbtn,#ctlb){display:none!important}html.mob body #mhtabs button{min-height:35px}html.mob body #mhfl button{min-height:44px}
+@media (max-width:760px){html.mob #nb .dh{padding-right:46px}}
