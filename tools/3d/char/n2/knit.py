@@ -22,15 +22,16 @@ def part(P,Q,W,K,flip=None):
 def cast(f,x,y,z1=.32):
     """앞에서 z 방향으로 겉면을 찾는다"""
     z=np.linspace(z1,.10,900);X=np.stack([np.full(900,x),np.full(900,y),z],1);v=f(X);k=np.nonzero(v<0)[0][0];return z[k-1]+(z[k]-z[k-1])*v[k-1]/(v[k-1]-v[k])
-def cable(f,wt):
+def cable(f,wt,one=0):
     """꽈배기: 두 가닥이 번갈아 위로 올라오는 굵은 줄 둘. 진짜 입체"""
     P=[];Q=[];K=[];NC=7;y0,y1=.3655,.5930;L=.0680;A=.0128;hw=.0128;n=int((y1-y0)/L*13)
     zs={}
-    for sx in(-1,1):
+    if one:A,hw,L=.0132,.0135,.0740   # 자켓 앞섶 사이로는 두 줄이 반씩 잘려 보여 가운데 굵은 한 줄로
+    for sx in((1,) if one else (-1,1)):
         for ph in(0,np.pi):
             o=len(P)
             for r in range(n+1):
-                y=y0+(y1-y0)*r/n;a=2*np.pi*(y-y0)/L+ph;e=float(sm(y0-.001,y0+.010,y)*sm(y1+.001,y1-.012,y));xc=.0440+A*np.sin(a)*(1 if sx>0 else -1);h=.0002+.0040*(.5+.5*np.cos(a));sl=2*np.pi*A/L*np.cos(a)
+                y=y0+(y1-y0)*r/n;a=2*np.pi*(y-y0)/L+ph;e=float(sm(y0-.001,y0+.010,y)*sm(y1+.001,y1-.012,y));xc=(0 if one else .0440)+A*np.sin(a)*(1 if sx>0 else -1);h=.0002+.0040*(.5+.5*np.cos(a));sl=2*np.pi*A/L*np.cos(a)
                 c=np.array([xc*sx,y,0]);c[2]=cast(f,c[0],y);n_=grad(f,c[None])[0];n_/=np.linalg.norm(n_);t=np.array([sl*sx*(1 if sx>0 else -1),1,0]);t-=n_*(t@n_);t/=np.linalg.norm(t);s=np.cross(t,n_)
                 for q in range(NC):
                     b=np.pi*q/(NC-1);u=-np.cos(b);v=np.sin(b)**.8;p=c+s*u*hw;m=np.array([p[0],p[1],0]);m[2]=cast(f,p[0],p[1]);P.append(m+n_*(-.0022+(h+.0046)*v*e));K.append(.60+.40*v**.7*(.72+.28*(.5+.5*np.cos(a))))
@@ -60,21 +61,21 @@ def hood(f,wt,jk=0):
         a=AN[u];sa=a if a<np.pi and u<NU//2 else a-2*np.pi;d=abs(sa)/np.pi;e=np.array([np.sin(a),0,np.cos(a)])   # d 0 앞 → 1 뒤
         I=lambda *v:float(PC([0,.12,.30,.50,.68,.84,1.],v)(d))
         ri=I(.066,.066,.063,.060,.058,.056,.055)      # 안쪽 자리(목에서)
-        w=I(.0235,.0290,.0370,.0440,.0560,.0660,.0690)      # 안팎 두께
+        w=I(.0235,.0290,.0370,.0440,.0560,.0680,.0730)      # 안팎 두께
         yt=I(.6080,.6260,.6490,.6590,.6620,.6600,.6590)   # 윗선
-        yb=I(.5800,.5840,.5950,.5900,.5400,.5040,.4960)   # 아랫선
+        yb=I(.5800,.5840,.5950,.5880,.5300,.4990,.4930)   # 아랫선
         if jk:   # 자켓 위로 꺼낸 후드: 자켓 등판·목 시보리만큼 밖으로
             o_=I(.0040,.0085,.0125,.0140,.0155,.0165,.0165);ri+=o_*.55;w+=o_*.75;yt+=.0020*float(sm(.1,.4,d));yb+=I(.0040,.0060,.0110,.0150,.0140,.0120,.0110)
         ov=np.exp(-(sa/.16)**2)*(1 if u<NU//2 else -1)   # 앞 겹침: 왼쪽 자락이 위
         ri+=.0022*ov;yt-=.0030*ov;yb-=.0030*ov
         for v in range(NV):
-            b=2*np.pi*v/NV;co,si=np.cos(b),np.sin(b);k=2.35;s_=(abs(co)**k+abs(si)**k)**(-1/k);r=ri+w*(.5-.5*co*s_);y=(yt+yb)/2+(yt-yb)/2*si*s_;bk=float(sm(.45,.80,d));ou=max(0,-co)
+            b=2*np.pi*v/NV;co,si=np.cos(b),np.sin(b);bk=float(sm(.45,.80,d));k=2.35-.30*bk;s_=(abs(co)**k+abs(si)**k)**(-1/k);r=ri+w*(.5-.5*co*s_);y=(yt+yb)/2+(yt-yb)/2*si*s_;ou=max(0,-co)
             r-=(.006+.016*sm(.45,.9,d))*max(0,-si)**1.5            # 자루 밑은 등 쪽으로 말려 들어간다
             y-=.0150*bk*np.exp(-((b-np.pi/2+.10)/.42)**2)   # 입구
             g=np.exp(-((1-d)*np.pi*.10/.0050)**2)*(ou+.2);r-=.0024*g     # 뒤 가운데 솔기
-            q=(y-yb)/(yt-yb);h=np.exp(-((q-.60-.16*(1-d)*3)/.085)**2)*ou*float(sm(.58,.74,d));r-=.0034*h   # 가로로 늘어진 주름
+            q=(y-yb)/(yt-yb);h=np.exp(-((q-.60-.16*(1-d)*3)/.085)**2)*ou*float(sm(.58,.74,d));r-=.0030*h;r+=.0060*bk*ou*np.exp(-((q-.32)/.22)**2);y-=.0090*bk*ou*max(0,si)   # 아래는 불룩, 뒤 윗모서리는 둥글게. 가로로 늘어진 주름
             un=(1 if u>=NU//2 else 0)*np.exp(-(sa/.10)**2)
-            P.append(C0+e*r+[0,y,0]);K.append((1-.12*g)*(1-.10*h)*(.82+.18*sm(-1,.0,si))*(1-.42*bk*np.exp(-((b-np.pi/2+.10)/.34)**2))*(1-.34*un))
+            P.append(C0+e*r+[0,y,0]);K.append((1-.12*g)*(1-.10*h)*(1-.20*bk*np.exp(-((b-2.12)/.10)**2))*(.82+.18*sm(-1,.0,si))*(1-.42*bk*np.exp(-((b-np.pi/2+.10)/.34)**2))*(1-.34*un))
     P=np.array(P)
     # 몸에 닿는 밑면은 겉면 밖으로 밀지 않고 몸 속에 묻는다: 겉면에 붙여 두면 두 면이 스쳐 경계가 톱니처럼 거칠다
     G=P.reshape(NU,NV,3)
@@ -88,12 +89,12 @@ def hood(f,wt,jk=0):
     for _ in range(10):W[1:-1]=(W[:-2]+2*W[1:-1]+W[2:])/4;m=(W[0]+W[-1])/2;W[0]=W[-1]=m
     arm=[5,6,7,8,9,10,11,12,23,24];m=W[...,arm]*.75;W[...,2]+=m.sum(-1);W[...,arm]-=m   # 팔은 덜 따라가되 어깨 위 보조 뼈(25·26)는 그대로 — 팔을 들면 어깨 살과 함께 올라앉는다
     ce=np.repeat(cen,NV,0);tc=cKDTree(P);fl=lambda c:c-ce[tc.query(c)[1]];return part(P,Q,W.reshape(-1,27),K,fl)
-def cords(f,wt):
+def cords(f,wt,k=1.):
     L=[]
     for s,ln in((1,.076),(-1,.067)):
         p=[];y0=.5775
         for t in np.linspace(0,1,22):
-            y=y0-ln*t;x=s*(.0200+.0040*np.sin(t*2.4)+.002*t);z=cast(f,x,min(y,.600))+.0034;p.append([x,y,z-.0030*float(sm(.05,.0,t))])
+            y=y0-ln*t;x=s*k*(.0200+.0040*np.sin(t*2.4)+.002*t);z=cast(f,x,min(y,.600))+.0034;p.append([x,y,z-.0030*float(sm(.05,.0,t))])
         L.append(tube(p,.0045,wt,cap=.0095,end=1.40))
         o=np.array(p[0]);n=grad(f,o[None])[0];n/=np.linalg.norm(n);z=cast(f,o[0],o[1]);c=np.array([o[0],o[1],z])+n*.0012;a_=np.cross(n,[0,1.,0]);a_/=np.linalg.norm(a_);b_=np.cross(n,a_);T_=np.linspace(0,2*np.pi,15);L.append(tube([c+(a_*np.cos(t)+b_*np.sin(t))*.0066 for t in T_],.0024,wt,cap=0,end=1))   # 끈 구멍 테
     P,Q,K=join(L);W=wt(P,10);c=P.mean(0);ax=P*[1,1,1];return part(P,Q,W,K,None) if False else _tubefix(P,Q,W,K,L)
@@ -127,7 +128,7 @@ def main(only=None):
         T[k]=d
         if k in('니트','맨투맨'):
             kn=C.KN[k];fs=field(kn['T'],kn['r'][0],kn['r'][1],0.,False,False,yoke=kn['yoke'],kb=lambda p:.016+.020*sm(-.036,.036,AX.side(p)));wt=surf(t)
-            if k=='니트':KP['꽈배기']=cable(fs,wt)
-            else:KP['후드']=hood(fs,wt);KP['후드겉']=hood(fs,wt,1);KP['끈']=cords(fs,wt);KP['주머니']=pocket(fs,wt)
+            if k=='니트':KP['꽈배기']=cable(fs,wt);KP['꽈배기겉']=cable(fs,wt,1)
+            else:KP['후드']=hood(fs,wt);KP['후드겉']=hood(fs,wt,1);KP['끈']=cords(fs,wt);KP['끈겉']=cords(fs,wt,.62);KP['주머니']=pocket(fs,wt)
     json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(base64.b64decode(v['i']))//12 for k,v in KP.items()})
 if __name__=='__main__':main(sys.argv[1:] or None)
