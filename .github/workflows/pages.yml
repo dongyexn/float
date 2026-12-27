@@ -16,8 +16,9 @@ jobs:
         with: {python-version: '3.13'}
       - name: 빌드
         run: |
-          if [ -f index.html ]; then sha1sum index.html; fi
+          if [ -f index.html ]; then cp index.html /tmp/old.html; fi
           python3 tools/3d/pages.py
+          if [ -f /tmp/old.html ]; then python3 tools/3d/cmpidx.py /tmp/old.html index.html || true; fi
           sha1sum index.html
           test $(stat -c%s index.html) -gt 15000000
       - name: 문법 확인
