@@ -2,7 +2,7 @@
  식(hS1)을 네모로만 떠서(net) 곧은 팔의 고리에 잇는다. 이음 고리의 자리·법선도 새 식에 맞춘다(옛 공 손의 법선이 남으면 자국이 보인다).
  손 점 자리를 먼저 다시 쓰고 모자란 만큼만 뒤에 붙인다 → 다른 점 번호는 그대로. 단 소매 가림 표(h)는 masks()로 꼭 다시 쓴다(안 하면 셔츠 소매 속이 톱니로 뜯긴다).
  쓰기: ① body.py의 body()로 /tmp/hb.npz(X,Q,N,rows=I['rows'][-18:],d1=AX.d1) ② 공 손이던 n1game.json(main e5547c2, v573)을 /tmp/n1game.old.json으로 ③ 이 파일. 확인은 seam.py.
- 엄지는 제 뼈(27 thumbL, 28 thumbR, char.js TMB)로 움직인다: 몫은 thw(). 관절 자리 TH['S1'][0]을 바꾸면 char.js TMB도 같이 바꾼다.
+ 엄지는 제 뼈 둘(뿌리 27 thumbL·28 thumbR, 끝마디 29 thumbTL·30 thumbTR, char.js TMB)로 움직인다: 몫은 thw(). 관절 자리 TJ의 A·K를 바꾸면 char.js TMB도 같이 바꾼다.
  손 좌표: x 손끝 쪽, y 엄지(앞) 쪽, z 손등 쪽. 공 격자를 당겨 만드는 방식은 가는 손가락에서 끝이 찢어져 버렸다."""
 import sys,json,base64,numpy as np
 from scipy.spatial import cKDTree
@@ -16,7 +16,6 @@ def cap(q,a,b,ra,rb):
 arm=lambda q:cap(q,(-.30,0,0),(-.02,0,0),ARR,ARR)
 SC=[1.]
 TH={'S1':((-.036,.012,-.006),(0.0049,0.0559,-0.0155),.0215,.0212),'S2':((-.012,.026,-.004),(.018,.060,-.016),.0212,.0192),'B1':((-.012,.026,-.003),(.024,.063,-.012),.0205,.0178),'B2':((-.012,.026,-.004),(.023,.061,-.018),.0205,.0178),'B3':((-.014,.026,-.004),(.018,.061,-.018),.0200,.0172),'D1':((-.032,.016,-.006),(.002,.053,-.019),.0170,.0148),'D2':((-.032,.014,-.006),(.003,.046,-.020),.0150,.0130)}
-# S1 엄지(2026-12-27 레퍼런스: 벙어리장갑·실제 손. 길이 .060 — 사용자: 장갑처럼 짧게. .053은 혹처럼 보인다): 뿌리는 손목 가까이, 기본 47도, 벌려도 60도 안팎 — 손끝과 엄지 사이 V자 틈이 남아야 한다. 뿌리가 손 한가운데면 벌릴 때 지느러미가 된다
 def thumb(q,n):
     a,b,ra,rb=TH[n];a=np.array(a);b=np.array(b);t=SC[0];a=a*(.35+.65*t);return cap(q,a,a+(b-a)*max(t,.05),ra,rb)
 def curl(q,k,a0=-.005):   # 손끝을 손바닥 쪽으로 휜다
@@ -27,15 +26,18 @@ def hB2(q):return smin(smin(mit(q,3.0,.0600),thumb(q,'B2'),.011),arm(q),.012)
 def soft(q,cu,sz,k1,k2,n,th):   # 말랑하게: 손등은 도톰, 손끝은 둥글게, 엄지 뿌리와 손목은 넓게 이어 붙인다
     s=ell(curl(q,cu,-.012),sz[0],sz[1],n);return smin(smin(s,thumb(q,th),k1),arm(q),k2)
 PD=[.0110]   # 손바닥을 파는 깊이(2026-12-27 사용자: 살짝 들어가게)
-MT=[(.009,-.009,0),(.0600,.0465,.0450),2.15]   # 손 덩어리: 가운데, 반지름, 네모난 정도
+MT=[(.011,-.0125,0),(.0580,.0425,.0450),2.05]   # 손 덩어리: 가운데, 반지름, 네모난 정도
 def mS1(q):   # 엄지 없는 손. 손바닥은 겉면을 완만하게 밀어 판다(공으로 파내면 접시 자국처럼 테가 생긴다)
     p=curl(q,2.2,-.012);s=ell(p,*MT);t=np.clip(-p[...,2]/.030,0,1);return s+PD[0]*np.exp(-((p[...,0]-.010)/.030)**2-((p[...,1]+.012)/.027)**2)*t*t*(3-2*t)
-TK=[.0090]   # 엄지와 손 사이 살이 메워지는 폭
-def hS1(q):return smin(smin(mS1(q),thumb(q,'S1'),TK[0]),arm(q),.0200)
-TW=[(.0,.8),(-.024,.014)]   # 좁히면 쥘 때 엄지 둘레가 찢긴 듯 접힌다
+TK=[.0050]   # 엄지와 손·손목 사이 살이 메워지는 폭. 넓으면 엄지가 지느러미처럼 보인다
+TJ=dict(A=(-0.028, 0.007, -0.013),K=(-0.012, 0.029, -0.0185),T=(-0.0045, 0.044, -0.022),r=(.0190,.0185,.0190))   # 엄지 두 마디(2026-12-27 사용자: 관절은 실제처럼 둘): A 뿌리 관절, K 끝마디 관절, T 끝
+def thS1(q):
+    A,K,T=[np.array(TJ[k]) for k in 'AKT'];a,b,c=TJ['r'];return smin(cap(q,A,K,a,b),cap(q,K,T,b,c),.004)
+def hS1(q):return smin(smin(mS1(q),arm(q),.0200),thS1(q),TK[0])   # 손과 팔을 먼저 잇고 엄지는 나중에 — 거꾸로 하면 엄지와 손목 사이가 살로 메워진다
+TW=[(-.2,.7),(-.020,.010),(-.010,.010)]   # 엄지 몫: 뿌리에서 끝으로, 손에서 엄지로, 끝마디로 넘어가는 폭
 def thw(q):
-    """엄지 뼈(27 왼, 28 오른) 몫 0~1: 엄지 살에 가깝고 뿌리에서 멀수록 크다"""
-    a,b,ra,rb=TH['S1'];a=np.array(a);b=np.array(b);d=b-a;t=((q-a)@d)/(d@d);sm=lambda e0,e1,x:(lambda u:u*u*(3-2*u))(np.clip((x-e0)/(e1-e0),0,1));return sm(*TW[0],t)*sm(*TW[1],mS1(q)-cap(q,a,b,ra,rb))
+    """엄지 뼈 몫 [뿌리 마디(27 왼, 28 오른), 끝마디(29, 30)]"""
+    A,K,T=[np.array(TJ[k]) for k in 'AKT'];sm=lambda e0,e1,x:(lambda u:u*u*(3-2*u))(np.clip((x-e0)/(e1-e0),0,1));d=K-A;t=((q-A)@d)/(d@d);w=sm(*TW[0],t)*sm(*TW[1],smin(mS1(q),arm(q),.02)-thS1(q));e=(K-A)/np.linalg.norm(K-A)+(T-K)/np.linalg.norm(T-K);e/=np.linalg.norm(e);k=sm(*TW[2],(q-K)@e);return np.stack([w*(1-k),w*k],1)
 def hS2(q):return soft(q,2.4,((.005,-.003,0),(.0590,.0530,.0465)),.030,.034,2.05,'S2')
 def fing(q,bs,ln,r,k,cu,base=-.012):
     p=curl(q,cu);u=None;t=SC[0]
@@ -104,7 +106,7 @@ def pack(name,h):
             if st.sum()==c:break
         dead=st;print('   고리',kk,'손 점',dead.sum(),'고리 자리',loc[rg,0].min().round(4),loc[rg,0].max().round(4)) if sg>0 else 0;drop|=dead[I].any(1);slot=np.where(dead)[0];k=len(slot);m=len(X);base=len(p);ids=np.r_[slot[:m],base+np.arange(max(0,m-k))]
         arm_=side&(loc[:,0]>-.14);src=np.where(arm_)[0];oa=loc[src];nn=np.array([src[np.argmin((oa[:,0]-x[0])**2*4+((oa[:,1:]/np.maximum(np.linalg.norm(oa[:,1:],axis=1),1e-6)[:,None]-x[1:]/max(np.linalg.norm(x[1:]),1e-6))**2).sum(1)*2e-5)] for x in X])
-        Wp=np.round((X@R+HC)*mir*16384).astype(np.int16);Np=np.round(N@R*mir*127).astype(np.int8);jw=j[nn].copy(),w[nn].astype(float);tw=thw(X);r_=np.arange(len(X));k0=jw[1].argmin(1);assert (jw[1][r_,k0]==0)[tw>0].all();v_=np.round(jw[1]*(1-tw[:,None]));v_[r_,k0]=0;v_[r_,k0]=np.where(tw>0,255-v_.sum(1),0);jw[0][r_,k0]=np.where(tw>0,27 if sg>0 else 28,jw[0][r_,k0]);v_=np.where((tw>0)[:,None],v_,jw[1]).astype(np.uint8)
+        Wp=np.round((X@R+HC)*mir*16384).astype(np.int16);Np=np.round(N@R*mir*127).astype(np.int8);tw=thw(X);D_=np.zeros((len(X),31));r_=np.arange(len(X));[np.add.at(D_,(r_,j[nn][:,c]),w[nn][:,c]/255.) for c in range(4)];D_*=(1-tw.sum(1))[:,None];D_[:,27 if sg>0 else 28]=tw[:,0];D_[:,29 if sg>0 else 30]=tw[:,1];o_=np.argsort(-D_,1)[:,:4];v_=np.take_along_axis(D_,o_,1);v_=np.round(v_/v_.sum(1,keepdims=True)*255);v_[:,0]+=255-v_.sum(1);o_=np.where(v_>0,o_,0);jw=[o_.astype(np.uint8)];v_=v_.astype(np.uint8)
         new=[Wp,Np]+[jw[0],v_]+[a[nn] for a in (mv,ft.reshape(nb,-1),g.reshape(nb,-1))];cur=[p,n]+A;out=[]
         for c,v in zip(cur,new):
             c=c.copy();c[ids[:min(m,k)]]=v[:min(m,k)];out.append(np.vstack([c,v[k:]]) if m>k else c)
@@ -130,5 +132,5 @@ def masks(old,new):
         R_[k]=T
     return R_
 if __name__=='__main__':
-    a_=np.array(TH['S1'][0])@R+HC;print('엄지 관절(몸 좌표)',a_.round(5),'손 축 x',d1,'z',UP)
+    print('엄지 관절(몸 좌표)',[(np.array(TJ[k])@R+HC).round(5).tolist() for k in 'AK'],'손 축 x',d1,'z',UP)
     p_='/home/claude/float/tools/3d/char/n1game.json';J0=json.load(open('/tmp/n1game.old.json'));B2=pack('S1',.0072);J0['n2']['tops']=masks(J0['n2']['tops'],B2);J0['n2']['body']=B2;open(p_,'w').write(json.dumps(J0,separators=(',',':'),ensure_ascii=False))
