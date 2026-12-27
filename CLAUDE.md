@@ -46,3 +46,4 @@
 | 저장·불러오기 | `SAVE.md` |
 | UI | `UI.md` |
 | 몸·옷·헤어 | `char/n1/README.md`, `base15/README.md` |
+| 얼굴(부위 조합·표정·시선) | `face/README.md` |

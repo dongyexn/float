@@ -14,6 +14,7 @@
 | 긴생머리 (N1 몸용) | `char/n1/hairs/long.json` | 직접 제작 | 사용자가 만든 시안 4장(앞·옆·뒤·위)을 보고 모델링, 결 그림은 보브컷과 같음 | 우리 것 |
 | 주민 얼굴 M01~M08·F01~F11·U01 (20종, 옛 T1~T9·F1~F11) | `base15/facepng/w/` | 사용자 시안 | 사용자 시안 이미지에서 누끼·고화질화(float-cloth/FACE-EXPR.md 15~18차) | 우리 것 |
 | 주민 얼굴 나머지 96종(옛 G001~G100 중) | `base15/facepng/w/` (`faces.json`의 old가 G로 시작) | 생성 그림 | 제미나이 생성 시트 100종을 잘라 가공(FACE-EXPR.md 19~20차) | **확인 필요**: 생성 서비스 약관상 상업 이용 가능 여부, "Gemini 파생물 베끼지 않기" 결정과의 관계 |
+| 얼굴 부위(눈·눈썹·입·홍조)와 프리셋 76종 | `face/cut/parts.json`, `face/cut/w/` | 위 두 줄의 얼굴 그림에서 파생 | 남긴 얼굴에서 부위를 떼어 손질(`face/README.md`). 눈물·별·꽃 눈은 직접 제작 | 위 두 줄과 같다 |
 | 주민 테스트용 옛 점토 얼굴 A~T·U·V | `base15/faces15.json` | 직접 제작 | `faces15.py`(게임에서는 v184부터 뺌, 배치 도구용) | 우리 것 |
 | 개·고양이 | `pets/cat.glb`, `pets/dog.glb` | **미확인** | `animate_pets.py`로 동작만 넣음. 원본 .blend 출처 기록 없음 | 확인 필요 |
 | 옛 사람 주민 템플릿(기록용) | `blender/` | 외부 각색 | CGTrader Sunny Lazy Bear 각색. 원본·각색 .blend는 재배포 금지라 레포에 없음, 게임에서도 안 씀 | 재배포 금지 |
