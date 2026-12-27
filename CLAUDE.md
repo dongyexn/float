@@ -38,6 +38,7 @@
 |---|---|
 | 섬 생성·철도·섬 유형 | `GEN.md` |
 | 도로·차·신호 | `ROADS.md`, 판석 `STREET.md` |
+| 계단·난간·불빛·생활 소품 | `ALLEY.md`, 하늘 블록·층층 화단 `SKYB.md` |
 | 땅·경사·밑면 | `TERRAIN.md`, 풀 `GRASS.md`, 물가 `NATURE.md` |
 | 나무·조경·계절 | `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
 | 건물·시설 | `KMOD.md`, `FACILITY.md`, 크기 기록 `REBALANCE.md` |
