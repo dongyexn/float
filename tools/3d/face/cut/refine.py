@@ -146,7 +146,9 @@ def sclera(D,ink,full,opt,T,e):
     for q in range(1,n):
         if st[q,4]<6000:m|=l==q
     n,l,st,_=comp(ink>.5);mn_=l==1+np.argmax(st[1:,4]);top=np.where(mn_.any(0),mn_.argmax(0),0);m&=(YY-Y0)>=top[None]
-    m&=dil(H0,16)|dil(ink>.5,3);out=smooth(m,5);return np.where(ink>.97,np.minimum(out,1),out)
+    m&=dil(H0,16)|dil(ink>.5,3)
+    for w in opt.get('white',()):m|=poly(w)>.5
+    out=smooth(m,5);return np.where(ink>.97,np.minimum(out,1),out)
 WHITE=np.array((253,250,247),np.float32);SHADE=np.array((214,204,206),np.float32)
 def under(ink,cy,s=32):
     """속눈썹 밑 그늘"""
@@ -162,27 +164,6 @@ def curve(P,n=24):
     P=np.asarray(P,float);o=[];t=np.linspace(0,1,n,endpoint=False)[:,None]
     for i in range(len(P)):a,b,c,d=P[i-1],P[i],P[(i+1)%len(P)],P[(i+2)%len(P)];o.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
     return np.vstack(o)
-TEAR={'F17':'bead','F40':'bead','F19':'pool','F31':'pool','U14':'pool','F35':'stream'}
-def water(lay,m,hl=()):
-    """눈물 한 덩이: 옅은 물빛, 가장자리는 조금 짙게, 흰 빛점"""
-    q=cv2.distanceTransform(u8(m>.5),cv2.DIST_L2,5);t=np.clip(g1(q,2)/22,0,1)[...,None];lay(np.array((132,188,230),np.float32)*(1-t)+np.array((192,226,248),np.float32)*t,m*.95);lay(np.full(m.shape+(3,),(92,146,196),np.float32),np.clip(1-np.abs(q-2.4)/2.2,0,1)*m*.75)
-    for h in hl:lay(np.full(m.shape+(3,),(255,255,255),np.float32),oval(*h)*.96)
-def tear(lay,k,e):
-    M=[]
-    def wet(lay,m,hl):water(lay,m,hl);M.append(m)
-    cx,cy,a,b=(e[0]+e[2])/2,(e[1]+e[3])/2,(e[2]-e[0])/2,(e[3]-e[1])/2;T=TEAR[k];P=lambda L:poly(curve([(cx+u*a,cy+v*a+(b-a)*.98) for u,v in L]));ov=lambda u,v,r,s,t:(cx+u*a,cy+v*a+(b-a)*.98,r*a,s*a,t)
-    if T=='bead':wet(lay,P([(-1.02,.62),(-.80,.70),(-.62,.92),(-.70,1.16),(-.98,1.24),(-1.24,1.10),(-1.26,.84)]),[ov(-1.05,.88,.085,.06,-.5)])
-    else:
-        band=[(-1.3,.60),(-1.0,.76),(-.55,.90),(0,.97),(.55,.90),(1.0,.74),(1.24,.60),(1.27,.74),(1.0,.96),(.5,1.10),(0,1.14),(-.5,1.12)]
-        if T=='pool':wet(lay,P(band+[(-.80,1.20),(-1.02,1.34),(-1.32,1.26),(-1.44,.96)]),[ov(-1.18,1.0,.10,.065,-.6),ov(.72,.93,.10,.035,-.35)])
-        else:wet(lay,P(band+[(-.52,1.45),(-.50,2.1),(-.52,2.62),(-.76,2.86),(-1.02,2.66),(-1.08,2.1),(-1.12,1.5),(-1.38,1.02)]),[ov(-1.14,.98,.10,.06,-.6),ov(-.92,2.2,.04,.30,0),ov(.72,.93,.10,.035,-.35)])
-    return np.maximum.reduce(M)
-def drop12(p):
-    """U12(> <): 회색 눈물을 같은 물방울로"""
-    q=p[Y0:Y1,X0:X1].astype(np.float32);A=q[...,3]/255;L=q[...,:3]@LU;m=cv2.morphologyEx(u8((A>.5)&(L>140)),cv2.MORPH_OPEN,el(6));n,l,st,ce=comp(m);j=1+np.argmax(st[1:,4]);x,y,w,h=st[j,:4];t=dil(l==j,14);k=(A>.5)&~t;n,l2,s2,_=comp(k);k=l2==1+np.argmax(s2[1:,4]);O=q.copy();O[...,3]=np.where(dil(k,3),q[...,3],0);f=np.concatenate([O[...,:3],O[...,3:]/255],2)
-    def lay(c,a):
-        a=np.clip(a,0,1)[...,None];B=f[...,3:].copy();o=a+B*(1-a);f[...,:3]=np.where(o>1e-4,(c*a+f[...,:3]*B*(1-a))/np.maximum(o,1e-4),c);f[...,3:]=o
-    X,Y=x+X0,y+Y0;P=[(X+w*.62,Y-4),(X+w*.98,Y+h*.34),(X+w*.92,Y+h*.78),(X+w*.5,Y+h*1.02),(X+w*.08,Y+h*.80),(X+w*.02,Y+h*.42),(X+w*.30,Y+h*.12)];water(lay,poly(curve(P)),[(X+w*.32,Y+h*.42,w*.12,h*.09,-.5)]);o=np.zeros_like(p);f[...,3]*=255;o[Y0:Y1,X0:X1]=f.clip(0,255).astype(np.uint8);return o
 def heart27(e):
     z=np.load('p_F27.npz')['eL'].astype(np.float32);q=z[Y0:Y1,X0:X1];r,g=q[...,0],q[...,1];m=cv2.morphologyEx(u8((r-g>45)&(q[...,3]>200)&(r>110)),cv2.MORPH_OPEN,el(4));n,l,st,_=comp(m);j=1+np.argmax(st[1:,4]);m=l==j;c,_=cv2.findContours(u8(m),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);m=np.zeros(m.shape,np.uint8);cv2.drawContours(m,c,-1,1,-1);x,y,w,h=cv2.boundingRect(m);m=smooth(cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,el(14)),cv2.MORPH_CLOSE,el(24)),15);s=(e[2]-e[0])*.98/w;cx,cy=(e[0]+e[2])/2-X0,(e[1]+e[3])/2-Y0+6
     A=np.float32([[s,0,cx-s*(x+w/2)],[0,s,cy-s*(y+h/2)]]);dd=cv2.distanceTransform(u8(m>.5),cv2.DIST_L2,5);z=dd>13;f=fill(q[...,:3],z,4);g_=smooth(z,2)[...,None];f=q[...,:3]*g_+f*(1-g_);t=aa(8.5-dd,2.2)[...,None];f=f*(1-t)+np.array((160,30,46),np.float32)*t;return cv2.warpAffine(f.astype(np.float32),A,(W_,H_),flags=cv2.INTER_CUBIC).clip(0,255),cv2.warpAffine(m,A,(W_,H_))
@@ -238,9 +219,8 @@ def _refine(D,k,opt):
     if D['ext'] is not None:lay(*bag(D,k))
     if opt.get('heart'):ii=ii*0
     lay(sc,hs);lay(c,ii);good=(D['ai']>.9)&(D['ci']@LU<100)&~dil(D['cov'],7)&(d<-6 if (ld>0).any() else True);core=np.median(D['ci'][good],0) if good.sum()>200 else np.array((84,62,58.));q=cv2.distanceTransform(u8(ai>.5),cv2.DIST_L2,5);q=np.clip(g1(q,2)/15,0,1);q=q*q*(3-2*q);ci=(core*(.7+.34*q[...,None])).astype(np.float32);ink=g1(ai,.8);lay(ci,ink);cc=crease(D,k,opt);lay(D['cc'],cc*.9)
-    wet=tear(lay,k,e) if k in TEAR else 0.
     if opt.get('heart'):lay(*heart27(e))
-    P=O.copy();P[...,3]*=255;q=np.concatenate([c,(ii*(1-ink)*(1-wet))[...,None]*255],2);return P.clip(0,255).astype(np.uint8),q.clip(0,255).astype(np.uint8)
+    P=O.copy();P[...,3]*=255;q=np.concatenate([c,(ii*(1-ink))[...,None]*255],2);return P.clip(0,255).astype(np.uint8),q.clip(0,255).astype(np.uint8)
 OPT={'M12':dict(fat=5,cut=[[(480,810),(600,810),(600,850),(480,850)]],low=[(362,738,452,811,575,834,9)]),'M36':dict(dn='M45'),
 'F25':dict(rg=30,cut=[[(640,478),(700,488),(738,540),(742,665),(722,665),(715,560),(680,510)],[(430,810),(560,835),(560,870),(430,860)]]),'M25':dict(rg=30),'M44':dict(rg=30,sa=0),'M45':dict(sa=0,cut=[[(462,548),(500,512),(535,545),(505,595),(470,595)]],nub=[(460,490,560,600)]),'M46':dict(sa=0,nub=[(460,500,560,600)],cut=[[(462,562),(498,522),(532,548),(505,605),(470,605)],[(470,815),(610,815),(610,860),(470,860)]]),'M43':dict(rd=1,cut=[[(466,580),(482,583),(516,594),(516,630),(466,630)]]),'M48':dict(sa=0),'M26':dict(sa=0),'F06':dict(sa=0,cut=[[(290,835),(430,835),(430,900),(290,900)]]),'F21':dict(sa=0),
 'M01':dict(wipe=[(470,440,690,545)],x0=688),'M13':dict(dn='M44',rd=1,e=[434,575,748,850],cut=[[(322,760),(374,755),(374,816),(330,816)],[(440,800),(512,800),(512,870),(440,870)],[(352,714),(400,674),(466,634),(474,694),(430,706),(390,718)]],add=[[(321,750),(342,728),(364,806)],[(368,690),(374,655),(500,600),(505,616),(462,628),(425,650)]]),'M19':dict(cut=[[(415,745),(720,765),(740,830),(400,830)]],low=[(352,672,525,798,712,772,11)],wipe=[(645,620,695,705)]),'M23':dict(sa=.03),'F33':dict(dn='M44'),'F13':dict(nh=1,dn='F25'),'F14':dict(sym='L'),'F20':dict(dn='F25'),
@@ -250,7 +230,7 @@ OPT={'M12':dict(fat=5,cut=[[(480,810),(600,810),(600,850),(480,850)]],low=[(362,
 }
 for _k in ('F17','F19','F31','F35','F40','U14'):OPT[_k]=dict(ell=1,dn='F25',cut=[[(200,800),(900,800),(900,1100),(200,1100)]])
 OPT['F17']['cut']=OPT['F40']['cut']=[[(420,800),(900,800),(900,1100),(420,1100)]];OPT['U14']['cut']=OPT['U14']['cut']+[[(430,585),(470,525),(520,486),(575,458),(660,458),(728,490),(775,570),(752,625),(700,575),(600,525),(520,550),(460,600)],[(340,738),(400,738),(400,790),(340,790)]]
-OPT['M09']=dict(nub=[(430,530,500,590)]);OPT['F43']=dict(dn='M45');OPT['F42']=dict(cut=[[(374,734),(412,734),(412,770),(380,770)]]);OPT['F27']=dict(heart=1)
+OPT['M09']=dict(nub=[(430,530,500,590)]);OPT['F31']['white']=[[(362,690),(440,690),(440,744),(405,740),(368,738)]];OPT['F40']['white']=[[(355,735),(430,740),(430,790),(400,787),(378,776)]];OPT['U14']['white']=[[(540,452),(640,450),(640,472),(540,478)]];OPT['F43']=dict(dn='M45');OPT['F42']=dict(cut=[[(374,734),(412,734),(412,770),(380,770)]]);OPT['F27']=dict(heart=1)
 
 def donors():
     import pickle;o={}

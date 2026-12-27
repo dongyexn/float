@@ -158,7 +158,6 @@ def eyes(k):
     if k in TEARS:
         out[k]=pairof()
     if k=='F27':p=one(k)[3];out[k]={'eL':p,'eR':mirx_(p)}
-    elif k=='U12':p=RF.drop12(z['eL']);out[k]={'eL':p,'eR':mirx_(p)}
     elif k in FLIP:out[k]={'eL':z['eL'],'eR':mirx_(z['eL'])}
     if k not in out:out[k]={t:z[t] for t in('eL','eR') if t in z}      # U01·U04·U09·U24: 두 눈이 일부러 다르다
     return out

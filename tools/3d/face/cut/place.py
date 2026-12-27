@@ -2,7 +2,7 @@
 import base64,cv2,numpy as np
 CX=520                                                          # 얼굴 가운데(1024 자리)
 EYE=dict(cx=288,w=216,y=335,ylow=343);BROW=dict(cx=300,y=172,w=262);MOUTH=dict(y=553);BLUSH=dict(cx=262,y=484)
-ODD='U01 U04 U09 U24 M46 F16 F21'.split();WET='F17 F19 F31 F35 F40 U14 U12'.split()
+ODD='U01 U04 U09 U24 M46 F16 F21'.split();WET=['U12']
 def dec(e):return cv2.imdecode(np.frombuffer(base64.b64decode(e[4]),np.uint8),-1)
 def ball(p,s):
     """안구(흰자+눈동자) 네모. 속눈썹은 빼고 잰다"""
@@ -18,6 +18,15 @@ def prof(e,kind):
         x0,x1=(j*16-e[0])/kx,(j*16+16-e[0])/kx;c=a[:,max(0,int(x0)):max(0,int(np.ceil(x1)))]
         if c.size and (q:=np.nonzero(c.any(1))[0]).size>1:o[j]=round(e[1]+(q.min() if kind=='top' else q.max())*ky)
     return o
+SHUT='M46c F28 F29 U23 U11 U08 U02 U18 U19 U22 U12'.split()
+def lid(p,s,k=''):
+    """아래 눈꺼풀 선(바깥 → 안쪽 9점): 눈물이 여기에 맺힌다. 안구가 있으면 그 아랫선, 하트·점·> < 같은 눈은 완만한 호"""
+    e=p['e'+s];x,y,w,h,ok=ball(p,s);X=np.linspace(x,x+w,9)
+    if not ok and w<150:x,w=x+w/2-75,150;X=np.linspace(x,x+w,9)
+    if ok or k in SHUT:
+        a=dec(e)[...,3]>190;H,W=a.shape;kx,ky=e[2]/W,e[3]/H;xs=np.arange(int((x-e[0])/kx)+2,min(W,int((x+w-e[0])/kx)-2));b=np.array([(q:=np.nonzero(a[:,i])[0]).size and q.max() or 0 for i in xs],float);g=b>H*.35;n=4 if ok else 2;c=np.polyfit(xs[g],b[g],n);r=np.abs(np.polyval(c,xs)-b);g&=r<max(4,np.median(r)*3);c=np.polyfit(xs[g],b[g],n);Y=e[1]+np.polyval(c,np.clip((X-e[0])/kx,xs[0],xs[-1]))*ky
+    else:u=np.linspace(-1,1,9);a,b=(y+h*.62,y+h*.96) if h>90 else (y+h*.7,y+h+4);Y=b-(b-a)*u*u
+    q=[[round(float(i),1),round(float(j),1)] for i,j in zip(X,Y)];return q if s=='L' else q[::-1]
 def mv(e,cx,cy,s,dx,dy):
     """(cx,cy)를 가운데로 s배 하고 dx,dy 옮김"""
     e[0],e[1],e[2],e[3]=[round(v,2) for v in(cx+(e[0]-cx)*s+dx,cy+(e[1]-cy)*s+dy,e[2]*s,e[3]*s)]
@@ -44,4 +53,9 @@ def place(P):
             if 'k'+s in p:
                 e=p['k'+s];mv(e,0,0,1,(g(BLUSH['cx'])-(e[0]+e[2]/2))*.85,(BLUSH['y']-(e[1]+e[3]/2))*.7)
         if 'm' in p:e=p['m'];mv(e,0,0,1,(CX-2-(e[0]+e[2]/2))*(0 if k in('U11',) else .9),(MOUTH['y']-(e[1]+e[3]/2))*.75)
+    return lids(P)
+def lids(P):
+    for k,p in P.items():
+        for s in 'LR':
+            if 'e'+s in p:p['e'+s][6:]=[lid(p,s,k) if s=='L' or k in ODD or 'eL' not in p else [[round(2*CX-x,1),y] for x,y in p['eL'][6]]]
     return P
