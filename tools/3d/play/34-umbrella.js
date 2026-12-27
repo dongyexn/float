@@ -6,8 +6,8 @@ const UMC=['#e85d5d','#4a90d9','#f2c94c','#6fbf73','#9b7fd1','#40434b','#f2efe8'
 const rgOf=p=>{if(p.rg===undefined){const i=PPL?PPL.P.indexOf(p):0,R=pRnd((typeof META!=='undefined'&&META?META.cur:'')+'|rain|'+i),r=R();p.rg=p.monk||r<.6?'umb':'';p.umc=UMC[Math.floor(R()*UMC.length)];}return p.rg;};
 /* 자루는 늘 천 한가운데. L 손잡이에서 꼭대기까지, D 천 깊이, R 천 반지름, k 접었을 때 길이 배율.
    손 자리 h = ikArm 값(머리가 어깨보다 세 배 넓어 머리 위로 들 때는 손을 오른쪽 앞 45도로 내밀고 자루를 바깥으로 5도만 눕힌다), g = 손잡이에서 쥔 자리까지, d = 자루 방향(없으면 tx·tz로 눕힌 방향) */
-const UMA={h:[.380,.500,.380,.6,-1,-.3,1.85],tx:.045,tz:.085,L:1.24,D:.42,R:.90,k:.47,
- front:{h:[.125,.425,.420,.7,-1,-.2,2.05],g:.05,d:[.26,.52,.86],up:.85/* 펼 때는 더 위로: 천이 땅에 닿지 않게 */},side:{h:[.270,.430,.150,.6,-.5,-1,1.12],g:.04,d:[-.05,-.63,.77]/* 손잡이를 쥐고 끝을 앞 아래로 늘어뜨린다. 다리가 짧아 곧게 늘어뜨리면 땅에 끌린다 */},
+const UMA={h:[.380,.500,.380,.6,-1,-.3,1.85],tx:.045,tz:.085,L:1.24,D:.42,R:.90,k:.42,
+ front:{h:[.125,.425,.420,.7,-1,-.2,2.05],g:.05,d:[.26,.52,.86],up:.85/* 펼 때는 더 위로: 천이 땅에 닿지 않게 */},side:{h:[.270,.385,.130,.6,-.5,-1,1.12],g:-.03,gx:.018/* 갈고리가 휘기 시작하는 자리를 쥔다 */,d:[-.05,-.53,.85]/* 손잡이를 쥐고 끝을 앞 아래로 늘어뜨린다. 다리가 짧아 곧게 늘어뜨리면 땅에 끌린다 */},
  lh:.165/* 접고 펼 때 거드는 왼손: 오른손에서 자루를 따라 이만큼 위 */};
 const UMN=16,UMO=2/* 펼 때 살짝 더 젖혀지는 단계 수 */,UMF=[],UMM=new Map();
 const umGeo=i=>{let G=UMF[i+UMO];if(G)return G;const f=i/UMN,cl=Math.max(0,f),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
@@ -45,6 +45,6 @@ const umArm=(o,p)=>{const S=o.us;let u=o.um;if(!S||S.q<=0)return;if(!u){const hb
  if(w<1){qa.copy(U.quaternion);qb.copy(F.quaternion);}ikArm(o,'R',...h);if(w<1){U.quaternion.slerp(qa,1-w);F.quaternion.slerp(qb,1-w);}
  /* 기울기는 매번 지금 손 방향에서 잰다(한 번만 재면 몸을 숙이거나 걸을 때 우산이 눕는다) */const hb=u.parent;hb.updateWorldMatrix(true,false);const dir=(Q,d)=>Q.setFromUnitVectors(_Y,umV[0].set(d[0],d[1],d[2]).normalize());{const m=.075*Math.min(1,p.mv||0)*Math.sin(p.ph||0);dir(qs,[A.side.d[0],A.side.d[1]+m*.6,A.side.d[2]+m]);}/* 걸음에 맞춰 끝이 살짝 흔들린다 */const lo=A.front.d[1]*Math.pow(x,1.3)+.04*(1-x),oo=S.o===undefined?+S.on:S.o;dir(qf,[A.front.d[0],lo+(A.front.up-lo)*es(oo)*Math.min(1,.16+x*1.5)/* 접힐수록 끝을 내린다: 천이 얼굴을 스치지 않게 */,A.front.d[2]]);qo.setFromEuler(new THREE.Euler(A.tx,0,A.tz));qc.copy(qs).slerp(qf,fr).slerp(qo,up);
  u.quaternion.copy(hb.getWorldQuaternion(qa).invert()).multiply(o.g.getWorldQuaternion(qb)).multiply(qc);const k=u.userData.sc*(w<1?.25+.75*w:1),hat=p.cz&&p.cz.hat&&p.cz.hat!=='없음'?1+.13*up/* 모자가 천에 걸리지 않게 조금 높이 */:1,g=A.side.g+(A.front.g-A.side.g)*fr;u.scale.set(k,k*hat,k);
- u.position.copy(hb.position).normalize().multiplyScalar(.0585)/* 손목 → 주먹 한가운데 */.add(umV[0].set(0,-g*(w<1?.25+.75*w:1),0).applyQuaternion(u.quaternion));
+ u.position.copy(hb.position).normalize().multiplyScalar(.0585)/* 손목 → 주먹 한가운데 */.add(umV[0].set(A.side.gx*(1-fr),-g,0).multiplyScalar(w<1?.25+.75*w:1).applyQuaternion(u.quaternion));
  /* 접고 펼 때 왼손이 자루를 함께 쥔다 */const lw=o.act||p.pat>0?0:es(Math.min(1,(3-q)/.45))*es(Math.min(1,Math.max(0,(q-1.45)/.5)));if(lw>0){const UL=o.B.upper_armL.b,FL=o.B.forearmL.b;qa.copy(UL.quaternion);qb.copy(FL.quaternion);const c=o.g.worldToLocal(hb.localToWorld(umV[1].copy(hb.position).normalize().multiplyScalar(.0585))),d=umV[2].set(0,1,0).applyQuaternion(qc);c.addScaledVector(d,A.lh+.05*x);ikArm(o,'L',c.x,c.y,c.z,.7,-1,-.2,1+.7*lw);if(lw<1){UL.quaternion.slerp(qa,1-lw);FL.quaternion.slerp(qb,1-lw);}}
  else if(q<3&&!o.act)o.B.forearmL.b.position.copy(o.B.forearmL.p0);};
