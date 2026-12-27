@@ -234,7 +234,7 @@ def extraButtons(b):
     f=b['f'];q=flapPt(b,np.array([.5]),np.array([.70]));n=un(grad(f,q));E=[(q[0]+n[0]*(FLAP['of']+.0006),n[0],.0062)]
     t=.1690;ph=np.deg2rad(-62.);q=AX.ring(np.array([t]),np.array([ph]),P_['cuff']+0*np.array([ph]))[0];n=q-AX.at(np.array([t]))[0];E.append((q+un(n)*.0004,un(n),.0052));return E
 # 블레이저 깃: 앞에서 본 자리(x,y). GE 고지 끝(노치 안쪽 꼭지), CT 윗깃 끝, PK 아랫깃 봉우리. 꺾임선에서 그 끝으로 가는 줄의 높이 YA
-GE,CT,PK=(.0855,.5640),(.1035,.5795),(.1085,.5480)
+GE,CT,PK=(.0855,.5640),(.1078,.5830),(.1085,.5480)
 YA=(.5380,.5900)
 def suit(b,T,O,F,oh,h,Em,WT_,nn_):
     """윗깃과 아랫깃을 한 장으로: 실제 옷도 고지선에서 꿰매 한 면으로 이어진다. 따로 만들어 얹으면 윗깃 앞이 떠서 두 겹으로 보인다(2026-12-27 사용자 지적).
@@ -300,7 +300,8 @@ def parts(b,X,N,Q,W,g,ja,jb):
     for _ in range(45):   # 목 줄은 어깨 옆에서 뾰족하게 꺾인다: 접힌 선은 둥글게 편다(뒤 가운데는 거울)
         e_=F[-2]*[-1,1,1];F[1:]=F[1:]*.5+(F[:-1]+np.vstack([F[2:],e_]))*.25
     F[-1,0]=0;F[:,1]=np.maximum(F[:,1],T[:,1]+.0012)
-    L=.0235+.0205*sm(1.00,.12,ph)-.0045*bk;gap=.0046;dn=np.array([0,-1.,0]);d0=oh*(1-fr)[:,None]+dn*(fr*1.0+.25*bk)[:,None]+np.array([1.,0,0])*(fr*.62)[:,None]
+    # 블레이저 윗깃은 어깨에서 아랫깃만큼 넓게(좁다는 사용자 지적 2026-12-27)
+    L=.0235+.0205*sm(1.00,.12,ph)-.0045*bk+(.0095*sm(.20,.75,ph)*(1-.55*bk) if BZ else 0);gap=.0046;dn=np.array([0,-1.,0]);d0=oh*(1-fr)[:,None]+dn*(fr*1.0+.25*bk)[:,None]+np.array([1.,0,0])*(fr*.62)[:,None]
     S=[O.copy()];K_=14
     for k in range(K_):
         q=S[-1];nq=un(grad(f,q));d=un(d0-nq*(d0*nq).sum(1)[:,None]);q=proj(f,q+d*(L/K_)[:,None],2);q[-1,0]=0;S.append(q)

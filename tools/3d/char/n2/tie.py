@@ -45,20 +45,20 @@ def band(S,y0):
     return L
 def knot(S):
     """매듭: 위가 넓고 아래가 좁은 통통한 사다리꼴(하프 윈저). 잠근 셔츠에서는 두 깃 사이(∧)에 끼워 위와 옆이 깃 밑으로 들어간다"""
-    n=36;cx,cz=se(n,2.25);R=[];K=[];yt=.6150-S.dy*1.09;H=.0430
+    n=36;cx,cz=se(n,2.8);R=[];K=[];yt=.6150-S.dy*1.09;H=.0430
     if not S.loose:yt=S.top[1]-.0068;H=yt-.5665;LE=lambda y:S.ez(y)-.0028
     for t in np.r_[0,.02,.06,.12,.20,np.linspace(.27,.79,9),.86,.92,.97,1]:
         y=yt-H*t
-        if S.loose:e=.35+.65*cap(t,.20);w=float(PI([0,.18,.55,1],[.0232,.0244,.0212,.0158])(t))*(.62+.38*e);d=.0138*(.45+.55*e);z=S.z(0,y)+.0032
-        else:e=.35+.65*(cap(t,.17) if t>.5 else 1);w=min(float(PI([0,.35,.62,1],[.0250,.0268,.0236,.0176])(t))*(.62+.38*e),S.op(y)+.0065);d=(.0085+.0070*float(sm(0,.45,t)))*(.45+.55*e);z=min(S.z(0,y)+.0030,float(LE(y))-.0010)
+        if S.loose:e=.35+.65*cap(t,.20);w=float(PI([0,.18,.55,1],[.0232,.0244,.0212,.0158])(t))*(.62+.38*e);d=.0082*(.45+.55*e);z=S.z(0,y)+.0030
+        else:e=.35+.65*(cap(t,.17) if t>.5 else 1);w=min(float(PI([0,.35,.62,1],[.0250,.0268,.0236,.0176])(t))*(.62+.38*e),S.op(y)+.0065);d=.0078*(.45+.55*e);z=S.z(0,y)+.0036;z-=max(0,z-float(LE(y))+.0010)*float(sm(.578,.590,y))
         fold=np.exp(-((cx*.9+(t-.62)*1.5)/.10)**2)*(cz>0);x=cx*w;zz=z+cz*d-.0007*fold;sh=np.ones(n)
         if not S.loose:   # 깃 모서리에서 잎 아랫면 높이가 되도록 앞면을 둥글게 낮춘다(점마다 자르면 톱니가 진다)
-            o=S.op(y);l=float(LE(y));c_=min(z+d,l+.0004+o*.80);dm=l+(c_-l)*(1-(np.abs(x)/max(o,.0012))**2.4);dm=np.maximum(dm,l-.006);h=.0010;m_=-h*np.logaddexp(-zz/h,-dm/h)+h*.25;zz=np.where(cz>0,m_,np.minimum(zz,m_-.0005));sh=1-.20*sm(-.0045,.0004,np.abs(x)-o)*(cz>0)*(o<w)
+            o=S.op(y);l=float(LE(y));c_=min(z+d,l+.0004+o*.16);dm=l+(c_-l)*(1-(np.abs(x)/max(o,.0012))**2.4);dm=np.maximum(dm,l-.006)+.012*(1-float(sm(.572,.587,y)));h=.0010;m_=-h*np.logaddexp(-zz/h,-dm/h)+h*.25;zz=np.where(cz>0,m_,np.minimum(zz,m_-.0005));sh=1-.20*sm(-.0045,.0004,np.abs(x)-o)*(cz>0)*(o<w)
         R.append(np.stack([x,np.full(n,y),zz],1));K.append((.84+.16*e)*(1-.16*np.clip(np.abs(cx)-.6,0,1))*(1-.13*fold)*sh)
     P,Q,K,f=loft(R,K);return P,Q,rigid(S,P),K,f
 def blade(S):
     """몸통: 매듭 밑에서 좁게 나와 아래로 넓어지다 뾰족하게 끝난다. 배에서는 살짝 떠서 곧게 드리운다"""
-    y0=(.5800-S.dy if S.loose else .5760);y1=.3790-S.dy*.5;ts=np.r_[np.linspace(0,.84,22),.875,.91,.945,.975,.995,1.];hw=PI([0,.12,.50,.86],[.0146,.0156,.0186,.0224]);us=np.r_[-1,-1,-.93,-.72,-.45,-.2,0,.2,.45,.72,.93,1,1];nu=len(us);P=[];K=[]
+    y0=(.5800-S.dy if S.loose else .5720);y1=.3790-S.dy*.5;ts=np.r_[np.linspace(0,.84,22),.875,.91,.945,.975,.995,1.];hw=PI([0,.12,.50,.86],[.0150,.0170,.0218,.0264]);us=np.r_[-1,-1,-.93,-.72,-.45,-.2,0,.2,.45,.72,.93,1,1];nu=len(us);P=[];K=[]
     yy=y0+(y1-y0)*ts;zc=np.array([S.z(0,y) for y in yy])+.0038
     for i in range(1,len(zc)):zc[i]=max(zc[i],zc[i-1]-.0011)
     for _ in range(6):zc[1:-1]=zc[1:-1]*.5+(zc[:-2]+zc[2:])*.25
@@ -66,7 +66,7 @@ def blade(S):
         w=float(hw(min(t,.86)))
         for q,u in enumerate(us):
             v=1-.94*np.clip((t-.86)/.14,0,1);x=w*v*u;edge=1-abs(u);h=[-.0030,.0004][q not in(0,nu-1)]+(.0030*float(sm(0,.10,edge)) if 0<q<nu-1 else 0)+.0014*(1-u*u)-.0034*np.exp(-((t-.06)/.055)**2)*np.exp(-(u/.38)**2)
-            P.append([x,y,z+h-(x/.05)**2*.012]);K.append((.80 if q in(0,nu-1) else 1)*(1-.26*np.exp(-((t-.03)/.035)**2))*(1-.14*np.exp(-((t-.06)/.08)**2)*np.exp(-(u/.30)**2)))
+            P.append([x,y,z+h-(x/.05)**2*.012-.0010*float(sm(.556-S.dy,.566-S.dy,y))]);K.append((.80 if q in(0,nu-1) else 1)*(1-.26*np.exp(-((t-.03)/.035)**2))*(1-.14*np.exp(-((t-.06)/.08)**2)*np.exp(-(u/.30)**2)))
     P+=[[p[0],p[1]-.0004,p[2]-.0042] for p in P[-nu:]];K+=[.8]*nu
     Q=[[j*nu+i,j*nu+i+1,(j+1)*nu+i+1,(j+1)*nu+i] for j in range(len(ts)) for i in range(nu-1)];P=np.array(P);W=S.wt(P,10);k=sm(.545-S.dy,.572-S.dy,P[:,1])[:,None];return P,Q,W*(1-k)+S.NK*k,np.array(K),(lambda q:np.repeat([[0,0,1.]],len(q),0))
 def bow(S):
