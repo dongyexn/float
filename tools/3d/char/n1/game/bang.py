@@ -117,6 +117,17 @@ from PIL import Image;import io
 W=Image.open(io.BytesIO(base64.b64decode(H['garma']['tex'].split(',')[-1]))).size[0];TW,TH,X0,Y0,PD=560,212,488,10,10      # vol.py가 심어 둔 댄디 가닥 무늬 자리
 for m in X:m['U']=np.stack([(X0+PD+.5+m['U'][:,0]*(TW-1))/W,1-(Y0+PD+.5+m['U'][:,1]*(TH-1))/W],1)
 J=cat(sub(G,~dr),*[{k:m[k] for k in m if k not in('T','gv')} for m in X])
+# 윗볼륨(v558): 정면에서 봉긋하게. 가운데일수록 더 올리고 이마 뿌리·옆·뒤통수로 갈수록 0
+P0=J['P'].copy();x,y,z=P0.T;J['P'][:,1]+=E_.get('up',.034)*ss(1.20,1.45,y)*np.exp(-(x/.40)**2)*ss(-.44,-.10,z)*(1-.45*ss(.34,.50,z))
+# 구레나룻(v558): 흔들리지 않고, 끝으로 갈수록 살에 붙게 얇아진다
+hd=D['head'];c=np.array(hd['c']);HR=u(hd['r'],'<i2').reshape(hd['nv'],hd['nu'])/32768
+def hgt(P):      # 두상 위 높이(char.js n1Head와 같은 셈)
+    o=np.array([0,.80,.10]);v=P-o;l=np.linalg.norm(v,axis=1)+1e-9;w=(1-(v[:,2]*.893-v[:,1]*.45)/l)/2;q=o+v*(1-.065*w*np.minimum(1,l/.25))[:,None]-c;l=np.linalg.norm(q,axis=1)
+    fu=(np.arctan2(q[:,0],q[:,2])/(2*np.pi)%1)*hd['nu'];fv=np.arccos((q[:,1]/l).clip(-1,1))/np.pi*(hd['nv']-1);i=np.floor(fu).astype(int);j=np.floor(fv).astype(int).clip(0,hd['nv']-2);f=fu-i;g=fv-j;i1=(i+1)%hd['nu'];i%=hd['nu']
+    return (l-((HR[j,i]*(1-f)+HR[j,i1]*f)*(1-g)+(HR[j+1,i]*(1-f)+HR[j+1,i1]*f)*g))
+a,e,r=sph(J['P']);sb=(J['K']<2)&(np.abs(a)>54)&(np.abs(a)<92)&(e<-10)&(J['P'][:,2]>.085);h0=hgt(J['P']);tp=ss(-14,-38,e);print('구레나룻 점',sb.sum(),'높이',h0[sb].min().round(4),np.median(h0[sb]).round(4),h0[sb].max().round(4))
+h1=np.where(sb,h0*(1-.72*tp),h0);h1=np.where(sb&(h0>.0015),np.maximum(h1,.0015),h1);J['P']=C+(J['P']-C)*((r+h1-h0)/r)[:,None];J['S']=np.where(sb,0,J['S']);J['S']=J['S']*np.where((J['K']<2)&(e<4)&(np.abs(a)>54)&(np.abs(a)<92),ss(-10,4,e),1.)
+J['N']=un(J['N']+vn(J['P'],J['I'])-vn(P0,J['I']))
 import igl
 AO=np.asarray(igl.ambient_occlusion(J['P'],J['I'].astype(np.int64),J['P']+un(J['N'])*.005,un(J['N']),300)).ravel();ed=np.concatenate([J['I'][:,[0,1]],J['I'][:,[1,2]],J['I'][:,[2,0]]])
 for _ in range(2):
