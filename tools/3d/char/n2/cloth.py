@@ -205,8 +205,8 @@ def top(kind,under=None):
     for v in G[-1]:dn[mp[v]]=.0185
     for a_ in range(1,5):
         for v in G[-1-a_]:dn[mp[v]]=.0185+.012*a_
-    for r in NR[1:]:
-        for v in r:dn[mp[v]]=.010
+    for k,r in enumerate(NR[1:]):
+        for v in r:dn[mp[v]]=(.0172,.0150,.0118)[k] if kn and k<3 else .010   # 니트 계열은 아랫선에서 골을 서서히 죽이려고 거리를 나눠 적는다
     if kv:
         dn=np.minimum(.05,dnv)
         for r in NR[1:]:
