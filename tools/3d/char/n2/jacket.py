@@ -399,7 +399,11 @@ def main():
         cv=(ct.query(A)[0]<.060)&(P[:,1]>P_['hem']+hm)&~((P[:,2]>ZC)&(A[:,0]<op+mg*(1-.6*sm(.420,.380,P[:,1]))));cv&=~((r<.080)&(t>.100)&hand);cv&=P[:,1]<np.interp(ph,fp[so],tp[so,1])-mn
         return np.where(arm,t<P_['te']-sl,cv)
     pk=lambda h:base64.b64encode(np.packbits(h.astype('u1'),bitorder='little').tobytes()).decode();hd={};PT=lambda q:U(q['p'],'<i2').reshape(-1,3)/16384.
-    def put(k,q,*a,**w):h=hide(PT(q),*a,**w);hd[k]=pk(h);print('가린',k,int(h.sum()),'/',len(h))
+    def put(k,q,*a,**w):
+        h=hide(PT(q),*a,**w)
+        if k.endswith('/깃'):i_=np.arange(len(h));h=h&~((i_<880)&(i_%16<6))   # 목을 두르는 안쪽·접힌 줄은 늘 그린다: 위에서 보면 뜯긴 듯 보였다
+        if k.endswith('|o/앞단'):h=h&(PT(q)[:,1]<.598)   # 깃을 푼 셔츠의 목 안쪽 안단도 마찬가지
+        hd[k]=pk(h);print('가린',k,int(h.sum()),'/',len(h))
     put('body',J['n2']['body'],.030,.010,sl=.012,hand=True)
     for k in('반팔티','긴팔티','민소매'):put(k,TP[k],.024,.006)
     for k in('오버반','오버긴'):put(k,TP[k],.016,.006,hm=-.003)   # 자락이 다리에 밀려 흔들려도 시보리를 덮지 않게 밑단 바로 아래까지 가린다
