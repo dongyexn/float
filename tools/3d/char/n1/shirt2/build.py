@@ -266,13 +266,14 @@ def cuffs(T,par):
         if nn@(P[q[0]]-c)<0:
             k0=len(Q)-NT*(len(prof)-1);Q[k0:]=[x[::-1] for x in Q[k0:]]
     return pack(P,Q,W,np.array(K))
-col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=2,tip=(.0410,.5525),ta=1.30)
+col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=2,tip=(.0405,.5600),ta=1.30)
+TI=dict(t0=.150,lift=.0080,tip=(.0450,.5620))   # 넥타이를 맬 때: 두 깃 사이가 매듭 폭만큼 벌어져 매듭이 깃 밑으로 들어간다(맞붙은 깃에는 매듭이 위에 얹힌다, 2026-12-27 사용자 지적)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
 OUT={};CW=[];FOLD=[]
 OPEN=(0.5420,0.0580,0.0435);colo=dict({k:v for k,v in col.items() if k not in('tip','ta')},smooth=3,t0=0.540,tipx=1.10,wt=0.0470,gap=0.0042)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
 fro=dict(fr,ny=52,by=[.541,.481,.421,.360],open=OPEN,slit=(.3420,.0570,.0090),one=1)   # 오버핏: 앞단이 달린 왼쪽 판이 통째로 위에 겹치고, 오른쪽 판이 그 밑에서 비스듬히 벌어진다(각진 모서리). char.js uNt 2와 같은 식
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428),rigid=.45)),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
-    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'깃자켓':collar(T,dict(col,gap=.0168,lift=.0060,roll=.0026,wt=.036,ws=.024,tipx=.40)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
+    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'깃자켓':collar(T,dict(col,gap=.0168,lift=.0060,roll=.0026,wt=.036,ws=.024,tipx=.40)),**({} if t[:2]=='오버' else {'깃타이':collar(T,dict(col,**TI)),'깃조끼타이':collar(T,dict(col,**{**TI,'gap':.0265,'lift':.0,'roll':.001,'wt':.040})),'깃자켓타이':collar(T,dict(col,**{**TI,'gap':.0168,'lift':.0060,'roll':.0026,'wt':.036,'ws':.024,'tipx':.40}))}),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 TT={'반팔셔츠|o':'오버반','셔츠|o':'오버긴','반팔셔츠':'반팔티','셔츠':'긴팔티'}
 def ga(b,k):   # 여자 체형으로 옮길 때의 팔 몫: 밑에 있는 티에서 받는다

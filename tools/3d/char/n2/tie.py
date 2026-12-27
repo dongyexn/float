@@ -25,14 +25,14 @@ def join(L):
     out['i']=b(np.concatenate(I).astype('<u2'));return out,o,sum(len(q[1]) for q in L)
 def knot():
     """매듭: 위가 넓고 아래가 좁은 도톰한 사다리꼴. 옆은 뒤로 돌아 깃 밑으로 들어간다"""
-    n=24;cx,cz=se(n,2.7);R=[];K=[]
-    for t in np.r_[0,.05,.14,np.linspace(.26,.80,6),.92,.98,1]:
-        y=.6085-.0415*t;e=min(1,(min(t,1-t)/.14+.02))**.42 if min(t,1-t)<.14 else 1;w=(.0182-.0058*t)*(.55+.45*e);d=.0098*(.50+.50*e)*(1-.12*t);z=float(Zf(0,min(y,.590)))+.0050-.42*max(0,y-.592)
+    n=24;cx,cz=se(n,2.15);R=[];K=[]
+    for t in np.r_[0,.02,.06,.12,np.linspace(.22,.80,7),.90,.95,.985,1]:
+        y=.6165-.0445*t;e=min(1,(min(t,1-t)/.14+.02))**.42 if min(t,1-t)<.14 else 1;e=max(e,.30);w=(.0212-.0085*t)*(.62+.38*e);d=.0118*(.50+.50*e)*(1-.12*t);z=float(Zf(0,min(y,.590)))+.0022-.72*max(0,y-.594)
         R.append(np.stack([cx*w,np.full(n,y)-.0016*(1-(cx)**2)*(t-.5)*2*-1,z+cz*d],1));K.append(np.full(n,.86+.14*e)*(1-.16*np.clip(np.abs(cx)-.6,0,1)))
     P,Q,K,f=loft(R,K,1);return P,Q,np.repeat(NK[None],len(P),0),K,f
 def blade():
     """몸통: 매듭 밑에서 좁게 나와 아래로 넓어지다 뾰족하게 끝난다. 배에서는 살짝 떠서 곧게 드리운다"""
-    y0,y1=.5690,.3790;ts=np.r_[np.linspace(0,.84,22),.875,.91,.945,.975,.995,1.];hw=PI([0,.12,.50,.86],[.0098,.0118,.0168,.0212]);us=np.r_[-1,-1,-.93,-.72,-.45,-.2,0,.2,.45,.72,.93,1,1];nu=len(us);P=[];K=[]
+    y0,y1=.5790,.3790;ts=np.r_[np.linspace(0,.84,22),.875,.91,.945,.975,.995,1.];hw=PI([0,.12,.50,.86],[.0098,.0118,.0168,.0212]);us=np.r_[-1,-1,-.93,-.72,-.45,-.2,0,.2,.45,.72,.93,1,1];nu=len(us);P=[];K=[]
     yy=y0+(y1-y0)*ts;zc=np.array([float(Zf(0,y)) for y in yy])+.0038
     for i in range(1,len(zc)):zc[i]=max(zc[i],zc[i-1]-.0011)   # 배 밑으로는 천천히만 들어간다
     for _ in range(6):zc[1:-1]=zc[1:-1]*.5+(zc[:-2]+zc[2:])*.25
@@ -44,15 +44,15 @@ def blade():
     o=len(P);P+=[[p[0],p[1]-.0004,p[2]-.0042] for p in P[-nu:]];K+=[.8]*nu
     Q=[[j*nu+i,j*nu+i+1,(j+1)*nu+i+1,(j+1)*nu+i] for j in range(len(ts)) for i in range(nu-1)];P=np.array(P);W=wt(P,10);k=sm(.545,.572,P[:,1])[:,None];return P,Q,W*(1-k)+NK*k,np.array(K),(lambda q:np.repeat([[0,0,1.]],len(q),0))
 def bow():
-    L=[];yc=.5890;z0=float(Zf(0,yc))+.0125;n=28;cy,cz=se(n,2.9)
+    L=[];yc=.5900;z0=float(Zf(0,yc))+.0125;n=28;cy,cz=se(n,2.9)
     for s in(1,-1):
-        R=[];K=[];hh=PI([0,.12,.40,.80,1],[.0060,.0074,.0130,.0198,.0205]);dd=PI([0,.15,.45,.85,1],[.0046,.0070,.0078,.0052,.0040])
+        R=[];K=[];hh=PI([0,.12,.40,.80,1],[.0074,.0092,.0165,.0250,.0258]);dd=PI([0,.15,.45,.85,1],[.0056,.0086,.0096,.0062,.0046])
         for u in np.r_[np.linspace(0,.93,17),.965,.985,1.]:
-            e=1 if u<.93 else (1-((u-.93)/.07)**2*.62);x=.0035+.0480*u;h=float(hh(u))*(.86+.14*e);d=float(dd(u))*max(.30,e);f=np.exp(-(u/.30)**2)
-            pl=1+.26*f*np.cos(cy*np.pi*2.2)*np.sign(cz)*np.abs(cz);R.append(np.stack([np.full(n,s*x)-s*.0030*u*(cy**2)*-1*(u>.5),yc+cy*h+.0012*u,z0-.0135*u**2+cz*d*pl],1));K.append((1-.34*np.exp(-(u/.10)**2))*(1-.20*f*np.clip(np.cos(cy*np.pi*2.2)*-1,0,1))*(.93+.07*cz))
+            e=1 if u<.93 else (1-((u-.93)/.07)**2*.62);x=.0040+.0575*u;h=float(hh(u))*(.86+.14*e);d=float(dd(u))*max(.30,e);f=np.exp(-(u/.30)**2)
+            pl=1+.26*f*np.cos(cy*np.pi*2.2)*np.sign(cz)*np.abs(cz);R.append(np.stack([np.full(n,s*x)-s*.0030*u*(cy**2)*-1*(u>.5),yc+cy*h+.0012*u,z0-.0115*u**2+cz*d*pl],1));K.append((1-.34*np.exp(-(u/.10)**2))*(1-.20*f*np.clip(np.cos(cy*np.pi*2.2)*-1,0,1))*(.93+.07*cz))
         P,Q,K,f=loft(R,K,1);L.append((P,Q,np.repeat(NK[None],len(P),0),K,f))
     R=[];K=[];cx,cz=se(20,2.8)
-    for t in np.r_[0,.06,.16,np.linspace(.3,.7,4),.84,.94,1]:e=min(1,min(t,1-t)/.16+.03)**.45;R.append(np.stack([cx*.0088*(.55+.45*e),np.full(20,yc+.0108*(1-2*t)),z0+.0010+cz*.0092*(.5+.5*e)],1));K.append(np.full(20,.88+.12*e))
+    for t in np.r_[0,.06,.16,np.linspace(.3,.7,4),.84,.94,1]:e=min(1,min(t,1-t)/.16+.03)**.45;R.append(np.stack([cx*.0106*(.55+.45*e),np.full(20,yc+.0128*(1-2*t)),z0+.0014+cz*.0108*(.5+.5*e)],1));K.append(np.full(20,.88+.12*e))
     P,Q,K,f=loft(R,K,1);L.append((P,Q,np.repeat(NK[None],len(P),0),K,f));return L
 T={};
 for k,L in(('넥타이',[blade(),knot()]),('나비넥타이',bow())):T[k],n,q=join(L);print(k,'점',n,'사각형',q)
