@@ -31,11 +31,7 @@ _NKC={}
 def nkrings(kind,f):
     if kind in _NKC:return _NKC[kind]
     a,b,h=NKP[kind];O=ncurve(f,*a);T=ncurve(_SK,*b,gap=.0030);d=T-O;tg=np.gradient(O,axis=0);tg[0,1:]=0;tg[-1,1:]=0;n=np.cross(d,tg);n/=np.linalg.norm(n,axis=1)[:,None];n*=np.sign((n*np.stack([np.sin(PHN),0*PHN+.5,np.cos(PHN)],1)).sum(1))[:,None]
-    if kind=='pola':   # 목폴라: 접혀 쌓인 가로 주름. 주름 골이 둘레를 따라 조금 기울고 높낮이가 달라 기계적으로 보이지 않는다
-        L=[O];S_=np.r_[.015,.045,np.linspace(.09,.955,15),.988]
-        for s_ in S_:
-            env=np.interp(s_,[0,.05,.12,.85,.96,1],[.20,.70,1.,1.,.80,.40]);w_=2*np.pi*2.15*s_+2.1*np.sin(PHN+.5)+1.0*np.sin(2*PHN+2.1)+.35*np.sin(5*PHN)+.9*np.sin(4.2*s_+PHN);fo=np.cos(w_-1.3);am=.29+.21*np.sin(2*PHN+1.1+3.5*s_)+.09*np.sin(3*PHN-5*s_);L.append(O+d*s_+n*(h*env*(1.02+am*np.where(fo>0,fo,1.25*fo)))[:,None])
-    else:L=[O]+[O+d*s_+n*h*q for s_,q in((.04,.62),(.16,1.),(.50,1.15),(.84,1.),(.98,.35))]
+    L=[O]+[O+d*s_+n*h*q for s_,q in(((.04,.62),(.16,1.),(.50,1.15),(.84,1.),(.98,.35)) if kind!='pola' else ((.03,.50),(.09,.86),(.20,1.),(.40,1.05),(.62,1.05),(.82,1.),(.93,.80),(.99,.35)))]   # 목폴라: 주름 없이 곧은 시보리 띠(2026-12-27 사용자 결정)
     e=np.stack([np.sin(PHN),0*PHN,np.cos(PHN)],1);L+=[T-e*.0030-[0,.0004,0],T-e*.0065-[0,.0045,0],T-e*.0080-[0,.0110,0]];L=np.array(L);L[:,[0,-1],0]=0;_NKC[kind]=L;return L
 def neck(nh,lv,kind,f):
     P=nkrings(kind,f)[lv];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];u=np.linspace(0,s[-1],nh+1);q=np.stack([np.interp(u,s,P[:,k]) for k in range(3)],1);q[[0,-1],0]=0;return q
