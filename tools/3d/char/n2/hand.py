@@ -1,57 +1,40 @@
-"""손(2026-12-27 사용자 결정: B2 벙어리장갑, 손끝 살짝 굽힘, 말랑하게). n1game.json의 n2.body와 n2.tops[].h를 바꾼다.
- 식(hS1)을 네모로만 떠서(net) 곧은 팔의 고리에 잇는다. 이음 고리의 자리·법선도 새 식에 맞춘다(옛 공 손의 법선이 남으면 자국이 보인다).
- 손 점 자리를 먼저 다시 쓰고 모자란 만큼만 뒤에 붙인다 → 다른 점 번호는 그대로. 단 소매 가림 표(h)는 masks()로 꼭 다시 쓴다(안 하면 셔츠 소매 속이 톱니로 뜯긴다).
- 쓰기: ① body.py의 body()로 /tmp/hb.npz(X,Q,N,rows=I['rows'][-18:],d1=AX.d1) ② 공 손이던 n1game.json(main e5547c2, v573)을 /tmp/n1game.old.json으로 ③ 이 파일. 확인은 seam.py.
- 엄지는 제 뼈 둘(뿌리 27 thumbL·28 thumbR, 끝마디 29 thumbTL·30 thumbTR, char.js TMB)로 움직인다: 몫은 thw(). 관절 자리 TJ의 A·K를 바꾸면 char.js TMB도 같이 바꾼다.
- 손 좌표: x 손끝 쪽, y 엄지(앞) 쪽, z 손등 쪽. 공 격자를 당겨 만드는 방식은 가는 손가락에서 끝이 찢어져 버렸다."""
+"""손 부품(2026-12-27 사용자 결정: 넨도로이드처럼 손을 갈아 끼운다). 내린 손 rest · 편 손 open · 쥔 손 grip · 브이 peace.
+ 넨도로이드 손의 요령: 손가락은 거의 붙어 있고 사이에 얕은 골만, 손끝은 층이 진다. 손바닥은 납작하고 손끝으로 갈수록 좁다. 관절 대신 동작마다 다른 손.
+ 식(SH)을 네모로만 떠서(net) 곧은 팔의 고리(모든 손이 같은 고리)에 잇는다. 손 좌표: x 손끝, y 엄지 쪽, z 손등.
+ 담는 곳: n2.body에는 rest가 들어가고(hi = 두 손의 세모 자리), 나머지는 n2.hands에 왼손만(오른손은 char.js가 뒤집는다), n2.hr = 고리 점 번호, tops[].ha = 소매가 가리는 데까지.
+ 쓰기: ① body.py의 body()로 /tmp/hb.npz(X,Q,N,rows=I['rows'][-18:],d1=AX.d1) ② 공 손이던 n1game.json(main e5547c2~5b94b9b)을 /tmp/n1game.old.json으로 ③ 이 파일. 확인은 seam.py. 옛 벙어리장갑 손·엄지 뼈는 버렸다."""
 import sys,json,base64,numpy as np
 from scipy.spatial import cKDTree
-Z0=Z=np.load('/tmp/hb.npz');X0=Z['X'];Q0=Z['Q'];d1=np.r_[Z['d1'],0];HC=np.array([.264,.360,.0945]);EZ=np.array([0,0,1.]);UP=np.array([-d1[1],d1[0],0]);R=np.stack([d1,EZ,UP])
+Z0=np.load('/tmp/hb.npz');X0=Z0['X'];d1=np.r_[Z0['d1'],0];HC=np.array([.264,.360,.0945]);EZ=np.array([0,0,1.]);UP=np.array([-d1[1],d1[0],0]);R=np.stack([d1,EZ,UP])
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
-def smax(a,b,k):return -smin(-a,-b,k)
 def ell(q,c,r,n=2.):
-    v=np.abs((q-np.array(c))/np.array(r));e=(v**n).sum(-1)**(1/n);g=np.linalg.norm((v**(n-1))/np.array(r),axis=-1)/np.maximum(e,1e-6)**(n-1);return (e-1)*e**0/np.maximum(g,1e-6)
+    v=np.abs((q-np.array(c))/np.array(r));e=(v**n).sum(-1)**(1/n);g=np.linalg.norm((v**(n-1))/np.array(r),axis=-1)/np.maximum(e,1e-6)**(n-1);return (e-1)/np.maximum(g,1e-6)
 def cap(q,a,b,ra,rb):
     a=np.array(a,float);b=np.array(b,float);d=b-a;t=np.clip(((q-a)@d)/(d@d),0,1);return np.linalg.norm(q-a-t[...,None]*d,axis=-1)-(ra+(rb-ra)*t)
-arm=lambda q:cap(q,(-.30,0,0),(-.02,0,0),ARR,ARR)
-SC=[1.]
-TH={'S1':((-.036,.012,-.006),(0.0049,0.0559,-0.0155),.0215,.0212),'S2':((-.012,.026,-.004),(.018,.060,-.016),.0212,.0192),'B1':((-.012,.026,-.003),(.024,.063,-.012),.0205,.0178),'B2':((-.012,.026,-.004),(.023,.061,-.018),.0205,.0178),'B3':((-.014,.026,-.004),(.018,.061,-.018),.0200,.0172),'D1':((-.032,.016,-.006),(.002,.053,-.019),.0170,.0148),'D2':((-.032,.014,-.006),(.003,.046,-.020),.0150,.0130)}
-def thumb(q,n):
-    a,b,ra,rb=TH[n];a=np.array(a);b=np.array(b);t=SC[0];a=a*(.35+.65*t);return cap(q,a,a+(b-a)*max(t,.05),ra,rb)
-def curl(q,k,a0=-.005):   # 손끝을 손바닥 쪽으로 휜다
-    q=q.copy();u=np.maximum(q[...,0]-a0,0);q[...,2]=q[...,2]+k*SC[0]*u*u;return q
-def mit(q,k,lx=.0585):return ell(curl(q,k),(.008,-.003,0),(lx,.0535,.0450),2.2)
-def hB1(q):return smin(smin(mit(q,0.),thumb(q,'B1'),.011),arm(q),.012)
-def hB2(q):return smin(smin(mit(q,3.0,.0600),thumb(q,'B2'),.011),arm(q),.012)
-def soft(q,cu,sz,k1,k2,n,th):   # 말랑하게: 손등은 도톰, 손끝은 둥글게, 엄지 뿌리와 손목은 넓게 이어 붙인다
-    s=ell(curl(q,cu,-.012),sz[0],sz[1],n);return smin(smin(s,thumb(q,th),k1),arm(q),k2)
-PD=[.0110]   # 손바닥을 파는 깊이(2026-12-27 사용자: 살짝 들어가게)
-MT=[(.011,-.0125,0),(.0580,.0425,.0450),2.05]   # 손 덩어리: 가운데, 반지름, 네모난 정도
-def mS1(q):   # 엄지 없는 손. 손바닥은 겉면을 완만하게 밀어 판다(공으로 파내면 접시 자국처럼 테가 생긴다)
-    p=curl(q,2.2,-.012);s=ell(p,*MT);t=np.clip(-p[...,2]/.030,0,1);return s+PD[0]*np.exp(-((p[...,0]-.010)/.030)**2-((p[...,1]+.012)/.027)**2)*t*t*(3-2*t)
-TK=[.0050]   # 엄지와 손·손목 사이 살이 메워지는 폭. 넓으면 엄지가 지느러미처럼 보인다
-TJ=dict(A=(-0.028, 0.007, -0.013),K=(-0.012, 0.029, -0.0185),T=(-0.0045, 0.044, -0.022),r=(.0190,.0185,.0190))   # 엄지 두 마디(2026-12-27 사용자: 관절은 실제처럼 둘): A 뿌리 관절, K 끝마디 관절, T 끝
-def thS1(q):
-    A,K,T=[np.array(TJ[k]) for k in 'AKT'];a,b,c=TJ['r'];return smin(cap(q,A,K,a,b),cap(q,K,T,b,c),.004)
-def hS1(q):return smin(smin(mS1(q),arm(q),.0200),thS1(q),TK[0])   # 손과 팔을 먼저 잇고 엄지는 나중에 — 거꾸로 하면 엄지와 손목 사이가 살로 메워진다
-TW=[(-.2,.7),(-.020,.010),(-.010,.010)]   # 엄지 몫: 뿌리에서 끝으로, 손에서 엄지로, 끝마디로 넘어가는 폭
-def thw(q):
-    """엄지 뼈 몫 [뿌리 마디(27 왼, 28 오른), 끝마디(29, 30)]"""
-    A,K,T=[np.array(TJ[k]) for k in 'AKT'];sm=lambda e0,e1,x:(lambda u:u*u*(3-2*u))(np.clip((x-e0)/(e1-e0),0,1));d=K-A;t=((q-A)@d)/(d@d);w=sm(*TW[0],t)*sm(*TW[1],smin(mS1(q),arm(q),.02)-thS1(q));e=(K-A)/np.linalg.norm(K-A)+(T-K)/np.linalg.norm(T-K);e/=np.linalg.norm(e);k=sm(*TW[2],(q-K)@e);return np.stack([w*(1-k),w*k],1)
-def hS2(q):return soft(q,2.4,((.005,-.003,0),(.0590,.0530,.0465)),.030,.034,2.05,'S2')
-def fing(q,bs,ln,r,k,cu,base=-.012):
-    p=curl(q,cu);u=None;t=SC[0]
-    for b,a,sp in zip(bs,ln,(-.0045,-.0015,.0015,.0045)):
-        c=cap(p,(base,b*.90,0),(a*(.25+.75*t),b+sp,0.),r*1.03,r*.94);u=c if u is None else smin(u,c,k)
+_L=(X0-HC)@R.T;_m=(X0[:,0]>.15)&(_L[:,0]>-.10)&(_L[:,0]<-.072);ARR=float(np.hypot(_L[_m,1],_L[_m,2]).mean())
+arm=lambda q:cap(q,(-.092,0,0),(-.048,0,0),ARR,.0262)*(q[...,0]>-.092)+(np.hypot(q[...,1],q[...,2])-ARR)*(q[...,0]<=-.092)   # 손목은 살짝 잘록하게
+KN=[(.001,.0245,.001),(.005,.0083,.003),(.002,-.0080,.002),(-.005,-.0232,-.001)]   # 손가락 뿌리(검지·중지·약지·새끼)
+FL=[(.0245,.0172,.0126),(.0262,.0186,.0134),(.0246,.0175,.0128),(.0198,.0142,.0108)]   # 마디 길이
+FR=[(.0126,.0112,.0088),(.0130,.0115,.0090),(.0126,.0111,.0088),(.0114,.0100,.0080)]   # 굵기: 끝으로 갈수록 가늘다
+def finger(q,i,bend,yaw=0.,ln=1.,fat=1.):
+    """bend = 세 마디를 손바닥 쪽으로 굽힌 각(도), yaw = 엄지 쪽으로 벌린 각"""
+    p=np.array(KN[i],float);u=None;th=0.;y=np.radians(yaw);r=FR[i];rr=[r[0],r[0]*.4+r[1]*.6,r[1]*.75+r[2]*.25,r[2]]
+    for k in range(3):
+        th+=np.radians(bend[k]);d=np.array([np.cos(th)*np.cos(y),np.sin(y)*max(np.cos(th),0),-np.sin(th)]);e=p+d*FL[i][k]*ln;f=1+(fat-1)*min(1,k);c=cap(q,p,e,rr[k]*f,rr[k+1]*fat);u=c if u is None else smin(u,c,.0003+.012*abs(np.sin(np.radians(bend[k]))));p=e
     return u
-def hB3(q):
-    s=ell(curl(q,3.0),(-.002,-.003,0),(.0500,.0530,.0440),2.2);u=fing(q,(-.0350,-.0120,.0110,.0340),(.0335,.0435,.0435,.0350),.0225,.0080,3.0);return smin(smin(smin(s,u,.018),thumb(q,'B3'),.011),arm(q),.012)
-def hD1(q):
-    s=ell(q,(-.016,-.003,0),(.0380,.0415,.0345),2.2);u=fing(q,(-.0330,-.0125,.0080,.0275),(.0400,.0555,.0590,.0490),.0142,.0030,3.0,-.014);return smin(smin(smin(s,u,.012),thumb(q,'D1'),.009),arm(q),.014)
-def hD2(q):
-    s=ell(q,(-.016,-.003,0),(.0370,.0365,.0305),2.2);u=fing(q,(-.0290,-.0110,.0068,.0240),(.0385,.0530,.0565,.0470),.0125,.0026,4.5,-.014);return smin(smin(smin(s,u,.011),thumb(q,'D2'),.008),arm(q),.016)
-_L=(X0-HC)@R.T;_m=(X0[:,0]>.15)&(_L[:,0]>-.10)&(_L[:,0]<-.072);ARR=float(np.hypot(_L[_m,1],_L[_m,2]).mean());print('팔 반지름',ARR,np.hypot(_L[_m,1],_L[_m,2]).std())
-F={'S1':hS1}
+def hand(q,fs,th,tr=(.0165,.0138,.0106),pz=.0240,dent=.004,kf=.0040,kt=.006):
+    s=ell(q,(-.020,.0005,.000),(.037,.0370,pz),2.4);t=np.clip(-q[...,2]/.02,0,1);s=s+dent*np.exp(-((q[...,0]+.014)/.020)**2-((q[...,1]+.004)/.020)**2)*t;F_=None
+    for i,f in enumerate(fs):
+        c=finger(q,i,*f);F_=c if F_ is None else smin(F_,c,kf)
+    s=smin(s,F_,.014);s=smin(s,arm(q),.030);A,K,T=th;return smin(s,smin(cap(q,A,K,tr[0],tr[1]),cap(q,K,T,tr[1],tr[2]),.004),kt)
+_f=((48,60,66),0,1.02,1.04);_i=((44,60,66),0,1.02,1.04);_p=((54,62,66),0,1.12,1.04)   # 주먹 쥔 손가락(중지·약지, 검지, 새끼)
+SH={
+'rest':lambda q:hand(q,[((12,15,12),-3),((13,16,12),-1),((15,18,14),1),((18,20,16),5)],((-.040,.011,-.006),(-.020,.032,-.013),(.001,.041,-.020))),
+'open':lambda q:hand(q,[((1,4,4),8),((0,3,4),2),((1,4,4),-4),((3,6,5),-12)],((-.040,.011,-.005),(-.023,.034,-.008),(-.007,.055,-.009))),
+'grip':lambda q:hand(q,[_i,_f,_f,_p],((-.040,.012,-.010),(-.022,.033,-.026),(.001,.022,-.045)),(.0165,.0140,.0118),dent=0.,kf=.0022,kt=.0035),
+'peace':lambda q:hand(q,[((0,2,3),13,1.04),((0,2,3),-8,1.04),_f,_p],((-.040,.012,-.010),(-.022,.027,-.028),(-.001,.003,-.047)),dent=0.,kf=.0025,kt=.0035),
+}
+F=SH
 def grad(f,p,e=4e-4):
     g=np.stack([(f(p+np.eye(3)[k]*e)-f(p-np.eye(3)[k]*e)) for k in range(3)],-1);return g/(np.linalg.norm(g,axis=-1,keepdims=True)+1e-12)
 def proj(f,p,n=6):
@@ -75,7 +58,10 @@ def net(f,h):
             for du,dv in ((-1,-1),(0,-1),(0,0),(-1,0)):
                 e=c.copy();e[o[0]]+=du;e[o[1]]+=dv;q.append(idx[tuple(e)])
             Q.append(q if S[tuple(c)] else q[::-1])
-    Q=np.array(Q);Q=Q[(X[Q][...,0]>AC).all(1)];use=np.unique(Q);mp=-np.ones(len(X),int);mp[use]=np.arange(len(use));return X[use],mp[Q]
+    Q=np.array(Q);Q=Q[(X[Q][...,0]>AC).all(1)];Q=main(Q,X);use=np.unique(Q);mp=-np.ones(len(X),int);mp[use]=np.arange(len(use));return X[use],mp[Q]
+def main(Q,X):   # 손목에 이어진 덩어리만(주먹 속에 갇힌 빈 곳은 버린다)
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
+    E=np.vstack([Q[:,[k,(k+1)%4]] for k in range(4)]);l=cc(coo_matrix((np.ones(len(E)),E.T),(len(X),len(X))),False)[1];return Q[l[Q[:,0]]==l[Q[X[Q[:,0],0].argmin(),0]]]
 def edges(Q):
     E=np.vstack([Q[:,[k,(k+1)%4]] for k in range(4)]);return np.unique(np.sort(E,1),axis=0)
 def rim(Q):
@@ -96,7 +82,7 @@ J=json.load(open('/tmp/n1game.old.json'))['n2']['body'];D=lambda k,t:np.frombuff
 P=D('p',np.int16).reshape(-1,3);Nn=D('n',np.int8).reshape(-1,3);I=D('i',np.uint16).reshape(-1,3);j=D('j',np.uint8).reshape(-1,4);w=D('w',np.uint8).reshape(-1,4);nb=len(P);mv=D('mv',np.uint16).reshape(nb,-1);ft=D('ft',np.uint8);g=D('g',np.uint8);b64=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 KT=cKDTree(P/16384.)
 def pack(name,h):
-    f_=F[name];X,N,Q,Lp=make(name,h);p=P.copy();n=Nn.copy();A=[j.copy(),w.copy(),mv.copy(),ft.reshape(nb,-1).copy(),g.reshape(nb,-1).copy()];I2=[];drop=np.zeros(len(I),bool)
+    f_=F[name];X,N,Q,Lp=make(name,h);p=P.copy();n=Nn.copy();A=[j.copy(),w.copy(),mv.copy(),ft.reshape(nb,-1).copy(),g.reshape(nb,-1).copy()];I2=[];CUT=dict(ids=[],rg=[]);drop=np.zeros(len(I),bool)
     for sg in (1,-1):
         mir=np.array([sg,1,1.]);loc=(P/16384.*mir-HC)@R.T;side=P[:,0]*sg>.15*16384;ha=side&(loc[:,0]>-.0610)
         # 남길 마지막 팔 고리와 그 너머(손)를 격자를 따라 가른다
@@ -106,12 +92,11 @@ def pack(name,h):
             if st.sum()==c:break
         dead=st;print('   고리',kk,'손 점',dead.sum(),'고리 자리',loc[rg,0].min().round(4),loc[rg,0].max().round(4)) if sg>0 else 0;drop|=dead[I].any(1);slot=np.where(dead)[0];k=len(slot);m=len(X);base=len(p);ids=np.r_[slot[:m],base+np.arange(max(0,m-k))]
         arm_=side&(loc[:,0]>-.14);src=np.where(arm_)[0];oa=loc[src];nn=np.array([src[np.argmin((oa[:,0]-x[0])**2*4+((oa[:,1:]/np.maximum(np.linalg.norm(oa[:,1:],axis=1),1e-6)[:,None]-x[1:]/max(np.linalg.norm(x[1:]),1e-6))**2).sum(1)*2e-5)] for x in X])
-        Wp=np.round((X@R+HC)*mir*16384).astype(np.int16);Np=np.round(N@R*mir*127).astype(np.int8);tw=thw(X);D_=np.zeros((len(X),31));r_=np.arange(len(X));[np.add.at(D_,(r_,j[nn][:,c]),w[nn][:,c]/255.) for c in range(4)];D_*=(1-tw.sum(1))[:,None];D_[:,27 if sg>0 else 28]=tw[:,0];D_[:,29 if sg>0 else 30]=tw[:,1];o_=np.argsort(-D_,1)[:,:4];v_=np.take_along_axis(D_,o_,1);v_=np.round(v_/v_.sum(1,keepdims=True)*255);v_[:,0]+=255-v_.sum(1);o_=np.where(v_>0,o_,0);jw=[o_.astype(np.uint8)];v_=v_.astype(np.uint8)
-        new=[Wp,Np]+[jw[0],v_]+[a[nn] for a in (mv,ft.reshape(nb,-1),g.reshape(nb,-1))];cur=[p,n]+A;out=[]
+        Wp=np.round((X@R+HC)*mir*16384).astype(np.int16);Np=np.round(N@R*mir*127).astype(np.int8);new=[Wp,Np]+[a[nn] for a in (j,w,mv,ft.reshape(nb,-1),g.reshape(nb,-1))];cur=[p,n]+A;out=[]
         for c,v in zip(cur,new):
             c=c.copy();c[ids[:min(m,k)]]=v[:min(m,k)];out.append(np.vstack([c,v[k:]]) if m>k else c)
         p,n,A=out[0],out[1],out[2:];q_=proj(f_,loc[rg],4);p[rg]=np.round((q_@R+HC)*mir*16384);n[rg]=np.round(grad(f_,q_,1e-3)@R*mir*127)
-        T=np.vstack([Q[:,[0,1,2]],Q[:,[0,2,3]]]);T=ids[T]
+        T=np.vstack([Q[:,[0,1,2]],Q[:,[0,2,3]]]);T=ids[T];CUT['ids'].append(ids);CUT['rg'].append(rg)
         # 고리 잇기
         ang=lambda q:np.arctan2(q[:,2],q[:,1])%(2*np.pi);ra=ang(loc[rg]);o1=rg[np.argsort(ra)];r1=np.sort(ra);la=ang(X[Lp]);o2=ids[np.array(Lp)[np.argsort(la)]];r2=np.sort(la);a=b=0;Z=[]
         off=np.argmin(np.abs((r2-r1[0]+np.pi)%(2*np.pi)-np.pi));o2=np.roll(o2,-off);r2=np.roll(r2,-off);r2=np.unwrap(r2);r2-=2*np.pi*np.round((r2[0]-r1[0])/2/np.pi);r1=np.r_[r1,r1[0]+2*np.pi];r2=np.r_[r2,r2[0]+2*np.pi];o1=np.r_[o1,o1[0]];o2=np.r_[o2,o2[0]]
@@ -120,17 +105,24 @@ def pack(name,h):
             else:Z.append([o1[a],o2[b+1],o2[b]]);b+=1
         Z=np.array(Z);q=p[Z].astype(float);fn=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);bad=(fn*n[Z].astype(float).sum(1)).sum(1)<0;Z[bad]=Z[bad][:,::-1]
         q=p[T].astype(float);fn=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);bad=(fn*n[T].astype(float).sum(1)).sum(1)<0;T[bad]=T[bad][:,::-1];I2+= [T,Z]
-    ii=np.vstack([I[~drop]]+I2).astype(np.uint16);print('   전체 점',len(p),'세모',len(ii),'(원래',nb,len(I),')');return dict(J,p=b64(p),n=b64(n),i=b64(ii),j=b64(A[0]),w=b64(A[1]),mv=b64(A[2]),ft=b64(A[3]),g=b64(A[4]),nb=len(p))
-def masks(old,new):
-    """소매에 가린 점 표(tops[].h)를 새 손 점에 맞춘다: 원래 가리던 데까지만 가린다"""
-    n0=len(P);Pn=np.frombuffer(base64.b64decode(new['p']),np.int16).reshape(-1,3)/16384.;ch=np.ones(len(Pn),bool);ch[:n0]=(np.round(Pn[:n0]*16384).astype(int)!=P).any(1);a=lambda q:(np.c_[np.abs(q[:,0]),q[:,1:]]-HC)@d1;ao=a(P/16384.);an=a(Pn);arm=np.abs(P[:,0])>.15*16384;R_={}
+    ii=np.vstack([I[~drop]]+I2).astype(np.uint16);k_=int((~drop).sum());m_=k_+len(I2[0])+len(I2[1]);CUT['hand']=[k_,m_,len(ii)];print('   전체 점',len(p),'세모',len(ii),'(원래',nb,len(I),')');return dict(J,p=b64(p),n=b64(n),i=b64(ii),j=b64(A[0]),w=b64(A[1]),mv=b64(A[2]),ft=b64(A[3]),g=b64(A[4]),nb=len(p),cut=CUT)
+def armlen(q):return (np.c_[np.abs(q[:,0]),q[:,1:]]-HC)@d1
+def build(old,h=.0052):
+    """n2에 담을 것: 몸(rest 손), 나머지 손(왼손만), 소매가 가리는 데(ha)"""
+    out={};DD={k:np.dtype(t) for k,t in dict(p='<i2',n='i1',j='u1',w='u1').items()};body=pack('rest',h);hr=None
+    for k in SH:
+        B=pack(k,h);I_=np.frombuffer(base64.b64decode(B['i']),np.uint16).reshape(-1,3);c=B['cut'];n=c['hand'];ids=c['ids'][0];rg=c['rg'][0];T=I_[n[0]:n[1]]
+        if hr is None:hr=[r.tolist() for r in c['rg']];body['hi']=[int(x) for x in n]
+        if k=='rest':continue
+        mp={int(v):i for i,v in enumerate(ids)};mp.update({int(v):60000+i for i,v in enumerate(rg)});d={'i':b64(np.array([mp[int(v)] for v in T.ravel()],'<u2')),'nb':len(ids)}
+        for a,t in DD.items():d[a]=b64(np.frombuffer(base64.b64decode(B[a]),t).reshape(B['nb'],-1)[ids])
+        out[k]=d
+    body.pop('cut');P1=np.frombuffer(base64.b64decode(body['p']),np.int16).reshape(-1,3)/16384.;P0=P/16384.;n0=len(P);ch=np.ones(len(P1),bool);ch[:n0]=(np.round(P1[:n0]*16384).astype(int)!=P).any(1);ar=np.abs(P0[:,0])>.15;tops={}
     for k,T in old.items():
         T=dict(T)
-        if T.get('h'):
-            h=np.unpackbits(np.frombuffer(base64.b64decode(T['h']),np.uint8),bitorder='little');b=np.zeros(len(Pn),np.uint8);b[:n0]=h[:n0];m=h[:n0].astype(bool)&arm;thr=ao[m].max() if m.any() else -9
-            sl=ch&(np.abs(Pn[:,0])>.15);b[sl]=(an[sl]<=thr) if thr>-.099 else 0;T['h']=b64(np.packbits(b,bitorder='little'))
-        R_[k]=T
-    return R_
+        if T.get('h'):   # 손 점은 표에서 빼고(0), 어디까지 가리는지는 ha로 넘긴다 — char.js가 모든 손에 똑같이 쓴다
+            u=np.unpackbits(np.frombuffer(base64.b64decode(T['h']),np.uint8),bitorder='little');b=np.zeros(len(P1),np.uint8);b[:n0]=u[:n0];m=u[:n0].astype(bool)&ar;thr=armlen(P0)[m].max() if m.any() else -9;sl=ch&(np.abs(P1[:,0])>.15);b[sl]=0;T['h']=b64(np.packbits(b,bitorder='little'));T['ha']=round(float(thr),4)
+        tops[k]=T
+    return body,out,hr,tops
 if __name__=='__main__':
-    print('엄지 관절(몸 좌표)',[(np.array(TJ[k])@R+HC).round(5).tolist() for k in 'AK'],'손 축 x',d1,'z',UP)
-    p_='/home/claude/float/tools/3d/char/n1game.json';J0=json.load(open('/tmp/n1game.old.json'));B2=pack('S1',.0072);J0['n2']['tops']=masks(J0['n2']['tops'],B2);J0['n2']['body']=B2;open(p_,'w').write(json.dumps(J0,separators=(',',':'),ensure_ascii=False))
+    p_='/home/claude/float/tools/3d/char/n1game.json';J0=json.load(open('/tmp/n1game.old.json'));n2=J0['n2'];n2['body'],n2['hands'],n2['hr'],n2['tops']=build(n2['tops']);open(p_,'w').write(json.dumps(J0,separators=(',',':'),ensure_ascii=False));print({k:v['nb'] for k,v in n2['hands'].items()},'hi',n2['body']['hi'],{k:t.get('ha') for k,t in n2['tops'].items()})
