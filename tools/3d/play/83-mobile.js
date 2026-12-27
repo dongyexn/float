@@ -1,0 +1,14 @@
+/* ---- 폰(2026-12-28): 가볍게 그리기 · 손가락 여럿 · 접는 단추 ---- */
+/* 가볍게 그리기: 숄더뷰에서 멀어서 몇 점으로 비치는 것만 줄인다. 화질 '높음'을 고르면 PC와 같게 그린다. 비교용 window.__NOLITE=1 */
+const LITE=()=>MOB&&T3.on&&!MH.inside&&UIP.q!=='hi'&&!window.__NOLITE;
+/* 세계 1칸이 1칸 앞에서 화면 몇 px인가(원근) */const pxAt=()=>innerHeight/(2*Math.tan(P3.fov*Math.PI/360));
+const MOF={hide:24,near:7,rep:700};/* 사람: 24칸 밖은 키가 6px이라 그리지 않고, 7칸 밖은 테두리를 떼고 성긴 모양으로 */
+const moHid=p=>p!==CTL&&LITE()&&Math.hypot(p.px-P3.position.x,p.pz-P3.position.z)>MOF.hide;
+/* 성긴 몸·옷: 옷 모양의 userData.lo는 밑단 높이 같은 다른 값이라 loSw를 쓰지 않고 따로 적어 둔다 */const MOG=new WeakMap(),moLo=g=>{let q=MOG.get(g);if(q===undefined){const u=g.userData,v=u.lo;delete u.lo;q=loGeo(g,24);if(v===undefined)delete u.lo;else u.lo=v;MOG.set(g,q||null);}return q;},moSw=(m,far)=>{const u=m.userData;if(u.mHi&&m.geometry!==u.mHi&&m.geometry!==u.mLo)u.mHi=null;/* 옷을 갈아입었다 */if(far){if(!u.mHi){u.mHi=m.geometry;u.mLo=moLo(m.geometry)||m.geometry;}if(m.geometry!==u.mLo)m.geometry=u.mLo;}else if(u.mHi){if(m.geometry!==u.mHi)m.geometry=u.mHi;u.mHi=null;}};
+const moPpl=()=>{if(!MOB||!PPL)return;const L=LITE(),now=performance.now(),x=P3.position.x,z=P3.position.z;for(const p of PPL.P){const o=p.b15,g=o&&o.g;if(!g||!g.visible)continue;const far=L&&p!==CTL&&Math.hypot(p.px-x,p.pz-z)>(o.mf?MOF.near-.6:MOF.near);if(far===!!o.mf&&!(far&&now>o.mft))continue;o.mf=far;o.mft=now+MOF.rep;
+ g.traverse(m=>{if(!m.isMesh)return;const u=m.userData;if(u.olk===1){if(!u.sim)m.layers.set(far?5:0);return;}/* 테두리 껍데기 */if(m.name==='head01'){const h=far?u.gl:u.gh;if(h&&m.geometry!==h&&(m.geometry===u.gl||m.geometry===u.gh))m.geometry=h;}else if(m.name==='face01')loSw(m,far,9);else if(m.isSkinnedMesh){if(m.name==='chrShoe')loSw(m,far,22);else moSw(m,far);}});}};
+/* 받은 자료 글(섬·사람·소리 꾸러미)은 읽고 나면 필요 없다 — 폰은 메모리가 빠듯해 비운다 */
+if(MOB){const f=()=>{if(!window.__ready){setTimeout(f,1000);return;}for(const k of ['map','maps','pool','pets','chr','b15','sfx','fp-parts']){const e=$(k);if(e&&e.tagName==='SCRIPT')e.textContent='';}};setTimeout(f,4000);}
+/* 손가락 여럿: 조이스틱을 쥔 채 다른 손가락으로 단추를 누르면 브라우저가 click을 만들지 않는다 — 걷는 동안 행동·동작·메뉴가 안 먹던 까닭. 둘째 손가락이 같은 단추에서 떨어지면 직접 누른다 */
+{const D=new Map();let L=null;addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.isPrimary)return;const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#actb .all')&&b.id!=='jbtn')D.set(e.pointerId,[b,e.clientX,e.clientY]);},true);
+ addEventListener('pointerup',e=>{const d=D.get(e.pointerId);if(!d)return;D.delete(e.pointerId);if(!d[0].disabled&&d[0].isConnected&&Math.hypot(e.clientX-d[1],e.clientY-d[2])<24){L=null;d[0].click();L=[d[0],performance.now()];}},true);addEventListener('click',e=>{/* 스스로 click을 만드는 브라우저면 두 번 눌리지 않게 */if(L&&e.isTrusted&&performance.now()-L[1]<400&&L[0].contains(e.target)){e.stopImmediatePropagation();e.preventDefault();}},true);addEventListener('pointercancel',e=>D.delete(e.pointerId),true);}

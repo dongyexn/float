@@ -446,7 +446,7 @@ const put=(cur,sn,y)=>{cur.updateWorldMatrix(true,false);const w_=cur.matrixWorl
 /* 장면에 서 있는 것들. on: 세울 때 그 자리를 적어 둔다(놓기·돌리기 움직임의 기준) */
 const live=(G,on)=>{if(on){LIVE.add(G);G.userData.p0=G.position.clone();G.userData.q0=G.quaternion.clone();}else LIVE.delete(G);};
 /* 줌·거리에 따라 모양 바꾸기: 쿼터뷰는 줌, 숄더뷰는 거리(t3 = 카메라가 보는 주민 자리) */
-let LF=null;const VLK=26;const lod=(k,t3)=>{if(GLM&&window.__BLDU){const w=window.__BLDU.winK.value;GLM.visible=w>.04;GLM.opacity=w*.72;}const key=t3?'3':k>VLK?1:0;if(!t3&&key===LF&&!LIVE.dirty)return 0;LF=key;LIVE.dirty=0;let n=0;for(const G of LIVE){const m=G.children[0],e=G.userData.vil;let far=key===1;if(t3)far=Math.hypot(G.position.x-t3.x,G.position.z-t3.z)>(m.geometry===e.lo?12:14);const g=far?e.lo:e.hi;if(m.geometry!==g){m.geometry=g;n++;}}return n;};
+let LF=null;const VLK=26;const lod=(k,t3)=>{if(GLM&&window.__BLDU){const w=window.__BLDU.winK.value;GLM.visible=w>.04;GLM.opacity=w*.72;}const key=t3?'3':k>VLK?1:0;if(!t3&&key===LF&&!LIVE.dirty)return 0;LF=key;LIVE.dirty=0;let n=0;for(const G of LIVE){const m=G.children[0],e=G.userData.vil;let far=key===1;if(t3)far=Math.hypot(G.position.x-t3.x,G.position.z-t3.z)>(m.geometry===e.lo?12:14)*(window.__VLM||1);const g=far?e.lo:e.hi;if(m.geometry!==g){m.geometry=g;n++;}}return n;};
 /* 해 그림자는 늘 간략 모양으로 찍는다(보이는 모양은 그대로) */
 const shad=on=>{for(const G of LIVE){const m=G.children[0];if(on){m.userData.g_=m.geometry;m.geometry=G.userData.vil.lo;}else if(m.userData.g_){m.geometry=m.userData.g_;m.userData.g_=null;}}};
 const M4_=new THREE.Matrix4();const wm=G=>M4_.compose(G.userData.p0||G.position,G.userData.q0||G.quaternion,new THREE.Vector3(1,1,1));
