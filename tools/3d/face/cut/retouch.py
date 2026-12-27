@@ -107,8 +107,10 @@ def build(D):
     lay(D['sc'],D['hs']);lay(D['f'],ib);ai=tidy(D['ai']);ai=np.maximum(np.clip((g1(ai,1.1)-.5)*1.7+.5,0,1),g1(ai,.7)*.95);lay(D['ci'],ai);lay(D['cc'],np.clip(g1(D['cr'],.9)*1.05,0,1)*.88)
     P=O.copy();P[...,3]*=255;q=np.concatenate([D['f'],(ia*(1-ai))[...,None]*255],2);return P.clip(0,255).astype(np.uint8),q.clip(0,255).astype(np.uint8)
 def one(k):
-    b={'F27':'F36'}.get(k,k);s=SIDEOF.get(k,'L');p,e=side(b,s);D=layers(p,e,b);D['s']=s;y0,y1,x0,x1=RF.Y0,RF.Y1,RF.X0,RF.X1
-    D={a:(v[y0:y1,x0:x1] if isinstance(v,np.ndarray) and v.ndim>1 else v) for a,v in D.items()};o=[];opt=RF.OPT.get(k,{});V=RF.refine(D,k,opt);V+=RF.other(D,k,opt) if k not in RF.PATK else ()
+    b={'F27':'F36'}.get(k,k);s=SIDEOF.get(k,'L');y0,y1,x0,x1=RF.Y0,RF.Y1,RF.X0,RF.X1
+    if k=='U01':D=RF.u01(fix(k)[0]);e=D['e']
+    else:p,e=side(b,s);D=layers(p,e,b)
+    D['s']=s;D={a:(v[y0:y1,x0:x1] if isinstance(v,np.ndarray) and v.ndim>1 and k!='U01' else v) for a,v in D.items()};o=[];opt=RF.OPT.get(k,{});V=RF.refine(D,k,opt);V+=RF.other(D,k,opt) if k not in RF.PATK else ()
     for v in V:w=np.zeros((1536,2048,4),np.uint8);w[y0:y1,x0:x1]=v;o.append(w)
     return s,e,D,*o
 LIST='M01 M02 M04 M09 M12 M13 M19 M23 M24 M25 M26 M28 M30 M34 M36 M38 M39 M40 M42 M43 M44 M45 M46 M47 M48 F06 F07 F12 F13 F14 F16 F20 F21 F22 F24 F25 F26 F33 F34 F36 F37 F39 F41 F42 F43 U07 U17 F15 F23 M18 F18'.split()
@@ -149,7 +151,7 @@ def eyes(k):
     """얼굴 k의 눈 조각들: {eL,eR(완성), iL,iR(눈동자만), 그리고 윙크 얼굴은 o·c 쌍}"""
     z,o=fix(k);z={**z,**{'e'+s:v for s,v in o.items()}};out={}
     def pairof():
-        s,e,D,p,q,*w=one(k);a,b=(mirx_(w[0]),mirx_(w[1])) if w else twin(p,q,e,k);t='LR'['LR'.index(s)^1];return {'e'+s:p,'i'+s:q,'e'+t:a,'i'+t:b}
+        s,e,D,p,q,*w=one(k);a,b=(mirx_(w[0]),mirx_(w[1])) if w else (mirx_(p),shift(q,2*MID-(e[0]+e[2])));t='LR'['LR'.index(s)^1];return {'e'+s:p,'i'+s:q,'e'+t:a,'i'+t:b}
     if k in LIST:out[k]=pairof()
     if k in SHUT:
         s={'M46':'R','F16':'R','F21':'L'}.get(k,'L');c=shut(z['e'+s]);m={'e'+s:c,'e'+'LR'['LR'.index(s)^1]:mirx_(c)}
@@ -159,7 +161,11 @@ def eyes(k):
         out[k]=pairof()
     if k=='F27':p=one(k)[3];out[k]={'eL':p,'eR':mirx_(p)}
     elif k in FLIP:out[k]={'eL':z['eL'],'eR':mirx_(z['eL'])}
-    if k not in out:out[k]={t:z[t] for t in('eL','eR') if t in z}      # U01·U04·U09·U24: 두 눈이 일부러 다르다
+    if k=='U01':out[k]=pairof()
+    if k in('U06','U09'):
+        for s in 'L' if k=='U06' else 'LR':b,i=RF.disc(z['e'+s],k);out.setdefault(k,{});out[k].update({'e'+s:b,'i'+s:i});
+        if k=='U06':out[k].update(eR=mirx_(b),iR=mirx_(i))
+    if k not in out:out[k]={t:z[t] for t in('eL','eR') if t in z}      # U04·U24: 두 눈이 일부러 다르다
     return out
 if __name__=='__main__':
     from seg import KEEP

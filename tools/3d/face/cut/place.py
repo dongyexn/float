@@ -2,13 +2,13 @@
 import base64,cv2,numpy as np
 CX=520                                                          # 얼굴 가운데(1024 자리)
 EYE=dict(cx=288,w=216,y=335,ylow=343);BROW=dict(cx=300,y=172,w=262);MOUTH=dict(y=553);BLUSH=dict(cx=262,y=484)
-ODD='U01 U04 U09 U24 M46 F16 F21'.split();WET=['U12']
+ODD='U04 U09 U24 M46 F16 F21'.split();WET=['U12']
 def dec(e):return cv2.imdecode(np.frombuffer(base64.b64decode(e[4]),np.uint8),-1)
 def ball(p,s):
     """안구(흰자+눈동자) 네모. 속눈썹은 빼고 잰다"""
     e=p['e'+s];im=dec(e).astype(np.float32);a=im[...,3]/255;L=im[...,:3]@np.array((.11,.59,.3),np.float32);m=(a>.6)&(L>150);has='i'+s in p
     if has:
-        z=p['i'+s];ia=dec(z)[...,3]>128;dy,dx=int(z[1]-e[1]),int(z[0]-e[0]);b=np.zeros_like(m);h,w=ia.shape;b[dy:dy+h,dx:dx+w]=ia[:b.shape[0]-dy,:b.shape[1]-dx];m|=b
+        z=p['i'+s];ia=dec(z)[...,3]>128;dy,dx=int(z[1]-e[1]),int(z[0]-e[0]);b=np.zeros_like(m);h,w=ia.shape;y0,x0=max(0,dy),max(0,dx);c=ia[y0-dy:y0-dy+b.shape[0]-y0,x0-dx:x0-dx+b.shape[1]-x0];b[y0:y0+c.shape[0],x0:x0+c.shape[1]]=c;m|=b&(a>.6)&(L>120)
     n,l,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)));q=1+np.argmax(st[1:,4]) if n>1 else 0;x,y,w,h=st[q,:4]
     if not has or w<150:ys,xs=np.nonzero(a>.5);x,y,w,h=xs.min(),ys.min(),np.ptp(xs),np.ptp(ys);return e[0]+x,e[1]+y,w,h,False
     return e[0]+x,e[1]+y,w,h,True

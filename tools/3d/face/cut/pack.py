@@ -54,7 +54,7 @@ for k in KEEP:
 # 속눈썹 없는 얼굴의 반짝 눈: M44 눈에 F15의 별 눈동자
 e=E['M44L'];t=[2*RT.MID-e[2],e[1],2*RT.MID-e[0],e[3]];d=SAVE['F15']
 for s,b in(('L',e),('R',t)):
-    p,q=RT.plant(SAVE['M44']['e'+s],SAVE['M44']['i'+s],b,d['iL'],E['F15L'],'M44s');put('M44s','e'+s,p,'top')
+    a=E['F15L'];z=(b[2]-b[0])/(a[2]-a[0]),(b[3]-b[1])/(a[3]-a[1]);q=cv2.warpAffine(d['iL'],np.float32([[z[0],0,b[0]-a[0]*z[0]],[0,z[1],b[1]-a[1]*z[1]]]),(2048,1536),flags=cv2.INTER_AREA);put('M44s','e'+s,SAVE['M44']['e'+s],'top');put('M44s','i'+s,q)
 # 안 쓰는 조각은 싣지 않는다(cut/use.json: 화면·표정·모음에서 쓰는 것)
 import os
 if os.path.exists('use.json'):

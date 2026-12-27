@@ -172,6 +172,26 @@ def other(D,k,opt={}):
     """뒤집어 다른 쪽 눈으로 쓸 그림: 무늬는 뒤집히고 빛점만 같은 방향에 남도록, 미리 반대쪽에 얹어 그린다"""
     G=D.get('F',D);e=G['e'];cx=(e[0]+e[2])/2;ld=G['lid'];at=lambda x:float(ld[0][int(np.clip(x-X0,0,W_-1))]);S=[(2*cx-x,y+(at(2*cx-x)-at(x) if (ld>0).any() else 0),a,b,-t) for x,y,a,b,t in G['S']]
     return refine(D,k,{**opt,'S':S})
+def u01(z):
+    """U01: 옆을 보던 눈을 가운데 보는 눈으로. 속눈썹·쌍꺼풀은 제 모양, 가려진 안쪽은 이어서"""
+    p=z['eL'][Y0:Y1,X0:X1].astype(np.float32);e=[414,566,646,772];O=np.zeros((H_,W_),np.float32);t=np.linspace(0,1,40)[:,None]
+    def way(P):
+        P=np.array(P,float);u=np.arange(len(P));v=np.linspace(0,len(P)-1,160);q=[];Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]])
+        for s in v:i=min(int(s),len(P)-2);r=s-i;a,b,c,d=Q[i:i+4];q.append(.5*(2*b+(c-a)*r+(2*a-5*b+4*c-d)*r*r+(3*b-a-3*c+d)*r**3))
+        return np.array(q)
+    top=way([(253,694),(300,648),(392,605),(520,583),(640,598),(735,654),(800,732)]);low=way([(800,732),(752,692),(660,650),(520,627),(395,640),(322,676),(290,706)]);ai=poly(np.vstack([top,low,way([(290,706),(292,728),(308,756)]),way([(308,756),(278,730),(253,694)])]))
+    hs=smooth(poly(np.vstack([low,way([(290,706),(306,742),(350,764),(520,774),(680,764),(762,740),(786,716)])]))>.5,3);lid=np.broadcast_to((627+((np.arange(W_)+X0-520)/140.)**2*18).astype(np.float32),(H_,W_)).copy()
+    v=np.clip((YY-600)/170,0,1)[...,None];f=np.array((58,42,40),np.float32)*(1-v)+np.array((150,112,100),np.float32)*v;L=p[...,:3]@LU;cr=(p[...,3]/255)*((YY<600)&(XX>630)&(XX<800)&(L<190));cc=np.ones_like(f)*np.array((84,62,58.))
+    full=((XX-530)/116)**2+((YY-669)/103)**2<1
+    return dict(cov=np.zeros((H_,W_),bool),ext=None,k='U01',iris=full&(YY>lid),f=f,ai=ai,ci=cc.astype(np.float32),cr=cr.astype(np.float32),cc=cc.astype(np.float32),hs=hs,sc=None,e=e,lid=lid)
+def disc(p,k):
+    """흰 동그라미 눈(U06·U09): 테두리를 고르고 눈동자를 떼어 낸다 → (바탕, 눈동자)"""
+    q=p[Y0:Y1,X0:X1].astype(np.float32);L=q[...,:3]@LU;m=cv2.morphologyEx(u8(q[...,3]>128),cv2.MORPH_OPEN,el(9));n,l,st,ce=comp(m);j=1+np.argmax(st[1:,4]);m=l==j;x,y,w,h=st[j,:4];cx,cy=x+w/2+X0,y+h/2+Y0
+    E_=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];d=shape(m,E_);n,l,st,ce=comp((L<130)&(d>50));j=1+np.argmax(st[1:,4]);b=l==j;x,y,w,h=st[j,:4];e=[x+X0,y+Y0,x+w+X0,y+h+Y0];g=shape(b,e);ink=aa(26-d,2)*aa(d,1.6)
+    sh=np.clip(1-(d-20)/70,0,1)*np.clip((cy-YY)/120,0,1)*(.75 if k=='U06' else .45);sh=g1(sh,8)[...,None];c=WHITE*(1-sh)+SHADE*sh;t=np.clip(np.minimum(d,26-d)/9,0,1)[...,None];c=c*(1-ink[...,None])+np.array((84,62,58),np.float32)*(.72+.3*t)*ink[...,None]
+    r=np.clip(1-g/14,0,1)[...,None];i=np.array((104,72,62),np.float32)*(1-r*.5);o=[]
+    for col,a in((c,aa(d,1.6)),(i,aa(g,1.6))):w=np.zeros_like(p);w[Y0:Y1,X0:X1]=np.concatenate([col,a[...,None]*255],2).clip(0,255).astype(np.uint8);o.append(w)
+    return o
 def bag(D,k):
     x=D['ext'];a=x[...,3]/255.
     if k=='U17':        # 눈 밑 그늘: 아랫선을 따라 가운데가 도톰한 초승달
@@ -182,7 +202,7 @@ def bag(D,k):
         H=8+64*w;return np.array((214,150,164),np.float32)*np.ones((H_,W_,3),np.float32),g1(np.clip(1+h/np.maximum(H[None],1),0,1)**.8*(h<14)*(w[None]>0)*np.clip(w*1.6,0,1)[None],4)*.85
     m=cv2.morphologyEx(u8(a>.5),cv2.MORPH_OPEN,el(16))>0;C=x[...,:3];md=np.median(C[m],0);v=np.clip((YY-YY[m].min())/max(1,np.ptp(YY[m])),0,1)[...,None];return (md*(1.04-.1*v)).astype(np.float32),smooth(m,8)*.92
 def _refine(D,k,opt):
-    """→ (완성 그림 RGBA, 눈동자 조각 RGBA) 자른 자리"""
+    """→ (눈동자 없는 바탕, 눈동자 통째) 자른 자리. 눈동자는 그릴 때 바탕의 흰자 안에서만 보이게 자른다(시선이 움직인다)"""
     D['e']=opt.get('e',D['e']);e=D['e'];cy=(e[1]+e[3])/2;ai=D['ai'].copy();ai,T=tip(ai,e,k,opt)
     for m in opt.get('cut',()):ai=ai*(1-poly(m))
     for m in opt.get('add',()):ai=np.maximum(ai,poly(m))
@@ -218,9 +238,9 @@ def _refine(D,k,opt):
         a=np.clip(a,0,1)[...,None];B=O[...,3:];o=a+B*(1-a);O[...,:3]=np.where(o>1e-4,(col*a+O[...,:3]*B*(1-a))/np.maximum(o,1e-4),col);O[...,3:]=o
     if D['ext'] is not None:lay(*bag(D,k))
     if opt.get('heart'):ii=ii*0
-    lay(sc,hs);lay(c,ii);good=(D['ai']>.9)&(D['ci']@LU<100)&~dil(D['cov'],7)&(d<-6 if (ld>0).any() else True);core=np.median(D['ci'][good],0) if good.sum()>200 else np.array((84,62,58.));q=cv2.distanceTransform(u8(ai>.5),cv2.DIST_L2,5);q=np.clip(g1(q,2)/15,0,1);q=q*q*(3-2*q);ci=(core*(.7+.34*q[...,None])).astype(np.float32);ink=g1(ai,.8);lay(ci,ink);cc=crease(D,k,opt);lay(D['cc'],cc*.9)
+    hs=np.maximum(hs,ii);lay(sc,hs);good=(D['ai']>.9)&(D['ci']@LU<100)&~dil(D['cov'],7)&(d<-6 if (ld>0).any() else True);core=np.median(D['ci'][good],0) if good.sum()>200 else np.array((84,62,58.));q=cv2.distanceTransform(u8(ai>.5),cv2.DIST_L2,5);q=np.clip(g1(q,2)/15,0,1);q=q*q*(3-2*q);ci=(core*(.7+.34*q[...,None])).astype(np.float32);ink=g1(ai,.8);lay(ci,ink);cc=crease(D,k,opt);lay(D['cc'],cc*.9)
     if opt.get('heart'):lay(*heart27(e))
-    P=O.copy();P[...,3]*=255;q=np.concatenate([c,(ii*(1-ink))[...,None]*255],2);return P.clip(0,255).astype(np.uint8),q.clip(0,255).astype(np.uint8)
+    P=O.copy();P[...,3]*=255;q=np.concatenate([c,(ia*(0 if opt.get('heart') else 1))[...,None]*255],2);return P.clip(0,255).astype(np.uint8),q.clip(0,255).astype(np.uint8)
 OPT={'M12':dict(fat=5,cut=[[(480,810),(600,810),(600,850),(480,850)]],low=[(362,738,452,811,575,834,9)]),'M36':dict(dn='M45'),
 'F25':dict(rg=30,cut=[[(640,478),(700,488),(738,540),(742,665),(722,665),(715,560),(680,510)],[(430,810),(560,835),(560,870),(430,860)]]),'M25':dict(rg=30),'M44':dict(rg=30,sa=0),'M45':dict(sa=0,cut=[[(462,548),(500,512),(535,545),(505,595),(470,595)]],nub=[(460,490,560,600)]),'M46':dict(sa=0,nub=[(460,500,560,600)],cut=[[(462,562),(498,522),(532,548),(505,605),(470,605)],[(470,815),(610,815),(610,860),(470,860)]]),'M43':dict(rd=1,cut=[[(466,580),(482,583),(516,594),(516,630),(466,630)]]),'M48':dict(sa=0),'M26':dict(sa=0),'F06':dict(sa=0,cut=[[(290,835),(430,835),(430,900),(290,900)]]),'F21':dict(sa=0),
 'M01':dict(wipe=[(470,440,690,545)],x0=688),'M13':dict(dn='M44',rd=1,e=[434,575,748,850],cut=[[(322,760),(374,755),(374,816),(330,816)],[(440,800),(512,800),(512,870),(440,870)],[(352,714),(400,674),(466,634),(474,694),(430,706),(390,718)]],add=[[(321,750),(342,728),(364,806)],[(368,690),(374,655),(500,600),(505,616),(462,628),(425,650)]]),'M19':dict(cut=[[(415,745),(720,765),(740,830),(400,830)]],low=[(352,672,525,798,712,772,11)],wipe=[(645,620,695,705)]),'M23':dict(sa=.03),'F33':dict(dn='M44'),'F13':dict(nh=1,dn='F25'),'F14':dict(sym='L'),'F20':dict(dn='F25'),
@@ -230,7 +250,7 @@ OPT={'M12':dict(fat=5,cut=[[(480,810),(600,810),(600,850),(480,850)]],low=[(362,
 }
 for _k in ('F17','F19','F31','F35','F40','U14'):OPT[_k]=dict(ell=1,dn='F25',cut=[[(200,800),(900,800),(900,1100),(200,1100)]])
 OPT['F17']['cut']=OPT['F40']['cut']=[[(420,800),(900,800),(900,1100),(420,1100)]];OPT['U14']['cut']=OPT['U14']['cut']+[[(430,585),(470,525),(520,486),(575,458),(660,458),(728,490),(775,570),(752,625),(700,575),(600,525),(520,550),(460,600)],[(340,738),(400,738),(400,790),(340,790)]]
-OPT['M09']=dict(nub=[(430,530,500,590)]);OPT['F31']['white']=[[(362,690),(440,690),(440,744),(405,740),(368,738)]];OPT['F40']['white']=[[(355,735),(430,740),(430,790),(400,787),(378,776)]];OPT['U14']['white']=[[(540,452),(640,450),(640,472),(540,478)]];OPT['F43']=dict(dn='M45');OPT['F42']=dict(cut=[[(374,734),(412,734),(412,770),(380,770)]]);OPT['F27']=dict(heart=1)
+OPT['M09']=dict(nub=[(430,530,500,590)]);OPT['F31']['white']=[[(362,690),(440,690),(440,744),(405,740),(368,738)]];OPT['F40']['white']=[[(355,735),(430,740),(430,790),(400,787),(378,776)]];OPT['U14']['white']=[[(540,452),(640,450),(640,472),(540,478)]];OPT['F43']=dict(dn='M45');OPT['F42']=dict(cut=[[(374,734),(412,734),(412,770),(380,770)]]);OPT['F27']=dict(heart=1);OPT['U01']=dict(dn='M45',spots=[(492,668,27,17,0)],tip=0,rd=1)
 
 def donors():
     import pickle;o={}
