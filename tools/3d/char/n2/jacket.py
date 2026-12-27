@@ -414,7 +414,7 @@ def main():
     for k in('주머니','끈'):
         if k in J['n2'].get('knit',{}):put('니트_'+k,J['n2']['knit'][k],.006,.0)
     for k,q in J['shirt2'].items():
-        for a_ in('앞단','단추','소매단'):put(k+'/'+a_,q[a_],.010,.006)
+        for a_ in[a for a in('앞단','단추','소매단') if a in q]:put(k+'/'+a_,q[a_],.010,.006)
         if DN:put(k+'/깃',q['깃'],.0110,.004)   # 셔츠 깃은 데님 깃 안에: 앞섶에 덮이는 자리는 그리지 않는다
     # 무게는 16비트: 255단계로 반올림하면 팔을 든 자세에서 점이 .0008쯤 어긋나 가는 띠가 물결친다
     J.setdefault('outer',{})[KIND]=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J4,'u1'),w=b64(np.round(V4*65535),'<u2'),g=b64(np.round(np.clip(g[o],0,1)*255),'u1'),ja=P16(ja),jb=P16(jb),**rl_(b,XX,g[o]),snap=dict(p=P16(SV),n=N8(SN),i=b64(tri(SQ),'<u2'),j=b64(sj,'u1'),w=W8(sw),g=b64(np.round(np.clip(SG,0,1)*255),'u1'),k=b64(np.round(SK*255),'u1')),hide=hd)
