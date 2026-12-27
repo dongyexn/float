@@ -264,11 +264,13 @@ def suit(b,T,O,F,oh,h,Em,WT_,nn_):
         for _ in range(260):   # 팽팽하게 당긴 줄: 매번 곧게 펴고, 티에 닿는 데서만 밀려난다
             A[a0+1:a1-1]=A[a0+1:a1-1]*.4+(A[a0:a1-2]+A[a0+2:a1])*.3
             d_,k_=kt_.query(A[a0:a1],14);w_=1/(d_+.004)**2;w_/=w_.sum(1)[:,None];q_=(pt[k_]*w_[...,None]).sum(1);n_=un((nt[k_]*w_[...,None]).sum(1));s_=((A[a0:a1]-q_)*n_).sum(1);A[a0:a1]+=n_*np.maximum(mg-s_,0)[:,None]*.5
-    off(FF,.0062,nl-26,nl+18);
+    off(FF,.0062,nl-26,nl+18)
+    # 꺾임선은 목 옆(i1)에서 가슴(i0)까지 정면에서(원근까지 쳐서) 자로 그은 직선이다(2026-12-27 사용자가 그어 준 선). 체형을 옮기면 다시 휘므로 char.js btG가 rl로 한 번 더 편다
+    i0,i1=nl-28,nl+11;q_=1/(.52-FF[i0:i1+1,2]+ZC);yy_=(FF[i0:i1+1,1]-.60)*q_;xx_=FF[i0:i1+1,0]*q_;FF[i0:i1+1,0]=(xx_[0]+(xx_[-1]-xx_[0])*(yy_-yy_[0])/(yy_[-1]-yy_[0]))/q_;b['rlp']=FF[i0:i1+1].copy()
     # 안쪽 접힘은 꺾임선 바로 뒤로 말아 넣는다: 따로 두면 목 앞에서 꺾임선보다 목 쪽으로 뾰족하게 나와 구겨진 안감처럼 보인다(2026-12-27 사용자 지적)
     a0,a1=nl-30,nl+26;A=FF[a0:a1];d_,k_=kt_.query(A,14);w_=1/(d_+.004)**2;w_/=w_.sum(1)[:,None];nF=un((nt[k_]*w_[...,None]).sum(1));rd=un(S[5][a0:a1]-A);rd=un(rd-nF*(rd*nF).sum(1)[:,None]);u_=np.linspace(0,1,a1-a0);bw=(sm(0,.22,u_)*sm(1.,.72,u_))[:,None]
-    for q,(dn_,dr_) in zip((1,0),((.0034,.0010),(.0062,.0052))):IN[q][a0:a1]=IN[q][a0:a1]*(1-bw)+(A-nF*dn_+rd*dr_)*bw
-    b['roll']=FF[:nl+1].copy()
+    for q,(dn_,dr_) in zip((1,0),((.0030,.0048),(.0058,.0095))):IN[q][a0:a1]=IN[q][a0:a1]*(1-bw)+(A-nF*dn_+rd*dr_)*bw
+    b['roll']=FF[:nl+10].copy()
     # 옷에서 뜨는 높이: 바깥 끝은 어디나 같고(고지선에서 턱이 지지 않게), 꺾임선 쪽만 뒷목으로 갈수록 높다
     ph=np.arctan2(T[:,0],T[:,2]-ZC);hc=np.r_[np.full(nl,.0032)+.0010*sm(.7,1,lam[:nl]),.0042+.0046*sm(.45,1.6,ph)][:,None]*am;g0=(.0040-.0018*np.r_[np.zeros(nl),sm(.30,1.1,ph)][:,None])*(.45+.55*am);nv=14
     KP=[FF,FF+OH*(.0016+.0036*np.r_[np.zeros(nl),sm(.45,1.6,ph)])[:,None]*am]+[S[int(round(v*K_))]+NS[int(round(v*K_))]*(g0+hc*(1-v)**1.5) for v in(.24,.5,.75,1.)];KP=np.array(KP)
@@ -352,13 +354,20 @@ def parts(b,X,N,Q,W,g,ja,jb):
             for c_,q_ in((0,1.),(1,.85),(2,.60),(3,.32),(4,.12)):
                 v=r_[c_]
                 if v>=0:X[sr==v]+=D_*q_
-            pd=float(sm(.52,.56,Xb[v0,1]))*.0034
-            for c_ in range(1,9):
+            pd=float(sm(.52,.56,Xb[v0,1]))*.0055
+            for c_ in range(1,11):
                 v=r_[c_]
-                if v>=0:X[sr==v]-=un(b['N'][v])*pd*(1-.5*(c_>6))   # 라펠에 덮이는 몸판은 눌러 둔다
+                if v>=0:X[sr==v]-=un(b['N'][v])*pd*(1-.3*max(0,c_-7))   # 라펠에 덮이는 몸판은 눌러 둔다
+    if BZ:   # 몸판은 어디서도 꺾임선보다 목 쪽으로 나오지 않는다
+        lim=np.interp(X[:,1],rl[:,1],rl[:,0])+.0055;k_=(X[:,1]>.46)&(X[:,2]>ZC+.02)&(X[:,1]<rl[-1,1]+.01)&(X[:,0]<lim);X[k_,0]=lim[k_]
     for P,nr,Qp,Wp,gp,a,c in out:Q=np.vstack([Q,Qp+len(X)]);X=np.vstack([X,P]);N=np.vstack([N,nr]);W=np.vstack([W,Wp]);g=np.r_[g,gp];ja=np.vstack([ja,a]);jb=np.vstack([jb,c])
     return X,N,Q,W,g,ja,jb
 def p4(W):i=np.argsort(-W,1)[:,:4];v=np.take_along_axis(W,i,1);return i,v/v.sum(1)[:,None]
+def rl_(b,XX,g):
+    """꺾임선 점 번호(아래 → 위, 오른쪽·왼쪽)와 그 선을 따라 움직일 몫"""
+    if 'rlp' not in b:return {}
+    F=b['rlp'];t=cKDTree(XX);I=[t.query(F*[s,1,1])[1].tolist() for s in(1,-1)];y=XX[:,1];xr=np.interp(y,F[:,1],F[:,0]);w=(1-sm(0,.036,np.abs(XX[:,0])-xr))*(XX[:,2]>ZC)*(1-np.clip(g*2-.4,0,1))*sm(0,.004,y-F[0,1]+.004)*(y<F[-1,1]+.02)
+    return {'rl':{'i':I,'w':b64(np.round(np.clip(w,0,1)*255),'u1')}}
 def main():
     b=build();X,N,Q=b['X'],b['N'],b['Q'];q=X[Q];n1=np.cross(q[:,1]-q[:,0],q[:,3]-q[:,0]);n2=np.cross(q[:,3]-q[:,2],q[:,1]-q[:,2]);print('반쪽',len(X),len(Q),'뒤집힘',int(((n1*n2).sum(1)<0).sum()),X[Q[(n1*n2).sum(1)<0]].mean(1).round(3).tolist())
     J=json.load(open(GJ));TP=J['n2']['tops'];W,g=weightsOf(b,J)
@@ -403,7 +412,7 @@ def main():
         for a_ in('앞단','단추','소매단'):put(k+'/'+a_,q[a_],.010,.006)
         if DN:put(k+'/깃',q['깃'],.0110,.004)   # 셔츠 깃은 데님 깃 안에: 앞섶에 덮이는 자리는 그리지 않는다
     # 무게는 16비트: 255단계로 반올림하면 팔을 든 자세에서 점이 .0008쯤 어긋나 가는 띠가 물결친다
-    J.setdefault('outer',{})[KIND]=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J4,'u1'),w=b64(np.round(V4*65535),'<u2'),g=b64(np.round(np.clip(g[o],0,1)*255),'u1'),ja=P16(ja),jb=P16(jb),snap=dict(p=P16(SV),n=N8(SN),i=b64(tri(SQ),'<u2'),j=b64(sj,'u1'),w=W8(sw),g=b64(np.round(np.clip(SG,0,1)*255),'u1'),k=b64(np.round(SK*255),'u1')),hide=hd)
+    J.setdefault('outer',{})[KIND]=dict(p=P16(XX),n=N8(NN),i=b64(tri(QQ),'<u2'),j=b64(J4,'u1'),w=b64(np.round(V4*65535),'<u2'),g=b64(np.round(np.clip(g[o],0,1)*255),'u1'),ja=P16(ja),jb=P16(jb),**rl_(b,XX,g[o]),snap=dict(p=P16(SV),n=N8(SN),i=b64(tri(SQ),'<u2'),j=b64(sj,'u1'),w=W8(sw),g=b64(np.round(np.clip(SG,0,1)*255),'u1'),k=b64(np.round(SK*255),'u1')),hide=hd)
     json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print('점',len(XX),'사각형',len(QQ)+len(SQ),'크기',len(json.dumps(J['outer'][KIND])))
 if __name__=='__main__':main()
 

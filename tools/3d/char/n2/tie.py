@@ -11,7 +11,11 @@ J=json.load(open(GJ));q_=J['n2']['body'];bx=U(q_['p'],'<i2').reshape(-1,3)/16384
 class Shirt:
     def __init__(s,top,sh,dy):
         P,N,W,_,_=cloth(J['n2']['tops'][top]);m=(N[:,2]>.25)&(np.abs(P[:,0])<.10)&(P[:,1]>.30);s.P=P[m];s.f=LinearNDInterpolator(P[m][:,:2],P[m][:,2]);s.t=cKDTree(P[m]);s.W=W[m];s.dy=dy;s.loose=dy>0
-        c=J['shirt2'][sh]['깃'];C=U(c['p'],'<i2').reshape(-1,3)/16384.;n=U(c['n'],'i1').reshape(-1,3)/127.;k=(n[:,2]>.15)&(C[:,2]>.13);s.C=cKDTree(C[k][:,:2]);s.Cz=C[k][:,2];s.NK=s.wt(np.array([[x,.580-dy,.195] for x in(0,.012,-.012)])).mean(0)
+        c=J['shirt2'][sh]['깃'];C=U(c['p'],'<i2').reshape(-1,3)/16384.;n=U(c['n'],'i1').reshape(-1,3)/127.;k=(n[:,2]>.15)&(C[:,2]>.13);s.C=s.CT=cKDTree(C[k][:,:2]);s.Cz=C[k][:,2];s.leaf(C);s.NK=s.wt(np.array([[x,.580-dy,.195] for x in(0,.012,-.012)])).mean(0)
+    def leaf(s,C):
+        """깃 잎 앞 모서리(shirt2/build.py collar의 줄 순서 그대로: 열마다 16점, 4~12가 겉면). 높이 y에서 두 깃이 벌어진 반폭과 그 자리의 잎 겉면 높이"""
+        G=C[:55*16].reshape(55,16,3)[1:-1,4:13];e=G[0] if G[0,4,0]>0 else G[-1];o=e[:,1].argsort();e=e[o];s.edge=e
+        s.op=lambda y:float(np.interp(y,e[:,1],np.abs(e[:,0])));s.ez=lambda y:float(np.interp(y,e[:,1],e[:,2]));s.top=e[-1]
     def z(s,x,y):return float(s.f(x,np.clip(y,.358,.590 if not s.loose else .575)))
     def zc(s,x,y):   # 셔츠나 깃 중 앞에 있는 면
         d,i=s.C.query([x,y],4);return max(s.z(x,y),float(s.Cz[i].max()) if d[0]<.005 else 0)
@@ -35,20 +39,26 @@ def band(S,y0):
     for s in(1,-1):
         A=np.array([.004,y0]);B=np.array([.0440,.6180]) if S.loose else np.array([.0400,.6080]);R=[];K=[];cy,cz=se(12,2.6);d=(B-A)/np.linalg.norm(B-A);n=np.array([-d[1],d[0]])
         for t in np.linspace(0,1,12):
-            c=A+(B-A)*t;y=min(c[1],.590);z=(S.z(c[0],y) if not S.loose else S.z(c[0]+.012,min(y,.575)))+(.0046 if S.loose else .0024)-.55*max(0,c[1]-.590)-.0030*t
+            c=A+(B-A)*t;y=min(c[1],.590);z=(S.z(c[0],y)-.0022 if not S.loose else S.z(c[0]+.012,min(y,.575)))+(.0046 if S.loose else .0024)-.55*max(0,c[1]-.590)-.0030*t
             R.append(np.stack([s*(c[0]+n[0]*cy*.0062),c[1]+n[1]*cy*.0062,z+cz*.0016],1));K.append(np.full(12,.84))
         P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f))
     return L
 def knot(S):
-    """매듭: 위가 넓고 아래가 좁은 통통한 사다리꼴(하프 윈저). 옆은 뒤로 돌아 깃 밑으로 들어간다"""
-    n=28;cx,cz=se(n,2.25);R=[];K=[];yt=.6150-S.dy*1.09;H=.0430
-    for t in np.r_[0,.02,.06,.12,.20,np.linspace(.30,.76,6),.85,.92,.97,1]:
-        y=yt-H*t;e=.35+.65*cap(t,.20);w=float(PI([0,.18,.55,1],[.0232,.0244,.0212,.0158])(t))*(.62+.38*e);d=.0138*(.45+.55*e);z=S.z(0,y)+(.0032 if S.loose else .0048)-(0 if S.loose else .42*max(0,y-.594));fold=np.exp(-((cx*.9+(t-.42)*1.5)/.10)**2)*(cz>0)
-        R.append(np.stack([cx*w,np.full(n,y),z+cz*d-.0007*fold],1));K.append((.84+.16*e)*(1-.16*np.clip(np.abs(cx)-.6,0,1))*(1-.13*fold))
+    """매듭: 위가 넓고 아래가 좁은 통통한 사다리꼴(하프 윈저). 잠근 셔츠에서는 두 깃 사이(∧)에 끼워 위와 옆이 깃 밑으로 들어간다"""
+    n=36;cx,cz=se(n,2.25);R=[];K=[];yt=.6150-S.dy*1.09;H=.0430
+    if not S.loose:yt=S.top[1]-.0068;H=yt-.5665;LE=lambda y:S.ez(y)-.0028
+    for t in np.r_[0,.02,.06,.12,.20,np.linspace(.27,.79,9),.86,.92,.97,1]:
+        y=yt-H*t
+        if S.loose:e=.35+.65*cap(t,.20);w=float(PI([0,.18,.55,1],[.0232,.0244,.0212,.0158])(t))*(.62+.38*e);d=.0138*(.45+.55*e);z=S.z(0,y)+.0032
+        else:e=.35+.65*(cap(t,.17) if t>.5 else 1);w=min(float(PI([0,.35,.62,1],[.0250,.0268,.0236,.0176])(t))*(.62+.38*e),S.op(y)+.0065);d=(.0085+.0070*float(sm(0,.45,t)))*(.45+.55*e);z=min(S.z(0,y)+.0030,float(LE(y))-.0010)
+        fold=np.exp(-((cx*.9+(t-.62)*1.5)/.10)**2)*(cz>0);x=cx*w;zz=z+cz*d-.0007*fold;sh=np.ones(n)
+        if not S.loose:   # 깃 모서리에서 잎 아랫면 높이가 되도록 앞면을 둥글게 낮춘다(점마다 자르면 톱니가 진다)
+            o=S.op(y);l=float(LE(y));c_=min(z+d,l+.0004+o*.80);dm=l+(c_-l)*(1-(np.abs(x)/max(o,.0012))**2.4);dm=np.maximum(dm,l-.006);h=.0010;m_=-h*np.logaddexp(-zz/h,-dm/h)+h*.25;zz=np.where(cz>0,m_,np.minimum(zz,m_-.0005));sh=1-.20*sm(-.0045,.0004,np.abs(x)-o)*(cz>0)*(o<w)
+        R.append(np.stack([x,np.full(n,y),zz],1));K.append((.84+.16*e)*(1-.16*np.clip(np.abs(cx)-.6,0,1))*(1-.13*fold)*sh)
     P,Q,K,f=loft(R,K);return P,Q,rigid(S,P),K,f
 def blade(S):
     """몸통: 매듭 밑에서 좁게 나와 아래로 넓어지다 뾰족하게 끝난다. 배에서는 살짝 떠서 곧게 드리운다"""
-    y0=.5800-S.dy;y1=.3790-S.dy*.5;ts=np.r_[np.linspace(0,.84,22),.875,.91,.945,.975,.995,1.];hw=PI([0,.12,.50,.86],[.0118,.0136,.0182,.0224]);us=np.r_[-1,-1,-.93,-.72,-.45,-.2,0,.2,.45,.72,.93,1,1];nu=len(us);P=[];K=[]
+    y0=(.5800-S.dy if S.loose else .5760);y1=.3790-S.dy*.5;ts=np.r_[np.linspace(0,.84,22),.875,.91,.945,.975,.995,1.];hw=PI([0,.12,.50,.86],[.0146,.0156,.0186,.0224]);us=np.r_[-1,-1,-.93,-.72,-.45,-.2,0,.2,.45,.72,.93,1,1];nu=len(us);P=[];K=[]
     yy=y0+(y1-y0)*ts;zc=np.array([S.z(0,y) for y in yy])+.0038
     for i in range(1,len(zc)):zc[i]=max(zc[i],zc[i-1]-.0011)
     for _ in range(6):zc[1:-1]=zc[1:-1]*.5+(zc[:-2]+zc[2:])*.25
@@ -75,8 +85,8 @@ def bow(S):
             P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f))
     R=[];K=[];cx,cz=se(22,2.5);z0=S.zc(0,yc)+.0075
     for t in np.r_[0,.03,.09,.18,np.linspace(.3,.7,4),.82,.91,.97,1]:e=.40+.60*cap(t,.24);R.append(np.stack([cx*.0112*(.60+.40*e),np.full(22,yc+.0128*(1-2*t)),z0+cz*.0098*e],1));K.append((.86+.14*e)*(1-.10*np.exp(-(cx/.18)**2)*(cz>0)))
-    P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f));return L+band(S,.562 if S.loose else yc)
+    P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f));return L+(band(S,.562) if S.loose else [])
 if __name__=='__main__':
     T={};A=Shirt('긴팔티','셔츠',0.);B=Shirt('오버긴','셔츠|o',.0330)
-    for k,L in(('넥타이',[blade(A),knot(A)]+band(A,.592)),('나비넥타이',bow(A)),('넥타이|o',[blade(B),knot(B)]+band(B,.562)),('나비넥타이|o',bow(B))):T[k],n,q=join(L);print(k,'점',n,'사각형',q)
+    for k,L in(('넥타이',[blade(A),knot(A)]),('나비넥타이',bow(A)),('넥타이|o',[blade(B),knot(B)]+band(B,.562)),('나비넥타이|o',bow(B))):T[k],n,q=join(L);print(k,'점',n,'사각형',q)
     J=json.load(open(GJ));J['tie']=T;json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
