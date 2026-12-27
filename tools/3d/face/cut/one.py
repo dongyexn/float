@@ -6,5 +6,6 @@ for k in A:
         for t,p in d.items():put(n,t,p,'top' if t[0]=='e' else None)
 from place import place
 place(P);J=json.load(open('parts.json'))
-for k in P:J[k].update(P[k])
+for k in P:
+    if k in J:J[k].update({a:v for a,v in P[k].items() if a in J[k]})
 json.dump(J,open('parts.json','w'),separators=(',',':'));print(list(P))

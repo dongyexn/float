@@ -123,6 +123,91 @@ def stroke(a,b,c,w):
 def contour(ai,s=6.5):
     """굵은 곳의 윤곽을 고른다(가는 끝은 그대로)"""
     b=ai>.5;c=cv2.morphologyEx(u8(b),cv2.MORPH_CLOSE,el(6));k=dil(cv2.morphologyEx(c,cv2.MORPH_OPEN,el(8)),5);n,l,st,_=comp(b&~(cv2.morphologyEx(u8(b),cv2.MORPH_OPEN,el(8))>0));z=np.isin(l,[q for q in range(1,n) if st[q,4]>30]);k&=~dil(z,13);s1=smooth(c,s);s2=np.maximum(smooth(b,1.6),0);w=g1(k,4);return s2*(1-w)+s1*w
+def whit(y,w,lam,o=3):
+    """벌점 평활(o차 차분). w=0인 곳은 양옆에서 이어지고, 튀는 곳은 덜 따른다"""
+    from scipy.sparse import eye,csc_matrix,diags;from scipy.sparse.linalg import spsolve
+    n=len(y);D2=eye(n,format='csc')
+    for _ in range(o):D2=D2[1:]-D2[:-1]
+    W=w.astype(float).copy()
+    for _ in range(6):z=spsolve(csc_matrix(diags(W+1e-7)+lam*D2.T@D2),(W+1e-7)*y);d=np.abs(y-z);W=w*np.where(d>1.2,(1.2/np.maximum(d,1e-6))**1.5,1)
+    return z
+def pfit(y,w,g):
+    x=np.linspace(-1,1,len(y));w=w.copy();w[:14]=np.maximum(w[:14],1)*4;w[-14:]*=4
+    for _ in range(4):c=np.polyfit(x,y,g,w=np.sqrt(w)+1e-6);d=np.abs(np.polyval(c,x)-y);w=w*np.where(d>6,.5,1)
+    return np.polyval(c,x)
+def ease(z,y,a,b):
+    """양 끝 a·b칸은 제 줄로 부드럽게 돌아간다"""
+    i=np.arange(len(y));u=np.clip(i/max(a,1),0,1)*np.clip((len(y)-1-i)/max(b,1),0,1);u=u*u*(3-2*u);return z*u+y*(1-u)
+def edges(ai,e,opt,T):
+    """윗속눈썹의 아랫선·윗선을 끊김 없는 한 곡선으로. 눈동자에 가려 있던 턱·이 빠진 자국이 시선이 움직이면 드러난다"""
+    M=ai>.5;cx=int((e[0]+e[2])/2-X0);r=np.nonzero(M[:int((e[1]+e[3])/2-Y0)+10,cx])[0]
+    if not len(r):return ai,None
+    n,l,st,_=comp(M);m=l==l[r[0],cx];xe=int(T[0]) if T is not None else int(np.nonzero(m.any(0))[0].max())
+    def run(x):
+        y=np.nonzero(m[:,x])[0]
+        if not len(y):return None
+        j=np.nonzero(np.diff(y)>1)[0];b=y[j[0]] if len(j) else y[-1];a=y[0]
+        f=lambda p,q:(ai[p,x]-.5)/max(ai[p,x]-ai[q,x],1e-3);return a-f(a,max(a-1,0)),b+f(b,min(b+1,H_-1))
+    A={cx:run(cx)};x=cx;bad=set()
+    while x>0:
+        q=run(x-1);c_=1
+        if q is None or abs(q[1]-A[x][1])>7 or q[1]-q[0]>150:
+            if not opt.get('jp'):break
+            for c_ in range(6,26):      # 이 빠진 자국이면 건너뛴다
+                q=run(x-c_)
+                if q is not None and abs(q[1]-A[x][1])<max(8,c_*.75) and q[1]-q[0]<150:break
+            else:break
+            for i in range(1,c_):f=i/c_;A[x-i]=(run(x-i)[0],A[x][1]*(1-f)+q[1]*f);bad.add(x-i)
+        x-=c_;A[x]=q
+    xl=x;x=cx
+    while x<xe-1:
+        q=run(x+1)
+        if q is None or abs(q[1]-A[x][1])>9:break
+        x+=1;A[x]=q
+    xr=x;xs=np.arange(xl,xr+1);B=np.array([A[i] for i in xs],float);o=ai.copy();L=opt.get('lam',3e9)
+    # 아랫선
+    w=np.ones(len(xs));E0,E1=e[0]-X0,e[2]-X0
+    for c_,a_,b_ in((E0,opt.get('gl',66 if opt.get('st') else 46),opt.get('gr',60 if opt.get('st') else 40)),(E1,22,12)):w[(xs>c_-a_)&(xs<c_+b_)]=0
+    for a_,b_ in opt.get('skip',()):w[(xs>a_-X0)&(xs<b_-X0)]=0
+    k0=int(np.argmax(np.abs(np.gradient(B[:,1]))<.75)) if (np.abs(np.gradient(B[:,1]))<.75).any() else 0;w[[i for i,x in enumerate(xs) if x in bad]]=0;w[k0:k0+12]=np.maximum(w[k0:k0+12],.3)
+    yl=B[:,1].copy();yl[k0:]=ease(pfit(B[k0:,1],w[k0:],opt['st']),B[k0:,1],16,20) if opt.get('st') else ease(whit(B[k0:,1],w[k0:],L),B[k0:,1],24,44);g=np.sqrt(1+np.gradient(yl)**2);mid=np.minimum((B[:,0]+B[:,1])/2,yl-3);Y=np.arange(H_)[:,None]
+    nxt=np.array([(lambda z:B[i,1]+z[0] if len(z) else 1e4)(np.nonzero(ai[int(B[i,1])+3:,x]>.3)[0]) for i,x in enumerate(xs)]);z=(Y>mid[None])&(Y<np.minimum(np.maximum(B[:,1],yl)+26,nxt+2)[None]);z[:,:k0]=False;o[:,xs]=np.where(z,aa((yl[None]-Y)/g[None],1.3),o[:,xs])
+    # 윗선: 갈래 속눈썹이 끝난 자리부터 앞꼬리 앞까지
+    op=cv2.morphologyEx(u8(m),cv2.MORPH_OPEN,el(12))>0;t0=np.array([np.nonzero(op[:,x])[0][0] if op[:,x].any() else -99 for x in xs]);sp=(t0-B[:,0]>5)&(xs<cx+30);a=(int(np.nonzero(sp)[0].max())+14 if sp.any() else 0);a=max(a,opt['ux']-X0-xl if 'ux' in opt else 0);sl=np.gradient(cv2.GaussianBlur(B[:,0][None].astype(np.float32),(0,0),4)[0]);far=np.nonzero((sl>1.1)&(xs>cx))[0];b=(int(far[0]) if len(far) else len(xs)-16)-4
+    if b-a>80:
+        yy=B[a:b,0];w=np.ones(b-a);yt=ease(whit(yy,w,opt.get('lamt',2e8)),yy,30,30);g=np.sqrt(1+np.gradient(yt)**2);X_=xs[a:b];md=np.maximum((B[a:b,0]+yl[a:b])/2,yt+2);z=(Y<md[None])&(Y>np.minimum(yy,yt)[None]-14);o[:,X_]=np.where(z,np.where(Y<yt[None]-3,0,aa((Y-yt[None])/g[None],1.3)),o[:,X_])
+    n,l,st,_=comp(o>.35)
+    for q in range(1,n):
+        if st[q,4]<opt.get('mn',380):o[dil(l==q,4)]=0
+    return o,(xs,yl)
+def tail(ai,e,opt):
+    """바깥 꼬리(귀 쪽 아래로 내려온 속눈썹)의 두 옆선을 고르게, 끝은 한 번에 빠지게"""
+    M=ai>.5;n,l,st,_=comp(M);m=l==1+np.argmax(st[1:,4]);x1=int(e[0]-X0)+30;q=m.copy();q[:,x1:]=0;r=np.nonzero(q.any(1))[0]
+    if not len(r) or opt.get('tl')==0:return ai
+    ty=r.max()
+    if m[ty-3:,x1-6:x1].any() or np.nonzero(m[max(0,ty-6):ty+8].any(0))[0].max()>x1-4:return ai      # 아랫선으로 이어지는 눈
+    A=[];last=None
+    for y in range(ty-3,ty-190,-1):
+        x=np.nonzero(m[y])[0]
+        if not len(x):break
+        g=np.nonzero(np.diff(x)>1)[0];a=x[0];b=x[g[0]] if len(g) else x[-1]
+        if last and (abs(b-last[1])>6 or b>x1-3):break
+        A.append((y,a,b));last=(a,b)
+    if len(A)<36:return ai
+    A=np.array(A,float)[::-1];Y,a,b=A.T;k=len(Y)-1        # 위 → 아래
+    while k>0 and abs(a[k-1]-a[k])<opt.get('tj',3.2):k-=1               # 갈래 속눈썹을 만나면 멈춘다
+    k=max(k+4 if k else 0,int(a.argmin())+9 if a.argmin()>6 else 0)      # 뾰족한 바깥 끝은 그대로
+    if len(Y)-k<30:return ai
+    o=ai.copy();Y_=Y[k:].astype(int);w=np.ones(len(Y_));w[-16:]=.15;L=opt.get('tlam',6e6)
+    za=ease(whit(a[k:],w,L),a[k:]-0.,22,0);w=np.ones(len(Y));w[-16:]=.15;zb=ease(whit(b,w,L)[k:],b[k:],22,0)
+    u=np.clip((ty-Y_)/30,0,1)**.75;c_=(za+zb)/2;h_=(zb-za)/2*u;za,zb=c_-h_,c_+h_
+    ga=np.sqrt(1+np.gradient(za)**2);gb=np.sqrt(1+np.gradient(zb)**2);X=np.arange(W_)[None];v=np.clip(zb-za,0,1)[:,None]*np.minimum(aa((X-za[:,None]+.5)/ga[:,None],1.3),aa((zb[:,None]+.5-X)/gb[:,None],1.3));z=(X<b[k:][:,None]+14)&(X>np.minimum(a[k:],za)[:,None]-14);o[Y_]=np.where(z,v,o[Y_])
+    o[ty-2:ty+16]=np.where(X<x1,0,o[ty-2:ty+16]);return o
+def ribbon(P,wd):
+    """점을 지나는 굵기 있는 줄"""
+    P=np.array(P,float);n=len(P);Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]);q=[];h=[]
+    for v in np.linspace(0,n-1,40*n):i=min(int(v),n-2);r=v-i;a,b,c,d=Q[i:i+4];q.append(.5*(2*b+(c-a)*r+(2*a-5*b+4*c-d)*r*r+(3*b-a-3*c+d)*r**3));h.append(v)
+    q=np.array(q);w=cv2.GaussianBlur(np.interp(h,np.arange(n),wd)[None].astype(np.float32),(0,0),12,borderType=cv2.BORDER_REPLICATE)[0]/2;d=np.gradient(q,axis=0);N=np.stack([-d[:,1],d[:,0]],1);N/=np.hypot(*N.T)[:,None];return poly(np.vstack([q+N*w[:,None],(q-N*w[:,None])[::-1]]))
 def lowline(ai,cy):
     """따로 떨어진 아랫선: 가운데 줄과 굵기를 고르게"""
     n,l,st,ce=comp(ai>.3)
@@ -147,8 +232,12 @@ def sclera(D,ink,full,opt,T,e):
         if st[q,4]<6000:m|=l==q
     n,l,st,_=comp(ink>.5);mn_=l==1+np.argmax(st[1:,4]);top=np.where(mn_.any(0),mn_.argmax(0),0);m&=(YY-Y0)>=top[None]
     m&=dil(H0,16)|dil(ink>.5,3)
-    for w in opt.get('white',()):m|=poly(w)>.5
-    out=smooth(m,5);return np.where(ink>.97,np.minimum(out,1),out)
+    for w in opt.get('white',()):m|=poly(curve(w))>.5
+    if D.get('EL') is not None:      # 흰자 둘레의 오목한 턱을 메운다(속눈썹 꼬리 끝·코 쪽)
+        xs,yl=D['EL'];W=m&~(ink>.5);p=cv2.findNonZero(u8(cv2.morphologyEx(u8(W),cv2.MORPH_OPEN,el(4))));hu=np.zeros((H_,W_),np.uint8);cv2.fillConvexPoly(hu,cv2.convexHull(p),1);n,l,st,_=comp(ink>.5);a=l==(l[int(max(0,yl[len(xs)//2]-4)),xs[len(xs)//2]] or 1+np.argmax(st[1:,4]));q=np.nonzero(a[:,:int(e[0]-X0)+40].any(1))[0];ty=q.max() if len(q) else 0;top=np.full(W_,1e5,np.float32);top[xs]=yl;top[:xs[0]]=ty;y_=np.arange(H_)[:,None];rt=W&(np.arange(W_)[None]>=xs[-1]-3)
+        if rt.any():top[xs[-1]:]=np.nonzero(rt.any(1))[0].min()
+        left=(np.arange(W_)[None]<(e[0]+e[2])/2-X0)&(y_<ty-3)&(np.arange(W_)[None]<xs[0]);m|=(hu>0)&(y_>=top[None]-1)&~left
+    out=smooth(m,5);w=np.clip((cv2.distanceTransform(u8(ink<.5),cv2.DIST_L2,5)-10)/24,0,1);out=out*(1-w)+np.clip((g1(m,15)-.5)*15*1.9+.5,0,1)*w;return np.where(ink>.97,np.minimum(out,1),out)
 WHITE=np.array((253,250,247),np.float32);SHADE=np.array((214,204,206),np.float32)
 def under(ink,cy,s=32):
     """속눈썹 밑 그늘"""
@@ -208,6 +297,7 @@ def _refine(D,k,opt):
     for m in opt.get('add',()):ai=np.maximum(ai,poly(m))
     if 'fat' in opt:a=(ai>.5)&(YY<cy);ai=np.maximum(ai,smooth(cv2.morphologyEx(u8(dil(a,opt['fat'])),cv2.MORPH_OPEN,el(3))>0,1.5)*(YY<cy))
     for (x0,y0,x1,y1,x2,y2,w) in opt.get('low',()):ai=np.maximum(ai,stroke((x0,y0),(x1,y1),(x2,y2),w))
+    for P,wd in opt.get('rib',()):ai=np.maximum(ai,ribbon(P,wd))
     n,l,st,ce=comp(ai>.35)
     for q in range(1,n):
         if st[q,4]<opt.get('mn',380):ai[dil(l==q,4)]=0
@@ -229,6 +319,7 @@ def _refine(D,k,opt):
     if (ld>0).any():ai=np.where((d>-11)&(YY>ld+4)&(YY<cy+10),0,ai)
     for (x0,y0,x1,y1) in opt.get('nub',()):o=cv2.morphologyEx(u8(ai>.5),cv2.MORPH_OPEN,el(15))>0;z=(XX>x0)&(XX<x1)&(YY>y0)&(YY<y1);ai=np.where(z&~dil(o,1),0,ai)
     ai=contour(ai);ai=lowline(ai,cy) if k!='F42' else ai;z=(YY>cy)&(XX<e[0]+30);t=cv2.morphologyEx(u8(ai>.5),cv2.MORPH_OPEN,el(3))>0;n,l,st,_=comp(dil(t,3)&(ai>.4)&z);ai=np.where(z&~dil(t&z,4)&(opt.get('tail',1)>0),0,ai)
+    ai=tail(ai,e,opt);old=ai>.5;ai,EL=edges(ai,e,opt,T);D['hs']=np.maximum(D['hs'],(old&(ai<=.5)&(YY>e[1]-60)).astype(np.float32)) if EL is not None else D['hs'];D['EL']=EL
     hs=sclera(D,ai,full,opt,T,e);sh=under(ai,cy)[...,None]*.8;sc=WHITE*(1-sh)+SHADE*sh
     ia=aa(d,1.6)
     ii=ia*np.where((ld>0)&(YY<ld-8),0,1)
@@ -252,6 +343,14 @@ for _k in ('F17','F19','F31','F35','F40','U14'):OPT[_k]=dict(ell=1,dn='F25',cut=
 OPT['F17']['cut']=OPT['F40']['cut']=[[(420,800),(900,800),(900,1100),(420,1100)]];OPT['U14']['cut']=OPT['U14']['cut']+[[(430,585),(470,525),(520,486),(575,458),(660,458),(728,490),(775,570),(752,625),(700,575),(600,525),(520,550),(460,600)],[(340,738),(400,738),(400,790),(340,790)]]
 OPT['M09']=dict(nub=[(430,530,500,590)]);OPT['F31']['white']=[[(362,690),(440,690),(440,744),(405,740),(368,738)]];OPT['F40']['white']=[[(355,735),(430,740),(430,790),(400,787),(378,776)]];OPT['U14']['white']=[[(540,452),(640,450),(640,472),(540,478)]];OPT['F43']=dict(dn='M45');OPT['F42']=dict(cut=[[(374,734),(412,734),(412,770),(380,770)]]);OPT['F27']=dict(heart=1);OPT['U01']=dict(dn='M45',spots=[(492,668,27,17,0)],tip=0,rd=1)
 
+OPT['M13']['white']=[[(470,850),(530,857),(600,858),(650,848),(600,800),(500,800)]];OPT['F22']['white']=[[(760,612),(784,616),(787,660),(776,715),(747,765),(702,797),(640,816),(600,780),(700,640)]];OPT['F24']={'white':[[(760,660),(803,668),(806,707),(791,750),(755,787),(700,807),(640,813),(600,760)]]}
+for _k in 'M01 M13 M42 M45 M46 F14 F16 F20 F22 F33 F40 M24'.split():OPT.setdefault(_k,{})['st']=4
+OPT['F18']['add']=[];OPT['F18']['low']=OPT['F18']['low'][:1];OPT['F18']['cut']+=[[(260,696),(350,696),(382,745),(388,775),(430,810),(560,832),(570,870),(260,870)]];OPT['F18']['rib']=[([(314,682),(322,698),(340,727),(364,762),(397,799),(442,825),(500,836),(558,838)],[34,32,28,21,15,13,10,2])]
+OPT['F22'].setdefault('cut',[]).append([(276,656),(290,651),(304,637),(318,618),(340,592),(372,560),(340,555),(285,600),(268,640)]);OPT['F37']['cut'].append([(335,497),(370,498),(410,500),(450,505),(495,512),(495,470),(345,470)])
+OPT['M12']['low']=[];OPT['M12']['cut'].append([(300,702),(368,702),(385,735),(430,782),(500,812),(580,822),(580,860),(300,860)]);OPT['M12']['rib']=[([(322,672),(334,692),(350,714),(375,745),(415,785),(470,815),(530,832),(578,836)],[26,27,19,14,12,11,8,2])]
+OPT['M19']['cut'].append([(330,674),(384,674),(400,708),(430,742),(480,775),(530,788),(600,788),(720,760),(745,830),(330,830)]);OPT['F24']['add']=[[(262,502),(300,492),(330,485),(362,488),(350,512),(300,512)]]
+OPT['F23']['add']=[[(402,424),(398,395),(388,370),(376,350),(405,364),(428,380),(458,391),(440,424)]];OPT['F21']['add']=[[(424,458),(418,430),(408,405),(396,383),(424,398),(450,413),(480,424),(465,455)]]
+OPT['M01']['jp']=OPT['F24']['jp']=1;OPT['M01'].update(gl=0,gr=0,skip=[(455,560)]);OPT['M45'].update(gl=0,gr=0,skip=[(405,570)]);OPT['M19']['low']=[];OPT['M19']['rib']=[([(355,652),(365,678),(382,708),(412,746),(460,782),(525,801),(590,801),(650,790),(716,770)],[29,24,18,14,12,12,11,9,2])];OPT['F42']['cut'].append([(500,802),(556,818),(566,795),(505,788)]);OPT.setdefault('M47',{})['tj']=9;OPT.setdefault('F07',{})['tj']=9
 def donors():
     import pickle;o={}
     for k in('F25','M44','M45'):
