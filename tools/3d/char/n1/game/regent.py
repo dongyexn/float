@@ -64,7 +64,7 @@ def cast(m,d):      # 삼각형 모서리에 딱 맞으면 빗나가므로 조�
     return o
 def flr(d,T,s=None):
     q,ix=FT.query(d.reshape(-1,3),k=12);v=np.where(FT0[ix]>0,FT0[ix],0);w=np.exp(-(q/.03)**2);return ((v*w).sum(1)/w.sum(1)).reshape(d.shape[:-1])+(.004 if s is None else .004-.0055*ss(.80,1,s)[None])
-def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=13,dep=.0032,sg=1,sw=0.,rt=.10,tuck=0,und=0,rz=0,fre=0):
+def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=13,dep=.0032,sg=1,sw=0.,rt=.10,tuck=0,und=0,rz=0,fre=0,nf=0):
     if rz:F,Bk=[[(q[0][0],float(at(abs(q[0][0])))+.4)]+[(a_,e_-V_.get('low',7)*(1-(k+1)/len(q))) for k,(a_,e_) in enumerate(q[1:])] for q in(F,Bk)]      # 뿌리는 헤어라인 바로 위
     a=curve(list(F)+[tip],nr);c=curve(list(Bk)+[tip],nr);t=np.linspace(0,1,nr);tt=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.3),t);a,c=[un(np.stack([np.interp(tt,t,z[:,i]) for i in range(3)],1)) for z in(a,c)];t=tt
     s=(1-np.cos(np.linspace(0,np.pi,nc)))/2*.5+np.linspace(0,1,nc)*.5;d=un(a[:,None]*(1-s)[None,:,None]+c[:,None]*s[None,:,None])*np.array([sg,1,1]);T=t[:,None];wf=np.clip(np.linalg.norm(a-c,axis=1)/.26,0,1)[:,None]
@@ -77,7 +77,7 @@ def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=1
     for m in UP:      # 뒤 가닥(rt>.2)은 뿌리까지 누른다 — 안 그러면 위 가닥을 뚫고 나온다
         x=cast(m,dd);dist,ix=m['rim'].query(dd);ang=np.degrees(dist);hit=x>0;lim=np.where(hit,x-.0045-dep*ss(0,4,ang),m['rr'][ix]-.004);w=np.where(hit,1.,ss(6,1,ang));w=w*(1. if rt>.2 or und else np.repeat(ss(0,.05,T),nc,1).ravel());rr=rr+(np.minimum(rr,lim)-rr)*w
     if tuck:g=ss(.62,1,s)[None];rr=(rr.reshape(r.shape)*(1-g)+np.minimum(rr.reshape(r.shape),flr(d,T,s))*g).ravel()
-    r=np.maximum(np.maximum(rr.reshape(r.shape),skin(d)+.0008),flr(d,T,s if tuck else None));P=C+d*r[...,None];ring=lambda x:np.concatenate([x[:,0],x[::-1,-1][1:]]);rd=ring(d);md=np.concatenate([d[:,nc//2],d[::-1,nc//2][1:]]);rh=ring(r-h);t2=np.concatenate([t,t[::-1][1:]]);rw=.9+.1*ss(.0,.2,t2);wr=(lambda z:.22+.78*np.r_[z,z[::-1][1:]])(wf[:,0]**1.5);rows=[ring(P)]
+    r=np.maximum(np.maximum(rr.reshape(r.shape),skin(d)+.0008),0 if nf else flr(d,T,s if tuck else None));P=C+d*r[...,None];ring=lambda x:np.concatenate([x[:,0],x[::-1,-1][1:]]);rd=ring(d);md=np.concatenate([d[:,nc//2],d[::-1,nc//2][1:]]);rh=ring(r-h);t2=np.concatenate([t,t[::-1][1:]]);rw=.9+.1*ss(.0,.2,t2);wr=(lambda z:.22+.78*np.r_[z,z[::-1][1:]])(wf[:,0]**1.5);rows=[ring(P)]
     for g,dp in((.04,.4),(.18,.85),(.44,1.)):e=un(rd*(1-g)+md*g);rows.append(C+e*np.maximum(HM(e)+rh-wrap*dp*rw*wr,skin(e)+.0004)[:,None])
     X=np.stack(rows,1);sy=sw*ss(.4,1,T)**1.4*np.ones((1,nc));us=s if sg>0 else 1-s;side=np.r_[np.zeros(nr),np.ones(nr-1)]
     qd=grid(P,0);V=P.reshape(-1,3);f=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]]);qd=qd[:,::-1] if (f*(V[qd].mean(1)-C)).sum()<0 else qd
@@ -87,7 +87,7 @@ def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=1
     if not rz:M.append(dict(name=name,kind=1,P=W,U=np.tile([.5,.4],(len(W),1)),A=np.tile([1.,.9,.8],nc),S=np.zeros(len(W)),I=tri(qe),Q=np.full(len(W),20),d=np.repeat(e,3,0),T=np.zeros(len(W))))
     ue=np.where((side>.5)==(sg>0),.93,.07);W=X.reshape(-1,3);qe=grid(X,0);f=np.cross(W[qe[:,2]]-W[qe[:,0]],W[qe[:,3]]-W[qe[:,1]]);qe=qe[:,::-1] if (f*(W[qe].mean(1)-V.mean(0))).sum()<0 else qe
     M.append(dict(name=name,kind=1,P=W,U=np.repeat(np.stack([.5+(ue-.5)*(.35+.65*ss(0,.2,t2)),.30+.70*t2],-1)[:,None],4,1).reshape(-1,2),A=np.stack([1-(1-v)*ss(.0,.2,t2) for v in(1.,.88,.74,.66)],1).ravel(),S=np.repeat(ring(sy)[:,None],4,1).ravel()*255,I=tri(qe),Q=np.full(len(W),20),d=np.repeat(rd[:,None],4,1).reshape(-1,3),T=np.repeat(t2[:,None],4,1).ravel()))
-KEEP=np.isin(G['K'],[0,1]+list(range(16,46)));kI=G['I'][KEEP[G['I'][:,0]]];BK=kI[G['K'][kI[:,0]]>1]
+KEEP=np.isin(G['K'],[0,1]+[k for k in range(16,46) if k not in(20,21,22,23,24,25,34,35)]);kI=G['I'][KEEP[G['I'][:,0]]];BK=kI[G['K'][kI[:,0]]>1]
 class Kept:      # 남긴 댄디 가닥 위로는 올라타야 한다
     pass
 def floor(dd):return outer(G['P'],BK,dd)
@@ -109,6 +109,7 @@ SW=[('앞하나',[(8,28),(3,37),(-9,43),(-26,41),(-42,28),(-50,12)],[(17.5,27.5)
 ('옆위하나',[(PA-7,35),(20,42),(42,47),(58,37),(68,22),(73,7)],[(PA,60),(45,72),(77,66),(94,49),(99,29),(99,13)],(88,-5),225,B(off=.004,und=1)),
 ('옆위둘',[(PA-12,50),(42,64),(74,65),(92,49),(100,31),(105,17)],[(PA+60,86),(138,74),(126,62),(120,48),(120,30),(118,18)],(112,2),220,B(off=.001,und=1))]
 for n,F,Bk,t,q,o in SW:petal(n,F,Bk,t,q,**o)
+for sg in(1,-1):petal('귀앞',[(-57,34),(-58.5,18),(-61,4),(-65,-10)],[(-97,36),(-98,18),(-96,0),(-89,-15)],(-76,-27),210,sg=sg,off=-.002,bulge=.013,nr=34,nc=17,cr=((.36,.004),(.68,.003)),und=1,nf=1)      # 귀 앞 옆머리는 넓은 한 가닥
 # ---- 이마로 흘러내린 잔가닥
 def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0,c3=None):      # pts: (방위, 높이각, 살 위 높이)
     if c3 is not None:l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c3,axis=0),axis=1))];c=PC(l,c3,axis=0)(np.linspace(0,l[-1],nr));dc=un(c-C)
@@ -127,16 +128,16 @@ def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0,c3=None):      # pts:
         P=c[:,None]+sd[:,None]*(s[None,:,None]*wd[:,None,None])+nn[:,None]*((sgn*(th*(1-np.abs(s)**(2.8 if sm else 2))-(.0055 if sm else 0)*np.exp(-((s-.1)/.15)**2)-(.003 if sm else 0)*np.exp(-((s+.45)/.13)**2))[None]*(wd/w)[:,None]*(1. if sgn>0 else .45))[...,None]);V=P.reshape(-1,3);qd=grid(P,0);f=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]]);o=np.repeat(sgn*nn[:,None],nc,1).reshape(-1,3)[qd[:,0]];qd=qd[:,::-1] if (f*o).sum()<0 else qd
         M.append(dict(name=name,kind=3+kd,P=V,U=np.stack(np.broadcast_arrays(.5+s[None]*.48,.30+.70*t[:,None]),-1).reshape(-1,2),A=np.full(len(V),1. if kd==0 or sm else .6),S=np.repeat(sw*ss(.15,1,t)**1.3,nc)*255,I=tri(qd),Q=np.full(len(V),q),d=un(V-C),T=np.repeat(t,nc)))
 def surf(a,e):d0=dirv(a,e)[None];return max([float(cast(m,d0)[0]) for m in UP])-float(skin(d0)[0])
-def fall(name,a,e0,w,q,tip,L1=.125,L2=.135,**k):      # 앞머리 뿌리(헤어라인 바로 위)에서 앞으로 둥글게 부풀어 나와 이마로 떨어지는 가닥 — 옆에서 보면 큰 호 하나. a: 뿌리·중간·끝 방위
-    fr=lambda az,el:(dirv(az,el),(dirv(az,el+.5)-dirv(az,el-.5))/np.radians(1));n0,u0=fr(a[0],e0);n3,u3=fr(a[2],tip);nm=dirv(a[1],(e0+tip)/2)
-    P0=C+n0*(float(skin(n0[None])[0])+surf(a[0],e0)-.012);P3=C+n3*(float(skin(n3[None])[0])+.020);P1=P0+L1*un((.84*n0+.54*u0)[None])[0];P2=P3+L2*un((.46*n3+.89*u3)[None])[0]
-    s_=np.linspace(0,1,80)[:,None];sd=un(np.cross([0,1.,0],nm)[None])[0];x=(nm-dirv((a[0]+a[2])/2,(e0+tip)/2))@sd;c=(1-s_)**3*P0+3*s_*(1-s_)**2*P1+3*s_**2*(1-s_)*P2+s_**3*P3+sd*x*.42*4*s_*(1-s_)
-    d=un(c-C);r=np.linalg.norm(c-C,axis=1);g=np.max([cast(m,d) for m in UP],0);b=np.maximum(g,skin(d))-r;print(name,'벽에 묻힌 깊이',b[8:].max().round(4),'이마에서 뜬 거리',(r-skin(d)).max().round(3))
-    lock(name,None,w,q,c3=c,r0=.55,nr=46,nc=15,sm=1,**k)
+# 사용자가 옆모습에 그린 선(앞으로 z, 위로 y): 뿌리에서 올라갔다가 둥글게 넘어 내려온다
+ARCH=np.array([[.394,1.246],[.404,1.277],[.426,1.312],[.460,1.332],[.503,1.337],[.533,1.311],[.547,1.260],[.547,1.198],[.533,1.132],[.504,1.070]])
+def fall(name,a,w,q,k=1.,drop=1.,**o):      # a: 뿌리·꼭대기·끝 방위, k: 아치 크기, drop: 내려오는 길이
+    from scipy.ndimage import gaussian_filter1d as gf
+    A=ARCH[0]+(ARCH-ARCH[0])*np.array([k,k]);tp=A[4,1];A[5:,1]=tp+(A[5:,1]-tp)*drop;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];s_=np.linspace(0,1,90);p=gf(PC(l/l[-1],A,axis=0)(s_),2.5,axis=0,mode='nearest');az=np.radians(PC([0,.38,.7,1],a)(s_))
+    R_=p[:,0]-C[2];c=np.stack([R_*np.sin(az),p[:,1],C[2]+R_*np.cos(az)],1);d=un(c-C);r=np.linalg.norm(c-C,axis=1);c=c+d*gf(np.maximum(0,skin(d)+.010-r)*np.clip(s_*5,0,1),3)[:,None];lock(name,None,w,q,c3=c,r0=.7,nr=52,nc=15,sm=1,**o)
 if V_.get('lock',1):
-    fall('떨굼하나',(11,1.5,5),31,.043,250,-13,th=.018)
-    fall('떨굼둘',(4,-11,-17),30.5,.037,248,-7,th=.017)
-    fall('떨굼셋',(16,10.5,14),30.5,.028,246,1,th=.015)
+    fall('떨굼하나',(12,8,2,5),.043,250,th=.018)
+    fall('떨굼둘',(5,0,-11,-15),.037,248,k=.95,drop=.88,th=.017)
+    fall('떨굼셋',(17,15.5,12,14.5),.029,246,k=.88,drop=.75,th=.015)
 # ---- 가마 메움: 가닥 뿌리가 만나는 틈으로 속이 비치지 않게
 q0=dirv(180,82);qa=un(np.cross(q0,[1.,0,0]));qb=np.cross(q0,qa);g_=np.radians(np.linspace(0,17,7));w_=np.linspace(0,2*np.pi,25);d=un(q0+np.tan(g_)[:,None,None]*(np.cos(w_)[None,:,None]*qa+np.sin(w_)[None,:,None]*qb));dd=d.reshape(-1,3);r=np.where(floor(dd)>0,floor(dd),HM(dd))-.010
 for m in UP:x=cast(m,dd);r=np.where(x>0,np.minimum(r,x-.007),r)
@@ -161,7 +162,7 @@ G['P'][zz]=C+q*np.maximum(rk,np.minimum(np.linalg.norm(G['P'][zz]-C,axis=1),skin
 print('남긴 삼각형',len(kI),KEEP.sum(),G['I'].shape);f=np.cross(G['P'][kI[:,1]]-G['P'][kI[:,0]],G['P'][kI[:,2]]-G['P'][kI[:,0]]);kI=kI[np.linalg.norm(f,axis=1)>1e-8];uk,iv=np.unique(kI,return_inverse=True);k0=len(X)
 X.append(dict(P=G['P'][uk],N=G['N'][uk],U=G['U'][uk],S=G['S'][uk],K=G['K'][uk]+k0+2,A=G['A'][uk]/250,Q=G['Q'][uk],I=iv.reshape(-1,3)))
 J={k:np.concatenate([m[k] for m in X]) for k in('P','N','U','S','K','A','Q')};o=np.cumsum([0]+[len(m['P']) for m in X]);J['I']=np.concatenate([m['I']+k for m,k in zip(X,o)]);
-z_=np.linalg.norm(J['P']-C,axis=1);y_=un(J['P']-C);s_=skin(y_);J['P']=C+y_*(s_+np.where(z_>s_,(z_-s_)*V_.get('vol',.82),z_-s_))[:,None]      # 부피 줄이기: 살 위 높이만
+z_=np.linalg.norm(J['P']-C,axis=1);y_=un(J['P']-C);s_=skin(y_);fl_=np.isin(J['K'],[i for i,m in enumerate(M) if m['name'][:2]=='떨굼']);J['P']=C+y_*(s_+np.where((z_>s_)&~fl_,(z_-s_)*V_.get('vol',.82),z_-s_))[:,None]      # 부피 줄이기: 살 위 높이만
 ed=np.concatenate([J['I'][:,[0,1]],J['I'][:,[1,2]],J['I'][:,[2,0]]])
 # 안 보이는 속면 빼기
 def seen(P,I,nv=500):
