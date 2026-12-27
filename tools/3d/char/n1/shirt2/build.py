@@ -92,8 +92,8 @@ def collar(T,par):
         col+=[b1+out*.0005+np.array([0,-.002,0]),np.array([b4[0],b4[1]+h*.3,b4[2]])-out*.0012,np.array([b4[0],b4[1]+h*.8,b4[2]])-out*.0006];kk+=[.72,.80,.92]
         col.append(F+np.array([0,yF-b4[1]+.0004,0])+out*.0008);kk.append(1.)
         if da>.1:   # 풀린 깃: 앞 끝에서 안쪽 받침이 삐져나와 어두운 조각으로 보였다 → 끝으로 갈수록 접힌 선 뒤로 모은다
-            q=Sm(.12,.0,s)
-            for i_,dy in((0,.0060),(1,.0040),(2,.0020)):col[i_]=col[i_]*(1-q)+(col[3]-np.array([0,dy,0])-out*.0012)*q;kk[i_]=kk[i_]*(1-q)+q
+            q=1.   # 안쪽 면은 front()의 받침 한 장이 맡는다
+            for i_,dy in((0,.0060),(1,.0040),(2,.0020)):col[i_]=col[i_]*(1-q)+(col[3]-np.array([0,dy*.5,0])+out*.0016)*q;kk[i_]=.96
         # 겉: 접힌 선에서 바깥으로 말려 옷 위로 눕는다
         nvv=par['nv'];pr=[]
         S=P0(0);x,n=T.near(S+out*.004);
@@ -122,6 +122,7 @@ def collar(T,par):
     # 둘레 방향으로 고르게(앞 끝은 고정)
     for it in range(par['smooth']):
         D_=C.copy();D_[1:-1]=C[1:-1]+.5*((C[:-2]+C[2:])/2-C[1:-1]);w_=np.ones(len(C));w_[:2]=w_[-2:]=0;w_[2]=w_[-3]=.4;C=C+(D_-C)*w_[:,None,None]
+    FOLD[:]=[C[:,3].copy()]
     # 앞 모서리 두께: 양 끝 열을 한 번 더 접어 넣는다
     def endcap(c0,c1):
         e=c0-c1;e/=np.linalg.norm(e,axis=1)[:,None]+1e-9;o=c0.copy();o[4:-3]=c0[4:-3]+e[4:-3]*.0004
@@ -171,13 +172,62 @@ def front(T,par):
         Q+=[[o+j*m2+i,o+(j+1)*m2+i,o+(j+1)*m2+i+1,o+j*m2+i+1] for j in range(n2-1) for i in range(m2-1)]
     if va:   # 두 앞단 윗끝을 깃 밑까지 잇는다(깃과 앞단 사이로 살이 비쳤다)
         P=list(P);K=list(K)
+        FT={};LN=[];FQ=[]
         for o0,m3,sg in((0,m,1),(o,m2,-1)):
-            pr=o0
-            for d in(.0045,.0090,.0130,.0170,.0205):
-                o1=len(P)
-                for i in range(m3):b=P[o0+i];P.append(np.array([b[0]+sg*(opn(y0+d)-opn(y0))*.45,b[1]+d,b[2]-.62*d-14*d*d]));K.append(K[o0+i])
+            # 앞단 가장자리가 그대로 깃 받침이 되어 깃의 접힌 선까지 이어진다(따로 끊으면 그 사이로 살이 비친다)
+            F_=FOLD[0] if sg>0 else FOLD[0][::-1];ar=np.r_[0,np.cumsum(np.linalg.norm(np.diff(F_[:20],axis=0),axis=1))];pr=o0;sl=va/vh
+            B0=np.array([P[o0+i] for i in range(m3)]);e_=0 if sg>0 else m3-1;xi=B0[1 if sg>0 else m3-2]
+            GR=[];ofs=of if sg>0 else ofr;wall=-ofs[e_]
+            for r in range(1,8):
+                t=r/7;o1=len(P);hs=[]
+                for i in range(m3):
+                    b=B0[i];d=np.linalg.norm(b-xi)*np.sign((b[0]-xi[0])*sg);sk=(of if sg>0 else ofr)[i];d=max(0,d)
+                    g=np.array([np.interp(d,ar,F_[:20,k]) for k in range(3)]);h_=np.array([g[0],0,g[2]-.105]);h_/=np.linalg.norm(h_);g=g-h_*((.0010+max(0,-sk)*.5) if i==e_ else (.0004 if d<.012 else -.0012))-np.array([0,.0012,0])
+                    L=np.linalg.norm(g-b);dr=np.array([sg*sl,1,-.45]);dr/=np.linalg.norm(dr);c=b+dr*L*.5
+                    P.append(b*(1-t)**2+c*2*t*(1-t)+g*t*t);K.append(K[o0+i]);nn=np.array([0,.1,1])*(1-t)+h_*t;hs.append(nn/np.linalg.norm(nn))
+                GR.append((o1,hs,t))
                 Q+=[[o1+i,pr+i,pr+i+1,o1+i+1] for i in range(m3-1)];pr=o1
-    pl=pack(P,Q,[T.wt(p) for p in P],np.array(K));B=[];BQ=[];BW=[];BK=[]
+            # 안단: 앞단 안쪽 면. 가장자리에서 안으로 접혀 깃 받침까지 올라간다(없으면 벌어진 목 안이 비어 어둡게 보인다)
+            rows=[(o0+j*m3,[np.array([0,.0995,.995])]*m3,0.) for j in range((ny if sg>0 else n2)) if P[o0+j*m3+e_][1]>vy+.004][::-1];pf=None
+            ci=list(range(m3-1)) if sg>0 else list(range(m3-1,0,-1))
+            for o1,hs,t in rows:
+                of1=len(P);LN+=[(of1+q,sg) for q in range(len(ci))];FQ.append((len(Q),len(Q)+(len(ci)-1 if pf is not None else 0)))
+                for i in ci:
+                    dp=(wall+max(ofs[i],-wall))*(1-.55*t) if i!=e_ else 0
+                    P.append(P[o1+i]-hs[i]*dp-np.array([0,.0030*t**4,0]));K.append(.93)
+                if pf is not None:Q+=[[of1+q,of1+q+1,pf+q+1,pf+q] if sg>0 else [of1+q+1,of1+q,pf+q,pf+q+1] for q in range(len(ci)-1)]
+                pf=of1
+            FT[sg]=(o0,ci,pf,B0,xi,GR,e_)
+        # 깃 받침 안쪽 면: 왼 앞단 가장자리에서 목 뒤를 돌아 오른 앞단 가장자리까지 한 장
+        Fc=FOLD[0];R1=T.P[T.f[T.NR[1]]];nc=len(Fc);al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Fc,axis=0),axis=1))];NRW=7;oL=len(P)
+        for c_ in range(nc):
+            f=Fc[c_];d,sg=(al[c_],1) if al[c_]<al[-1]/2 else (al[-1]-al[c_],-1);a=np.arctan2(f[0],f[2]-.105);h_=np.array([np.sin(a),0,np.cos(a)])
+            b1=interp_ring(R1,(0,.105),a,0)+np.array([0,-.009,0])+h_*.0030
+            o0,ci,pf,B0,xi,GR,e_=FT[sg];fr_=np.array([P[pf+q] for q in range(len(ci))]);df=np.r_[0,np.cumsum(np.linalg.norm(np.diff(fr_[:,[0,2]],axis=0),axis=1))]
+            bf=np.array([np.interp(d,df,fr_[:,k]) for k in range(3)]);w=Sm(.012,.040,d);bot=bf*(1-w)+b1*w;top=f-h_*.0001;bot=bot-np.array([0,.0022,0])*Sm(.008,.022,d)   # 위는 접힌 선과 같은 점, 아래는 안단과 겹치게
+            for r in range(NRW+1):
+                t=r/NRW;L=np.linalg.norm(top-bot);dr=np.array([sg*sl,1,-.45]);dr/=np.linalg.norm(dr);cc=(bot+dr*L*.5)*(1-w)+((top+bot)/2-h_*.0030)*w
+                p=bot*(1-t)**2+cc*2*t*(1-t)+top*t*t
+                if c_ in(0,nc-1):   # 앞 끝은 앞단 가장자리(안쪽 벽)와 같은 곡선
+                    e0=[P[pf]]+[P[g_[0]+e_] for g_ in GR];x_=t*(len(e0)-1);k_=min(int(x_),len(e0)-2);p=np.array(e0[k_])+(np.array(e0[k_+1])-np.array(e0[k_]))*(x_-k_)
+                P.append(p);K.append(.90+.07*t)
+                if d<.040 and r<NRW-1:LN.append((len(P)-1,sg))
+        for c_ in range(nc-1):
+            for r in range(NRW):a_=oL+c_*(NRW+1)+r;Q.append([a_,a_+1,a_+NRW+2,a_+NRW+1])
+        q=Q[-NRW*(nc//2)];n_=np.cross(np.array(P[q[2]])-P[q[0]],np.array(P[q[3]])-P[q[1]]);ce=np.array(P[q[0]])
+        if n_@np.array([-ce[0],0,.105-ce[2]])<0:
+            k0=len(Q)-NRW*(nc-1);Q[k0:]=[x[::-1] for x in Q[k0:]]
+    if va:   # 안단은 몸 쪽을 보게
+        for a_,b_ in FQ:
+            for k in range(a_,b_):
+                q=Q[k];n_=np.cross(np.array(P[q[2]])-P[q[0]],np.array(P[q[3]])-P[q[1]])
+                if n_[2]>0:Q[k]=q[::-1]
+    pl=pack(P,Q,[T.wt(p) for p in P],np.array(K))
+    if va:   # 안쪽 면은 빛을 등져 검게 칠해진다: 옆 천과 같은 밝기가 되게 법선을 앞으로 기울인다
+        nn=np.array(pl['n']).reshape(-1,3)
+        for v_,sg in LN:n_=nn[v_]*.25+np.array([-sg*.45,.25,.75]);nn[v_]=n_/np.linalg.norm(n_)
+        pl['n']=np.round(nn,3).ravel().tolist()
+    B=[];BQ=[];BW=[];BK=[]
     for y in par['by']:
         q,n=T.near(np.array([0,y,.21]));q=q+n*(par['th']-.0002);u=np.array([1.,0,0]);v=np.cross(n,u);v/=np.linalg.norm(v);w=T.wt(q);r=par['br'];o=len(B);NA=16
         prof=[(1.02,0,.55),(1.02,.22,.82),(.95,.40,.96),(.78,.54,1.),(.50,.63,1.),(.22,.67,1.)]
@@ -211,11 +261,11 @@ def cuffs(T,par):
     return pack(P,Q,W,np.array(K))
 col=dict(nu=26,nv=8,t0=.045,spread=.0,wb=.024,ws=.026,wt=.043,hf=.0035,hs=.0060,hb=.0085,lift=.0065,gap=.0042,roll=.0022,tipx=.55,smooth=3)
 fr=dict(hw=.0135,th=.0030,ny=40,by=[.553,.492,.431],br=.0088)
-OUT={};CW=[]
+OUT={};CW=[];FOLD=[]
 OPEN=(0.5420,0.0580,0.0435);colo=dict(col,t0=0.540,tipx=1.10,wt=0.0470,gap=0.0042)   # 빼 입는 오버핏은 깃 자리 단추만 푼다(앞단 단추는 다 채운다)
 fro=dict(fr,ny=52,by=[.541,.481,.421,.360],open=OPEN,slit=(.3420,.0570,.0090),one=1)   # 오버핏: 앞단이 달린 왼쪽 판이 통째로 위에 겹치고, 오른쪽 판이 그 밑에서 비스듬히 벌어진다(각진 모서리). char.js uNt 2와 같은 식
 for k,t,cu in(('반팔셔츠','반팔티',dict(nt=40,w=.0215,out=.0042,tube=(.0970,.0386,.0414))),('셔츠','긴팔티',dict(nt=40,w=.0230,out=.0036,tube=(.1790,.0386,.0374))),('반팔셔츠|o','오버반',dict(nt=44,w=.0215,out=.0036,tube=(.1190,.0408,.0428),rigid=.45)),('셔츠|o','오버긴',dict(nt=44,w=.0290,out=.0052,tube=(.1700,.0412,.0420)))):
-    T=Tee(D[t]);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':collar(T,colo if t[:2]=='오버' else col),'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
+    T=Tee(D[t]);cg=collar(T,colo if t[:2]=='오버' else col);pl,bt=front(T,fro if t[:2]=='오버' else fr);OUT[k]={'깃':cg,'깃조끼':collar(T,dict(col,gap=.0265,lift=.0,roll=.001,wt=.040)),'앞단':pl,'단추':bt,'소매단':cuffs(T,cu)}
     print(k,{a:len(b['i'])//6 for a,b in OUT[k].items()})
 TT={'반팔셔츠|o':'오버반','셔츠|o':'오버긴','반팔셔츠':'반팔티','셔츠':'긴팔티'}
 def ga(b,k):   # 여자 체형으로 옮길 때의 팔 몫: 밑에 있는 티에서 받는다
