@@ -25,7 +25,7 @@ def skin(d):
     for _ in range(12):r=r-hgt(C+d*r[...,None])
     return r
 # ---- 헤어라인(방위 → 높이각)
-HL=np.array([[0,21.5],[12,22],[22,21.5],[32,18.5],[42,13],[52,5],[59.5,-2],[64,-12],[180,-80]],float)
+HL=np.array([[0,13.5],[12,14],[22,13.5],[32,11],[42,6.5],[52,.5],[59.5,-4],[64,-12],[180,-80]],float)
 at=PC(HL[:,0],HL[:,1]);A_=np.linspace(0,62,700);LD=cKDTree(np.concatenate([dirv(A_,at(A_)),dirv(-A_,at(A_))]))
 def hd_(d):
     a,e=azel(d);q=np.degrees(2*np.arcsin(np.clip(LD.query(d.reshape(-1,3))[0]/2,0,1))).reshape(a.shape);return np.where(e>at(np.abs(a)),q,-q)
@@ -70,7 +70,7 @@ def bflr(dd):
 def flr(d,T,s=None):
     q,ix=FT.query(d.reshape(-1,3),k=12);v=np.where(FT0[ix]>0,FT0[ix],0);w=np.exp(-(q/.03)**2);return ((v*w).sum(1)/w.sum(1)).reshape(d.shape[:-1])+(.004 if s is None else .004-.0055*ss(.80,1,s)[None])
 def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=13,dep=.0032,sg=1,sw=0.,rt=.10,tuck=0,und=0,rz=0,fre=0,nf=0):
-    if rz:F,Bk=[[(q[0][0],float(at(abs(q[0][0])))+.4)]+[(a_,e_-V_.get('low',7)*(1-(k+1)/len(q))) for k,(a_,e_) in enumerate(q[1:])] for q in(F,Bk)]      # 뿌리는 헤어라인 바로 위
+    if rz:F,Bk=[[(q[0][0],float(at(abs(q[0][0])))-.5)]+[(a_,e_-V_.get('low',7)*(1-(k+1)/len(q))) for k,(a_,e_) in enumerate(q[1:])] for q in(F,Bk)]      # 뿌리는 헤어라인 바로 위
     a=curve(list(F)+[tip],nr);c=curve(list(Bk)+[tip],nr);t=np.linspace(0,1,nr);tt=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.3),t);a,c=[un(np.stack([np.interp(tt,t,z[:,i]) for i in range(3)],1)) for z in(a,c)];t=tt
     s=(1-np.cos(np.linspace(0,np.pi,nc)))/2*.5+np.linspace(0,1,nc)*.5;d=un(a[:,None]*(1-s)[None,:,None]+c[:,None]*s[None,:,None])*np.array([sg,1,1]);T=t[:,None];wf=np.clip(np.linalg.norm(a-c,axis=1)/.26,0,1)[:,None]
     NR[0]=rz>0 or fre>0;h=HM(d);pr=1-np.abs(2*s-1)**2.2;lay=ss(.0,rt,T);ee=np.zeros(nc);ee[0]=ee[-1]=1
@@ -90,7 +90,9 @@ def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=1
     ku=np.nonzero(t>.18)[0][0] if fre else 0;qu=qd[(qd//nc).min(1)>=ku] if fre else qd;ri=ring(np.repeat(t[:,None],nc,1))>=(.18 if fre else -1);m=dict(P=V,I=tri(qu),rim=cKDTree(rd[ri]),rr=ring(r)[ri]);UP.append(m)
     e=d[0];r0=np.linalg.norm(P[0]-C,axis=1);Y=np.stack([C+un(e*(1-g)+d[2]*g)*np.maximum(r0-dp,skin(e)+.0004)[:,None] for g,dp in((0,0),(.15,.012),(.4,.045))],1);W=Y.reshape(-1,3);qe=grid(Y,0);f=np.cross(W[qe[:,2]]-W[qe[:,0]],W[qe[:,3]]-W[qe[:,1]]);qe=qe[:,::-1] if (f*(W[qe].mean(1)-V.mean(0))).sum()<0 else qe      # 뿌리 끝을 막는 치마
     if not rz:M.append(dict(name=name,kind=1,P=W,U=np.tile([.5,.4],(len(W),1)),A=np.tile([1.,.9,.8],nc),S=np.zeros(len(W)),I=tri(qe),Q=np.full(len(W),20),d=np.repeat(e,3,0),T=np.zeros(len(W))))
-    ue=np.where((side>.5)==(sg>0),.93,.07);W=X.reshape(-1,3);qe=grid(X,0);f=np.cross(W[qe[:,2]]-W[qe[:,0]],W[qe[:,3]]-W[qe[:,1]]);qe=qe[:,::-1] if (f*(W[qe].mean(1)-V.mean(0))).sum()<0 else qe
+    ue=np.where((side>.5)==(sg>0),.93,.07);W=X.reshape(-1,3);qe=grid(X,0);
+    if rz:tq=np.repeat(t2[:,None],4,1).ravel();qe=qe[tq[qe].min(1)>.05]      # 헤어라인에서 옆면 모서리가 검은 점으로 삐져나오지 않게
+    f=np.cross(W[qe[:,2]]-W[qe[:,0]],W[qe[:,3]]-W[qe[:,1]]);qe=qe[:,::-1] if (f*(W[qe].mean(1)-V.mean(0))).sum()<0 else qe
     M.append(dict(name=name,kind=1,P=W,U=np.repeat(np.stack([.5+(ue-.5)*(.35+.65*ss(0,.2,t2)),.30+.70*t2],-1)[:,None],4,1).reshape(-1,2),A=np.stack([1-(1-v)*ss(.0,.2,t2) for v in(1.,.88,.74,.66)],1).ravel(),S=np.repeat(ring(sy)[:,None],4,1).ravel()*255,I=tri(qe),Q=np.full(len(W),20),d=np.repeat(rd[:,None],4,1).reshape(-1,3),T=np.repeat(t2[:,None],4,1).ravel()))
 KEEP=np.isin(G['K'],[0,1]+[k for k in range(16,46) if k not in(20,21,22,23,24,25,34,35)]);kI=G['I'][KEEP[G['I'][:,0]]];BK=kI[G['K'][kI[:,0]]>1]
 class Kept:      # 남긴 댄디 가닥 위로는 올라타야 한다
@@ -135,11 +137,14 @@ def lock(name,pts,w,q,th=.010,nr=22,nc=7,sw=.8,r0=.06,sm=0,c3=None):      # pts:
 def surf(a,e):d0=dirv(a,e)[None];return max([float(cast(m,d0)[0]) for m in UP])-float(skin(d0)[0])
 # 사용자가 옆모습에 그린 선(앞으로 z, 위로 y): 뿌리에서 올라갔다가 둥글게 넘어 내려온다
 ARCH=np.array([[.394,1.246],[.404,1.277],[.426,1.312],[.460,1.332],[.503,1.337],[.533,1.311],[.547,1.260],[.547,1.198],[.533,1.132],[.504,1.070]])
+_r=C+dirv(12,at(12)-.6)*(skin(dirv(12,at(12)-.6)[None])[0]+.002);ARCH=ARCH-ARCH[0]+[C[2]+np.hypot(_r[0],_r[2]-C[2]),_r[1]]      # 뿌리 = 헤어라인 위
+def face(d):      # 앞머리 겉면(부피 줄인 뒤 자리)
+    s_=skin(d);o=np.max([cast(m,d) for m in UP],0);return s_+np.maximum(o-s_,0)*V_.get('vol',.82)
 def fall(name,w,q,sp,m,k=1.,drop=1.,a=12,**o):      # 세 가닥이 한 뿌리(방위 a)에서 나온다. sp: 꼭대기에서 옆으로 벌어진 거리, m: 내려가며 옆으로 가는 기울기(정면에서 곧은 선), k: 아치 크기, drop: 내려오는 길이
     from scipy.ndimage import gaussian_filter1d as gf
     A=ARCH[0]+(ARCH-ARCH[0])*k;tp=A[4,1];A[5:,1]=tp+(A[5:,1]-tp)*drop;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];s_=np.linspace(0,1,90);p=gf(PC(l/l[-1],A,axis=0)(s_),2.5,axis=0,mode='nearest')
     top=np.argmax(p[:,1]);x=(ARCH[0,0]-C[2])*np.sin(np.radians(a))+sp*ss(0,s_[top],s_)+m*np.where(np.arange(90)>top,p[top,1]-p[:,1],0);c=np.stack([x,p[:,1],C[2]+(p[:,0]-C[2])*np.cos(np.radians(a))],1)
-    d=un(c-C);r=np.linalg.norm(c-C,axis=1);c=c+d*gf(np.maximum(0,skin(d)+.010-r)*np.clip(s_*5,0,1),3)[:,None];lock(name,None,w,q,c3=c,r0=.7,nr=32,nc=9,sm=1,**o)
+    d=un(c-C);r=np.linalg.norm(c-C,axis=1);up=np.maximum(0,face(d)+.004+.013*ss(0,.16,s_)-r);c=c+d*(gf(np.maximum.reduce([np.roll(up,k)*(np.arange(90)>=k) for k in(0,3,6)]+[up]),5,mode='nearest')*ss(-.06,.03,s_))[:,None];lock(name,None,w,q,c3=c,r0=.45,nr=32,nc=9,sm=1,**o)
 if V_.get('lock',1):
     fall('떨굼하나',.027,250,0,-.12,th=.012)
     fall('떨굼둘',.022,248,-.020,-.42,k=.95,drop=.88,th=.011)
