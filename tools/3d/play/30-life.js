@@ -44,7 +44,7 @@ const nbMake=(p,i)=>{const R=pRnd((typeof META!=='undefined'&&META?META.cur:'')+
  p.nb={mb:a.slice(0,4).join('')+'-'+a[4],a,cp:NBCP[Math.floor(R()*NBCP.length)],bd:[mo,1+Math.floor(R()*dm)]};p.nb.fav=nbFav(p,R,a[1]);nbTime(p);};
 const nbTime=p=>{const d=p.dly;if(!d||!d.on||d.nbt)return;d.nbt=1;if(p.nb.a[3]==='J'){/* 계획형: 일찍 나가고 일찍 잔다 */d.leave-=.35;d.bed=Math.max(d.off+1.5,d.bed-.6);d.wake-=.4;}else{d.bed+=.5;d.wake+=.5;d.leave+=.2;}};
 const nbKey=()=>'isle3d-nb-'+META.cur,nbLoad=()=>{try{return JSON.parse(localStorage.getItem(nbKey())||'[]')||[];}catch(e){return [];}};
-const NBLK=['cz','fc','hr','bald','sex','sk','hc','hc2','hcF'];
+const NBLK=['cz','fc','hr','bald','sex','sk','hc','hc2','hcF','hcG'];
 const nbSaveAll=()=>{/* 이웃은 섬마다 저장 — 이름·성격·말버릇·생일·좋아하는 곳·집·생김새(주민 번호가 바뀌어도 같은 이웃으로 돌아온다) */if(!PPL)return;const L=[];for(const p of PPL.P){if(!p.nb)continue;const lk={};if(p.b15||p.nb.lk)for(const k of NBLK)if(p[k]!=null)lk[k]=p[k];const d=p.nb;const y=p.dly;L.push({id:d.id,mb:d.mb,a:d.a,cp:d.cp,bd:d.bd,fav:d.fav,nm:p.nm,home:y&&y.home,job:y&&y.job?{j:y.job,m:y.jm,w:y.work,lu:y.lunch,of:y.off}:null,lk:Object.keys(lk).length?lk:(d.lk0||null)});}try{localStorage.setItem(nbKey(),JSON.stringify(L));}catch(e){}};
 const nbPick=()=>{/* 섬을 열 때·다시 지을 때: 저장된 이웃을 먼저 같은(없으면 가까운) 집 주민에게 입히고, 모자라면 집 있는 주민 중 정해진 순서로 채운다. 이미 이웃인 주민은 그대로(이사는 4단계) */if(!PPL||!W)return;const P=PPL.P;for(let i=0;i<P.length;i++){const p=P[i];if(!p.dly)dlyInit(p,i);}
  const ok=p=>!p.nb&&p.dly&&p.dly.on&&!p.monk&&!p.stay&&!p.mk,want=nbWant(),S=nbLoad(),have=new Set(P.filter(p=>p.nb).map(p=>p.nb.id));let n=have.size,mx=S.reduce((m,r)=>Math.max(m,r.id||0),0);
