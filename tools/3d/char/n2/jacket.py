@@ -312,6 +312,8 @@ def parts(b,X,N,Q,W,g,ja,jb):
     for k_ in range(len(rim)-1):Qf.append([rim[k_],rim[k_+1],o+k_+1,o+k_])
     P=np.array(P);Qf=np.array(Qf);
     c0=P[Qf];fnn=np.cross(c0[:,2]-c0[:,0],c0[:,3]-c0[:,1]);mid=P[:a_*c_].mean(0);want=np.where(np.arange(len(Qf))[:,None]<(a_-1)*(c_-1),np.array([[0,0,1.]]),c0.mean(1)-mid);fl=(fnn*want).sum(1)<0;Qf[fl]=Qf[fl][:,::-1];Wn,gn=nn_(P);add(P,Qf,Wn,gn,2,np.array(ef),((a_//2)*c_+c_//2,np.array([0,0,1.])))
+    if BZ:   # 몸판 목 끝의 앞 귀는 깃 사이로 가시처럼 내민다 — 아랫깃 뒤로 내린다
+        X=X.copy();sr=b['src'];X[np.isin(sr,[rw[-1][0],rw[-2][0]])]-=[0,.0075,0];X[np.isin(sr,[rw[-1][1],rw[-2][1]])]-=[0,.0050,0];X[np.isin(sr,[rw[-1][2]])]-=[0,.0020,0]
     for P,nr,Qp,Wp,gp,a,c in out:Q=np.vstack([Q,Qp+len(X)]);X=np.vstack([X,P]);N=np.vstack([N,nr]);W=np.vstack([W,Wp]);g=np.r_[g,gp];ja=np.vstack([ja,a]);jb=np.vstack([jb,c])
     return X,N,Q,W,g,ja,jb
 def p4(W):i=np.argsort(-W,1)[:,:4];v=np.take_along_axis(W,i,1);return i,v/v.sum(1)[:,None]
