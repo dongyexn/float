@@ -201,25 +201,7 @@ button:disabled{color:var(--mut);opacity:.5;cursor:default}
 #joy{position:fixed;left:max(22px,env(safe-area-inset-left,0px));bottom:150px;z-index:30;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 8px 24px rgba(0,0,0,.18);touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.25)}
 @media (max-width:700px){#ctlb{bottom:96px;left:auto;right:max(10px,env(safe-area-inset-right,0px));transform:none}#ctlb .kh,#ctlb kbd{display:none}}
-#ofpop{position:fixed;z-index:32;padding:10px;display:flex;flex-direction:column;gap:8px;width:302px;box-sizing:border-box}
-#ofpop .pgr{display:grid;grid-template-columns:repeat(11,22px);gap:4px}
-#ofpop .sv{width:100%;height:112px;border-radius:10px;cursor:crosshair;touch-action:none;display:block}
-#ofpop .hue{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;margin:0;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);outline:none}
-#ofpop .hue::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35);cursor:pointer}
-#ofpop .hue::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-#ofpop .hxr{display:flex;align-items:center;gap:8px}
-#ofpop .pv{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-#ofpop input[type=text]{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 13px var(--font);text-transform:lowercase}
-#ofpop .gw{display:flex;flex-direction:column;gap:6px}
-#ofpop .sg{display:flex;gap:2px;padding:2px;border-radius:12px;background:rgba(255,255,255,.08)}
-#ofpop .sg button{flex:1;padding:6px 0;border-radius:10px;font:500 12.5px var(--font)}
-#ofpop .sg button[aria-pressed="true"]{background:var(--on);color:#fff;font-weight:600}
-#ofpop .gcr{display:flex;align-items:center;gap:6px}#ofpop .gcr[hidden]{display:none}
-#ofpop .gch{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:12px;background:rgba(255,255,255,.06)}
-#ofpop .gch .cd{width:20px;height:20px;display:inline-block}
-#ofpop .gch i{font:500 12px var(--font);font-style:normal}
-#ofpop .gch[aria-pressed="true"]{background:rgba(62,113,210,.35);color:#fff}
-#ofpop .gfl{margin-left:auto;width:34px;height:30px;padding:0;font:600 15px var(--font)}#ofpop .cd{width:22px;height:22px}#ofpop .cd[aria-pressed="true"]{border-color:#fff;outline:2px solid var(--b600);outline-offset:1px}
+#ofpop{position:fixed;z-index:32;display:flex;flex-direction:column;box-sizing:border-box}/* 색 창의 모양은 uinote/note.css 끝 */
 #coord .ch,#pinfo .ch{display:flex;align-items:center;gap:4px;padding:2px 2px 6px 8px}#coord .ch b,#pinfo .ch b{flex:1;font:600 14px var(--font)}
 #coord .ch .nm,#pinfo .ch .nm{flex:none;padding:4px 8px;margin-left:-6px;font:700 14px var(--font);color:#fff;border-radius:9px}
 #coord .ch .nm+b,#pinfo .ch .nm+b{font:500 12px var(--font);color:var(--mut)}
