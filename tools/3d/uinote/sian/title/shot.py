@@ -8,6 +8,9 @@ with sync_playwright() as p:
         for t in(6.4,10,17.7,21.5):
             g.evaluate(f"__t({t},1,2)");g.wait_for_timeout(400);g.screenshot(path=f'/tmp/w/{n}_t{t}.png')
         
+        for t in(10,17.7,21.5):
+            g.evaluate(f"PV='w';OE.dataset.w='w';build();__t({t},1,2)");g.wait_for_timeout(700);g.screenshot(path=f'/tmp/w/{n}_w{t}.png')
+        g.evaluate("PV='s';OE.dataset.w='s';build()")
         for q,t,d in(('ecl1',11.85,1),('ecl2',12.2,1),('cres',21.5,3),('le',23.9,18)):
             g.evaluate(f"__t({t},1,{d})");g.wait_for_timeout(500);g.screenshot(path=f'/tmp/w/{n}_{q}.png')
         for a,t in(('isl',17.7),('new',10),('me',21.5),('set',10),('load',10)):
@@ -19,4 +22,4 @@ def sheet(o,L,w=636):
     for i,a in enumerate(L):
         x,y=i%3*(w+4),i//3*701;A.paste(Image.open(f'/tmp/w/pc_{a}.png').convert('RGB').resize((w,397)),(x,y));A.paste(Image.open(f'/tmp/w/ph_{a}.png').convert('RGB').resize((w,294)),(x,y+401))
     A.save(o)
-sheet('/tmp/w/v1.png',['t10','ecl1','ecl2','t21.5','cres','le']);sheet('/tmp/w/v2.png',['isl','new','me','set','load','bar'])
+sheet('/tmp/w/v1.png',['t10','t17.7','t21.5','w10','w17.7','w21.5']);sheet('/tmp/w/v2.png',['isl','new','me','set','load','bar'])

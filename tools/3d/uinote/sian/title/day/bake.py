@@ -28,14 +28,16 @@ for n,w in(('la',1150),('lb',1150),('c0',420),('c1',420),('c2',420),('c3',420)):
     R[n]=(b[2]-b[0])/(b[3]-b[1])
     for s,i in zip(ST,I):i.crop(b).resize((w,round(w/R[n])),Image.LANCZOS).save(O+f'{n}_{s}.webp',quality=88,method=6)
 G='/tmp/w/gm/'
-for n in 'mabcs':
-    w=dict(m=1100,s=240).get(n,400);d=np.asarray(Image.open(G+f'g1{n}.png').convert('RGBA')).astype(np.float32)
-    for s in ST:
-        a=d if s=='day' else np.asarray(Image.open(G+f'{s}_{n}.png').convert('RGBA')).astype(np.float32)
-        if s=='dusk':a=a*.35+d*.65
-        if s=='dawn':a=a*.5+d*.5
-        if s=='night':a=a*np.array([.88,.88,.92,1],np.float32)
-        i=Image.fromarray(a.round().astype(np.uint8));i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(O+f's{n}_{s}.webp',quality=86,method=6)
+for V,PX in((1,'s'),(2,'w')):
+  GV=G+f'v{V}/'
+  for n in 'mabcs':
+      w=dict(m=1100,s=240).get(n,400);d=np.asarray(Image.open(GV+f'g1{n}.png').convert('RGBA')).astype(np.float32)
+      for s in ST:
+          a=d if s=='day' else np.asarray(Image.open(GV+f'{s}_{n}.png').convert('RGBA')).astype(np.float32)
+          if s=='dusk':a=a*.35+d*.65
+          if s=='dawn':a=a*.5+d*.5
+          if s=='night':a=a*np.array([.88,.88,.92,1],np.float32)
+          i=Image.fromarray(a.round().astype(np.uint8));i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(O+f'{PX}{n}_{s}.webp',quality=86,method=6)
 for k in('body','rays','full','cres'):Image.open(D+f'so_{k}.png').resize((288,288),Image.LANCZOS).save(O+f'os_{k}.webp',quality=90,method=6)
 for p in glob.glob(O+'o[sm][123].webp'):os.remove(p)
 for q in('sun','ray','moon'):
