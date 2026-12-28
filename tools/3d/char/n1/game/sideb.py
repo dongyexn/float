@@ -93,6 +93,7 @@ def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=1
     if not hz and not uk:b0=root_(d);b1=b0-HM(d);k=ss(.02,rb,T);r=b0+(r+(b1 if not NR[0] else b1)-b0)*k
     dd=d.reshape(-1,3);rr=r.ravel().copy();sT=np.repeat(ss(.02,rb,T),nc,1).ravel()
     for m in UP:      # 뒤 가닥(rt>.2)은 뿌리까지 누른다 — 안 그러면 위 가닥을 뚫고 나온다
+        if m.get('sl') and name[0]=='뒤':continue      # 뒤 가닥은 올백 끝을 덮는다
         x=cast(m,dd);dist,ix=m['rim'].query(dd);ang=np.degrees(dist);hit=x>0;lim=np.where(hit,x-.0012-(.0033+dep*ss(0,4,ang))*sT,m['rr'][ix]-.0008-.0032*sT);w=np.where(hit,1.,ss(6,1,ang));rr=rr+(np.minimum(rr,lim)-rr)*w
     if rt>.2 or und:y=rr.reshape(r.shape);y=np.minimum(y,gaussian_filter(y,(1.2,.8),mode='nearest'));rr=y.ravel()      # 누른 자리의 계단을 고른다
     if not hz and not uk:rr=np.maximum(rr,b0.ravel()-.0065-.9*sT)      # 여러 겹에 눌려도 뿌리는 골 바닥 밑으로 꺼지지 않는다
@@ -110,7 +111,7 @@ def petal(name,F,Bk,tip,q,off=0.,cr=(),bulge=.017,edge=.012,wrap=.022,nr=30,nc=1
     f=np.cross(W[qe[:,2]]-W[qe[:,0]],W[qe[:,3]]-W[qe[:,1]]);qe=qe[:,::-1] if (f*(W[qe].mean(1)-V.mean(0))).sum()<0 else qe
     M.append(dict(name=name,kind=1,P=W,U=np.repeat(np.stack([.5+(ue-.5)*(.35+.65*ss(0,.2,t2)),.30+.70*t2],-1)[:,None],4,1).reshape(-1,2),A=np.stack([1-(1-v)*ss(.0,.2,t2) for v in(1.,.88,.74,.66)],1).ravel(),S=np.repeat(ring(sy)[:,None],4,1).ravel()*255,I=tri(qe),Q=np.full(len(W),20),d=np.repeat(rd[:,None],4,1).reshape(-1,3),T=np.repeat(t2[:,None],4,1).ravel()))
 KEEP=np.isin(G['K'],[0,1])
-_z=G['K']<2;_d=un(G['P'][_z]-C);_a=np.abs(azel(_d)[0]);_s=skin(_d);G['P'][_z]=C+_d*np.minimum(np.linalg.norm(G['P'][_z]-C,axis=1),_s+.003+.0028*ss(58,72,_a)+.004*ss(95,120,_a)+.06*ss(26,2,azel(_d)[1])*ss(92,112,_a))[:,None]      # 밑머리는 얇게: 위 가닥을 밀어 올리지 않는다
+_z=G['K']<2;_d=un(G['P'][_z]-C);_a=np.abs(azel(_d)[0]);_s=skin(_d);G['P'][_z]=C+_d*np.minimum(np.linalg.norm(G['P'][_z]-C,axis=1),_s+.003+.005*ss(58,72,_a)+.004*ss(95,120,_a)+.06*ss(26,2,azel(_d)[1])*ss(92,112,_a))[:,None]      # 밑머리는 얇게: 위 가닥을 밀어 올리지 않는다
 kI=G['I'][KEEP[G['I'][:,0]]];BK=kI[G['K'][kI[:,0]]>1]
 class Kept:      # 남긴 댄디 가닥 위로는 올라타야 한다
     pass
@@ -160,15 +161,16 @@ def inner(name,teeth,sg,q,nv=20,hi=.036):      # teeth: (안쪽 방위, 바깥 �
     b_=np.zeros(r.shape,bool);b_[[0,-1]]=1;b_[:,[0,-1]]=1;IN.append(dict(P=W,I=tri(qd),rim=cKDTree(d[b_]),rr=r[b_]))
 from scipy.ndimage import gaussian_filter
 IN=[]
-def slick(nr=34,nc=49):      # 가르마 쪽 관자놀이 올백: 헤어라인에서 귀 위 뒤로 흐르는 매끈한 한 장. 결은 얕은 골로만, 아래 가장자리는 짧은 옆머리로 스민다
-    F=[(57,-5),(66,-4),(76,-3.5),(86,-4.5),(95,-6)];B_=[(27,16),(25,36),(46,53),(78,42),(97,14)]
+def slick(nr=34,nc=49):      # 가르마 쪽 관자놀이 올백: 헤어라인에서 귀 위 뒤로 흐르는 매끈한 한 장. 결은 얕은 골로만, 아래 가장자리는 얇아져 옆머리에 붙는다
+    F=[(64,-20),(71,-18),(79,-14),(89,-10),(106,-12)];B_=[(27,16),(25,36),(46,53),(80,42),(108,20)]
     a=curve(F,nr);c=curve(B_,nr);v=np.linspace(0,1,nc);t=np.linspace(0,1,nr);d=un(a[:,None]*(1-v)[None,:,None]+c[:,None]*v[None,:,None])
-    a0,e0=azel(d[0]);e1=at(np.abs(a0))-1.;k=.9*np.abs(np.sin(np.pi*v*6.5));d0=dirv(a0-k,e1);w=ss(.30,0,t)[:,None,None];d=un(d+(d0-d[0])[None]*w)
+    a0,e0=azel(d[0]);e1=at(np.abs(a0))-1.;k=.9*np.abs(np.sin(np.pi*v*8.5));d0=dirv(a0-k,e1);w=ss(.30,0,t)[:,None,None];d=un(d+(d0-d[0])[None]*w)
     z=skin(d);T=t[:,None];wv=v+.05*np.sin(2.2*T+3*v)      # 결은 살짝 휘며 흐른다
-    g=np.abs(np.sin(np.pi*wv*6.5))**.55;h=.0012+(.0092+.017*ss(.04,.5,v)[None]*ss(1,.7,T))*np.sin(np.pi/2*np.clip(T/.38,0,1))**.85*(1-.17*(1-g)*ss(.0,.25,T));r=z+h
+    g=np.abs(np.sin(np.pi*wv*7))**.55;em=ss(.02,.50,v)[None]      # 아래로 갈수록 얇고 어두워져 옆머리에 스민다
+    h=.0012+(.0082+.0180*em*ss(1,.7,T))*np.sin(np.pi/2*np.clip(T/.38,0,1))**.85*(1-.20*(1-g)*ss(.0,.25,T));r=z+h
     dd=d.reshape(-1,3);x=np.max([cast(m,dd) for m in UP],0).reshape(r.shape);r=np.where(x>0,np.minimum(r,np.maximum(x-.004,z+.0008)),r);P=(C+d*r[...,None]).reshape(-1,3)
     qd=grid(P.reshape(nr,nc,3),0);f=np.cross(P[qd[:,2]]-P[qd[:,0]],P[qd[:,3]]-P[qd[:,1]]);qd=qd[:,::-1] if (f*(P[qd].mean(1)-C)).sum()<0 else qd
-    M.append(dict(name='올백',kind=0,P=P,U=np.stack(np.broadcast_arrays(.5+(v-.5)[None]*.6,.30+.45*T),-1).reshape(-1,2),A=(1-.16*(1-g)*ss(.02,.2,T)*np.ones((nr,1))).ravel(),S=np.zeros(len(P)),I=tri(qd),Q=np.full(len(P),213),d=dd,T=np.repeat(t,nc)))
+    M.append(dict(name='올백',kind=0,P=P,U=np.stack(np.broadcast_arrays(.5+(v-.5)[None]*.6,.30+.45*T),-1).reshape(-1,2),A=((1-.16*(1-g)*ss(.02,.2,T))*(V_.get('sb',.48)+(1-V_.get('sb',.48))*ss(.03,.60,v)[None]*ss(1,.72,T))).ravel(),S=np.zeros(len(P)),I=tri(qd),Q=np.full(len(P),213),d=dd,T=np.repeat(t,nc)))
     b_=np.zeros(r.shape,bool);b_[[0,-1]]=1;b_[:,[0,-1]]=1;IN.append(dict(P=P,I=tri(qd),rim=cKDTree(d[b_]),rr=r[b_],sl=1))
 slick();UP+=IN;IN=[]
 inner('안왼',[(16.5,8.5,-.9,.9,.0025),(8.5,-1,-1.2,1.0,.003),(-1,-13,-1.4,1.4,.005)],-1,214)
@@ -178,7 +180,7 @@ for sg,F_,B_ in((1,[(-54,62),(-58.5,30),(-61,4),(-65,-10)],[(-90,60),(-95,28),(-
 # ---- 뒤: 정수리에서 부챗살로 내려오는 넓은 잎 가닥 두 겹, 그 아래 목덜미 층
 def fan(name,a,w,e,q,e0=89.9,dx=0,**o):
     g=lambda s:[(a+s*w*.9,e0),(a+s*w,(e0+34)/2),(a+s*w*1.04,min(34,e0-20)),(a+s*w*1.04,8),(a+s*w*.92,e+20),(a+s*w*.58,e+8)];petal(name,g(-1),g(1),(a+dx,e),q,**dict(dict(bulge=.020,edge=.018,wrap=.026,nr=34,nc=13,cr=((.36,.002),(.68,.002)),rt=.3,und=1,dep=.004),**o))
-for a_,w_,e_,o_,x_ in((179,17,-37,.014,0),(151,15.5,-29,.009,3),(-152,16,-32,.009,-3),(123,16,-25,.004,4),(-124,16,-22,.004,-4),(98,15,-14,.0,3),(-98,15,-15,.0,-3)):fan('뒤',a_,w_,e_,222,off=o_,dx=x_)
+for a_,w_,e_,o_,x_ in((179,17,-37,.014,0),(151,15.5,-29,.009,3),(-152,16,-32,.009,-3),(123,16,-25,.004,4),(-124,16,-22,.004,-4),(-98,15,-15,.0,-3)):fan('뒤',a_,w_,e_,222,off=o_,dx=x_)
 # ---- 가르마 골: 좌우 뿌리가 만나는 들쭉날쭉한 틈 위에 매끈한 띠 하나
 def seam(n=54,q=236):
     el=np.linspace(23,82,n);of=np.array([-3.,-2.2,-1.4,-.7,0,.7,1.4,2.2,3.]);c=dirv(np.full(n,16.4),el);tg=un(np.gradient(c,axis=0));sd=un(np.cross(tg,c));d=un(c[:,None]+sd[:,None]*np.radians(of)[None,:,None]);dd=d.reshape(-1,3)
@@ -267,11 +269,9 @@ for _ in range(9):
     y=np.zeros(len(AO));c=np.zeros(len(AO));np.add.at(y,ed[:,0],AO[ed[:,1]]);np.add.at(y,ed[:,1],AO[ed[:,0]]);np.add.at(c,ed[:,0],1);np.add.at(c,ed[:,1],1);AO=.6*AO+.4*y/np.maximum(c,1)
 FL=np.isin(J['K'],[i for i,m in enumerate(M) if m['name'][:2] in('떨굼','가마')]);AO=np.where(FL,np.maximum(AO,.72),AO);J['A'][FL]=np.maximum(J['A'][FL],.85)
 _pq=np.degrees(2*np.arcsin(np.clip(PT.query(un(J['P']-C))[0]/2,0,1)));J['A']=J['A']*(1-V_.get('pa',.38)*np.exp(-(_pq/2.6)**2))      # 가르마 골은 조금 어둡게
-_fa,_fe=azel(un(J['P']-C));_E=np.interp(_fa,[50,78,90,100],[-6,-3,-1,-1]);_Z=np.interp(_fa,[50,70,78,87,96,104],[-28,-28,-22,-17,-20,-30])
-J['L']=np.where((J['K']>=k0)&(_fa>45),1-V_.get('fd',.50)*ss(0,1,(_E-_fe)/(_E-_Z))*ss(112,88,_fa),1.)*255
 J['A']=J['A']*np.where(J['K']>=k0,1,1-.42*np.clip((AO-.35)/.6,0,1))*250;J['I']=J['I'][keep];v=np.unique(J['I']);mp=np.full(len(J['P']),-1);mp[v]=np.arange(len(v));J={k:(mp[J[k]] if k=='I' else J[k][v]) for k in J}
 fk=np.isin(J['K'][J['I'][:,0]],[i for i,m in enumerate(M) if m['name'][:2]=='떨굼']);J['I']=np.concatenate([J['I'][~fk],J['I'][fk]]);FLN=int((~fk).sum()*3)
-for k in 'ASQKL':J[k]=np.round(J[k]).clip(0,255).astype('u1')
+for k in 'ASQK':J[k]=np.round(J[k]).clip(0,255).astype('u1')
 P=J['P'];print('점',len(P),'높이',P[:,1].max().round(3),'앞',P[:,2].max().round(3),'뒤',P[:,2].min().round(3),'폭',np.abs(P[:,0]).max().round(3))
-dn=next(h for h in D['hairs'] if h['id'].startswith('dandy'));h=dict(p=b(np.round(P*16384).astype('<i2')),n=b(np.round(un(J['N'])*127).astype('i1')),i=b(J['I'].astype('<u2')),uv=b(np.round(J['U'].clip(0,1)*65535).astype('<u2')),sw=b(J['S']),k=b(J['K']),lk=[],col=dn['col'],tex=dn['tex'],id='sideb',name='사이드뱅',fy=dn['fy'],f=0,fl=FLN,ro=dn['ro'],kc=dn['kc'],ts=dn['ts'],ao=b(J['A']),al=b(J['L']))
+dn=next(h for h in D['hairs'] if h['id'].startswith('dandy'));h=dict(p=b(np.round(P*16384).astype('<i2')),n=b(np.round(un(J['N'])*127).astype('i1')),i=b(J['I'].astype('<u2')),uv=b(np.round(J['U'].clip(0,1)*65535).astype('<u2')),sw=b(J['S']),k=b(J['K']),lk=[],col=dn['col'],tex=dn['tex'],id='sideb',name='사이드뱅',fy=dn['fy'],f=0,fl=FLN,ro=dn['ro'],kc=dn['kc'],ts=dn['ts'],ao=b(J['A']))
 D['hairs']=[x for x in D['hairs'] if x['id']!='sideb']+[h];s=json.dumps(D,separators=(',',':'),ensure_ascii=False);open(OUT,'w').write(s);print(OUT,len(s))
