@@ -2,7 +2,7 @@
    UIP: 설정값(커서 크기, 효과음 음량·끄기). FC: 소프트웨어 커서(float-cursor.js가 실려 있을 때만).
    tween: 렌더 루프가 처리하는 트윈 큐. key가 같은 트윈이 돌고 있으면 끝 상태로 확정한 뒤 새로 건다(같은 칸 연타·되돌리기에서 어긋나지 않게).
    canDo: 그 칸에 지금 도구를 쓸 수 있는가 — 미리보기·강조·커서가 이 판정 하나를 같이 쓴다 */
-let F3ON=false,f3Set=()=>{};const UIP={cur:1.25,sfx:.5,mute:false};try{Object.assign(UIP,JSON.parse(localStorage.getItem('isle3d-ui')||'{}'));}catch(e){}delete UIP.inv;delete UIP.acl;/* 말소리 음량(2026-12-25)은 효과음과 따로 — 처음엔 쓰던 효과음 값에서 시작 */if(typeof UIP.vox!=='number'){UIP.vox=UIP.sfx;UIP.voxOff=!!UIP.mute;}/* 2026-12-24: 상하 반전은 없애고 자동 오르기는 언제나 켬(설정 단추 없음) */const saveUI=()=>{try{localStorage.setItem('isle3d-ui',JSON.stringify(UIP));}catch(e){}};
+let F3ON=false,f3Set=()=>{};const UIP={cur:1.25,sfx:.5,mute:false};try{Object.assign(UIP,JSON.parse(localStorage.getItem('isle3d-ui')||'{}'));}catch(e){}delete UIP.inv;delete UIP.acl;/* 폰 배터리 절약(92-app.js) */const SVR=()=>MOB&&!!UIP.sv,IDL={t:performance.now()};/* 말소리 음량(2026-12-25)은 효과음과 따로 — 처음엔 쓰던 효과음 값에서 시작 */if(typeof UIP.vox!=='number'){UIP.vox=UIP.sfx;UIP.voxOff=!!UIP.mute;}/* 2026-12-24: 상하 반전은 없애고 자동 오르기는 언제나 켬(설정 단추 없음) */const saveUI=()=>{try{localStorage.setItem('isle3d-ui',JSON.stringify(UIP));}catch(e){}};
 const FC=window.FloatCursor||null;if(FC)try{FC.init({scale:[1,1.25,1.5].includes(UIP.cur)?UIP.cur:1.25});}catch(e){}
 const TW=[],easeOut=t=>1-Math.pow(1-t,3),easeOutBack=t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2);
 const twEnd=w=>{try{w.fn(1);if(w.done)w.done();}catch(e){}};

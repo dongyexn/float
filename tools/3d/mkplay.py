@@ -36,7 +36,9 @@ if 'bark' not in SFX:# 강아지 소리는 파일 재배포 금지라 저장소�
     import re as _re,subprocess as _sp
     def _old():
         p=D+'/../../index.html'
-        if os.path.exists(p):return open(p,encoding='utf-8').read()
+        if os.path.exists(p):
+            t=open(p,encoding='utf-8').read()
+            if '"bark"' in t:return t  # 2026-12-28부터 소리는 pk/에 따로 나가 새 index.html에는 없다
         g=lambda *a:_sp.run(['git','-C',D,*a],capture_output=True)
         r=g('show',BARK+':index.html')
         if r.returncode:g('fetch','-q','--depth=1','origin',BARK);r=g('show',BARK+':index.html')
