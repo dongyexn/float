@@ -72,7 +72,10 @@ def lobe(V,F,UV,nr,nb,nt):
         L=np.zeros_like(P);L[ok]=(A@P)[ok]/c_[ok][:,None]-P[ok];P=P+L*lw
     P=P[m]
     # 뒤판이 앞판을 뚫고 나오지 않게(귀가 얇은 앞쪽)
-    tb=np.repeat(np.linspace(0,1,nb),nt);bk=P[nf:];top=LI(P[:nf,1:],P[:nf,0],fill_value=9)(bk[:,1],bk[:,2]);bk[:,0]=np.where(tb<.93,np.minimum(bk[:,0],top-.006*(1-ss(.75,.93,tb))-.0005),bk[:,0]);P[nf:]=bk
+    tb=np.repeat(np.linspace(0,1,nb),nt);bk=P[nf:];top=LI(P[:nf,1:],P[:nf,0],fill_value=9)(bk[:,1],bk[:,2]);bk[:,0]=np.where(tb<.93,np.minimum(bk[:,0],top-.006*(1-ss(.75,.93,tb))-.0005),bk[:,0]);h0=np.clip(bk[:nt,0]-HR(bk[:nt,1],bk[:nt,2])+.003,0,None);h0=np.max([np.roll(h0,k) for k in range(-6,7)],0);h0=sum(np.roll(h0,k)*np.exp(-(k/6)**2) for k in range(-12,13))/sum(np.exp(-(k/6)**2) for k in range(-12,13));bk[:,0]-=np.tile(h0,nb)*(1-ss(.0,.55,tb));gb=bk.reshape(nb,nt,3);hh=(bk[:,0]-HR(bk[:,1],bk[:,2])).reshape(nb,nt);hh[0]=np.minimum(hh[0],-.003);G4=np.dstack([hh,gb[...,1],gb[...,2]]);wt=(1-ss(.0,.62,np.linspace(0,1,nb)))[:,None,None]
+    for _ in range(60):
+        an=(np.roll(G4,1,1)+np.roll(G4,-1,1))/2;rd=an.copy();rd[1:-1]=(G4[2:]+G4[:-2])/2;G4=G4+wt*.5*((an+rd)/2-G4);G4[0,:,0]=np.minimum(G4[0,:,0],-.003)
+    bk=G4.reshape(-1,3);bk=np.c_[HR(bk[:,1],bk[:,2])+bk[:,0],bk[:,1:]];P[nf:]=bk
     return P,w[:,None]
 def ear2(nr=22,nb=10,nt=72):
     L_=loop(OUT,1600)-[UC,VC];a=np.arctan2(L_[:,1],L_[:,0]);o=np.argsort(a);T=np.linspace(-np.pi,np.pi,nt,endpoint=False);R=np.interp(T,a[o],np.hypot(*L_.T)[o],period=2*np.pi)
@@ -100,6 +103,9 @@ def ear2(nr=22,nb=10,nt=72):
     # 뒤판 끝은 테두리에서 앞판과 같은 면 방향으로(모서리 선이 서지 않게)
     rb_=np.repeat(np.linspace(0,1,nb),nt);w=ss(.50,1,rb_)[:,None];rim=np.tile(N[nf-nt:nf],(nb,1));B=N[nf:]*(1-w)+rim*w;N[nf:]=B/np.linalg.norm(B,axis=1)[:,None]
     Nw=weldN(V,F,nr,nb,nt)*1.;Nw*=np.sign((Nw*N).sum(1).mean());N=N*(1-lo)+Nw*lo;N/=np.linalg.norm(N,axis=1)[:,None]
+    # 귀 뿌리 막음(2026-12-28 사용자: 뒤에서 귀가 뚫려 보인다): 뿌리 끝이 살에서 뜬 자리로 앞판 뒷면이 보였다 — 뿌리에서 살 속으로 들어가는 면 한 줄
+    UVp=np.array(UVp);r0=np.arange(nf,nf+nt);r1=np.roll(r0,-1);e0=np.arange(len(V),len(V)+nt);e1=np.roll(e0,-1);X=V[r0].copy();X[:,0]=np.minimum(X[:,0]-.002,HR(X[:,1],X[:,2])-.012);es={(a,b) for t in F.tolist() for a,b in((t[0],t[1]),(t[1],t[2]),(t[2],t[0]))};w=np.r_[np.c_[r0,r1,e1],np.c_[r0,e1,e0]];w=w[:,::-1] if (int(r0[3]),int(r1[3])) in es else w
+    V=np.r_[V,X];F=np.r_[F,w];N=np.r_[N,N[r0]];UVp=np.r_[UVp,UVp[r0]]
     return V,F,N,np.array(UVp),nf
 R0=(.006,.128,.012,.170)                                      # 얼굴 그림 왼쪽 아래 빈 자리: u0,u1,v0,v1
 W0_=(90.,550.,95.,640.)
