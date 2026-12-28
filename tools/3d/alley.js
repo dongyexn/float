@@ -8,7 +8,7 @@ const aM=()=>window.__ALYM||(window.__ALYM=(()=>{const m=new THREE.MeshStandardM
 const lM=()=>window.__ALYL||(window.__ALYL=(()=>{const m=new THREE.MeshStandardMaterial({color:'#ffe6b8',emissive:'#e58a30',emissiveIntensity:.6,roughness:.4});(window.__FLM=window.__FLM||[]).push(m);return m;})());
 /* 색: 이웃한 재질과 어울리게 채도를 낮춘다 */
 const C={st:'#c9bda8',stD:'#b3a792',stL:'#d8ccb7',wd:'#b98b5e',wdD:'#94694a',wdL:'#d0a678',ir:'#4b5a58',cr:'#f1e7d2',tr:'#c9775a',soil:'#6d4f3a'};
-class Bd{constructor(){this.a=[];this.l=[];this.k=0;}
+class Bd{constructor(){this.a=[];this.l=[];this.x=[]/* 제 재질을 쓰는 부품 */;this.k=0;}
  p(g,c,M,o={}){g=g.index?g.toNonIndexed():g.clone();if(M)g.applyMatrix4(M);const n=g.attributes.position.count,a=new Float32Array(n*3),q=new THREE.Color(c),t=o.t===undefined?.07:o.t,f=1+(hs(++this.k)-.5)*t*2,P=g.attributes.position,old=o.keep&&g.attributes.color;
   let y0=1e9,y1=-1e9;for(let i=0;i<n;i++){const y=P.getY(i);if(y<y0)y0=y;if(y>y1)y1=y;}
   for(let i=0;i<n;i++){if(old){a[i*3]=old.getX(i);a[i*3+1]=old.getY(i);a[i*3+2]=old.getZ(i);continue;}const h=(P.getY(i)-y0)/Math.max(.001,y1-y0),s=f*(.88+.14*h);/* 밑동은 살짝 어둡게 */a[i*3]=q.r*s;a[i*3+1]=q.g*s;a[i*3+2]=q.b*s;}
@@ -19,7 +19,7 @@ class Bd{constructor(){this.a=[];this.l=[];this.k=0;}
  rod(a,b,r,c,n=8,o={}){const A=V3(...a),B=V3(...b),d=B.clone().sub(A),L=d.length(),g=new THREE.CylinderGeometry(r,r,L,n),m=new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.normalize()),V3(1,1,1));return this.p(g,c,m,o);}
  tube(P,r,c,n=7,s=16,o={}){return this.p(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(q=>V3(...q))),s,r,n,false),c,null,o);}
  lamp(g,x,y,z){g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);g.translate(x,y,z);this.l.push(g);return this;}
- put(G){const mk=(L,m,s)=>{if(!L.length)return;const e=new THREE.Mesh(merge(L),m);e.castShadow=s;e.receiveShadow=true;e.userData.nb=1;/* 바닥판을 달지 않는다 */G.add(e);};mk(this.a,aM(),true);mk(this.l,lM(),false);if(this.glow&&window.__NPL){const [x,y,z,w,h]=this.glow,g=new THREE.PlaneGeometry(w,h),e=new THREE.Mesh(g,window.__NPL());g.translate(x,y,z);e.userData.nb=1;e.renderOrder=3;G.add(e);}}
+ put(G0){const G=new THREE.Group();if(this.drop)G.position.y=this.drop;G0.add(G);const mk=(L,m,s)=>{if(!L.length)return;const e=new THREE.Mesh(merge(L),m);e.castShadow=s;e.receiveShadow=true;e.userData.nb=1;/* 바닥판을 달지 않는다 */G.add(e);};mk(this.a,aM(),true);mk(this.l,lM(),false);for(const [g,m] of this.x){const e=new THREE.Mesh(g,m);e.castShadow=!m.transparent;e.receiveShadow=true;e.userData.nb=1;if(m.transparent)e.renderOrder=2;G.add(e);}if(this.glow&&window.__NPL){const [x,y,z,w,h]=this.glow,g=new THREE.PlaneGeometry(w,h),e=new THREE.Mesh(g,window.__NPL());g.translate(x,y,z);e.userData.nb=1;e.renderOrder=3;G.add(e);}}
 }
 /* ---------- 초록: 나무와 같은 잎 송이 ---------- */
 const K3=()=>window.__TREE3K||(window.__TREE3K=window.__TREE3(THREE));
@@ -74,9 +74,84 @@ const sign=b=>{/* 매다는 나무 간판: 기둥·굽은 쇠팔, 구름 모양�
   b.box(-.165,.195,.44,.665,-.02,.02,C.wdL,.018);b.box(-.142,.172,.463,.642,-.0235,.0235,C.cr,.012,{t:0});for(const s of [-1,1])for(const [x,y,r] of [[-.035,.545,.036],[.015,.562,.048],[.068,.545,.034]])b.p(new THREE.CylinderGeometry(r,r,.006,16).rotateX(PI/2),'#8fb7c9',new THREE.Matrix4().makeTranslation(x,y,s*.0245),{t:0});for(const s of [-1,1])b.box(-.06,.095,.515,.545,s*.0245-.003,s*.0245+.003,'#8fb7c9',.002,{t:0});};
 /* ---------- 꽃덤불 ---------- */
 const fbush=(b,c)=>bushAt(b,'fb',[[0,.15,0,.25,0],[.20,.09,.09,.175,.2],[-.19,.08,-.06,.165,.2]],{N:7},c,22,1.02,{coral:3,cream:8,violet:15}[c]);
-const F={stairS:(b,v)=>stair(b,v,0),stairW:(b,v)=>stair(b,v,1),railI:(b,v)=>rail(b,v,'iron'),railW:(b,v)=>rail(b,v,'wood'),railS:(b,v)=>rail(b,v,'stone'),railH:(b,v)=>rail(b,v,'hedge'),wallLamp:wlamp,floorLamp:flamp,bulbs:(b,v)=>line(b,v,0),flags:(b,v)=>line(b,v,1),barrels,cart,fruit:b=>{b.box(-.20,.03,-.01,.13,-.12,.10,C.wdL,.016);b.box(-.03,.21,-.01,.10,.02,.24,C.wd,.016);basket(b,-.085,.125,-.01,.95);basket(b,.09,.095,.13,.95,['#d9695a','#e27d62']);basket(b,.13,-.01,-.14,.9,['#e8c95e','#f0d878']);},trellis,sign,bushC:b=>fbush(b,'coral'),bushY:b=>fbush(b,'cream'),bushV:b=>fbush(b,'violet')};
+/* ---------- 놀이터·자판기 (2026-12-28): 주민 치수(키 .40·머리 폭 .25·앉은 엉덩이 높이 .125)에서 거꾸로 정한 크기 ---------- */
+const CSM=(k,w,h,f)=>{const W=window.__ALCV||(window.__ALCV={});if(W[k])return W[k];const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return W[k]=t;};
+/* 낡은 페인트(절차적): 위는 볕에 바래고, 물때가 세로로 흐르고, 밑동은 흙먼지·긁힘, 모서리는 칠이 벗겨져 밝다. 무늬는 옅게 */
+const wearT=(k,base)=>CSM('wear'+k,256,512,(g,w,h)=>{let n=k.length*91;const r=()=>hs(++n);g.fillStyle=base;g.fillRect(0,0,w,h);let q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,238,220,.20)');q.addColorStop(.35,'rgba(255,238,220,0)');q.addColorStop(.78,'rgba(96,66,48,0)');q.addColorStop(1,'rgba(96,66,48,.42)');g.fillStyle=q;g.fillRect(0,0,w,h);
+ for(let i=0;i<26;i++){const x=r()*w,y=r()*h*.5,l=60+r()*230,b=3+r()*10,s=g.createLinearGradient(0,y,0,y+l),a=.05+r()*.07,c=r()<.5?'255,240,226':'70,40,34';s.addColorStop(0,`rgba(${c},0)`);s.addColorStop(.2,`rgba(${c},${a})`);s.addColorStop(1,`rgba(${c},0)`);g.fillStyle=s;g.fillRect(x,y,b,l);}
+ for(let i=0;i<34;i++){const y=h*(.80+r()*.18),x=r()*w,l=8+r()*34;g.strokeStyle=`rgba(255,226,210,${.12+r()*.2})`;g.lineWidth=1+r()*1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+(r()-.5)*9);g.stroke();}
+ for(let i=0;i<16;i++){const e=r()<.5?r()*7:w-r()*7,q_=r(),y=h*(1-q_*q_*.75),s=1.4+r()*3.2;g.fillStyle=r()<.75?'rgba(236,206,192,.42)':'rgba(126,74,50,.38)';g.beginPath();g.ellipse(e,y,s*.6,s*(1+r()*1.6),0,0,7);g.fill();}});
+const stdM=(k,o)=>{const W=window.__ALMT||(window.__ALMT={});if(W[k])return W[k];const m=W[k]=new THREE.MeshStandardMaterial(o);if(o.emissive){/* 낮엔 거의 끄고 밤에 켠다 */m.userData.base=.05;m.userData.ng=.6;(window.__XORN=window.__XORN||[]).push(m);}return m;};
+const vending=b=>{const cr='#f1e9db',dk='#3a4048',mt='#aab2b8',wear=stdM('vb',{map:wearT('red','#d84848'),roughness:.55}),lit=stdM('vl',{color:'#f7fbff',emissive:'#dff0ff',emissiveIntensity:.05,roughness:.5}),
+  hd=(()=>{const t=CSM('vhead2',512,128,(g,w,h)=>{g.fillStyle='#f1eadb';g.fillRect(0,0,w,h);g.fillStyle='#d84848';g.fillRect(0,h-14,w,14);g.fillStyle='#4f9fd0';for(const [x,y,r] of [[46,66,24],[76,54,32],[108,66,24]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.fillRect(46,66,62,24);g.fillStyle='#2b3540';g.strokeStyle='#2b3540';g.lineWidth=3.5;g.lineJoin='round';g.font='900 80px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';g.textBaseline='middle';g.textAlign='center';g.strokeText('구름음료',326,58);g.fillText('구름음료',326,58);});return stdM('vh',{map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.05,roughness:.5});})(),
+  gls=stdM('vg',{color:'#e8f6ff',transparent:true,opacity:.17,roughness:.08,depthWrite:false});
+ const ex=(x0,x1,y0,y1,z0,z1,r,m)=>{const g=new RBG(x1-x0,y1-y0,z1-z0,2,r);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);b.x.push([g,m]);};
+ for(const x of [-.105,.105])for(const z of [-.07,.055])b.cyl(.016,.014,-.01,.045,x,z,dk,10);
+ ex(-.14,.14,.022,.475,-.10,.068,.016,wear);b.box(-.132,.132,.47,.482,-.09,.06,'#b83b3d',.005);/* 몸통·윗판 */
+ /* 문짝: 창을 뺀 테두리 네 쪽 */b.box(-.134,.134,.405,.468,.066,.094,cr,.010);b.box(-.134,-.116,.165,.41,.066,.094,cr,.007);b.box(.056,.134,.165,.41,.066,.094,cr,.007);b.box(-.134,.134,.03,.172,.066,.094,cr,.010);
+ {const g=new THREE.PlaneGeometry(.236,.052);g.translate(0,.436,.0948);b.x.push([g,hd]);}
+ {const g=new THREE.BoxGeometry(.172,.24,.004);g.translate(-.03,.287,.069);b.x.push([g,lit]);}
+ const CO=['#e2574c','#4f8fd0','#efb53c','#4fa877','#ee94ae','#8a76c8','#f1ede2','#e98645'];
+ for(let r=0;r<3;r++){const y=.181+r*.077;b.box(-.115,.055,y-.008,y+.001,.068,.0915,'#d9dee0',.002);/* 값표 띠 */b.box(-.115,.055,y-.0095,y+.0055,.0905,.0945,'#fbfaf4',.0015,{t:0});
+  for(let k=0;k<5;k++){const x=-.0975+k*.0338,c=CO[(r*3+k*2+(k>2?1:0))%8],z=.0805;
+   if(r===2){/* 페트병 */b.cyl(.0112,.0112,y,y+.036,x,z,c,12,{t:.03});b.cyl(.0114,.0114,y+.010,y+.024,x,z,'#fbf8ee',12,{t:0});b.cyl(.0112,.0050,y+.036,y+.047,x,z,c,12);b.cyl(.0056,.0056,y+.047,y+.054,x,z,'#fbf8ee',8);}
+   else{/* 캔 */b.cyl(.0128,.0128,y+.003,y+.044,x,z,c,14,{t:.03});b.cyl(.0110,.0128,y,y+.003,x,z,mt,14);b.cyl(.0128,.0106,y+.044,y+.049,x,z,mt,14);if(k%2)b.cyl(.0130,.0130,y+.014,y+.030,x,z,'#fbf8ee',14,{t:0});else b.ball(.0075,x,y+.024,z+.0098,'#fbf8ee',1,1,.5,{t:0});}
+   b.box(x-.0085,x+.0085,y-.0060,y+.0020,.094,.0975,r===0?'#e2574c':'#4f8fd0',.002,{t:0});/* 단추: 파랑 차가움, 빨강 따뜻함 */}}
+ {const g=new THREE.PlaneGeometry(.172,.236);g.translate(-.03,.289,.0935);b.x.push([g,gls]);}
+ /* 오른쪽 계산대: 화면·지폐·동전·반환 */b.box(.066,.124,.352,.392,.092,.0965,dk,.004);b.box(.071,.119,.358,.386,.096,.0975,'#7fd0bb',.001,{t:0});
+ b.box(.068,.122,.288,.336,.092,.099,mt,.004);b.box(.075,.115,.309,.315,.0985,.1002,'#23272c',.0008,{t:0});b.box(.077,.113,.296,.301,.0985,.1002,'#7fd0bb',.0008,{t:0});
+ b.box(.068,.092,.232,.274,.092,.098,mt,.004);b.box(.0785,.0815,.243,.264,.0975,.0992,'#23272c',.0006,{t:0});b.p(new THREE.CylinderGeometry(.0105,.0105,.012,14).rotateX(PI/2),'#e2574c',new THREE.Matrix4().makeTranslation(.108,.252,.098));
+ b.box(.070,.122,.176,.212,.092,.0975,mt,.005);b.box(.077,.115,.181,.206,.097,.0985,'#23272c',.0008,{t:0});
+ /* 꺼내는 곳: 어두운 속 + 살짝 들린 뚜껑 */b.box(-.112,.052,.056,.142,.090,.0975,mt,.007);b.box(-.102,.042,.064,.134,.0965,.0985,'#23272c',.001,{t:0});b.box(-.100,.040,.084,.132,.098,.103,'#5b656e',.003,{rx:-.10});b.box(-.055,-.005,.088,.094,.103,.107,mt,.002);
+ b.box(-.126,.126,.022,.046,.088,.0965,dk,.004);
+ /* 옆 통풍구·뒤 전선함 */for(const s of [-1,1])for(let k=0;k<5;k++)b.box(s*.1405-.0025,s*.1405+.0025,.075+k*.017,.082+k*.017,-.065,.025,'#a93639',.0012,{t:0});b.box(-.07,.07,.06,.17,-.106,-.098,dk,.004);
+ b.drop=-.014;};
+/* 타는 것의 규격(동작을 넣을 때 그대로 쓴다). 좌표: 칸 가운데·땅 0. piv 도는 축, max 최대 기울기, seat [축에서 거리, 앉는 면 높이(축 기준)],
+   grip 앉은 자리에서 본 손잡이 [바깥, 위, 앞], ground 발 딛는 높이. arm·seatG는 움직이는 부분만 그린다(축이 원점, 기울지 않은 모양) */
+const RIDE={seesaw:{piv:[0,.152,0],max:.21,rest:-.21,seat:[.355,.022],grip:[.043,.047,.062],ground:.046},swing:{piv:[0,.655,0],max:.5,seats:[-.21,.21],seat:[0,-.516],grip:[.106,.046,.004],ground:.046},slide:{path:[[-.10,.269],[-.055,.255],[.10,.165],[.27,.092],[.37,.074],[.455,.072]],top:.265,ground:.046}};
+/* 그네 좌석 하나(축이 원점, 아래로 매달림): 가운데가 처진 고무 좌판. 줄은 좌판에서 좁게 나와 손 높이를 지나 머리·모자 챙 밖(.16)으로 벌어진다 */
+const swingSeat=(b,c)=>{const mt='#9aa5ad',Y0=RIDE.swing.piv[1],N=8,w=.088,sag=u=>.125+.016*u*u-Y0;for(let k=0;k<N;k++){const u0=-1+k*2/N,u1=u0+2/N,ya=sag(u0),yb=sag(u1),x0=u0*w,x1=u1*w,L=Math.hypot(x1-x0,yb-ya)+.006;b.box((x0+x1)/2-L/2,(x0+x1)/2+L/2,(ya+yb)/2,(ya+yb)/2+.016,-.048,.048,c,.007,{rz:Math.atan2(yb-ya,x1-x0),t:0});}
+ for(const s of [-1,1]){const X=s*.160,Y=.275-Y0;b.box(s*.090-.007,s*.090+.007,.139-Y0,.153-Y0,-.030,.030,mt,.004,{t:0});b.rod([s*.090,.150-Y0,0],[X,Y,0],.0062,mt,8);{const a=[s*.0965,.163-Y0,0],e=[s*.128,.220-Y0,0];b.rod(a,e,.0105,c,10,{t:0});}/* 손잡이 싸개 = 손 닿는 자리 */b.ball(.0095,X,Y,0,mt);b.rod([X,Y,0],[X,0,0],.0055,mt,6);b.cyl(.013,.013,-.017,.005,X,0,mt,8);}};
+const swingBase=b=>{const fr='#4a86d0',mt='#9aa5ad';/* 머리(.25)가 줄에 걸리지 않게 두 자리 사이 .42 */
+ b.box(-.47,.47,-.03,.046,-.25,.25,'#dcc096',.018,{t:.02});/* 잔디 굴곡(±.03)에 묻히지 않는 두께 */b.box(-.40,.40,.040,.049,-.13,.13,'#cfae7f',.006,{t:0});
+ for(const s of [-1,1]){for(const z of [-1,1]){b.rod([s*.445,-.01,z*.185],[s*.425,.665,0],.0165,fr,10);b.cyl(.026,.022,.04,.066,s*.442,z*.172,'#f2ede0',10);}b.rod([s*.4385,.21,-.128],[s*.4385,.21,.128],.011,fr,8);b.ball(.026,s*.43,.67,0,'#f0b93e');}
+ b.rod([-.43,.67,0],[.43,.67,0],.0185,fr,12);
+};
+const swing=b=>{swingBase(b);const R_=RIDE.swing;R_.seats.forEach((x,k)=>sub(b,new THREE.Matrix4().makeTranslation(x,R_.piv[1],0),n=>swingSeat(n,['#f0b93e','#e2574c'][k])));};
+/* U자 미끄럼판: 단면을 곡선 따라 밀어 만든다 */
+const chute=(P,w,h,th)=>{const cv=new THREE.CatmullRomCurve3(P.map(q=>V3(...q))),S=[],n=8;const arc=(R,y0)=>{const L=[];for(let k=0;k<=n;k++){const a=PI*k/n,c=Math.cos(a),s=Math.sin(a),e=.42;L.push([-Math.sign(c)*Math.pow(Math.abs(c),e)*(w/2+R),h-Math.pow(s,e)*(h+R)+y0]);}return L;};const I=arc(0,0),O=arc(th,0).reverse();S.push(...I,...O);const M=S.length,N=22,pos=[],ix=[];
+ for(let i=0;i<=N;i++){const p=cv.getPoint(i/N),t=cv.getTangent(i/N),nx=-t.y,ny=t.x;for(const [a,y] of S)pos.push(p.x+nx*y,p.y+ny*y,p.z+a);}
+ for(let i=0;i<N;i++)for(let k=0;k<M;k++){const a=i*M+k,c=i*M+(k+1)%M,d=a+M,e=c+M;ix.push(a,c,d,c,e,d);}for(const i of [0,N])for(let k=0;k<n;k++){const a=i*M+k,c=a+1,d=i*M+M-1-k,e=d-1;i?ix.push(a,c,d,c,e,d):ix.push(a,d,c,c,d,e);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();return g;};
+const slide=b=>{const bl='#4a86d0',ye='#f0b93e',rd='#e2574c',cr='#f2ede0',D=.265;/* 서는 판 .29×.30, 지붕 밑 높이 .46(모자 쓴 주민), 미끄럼판 안쪽 폭 .20 */
+ b.box(-.49,.49,-.03,.046,-.22,.22,'#dcc096',.018,{t:.02});
+ for(const x of [-.365,-.105])for(const z of [-.145,.145]){b.cyl(.0165,.0165,-.01,D+.475,x,z,bl,10);b.cyl(.026,.022,.04,.066,x,z,cr,10);}
+ b.box(-.385,-.085,D-.026,D,-.165,.165,ye,.010);
+ for(const s of [-1,1]){b.box(-.352,-.118,D+.022,D+.135,s*.145-.008,s*.145+.008,cr,.007);b.rod([-.365,D+.158,s*.145],[-.105,D+.158,s*.145],.011,rd,8);/* 난간판의 구름 */for(const [x,y,r] of [[-.265,.068,.019],[-.236,.080,.026],[-.205,.068,.019]])b.p(new THREE.CylinderGeometry(r,r,.005,16).rotateX(PI/2),'#8fc2de',new THREE.Matrix4().makeTranslation(x,D+y,s*.1535),{t:0});b.box(-.265,-.205,D+.049,D+.066,s*.1535-.0025,s*.1535+.0025,'#8fc2de',.001,{t:0});}
+ /* 지붕: 네모 모임지붕, 처마 둥글게 */{const g=new THREE.CylinderGeometry(.022,.262,.135,4,1).rotateY(PI/4);b.p(g,rd,new THREE.Matrix4().makeTranslation(-.235,D+.545,0));b.box(-.42,-.05,D+.462,D+.484,-.185,.185,'#c94940',.010);b.ball(.024,-.235,D+.622,0,ye);}
+ /* 사다리: 폭 .19, 네 단 */for(const s of [-1,1]){b.tube([[-.468,-.005,s*.098],[-.420,D*.62,s*.098],[-.395,D+.03,s*.098],[-.385,D+.13,s*.112],[-.367,D+.158,s*.142]],.0115,bl,8,18);}for(let k=0;k<4;k++){const t=(k+.75)/4.4;b.box(-.468+t*.078-.022,-.468+t*.078+.022,t*D-.006,t*D+.008,-.098,.098,ye,.006);}
+ b.p(chute([[-.10,D+.004,0],[-.055,D-.010,0],[.10,.165,0],[.27,.092,0],[.37,.074,0],[.455,.072,0]],.20,.050,.012),rd,null,{t:0});
+ for(const s of [-1,1])b.rod([.20,-.01,s*.07],[.20,.10,s*.07],.0125,bl,8);for(const s of [-1,1])b.cyl(.0125,.0125,-.01,.066,.40,s*.07,bl,8);};
+/* 시소: 주민은 다리(.09)·팔(.08)이 짧다 → 다리 사이는 폭 .034의 가는 들보, 엉덩이 밑만 넓은 안장, 손잡이는 앉은 자리 바로 앞 .06 */
+const sawBase=b=>{const bl='#4a86d0',cr='#f2ede0',dk='#5f6a74',Y=RIDE.seesaw.piv[1];
+ b.box(-.485,.485,-.03,.046,-.185,.185,'#dcc096',.018,{t:.02});for(const s of [-1,1]){b.cyl(.078,.074,.03,.051,s*.375,0,dk,22,{t:0});b.cyl(.050,.050,.05,.0525,s*.375,0,'#74808a',20,{t:0});}/* 엉덩방아 고무판 */
+ b.box(-.105,.105,.03,.060,-.082,.082,cr,.010);
+ /* 옆판: 위가 둥근 사다리꼴 두 장, 겉에 구름 */const S=new THREE.Shape();S.moveTo(-.078,.055);S.lineTo(.078,.055);S.lineTo(.036,Y+.006);S.absarc(0,Y,.036,.16,PI-.16,false);S.lineTo(-.078,.055);
+ for(const s of [-1,1]){const g=new THREE.ExtrudeGeometry(S,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:14});b.p(g,bl,new THREE.Matrix4().makeTranslation(0,0,s*.046-.006),{t:0});
+  b.p(new THREE.CylinderGeometry(.018,.018,.010,18).rotateX(PI/2),'#f0b93e',new THREE.Matrix4().makeTranslation(0,Y,s*.059),{t:0});b.p(new THREE.CylinderGeometry(.007,.007,.008,6).rotateX(PI/2),dk,new THREE.Matrix4().makeTranslation(0,Y,s*.066),{t:0});
+  for(const [x,y,r] of [[-.022,.086,.012],[0,.093,.017],[.023,.086,.012]])b.p(new THREE.CylinderGeometry(r,r,.004,14).rotateX(PI/2),cr,new THREE.Matrix4().makeTranslation(x,y,s*.0575),{t:0});b.box(-.022,.023,.074,.085,s*.0575-.002,s*.0575+.002,cr,.001,{t:0});}
+ b.rod([0,Y,-.05],[0,Y,.05],.011,dk,10);};
+const sawArm=b=>{const ye='#f0b93e',cr='#f2ede0';b.box(-.335,.335,-.016,.008,-.017,.017,ye,.008,{t:0});b.box(-.075,.075,-.021,.013,-.024,.024,'#dfa52c',.008,{t:0});
+ for(const [s,c,cd] of [[-1,'#e2574c','#c4453c'],[1,'#4fa877','#3f8f63']]){const X=s*RIDE.seesaw.seat[0];
+  /* 안장: 엉덩이 밑은 넓고 앞은 다리 사이로 좁아진다, 뒤엔 낮은 등받이 */const S=new THREE.Shape();S.moveTo(.052,.013);S.quadraticCurveTo(.020,.020,.004,.040);S.quadraticCurveTo(-.012,.056,-.040,.056);S.quadraticCurveTo(-.066,.056,-.066,.030);S.lineTo(-.066,-.030);S.quadraticCurveTo(-.066,-.056,-.040,-.056);S.quadraticCurveTo(-.012,-.056,.004,-.040);S.quadraticCurveTo(.020,-.020,.052,-.013);S.quadraticCurveTo(.060,0,.052,.013);
+  const g=new THREE.ExtrudeGeometry(S,{depth:.010,bevelEnabled:true,bevelThickness:.005,bevelSize:.005,bevelSegments:3,curveSegments:8});g.rotateX(-PI/2);g.translate(0,.007,0);if(s>0)g.rotateY(PI);b.p(g,c,new THREE.Matrix4().makeTranslation(X,0,0),{t:0});
+  b.box(X-s*.030-.030,X-s*.030+.030,-.014,.008,-.024,.024,cd,.006,{t:0});
+  b.p(new RBG(.014,.046,.104,3,.007),c,new THREE.Matrix4().makeRotationZ(s*-.22).setPosition(X+s*.068,.036,0),{t:0});
+  /* 손잡이: 들보에서 솟은 기둥 + 양쪽으로 벌어진 고리 손잡이 */const G=RIDE.seesaw.grip,hx=X-s*G[2],hy=RIDE.seesaw.seat[1]+G[1];b.cyl(.0135,.0115,.004,.020,hx,0,cd,12,{t:0});b.cyl(.0085,.0080,.012,hy-.004,hx,0,cr,10,{t:0});b.rod([hx,hy,-.030],[hx,hy,.030],.0085,cr,10,{t:0});for(const z of [-1,1]){b.rod([hx,hy,z*.024],[hx,hy,z*.056],.0105,c,12,{t:0});b.ball(.0125,hx,hy,z*.057,cd,1,1,1,{t:0});}}};
+const seesaw=b=>{sawBase(b);const R_=RIDE.seesaw;sub(b,new THREE.Matrix4().makeRotationZ(-R_.rest).setPosition(...R_.piv),sawArm);};
+const F={vending,swing,slide,seesaw,stairS:(b,v)=>stair(b,v,0),stairW:(b,v)=>stair(b,v,1),railI:(b,v)=>rail(b,v,'iron'),railW:(b,v)=>rail(b,v,'wood'),railS:(b,v)=>rail(b,v,'stone'),railH:(b,v)=>rail(b,v,'hedge'),wallLamp:wlamp,floorLamp:flamp,bulbs:(b,v)=>line(b,v,0),flags:(b,v)=>line(b,v,1),barrels,cart,fruit:b=>{b.box(-.20,.03,-.01,.13,-.12,.10,C.wdL,.016);b.box(-.03,.21,-.01,.10,.02,.24,C.wd,.016);basket(b,-.085,.125,-.01,.95);basket(b,.09,.095,.13,.95,['#d9695a','#e27d62']);basket(b,.13,-.01,-.14,.9,['#e8c95e','#f0d878']);},trellis,sign,bushC:b=>fbush(b,'coral'),bushY:b=>fbush(b,'cream'),bushV:b=>fbush(b,'violet')};
 /* 이름 = 메뉴 순서. au: 'e' 떨어지는 변, 's' 계단, 'w' 벽, 'l' 줄. lt: 땅에 번지는 빛의 크기(가로등=1) */
 const N=[['돌계단','stairS'],['나무계단','stairW'],['쇠난간','railI'],['나무난간','railW'],['낮은 돌담','railS'],['생울타리','railH'],['벽등','wallLamp'],['바닥등','floorLamp'],['줄전구','bulbs'],['깃발 줄','flags'],['나무통','barrels'],['짐수레','cart'],['과일 바구니','fruit'],['격자 울타리','trellis'],['나무 간판','sign'],['꽃덤불 산호','bushC'],['꽃덤불 크림','bushY'],['꽃덤불 보라','bushV']];
-const AU={stairS:'s',stairW:'s',railI:'e',railW:'e',railS:'e',railH:'e',wallLamp:'w',bulbs:'l',flags:'l'},LT={wallLamp:.62,floorLamp:.42,bulbs:.8},LC={wallLamp:[.85,.62,.38],floorLamp:[.85,.62,.40],bulbs:[.34,.23,.12]}/* 빛 색(호박빛) */,R={stairS:.001,stairW:.001,railI:.001,railW:.001,railS:.001,railH:.001,wallLamp:.06,floorLamp:.1,bulbs:.07,flags:.07,barrels:.28,cart:.3,fruit:.24,trellis:.001,sign:.12,bushC:.3,bushY:.3,bushV:.3};
+const AU={stairS:'s',stairW:'s',railI:'e',railW:'e',railS:'e',railH:'e',wallLamp:'w',bulbs:'l',flags:'l'},LT={wallLamp:.62,floorLamp:.42,bulbs:.8},LC={wallLamp:[.85,.62,.38],floorLamp:[.85,.62,.40],bulbs:[.34,.23,.12]}/* 빛 색(호박빛) */,R={vending:.2,swing:.45,slide:.45,seesaw:.45,stairS:.001,stairW:.001,railI:.001,railW:.001,railS:.001,railH:.001,wallLamp:.06,floorLamp:.1,bulbs:.07,flags:.07,barrels:.28,cart:.3,fruit:.24,trellis:.001,sign:.12,bushC:.3,bushY:.3,bushV:.3};
 for(const X of [window.__SKYB,window.__PIER]){const SK=X?X(THREE,{Bd,C,V3,hs,PI,LH,NS,sides,sub,E,bushAt,five,K3}):null;if(SK){Object.assign(F,SK.F);N.push(...SK.N);Object.assign(AU,SK.AU);Object.assign(LT,SK.LT);Object.assign(LC,SK.LC);Object.assign(R,SK.R);}}
-return {N,AU,LT,LC,R,has:f=>!!F[f],NS,draw:(f,G,v)=>{const b=new Bd();F[f](b,v===undefined?(AU[f]==='s'?3:AU[f]==='l'?1:AU[f]==='c'?5:0):v);b.put(G);}};};
+return {N,AU,LT,LC,R,RIDE,/* 움직이는 부분만·고정된 부분만 따로 그리기 */part:(f,G,...q)=>{const b=new Bd();({sawBase,sawArm,swingBase,swingSeat})[f](b,...q);b.put(G);},has:f=>!!F[f],NS,draw:(f,G,v)=>{const b=new Bd();F[f](b,v===undefined?(AU[f]==='s'?3:AU[f]==='l'?1:AU[f]==='c'?5:0):v);b.put(G);}};};
