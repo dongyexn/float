@@ -9,7 +9,7 @@ with sync_playwright() as p:
         for a in('home','isl','new','me','set','load'):
             g.evaluate("__show('%s')"%a);g.wait_for_timeout(1500 if a!='load' else 4300);g.screenshot(path=f'/tmp/w/{n}_{a}.png')
         g.evaluate("clearTimeout(show.t);show('isl');go('isl',2)");g.wait_for_timeout(1200);g.screenshot(path=f'/tmp/w/{n}_emp.png')
-        for k,z in(('2',"LO='b'"),('3',"LO='c'"),('4',"LO='d'")):g.evaluate(z+";cur='home';build();pks()");g.wait_for_timeout(1500);g.screenshot(path=f'/tmp/w/{n}_s{k}.png')
+        for k,z in(('2',"LO='b'"),('3',"LO='c'")):g.evaluate(z+";cur='home';build();pks()");g.wait_for_timeout(1500);g.screenshot(path=f'/tmp/w/{n}_s{k}.png')
     B.close()
 print('오류',E)
 for o,L in(('v1',('home','isl','new')),('v2',('emp','me','load')),('v3',('s2','s3','set'))):

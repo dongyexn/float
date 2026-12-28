@@ -33,4 +33,5 @@ J['n2']=SG+"word3('b','#ffd15c','#e59a4e',{rz:.045}).then(G=>snap(G,[-2.6,2.6,-1
 J['n3']=SG+"word3('c','#ffffff','#3f7fc4',{isle:1,w:[0,0,[0,.10,0],0,0]}).then(G=>snap(G,[-2.75,2.75,-1.05,1.75],300,9))"
 J['n4']=SG+"word3('d','#fff2d6','#ea6a3c',{ry:.46,rx:.10}).then(G=>snap(G,[-3.5,3.5,-1.5,1.5],270,6))"
 J['n5']=SG+"word3('c','#fff2d6','#7a4a2c',{isle:1,w:[0,0,[0,.10,0],0,0]}).then(G=>snap(G,[-2.75,2.75,-1.05,1.75],300,9))"
+J['w1']="(window.GND='#b8a898',window.FR=1.5,window.SUN=[-3.2,6,7],0)||vil({ry:-.22}).then(G=>snap(G,[-3.6,3.6,-1.45,1.95],290,10))"
 if __name__=='__main__':asyncio.run(main([(k,J[k]) for k in(sys.argv[1:] or J)]))
