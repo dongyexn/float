@@ -10,9 +10,9 @@ def im(p,w=None,q=88,crop=None,rad=0):
         i.putalpha(m.resize(i.size,Image.LANCZOS))
     if w and i.width>w:i=i.resize((w,round(i.height*w/i.width)),Image.LANCZOS)
     o=io.BytesIO();i.save(o,'webp',quality=q,method=6);return u(o.getvalue(),'image/webp')
-A={i+n:im(f'/tmp/w/s2/{i}{n}.png',dict(m=1200,n=700).get(n,420),88) for i in'12' for n in'mabcs'}
+A={i+n:im(f'/tmp/w/gm/g{i}{n}.png',dict(m=1200,n=700).get(n,420),88) for i in'12' for n in'mabcs'}
 A.update({n:u(open(D+'load/'+n+'.webp','rb').read(),'image/webp') for n in('gdb','gdo','gds','gdj','block','blockf','pot','stem','leaf','flower','c0','c1','c2')})
-A.update({'lg'+k:im('/tmp/w/out/b3%s.png'%k,1200,92) for k in'ab'})
+A.update({'lg'+k:im('/tmp/w/gm/lg%s.png'%k,1200,92) for k in'abc'})
 A['city']=im('/tmp/m/i/isl.png',1400)
 for n in('port','resort','farm'):
     i=Image.open(f'/tmp/m/i/i_{n}.webp').convert('RGBA');i.crop(i.getbbox()).save('/tmp/w/t.png');A[n]=im('/tmp/w/t.png')

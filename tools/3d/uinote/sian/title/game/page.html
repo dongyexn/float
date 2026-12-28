@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#58b0f7"><script type="importmap">{"imports":{"three":"http://l/three/build/three.module.js","three/addons/":"http://l/three/examples/jsm/"}}</script>
+<script src="http://l/g/tree.js"></script><script src="http://l/ALLEY"></script>
+<script type=module>
+import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const A=window.__ALLEY(THREE,RoundedBoxGeometry,mergeGeometries),{Bd,C,bushAt,five,FLW,hs,sub}=window.__X;
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.08;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(r.domElement);
+const env=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+/* 게임과 같은 빛: 하늘빛 1.1 · 해 3.6 · 보조 .9 (block3d.html). 해는 왼쪽 위 앞 */
+const stage=()=>{const s=new THREE.Scene();s.environment=env;s.add(new THREE.HemisphereLight('#d8ecff','#7d8a6a',1.1));const L=new THREE.DirectionalLight('#fff0d6',3.6);L.position.set(...(window.SUN||[-3.2,7,6.4]));L.castShadow=true;L.shadow.mapSize.set(4096,4096);L.shadow.radius=5;L.shadow.bias=-.0004;L.shadow.normalBias=.012;const c=L.shadow.camera;c.left=-4;c.right=4;c.top=4;c.bottom=-4;c.near=.1;c.far=30;s.add(L);const F=new THREE.DirectionalLight('#fff4e6',.9);F.position.set(5,2,7);s.add(F);return s;};
+/* G를 정면(살짝 위에서 el도)으로 찍는다. 상자 = [왼,오,아래,위] */
+window.snap=(G,box,ppu,el=8)=>{const s=stage();s.add(G);const [x0,x1,y0,y1]=box,cm=new THREE.OrthographicCamera((x0-x1)/2,(x1-x0)/2,(y1-y0)/2,(y0-y1)/2,.1,60),e=el*Math.PI/180,cx=(x0+x1)/2,cy=(y0+y1)/2;cm.position.set(cx,cy+20*Math.sin(e),20*Math.cos(e));cm.lookAt(cx,cy,0);r.setPixelRatio(1);r.setSize(Math.round((x1-x0)*ppu)*3,Math.round((y1-y0)*ppu)*3,false);r.render(s,cm);const o=document.createElement('canvas');o.width=r.domElement.width/3;o.height=r.domElement.height/3;const g=o.getContext('2d');g.filter='saturate(1.18) contrast(1.03)';g.imageSmoothingQuality='high';g.drawImage(r.domElement,0,0,o.width,o.height);return o.toDataURL();};
+const N=new THREE.Color();
+/* ---- 팻말: 게임 소품과 같은 널(모서리 둥근 상자)·못·꽃덤불 */
+const nail=(b,x,y,z,s=.034)=>{b.ball(s,x,y,z,C.ir,1,1,.55,{t:.02});};
+
+/* 널에 새긴 결: 짧은 홈 몇 줄. 글자 자리(가운데)는 비운다 */
+const grain=(b,x0,x1,y,h,z,sd,n)=>{const W2=x1-x0>2||h<.4;for(let k=0;k<n;k++){const L=.16+hs(sd+k*3.1)*.30,left=k%2===0,q=.10+hs(sd+k*7.7)*.22,x=left?x0+q:x1-q-L,yy=y+h*(W2?(.24+.52*hs(sd+k*5.3)):(k%2?.045+.03*hs(sd):.88+.05*hs(sd+2))),t=.0085;b.box(x,x+L,yy-t,yy+t,z-.02,z+.0035,'#9c6a3e',.008,{t:.02});}};
+const plankRow=(b,W,H,n,o)=>{/* 가로 널 n장: 길이·색·앞뒤·기울기가 조금씩 다르다 */const g=o.g===undefined?.014:o.g,RT=n,NN=RT.length,YS=[];let yy_=-H/2;for(let k=0;k<NN;k++){const h=(H-g*(NN-1))*RT[k],y=yy_;yy_+=h+g;YS.push(y+h/2);const a=(hs(k*3+o.s)-.5)*o.j,c=(hs(k*5+o.s)-.5)*o.j,z=o.fz===undefined?(hs(k*7+o.s)-.5)*.03:o.fz;b.box(-W/2+a,W/2+c,y,y+h,-.09+z,.09+z,(o.c||['#cd9b67','#bf8a56','#c69361'])[k%3],o.r||.062,{t:.03,rz:(hs(k*9+o.s)-.5)*(o.tl||0)});grain(b,-W/2+a,W/2+c,y,h,.09+z,k*11+o.s,h<.3?(W>2?2:1):(W>2?5:2));}return YS;};
+/* 꽃덤불: 게임 것 그대로(잎 송이+다섯 꽃잎). 꼭대기가 화면을 보게 앞으로 눕힌다 */
+
+/* 꽃 묶음: 게임 꽃덤불의 다섯 꽃잎(five)과 노란 속, 도톰한 잎 */
+const LEAF=(()=>{const g=new THREE.SphereGeometry(1,20,12),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),u=(x+1)/2,w=Math.pow(Math.sin(Math.PI*Math.min(.999,Math.max(.001,Math.pow(u,.82)))),.8);P.setXYZ(i,u,P.getY(i)*.13+Math.sin(u*2.6)*.10-.02*Math.abs(P.getZ(i)),P.getZ(i)*.36*(w/Math.max(.05,Math.sqrt(1-x*x))));}g.computeVertexNormals();return g;})();
+const mt=(x,y,z,rx,ry,rz,s)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'ZXY')),new THREE.Vector3(s,s,s));
+const leaf=(b,x,y,z,a,s,c)=>b.p(LEAF,c||'#74ab45',mt(x,y,z,1.25,0,a,s),{t:.05});
+const flw=(b,x,y,z,s,c,a=0)=>{b.p(five(),c,mt(x,y,z,1.32,a,-.05,s),{t:.03});b.p(new THREE.SphereGeometry(1,14,10),'#f0c04a',mt(x,y-.0,z+s*.20,0,0,0,s*.34),{t:0});};
+window.sign=(kind,v)=>{const b=new Bd();
+ const big=kind==='m',W=big?4.3:kind==='s'?.92:1.36,H=big?1.12:kind==='s'?.92:1.24,S0=kind.charCodeAt(0);
+ if(v===1){/* 가: 도톰한 널을 이어 붙이고 뒤에서 버팀목 둘이 잡는다. 못은 게임 난간과 같은 쇠 */
+  const n=big?[.23,.54,.23]:kind==='s'?[1]:[.22,.78],j=big?.16:.07,xs=big?[-W/2+.40,W/2-.40]:kind==='s'?[-.25,.25]:[-W/2+.27,W/2-.27],w=big?.105:.075;
+  for(const x of xs)b.box(x-w,x+w,-H/2-.10,H/2+.10,-.26,-.06,C.wdD,.045);const YS=plankRow(b,W,H,n,{s:S0,j,tl:big?.010:.020});for(const x of xs)for(const y of YS)nail(b,x,y,.098,big?.040:.032);
+ }else{/* 나: 널판을 둥근 각목 틀이 감싼다. 모서리는 나무난간 기둥처럼 */
+  const f=big?.17:kind==='s'?.13:.15,n=big?[.24,.52,.24]:[1],iw=W-f*1.5,ih=H-f*1.5;b.box(-iw/2,iw/2,-ih/2,ih/2,-.12,-.04,C.wdD,.02);plankRow(b,iw,ih,n,{s:S0,j:0,g:.012,fz:-.045,r:.030});
+  for(const s of[-1,1])b.box(-W/2+f*.6,W/2-f*.6,s*(H/2-f/2)-f/2,s*(H/2-f/2)+f/2,-.10,.135,'#a97a4e',.062);for(const s of[-1,1])b.box(s*(W/2-f/2)-f*.62,s*(W/2-f/2)+f*.62,-H/2-.05,H/2+.05,-.12,.165,'#b98b5e',.072);for(const s of[-1,1])for(const t of[-1,1])nail(b,s*(W/2-f/2),t*(H/2-f/2),.168,big?.042:.033);}
+ const T=H/2,L=-W/2,Q=W/2,z=v===2?.15:.10;
+ if(big){for(const q of[[.18,.02,2.5,.30],[.30,.05,.5,.34,'#86bd50'],[.62,.03,.15,.27],[.16,-.02,4.0,.27,'#659c3c'],[.50,.05,1.1,.22]])leaf(b,L+q[0],T+q[1],z,q[2],q[3],q[4]);flw(b,L+.20,T+.00,z+.05,.150,FLW.pink[0],.2);flw(b,L+.47,T+.05,z+.05,.118,'#fbf1da',.7);flw(b,L+.13,T-.25,z+.05,.095,FLW.coral[1],.4);
+  for(const q of[[-.14,.0,-.6,.25],[-.28,-.02,3.6,.26,'#86bd50'],[-.08,.10,.9,.20]])leaf(b,Q+q[0],-T+q[1],z,q[2],q[3],q[4]);flw(b,Q-.16,-T+.04,z+.05,.118,'#fbf1da',.1);}
+ const tl=(x,y,s,c,c2)=>{leaf(b,x,y,z,s>0?2.6:.55,.24);leaf(b,x+s*.05,y+.01,z,s>0?.45:2.7,.27,'#86bd50');leaf(b,x,y,z,s>0?4.1:-.95,.20,'#659c3c');flw(b,x,y,z+.05,.125,c,.3);if(c2)flw(b,x+s*.22,y+.05,z+.05,.078,c2,.8);};
+ if(kind==='a')tl(L+.14,T-.02,1,FLW.coral[0],'#fbf1da');if(kind==='b')tl(Q-.14,T-.02,-1,'#fbf1da',FLW.pink[1]);if(kind==='c')tl(L+.14,-T+.03,1,FLW.violet[1],'#fbf1da');
+ const G=new THREE.Group();b.put(G);return G;};
+/* ---- 로고: 게임 소품과 같은 무광 재질 */
+let LJ=null;window.logo=async(o)=>{LJ=LJ||await(await fetch('http://l/logo.json')).json();const b=new Bd(),mk=(k,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(LJ[k].p,3));g.setIndex(LJ[k].i);g.computeVertexNormals();b.p(g,c,null,{t:0});};for(const k of'FLOAT')mk(k,o.c[k]);if(o.p)mk(o.pk||'P1',o.p);const G=new THREE.Group();b.put(G);return G;};
+window.ok=1;
+</script>
