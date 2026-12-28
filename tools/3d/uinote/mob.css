@@ -1,21 +1,21 @@
 /* ===== 폰(2026-12-28) — note.css 다음에 붙는다. 모두 html.mob 안에서만 ===== */
 html.mob,html.mob body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}html.mob button{touch-action:manipulation}
 /* 조작판: 섬이 비쳐 보이게 반투명. 누르는 동안과 할 일이 있을 때만 또렷하게. 흐림(backdrop-filter)은 폰에서 비싸 쓰지 않는다 */
-html.mob{--pad:rgba(255,250,238,.44);--padr:rgba(255,250,238,.6);--padi:#4A2F1E}html.mob body.nt{--pad:rgba(255,250,238,.5);--padr:rgba(255,250,238,.55)}
+html.mob{--pad:rgba(58,38,24,.2);--padr:rgba(255,253,245,.72);--padi:#FFFDF5;--ih:#6B5B3E}
 html.mob body #joy{background:rgba(255,250,238,.14);box-shadow:inset 0 0 0 2px rgba(255,250,238,.5);transition:background .16s,box-shadow .16s,translate .16s}
 html.mob body #joy::before{content:"";position:absolute;inset:-88px -84px -40px -44px}/* 원 둘레까지가 이동 자리 */
 html.mob body #joy i{background:rgba(255,250,238,.5)!important;box-shadow:inset 0 0 0 2px rgba(255,250,238,.55)!important;transition:background .16s,box-shadow .16s}
 html.mob body #joy.on{background:rgba(255,250,238,.22);box-shadow:inset 0 0 0 2.5px rgba(255,250,238,.8);transition:background .16s,box-shadow .16s}html.mob body #joy.on i{background:rgba(255,250,238,.8)!important}
 html.mob body #joy.rn{box-shadow:inset 0 0 0 4px rgba(246,198,91,.95)}html.mob body #joy.rn i{background:rgba(246,198,91,.92)!important}/* 달리는 중 */
 html.mob body #ctlb button,html.mob body #jbtn,html.mob body.nt #ctlb button:not([data-k=act]):not([aria-pressed=true]),html.mob body.nt #jbtn{background:var(--pad);color:var(--padi);box-shadow:inset 0 0 0 2px var(--padr);transition:background .14s,box-shadow .14s,scale .14s}
-html.mob body #ctlb button svg,html.mob body #jbtn svg{filter:drop-shadow(0 0 1.5px rgba(255,250,238,.95))}
-html.mob body #ctlb button:active,html.mob body #jbtn:active,html.mob body #jbtn.on{translate:0 0;scale:.93;background:rgba(255,250,238,.82);box-shadow:inset 0 0 0 2.5px rgba(255,250,238,.95)}
+html.mob body #ctlb button svg,html.mob body #jbtn svg{filter:drop-shadow(0 1.5px .6px rgba(58,34,18,.42));overflow:visible}
+html.mob body #ctlb button:active,html.mob body #jbtn:active,html.mob body #jbtn.on{translate:0 0;scale:.93;background:rgba(58,38,24,.42);box-shadow:inset 0 0 0 2.5px rgba(255,250,238,.95)}
 /* 오른손: 행동(구석) · 점프(왼쪽) · 동작(위) — 엄지가 닿는 부채꼴에 셋만 */
-html.mob body #ctlb [data-k=act]{width:84px;height:84px}html.mob body #ctlb [data-k=act]:not(.tg){background:var(--pad);color:var(--padi);box-shadow:inset 0 0 0 2px var(--padr)}html.mob body #ctlb [data-k=act] span{display:none}html.mob body #ctlb [data-k=act] svg{width:35px;height:35px;stroke-width:1.95}
-html.mob body #ctlb [data-k=act].tg{background:rgba(246,198,91,.93);color:#5B3713;box-shadow:inset 0 0 0 2.5px rgba(255,244,214,.9),0 3px 10px rgba(60,40,15,.28)}html.mob body #ctlb [data-k=act].tg span{display:block}html.mob body #ctlb [data-k=act].tg svg{width:30px;height:30px;stroke-width:2.2;filter:none}html.mob body #ctlb [data-k=act].tg:active{background:#FFD978}
-html.mob body #jbtn{right:calc(var(--mr) + 98px);bottom:var(--mb);width:68px;height:68px}html.mob body #jbtn.snk{background:rgba(205,230,244,.9)}
-html.mob body #ctlb [data-k=em]{right:18px;bottom:100px;width:48px;height:48px}html.mob body #ctlb [data-k=em] svg{width:26px;height:26px;stroke-width:2.55}/* 세 단추의 선 굵기는 화면에서 같게(2.8px) */html.mob body #ctlb [data-k=em][aria-pressed=true]{background:rgba(76,155,203,.95);color:#fff}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.mob,html.mob body.nt{--pad:rgba(255,250,238,.92)}html.mob body #joy i{background:#FBF7EC!important}}
+html.mob body #ctlb [data-k=act]{width:84px;height:84px}html.mob body #ctlb [data-k=act]:not(.tg){background:var(--pad);color:var(--padi);box-shadow:inset 0 0 0 2px var(--padr)}html.mob body #ctlb [data-k=act] span{display:none}html.mob body #ctlb [data-k=act] svg{width:54px;height:54px}
+html.mob body #ctlb [data-k=act].tg{--ih:#F2C763;background:rgba(246,198,91,.93);color:#5B3713;box-shadow:inset 0 0 0 2.5px rgba(255,244,214,.9),0 3px 10px rgba(60,40,15,.28)}html.mob body #ctlb [data-k=act].tg span{display:block}html.mob body #ctlb [data-k=act].tg svg{width:42px;height:42px;margin:-5px 0 -3px;filter:none}html.mob body #ctlb [data-k=act].tg:active{background:#FFD978}
+html.mob body #jbtn{right:calc(var(--mr) + 98px);bottom:var(--mb);width:68px;height:68px}html.mob body #jbtn svg{width:46px;height:46px}html.mob body #jbtn.snk{background:rgba(76,155,203,.85)}
+html.mob body #ctlb [data-k=em]{right:18px;bottom:100px;width:48px;height:48px}html.mob body #ctlb [data-k=em] svg{width:36px;height:36px}html.mob body #ctlb [data-k=em][aria-pressed=true]{--ih:#2E7AA8;background:rgba(76,155,203,.95);color:#fff}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.mob{--pad:rgba(58,38,24,.82)}html.mob body #joy i{background:#FBF7EC!important}}
 /* 동작 창: 사진 단추 */
 html.mob body #actb .pho{position:absolute;right:-60px;top:4px;min-width:0;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#FBF7EC;color:#5E4030;box-shadow:0 3px 0 #DCCBA4,0 6px 10px rgba(50,40,24,.24)}html.mob body #actb .pho svg{width:25px;height:25px}
 /* 오른쪽 위: 메뉴 · 건축 · 코디 */
