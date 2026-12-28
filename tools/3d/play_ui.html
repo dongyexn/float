@@ -30,7 +30,7 @@ body{margin:0;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3)
 #sun::after,#moon::before{content:"";position:absolute;left:50%;top:50%;background:var(--img) center/contain no-repeat}
 #sun::after{width:96px;height:96px;margin:-48px 0 0 -48px;z-index:1;filter:drop-shadow(0 0 7px rgba(255,232,170,.6))}
 #sun .ry{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;background:center/contain no-repeat;opacity:var(--ra,1);filter:drop-shadow(0 0 5px rgba(255,232,170,.5))}
-#moon::before{width:96px;height:96px;margin:-48px 0 0 -48px;filter:drop-shadow(0 0 8px rgba(226,234,255,.5))}
+#moon::before{width:96px;height:96px;margin:-48px 0 0 -48px;filter:drop-shadow(0 0 10px rgba(206,216,250,.18))}
 /* 판 */
 /* 블러가 없는 브라우저·투명도 줄이기 설정에선 유리판 바탕을 더 짙게(design-glass-game-hud: 블러 없이도 글자가 읽히게) */@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--fill:rgba(26,29,38,.92)}}@media (prefers-reduced-transparency:reduce){:root{--fill:rgba(26,29,38,.92)}}
 .glass{background:var(--fill);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--edge),var(--hi),var(--drop)}
