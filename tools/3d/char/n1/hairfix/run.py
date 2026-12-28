@@ -1,4 +1,4 @@
-"""헤어 결함 손질(v619): python3 run.py 손질전n1game.json 결과.json
+"""헤어 결함 손질(v620): python3 run.py 손질전n1game.json 결과.json
 사이드뱅·긴웨이브·가르마·가일컷 넷만 바꾼다. 이미 손질한 자료에 다시 돌리지 않는다."""
 import sys,copy
 from c5 import *
