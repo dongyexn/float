@@ -7,7 +7,7 @@ async def main(jobs):
         g.on('pageerror',lambda e:print('ERR',str(e.stack)[:500]));g.on('console',lambda m:print('C',m.text[:300]) if m.type=='error' else None)
         async def h(rt):
             u=rt.request.url.split('http://l/')[-1] if 'http://l/' in rt.request.url else ''
-            if u=='ALLEY':body=re.sub(r'return \{N,AU,LT,LC,R,has','window.__X={Bd,C,V3,hs,bushAt,five,FLW,K3,sub};return {N,AU,LT,LC,R,has',open(R+'alley.js').read(),count=1).encode()
+            if u=='ALLEY':body=re.sub(r'return \{N,AU,LT,LC,R,has','window.__X={Bd,C,V3,hs,bushAt,five,FLW,K3,sub};return {N,AU,LT,LC,R,has',open('/tmp/w/gm/alley_old.js').read(),count=1).encode()
             elif u.startswith('three/'):body=open(R+'node_modules/'+u,'rb').read()
             elif u.startswith('g/'):body=open(R+u[2:],'rb').read()
             elif u in('page.html','logo.json','lock.json','font.json'):body=open('/tmp/w/gm/'+u,'rb').read()
@@ -34,4 +34,9 @@ J['n3']=SG+"word3('c','#ffffff','#3f7fc4',{isle:1,w:[0,0,[0,.10,0],0,0]}).then(G
 J['n4']=SG+"word3('d','#fff2d6','#ea6a3c',{ry:.46,rx:.10}).then(G=>snap(G,[-3.5,3.5,-1.5,1.5],270,6))"
 J['n5']=SG+"word3('c','#fff2d6','#7a4a2c',{isle:1,w:[0,0,[0,.10,0],0,0]}).then(G=>snap(G,[-2.75,2.75,-1.05,1.75],300,9))"
 J['w1']="(window.GND='#b8a898',window.FR=1.5,window.SUN=[-3.2,6,7],0)||vil({ry:-.22}).then(G=>snap(G,[-3.6,3.6,-1.45,1.95],290,10))"
+# 빛 단계: 낮은 그대로, 아침·저녁은 금빛, 밤은 달빛+전구빛
+LQ={'dawn':"{sc:'#ffc2a0',si:3.7,sp:[-6,4.2,5.5],hc:'#f0ccda',hg:'#b98f80',hi:1.15,fi:.6}",'dusk':"{sc:'#ff9f58',si:4.2,sp:[6,3.8,5.5],hc:'#e8b6d0',hg:'#b08068',hi:1.05,fi:.6}",'night':"{sc:'#b9c0ff',si:1.0,sp:[-3.2,7,6.4],hc:'#8f92ea',hg:'#46507a',hi:1.15,fc:'#9aa4f0',fi:.25,ei:.35,pl:[['#ffb457',7,0,1.2,1.7,7]]}"}
+BXS=dict(m='1',a='1',b='1',c='1',s='1')
+for st,q in LQ.items():
+    for k in 'mabcs':J[f'{st}_{k}']=f"(window.GND=window.FR=window.SUN=0,window.LQ={q},0)||snap(sign('{k}',1),{BX[k]},300)"
 if __name__=='__main__':asyncio.run(main([(k,J[k]) for k in(sys.argv[1:] or J)]))

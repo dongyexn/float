@@ -10,15 +10,13 @@ def im(p,w=None,q=88,crop=None,rad=0):
         i.putalpha(m.resize(i.size,Image.LANCZOS))
     if w and i.width>w:i=i.resize((w,round(i.height*w/i.width)),Image.LANCZOS)
     o=io.BytesIO();i.save(o,'webp',quality=q,method=6);return u(o.getvalue(),'image/webp')
-A={i+n:im(f'/tmp/w/gm/g{i}{n}.png',dict(m=1200,n=700).get(n,420),88) for i in'1' for n in'mabcs'}
-A.update({n:u(open(D+'load/'+n+'.webp','rb').read(),'image/webp') for n in('gdb','gdo','gds','gdj','block','blockf','pot','stem','leaf','flower','c0','c1','c2')})
-A.update({'lg'+k:im('/tmp/w/gm/lg%s.png'%k,1200,92) for k in'abc'})
-A['city']=im('/tmp/m/i/isl.png',1400)
-for n in('port','resort','farm'):
-    i=Image.open(f'/tmp/m/i/i_{n}.webp').convert('RGBA');i.crop(i.getbbox()).save('/tmp/w/t.png');A[n]=im('/tmp/w/t.png')
+import glob,os
+A={os.path.basename(p)[:-5]:u(open(p,'rb').read(),'image/webp') for p in sorted(glob.glob('/tmp/w/art10/*.webp'))}
+A.update({n:u(open(D+'load/'+n+'.webp','rb').read(),'image/webp') for n in('gdb','gdo','gds','gdj','block','blockf','pot','stem','leaf','flower')})
+for n,k in(('dawn','i03'),('day','i05'),('dusk','i09'),('night','i12')):A['city_'+n]='@@'+k
 A['hero']=u(open('/tmp/m/i/hero.webp','rb').read(),'image/webp')
 A['codi']=im('/tmp/m/n/cz.png',crop=(993,12,1657,778),rad=[(0,2,663,623,28),(0,630,663,762,28)])
 A['cork']=im('/home/claude/mobpub/FLOAT_mobile_saver.png',crop=(466,136,1650,770),rad=[(0,0,1183,633,30)])
-s=open('/tmp/w/proto.html').read().replace('@ASSETS@',','.join("'%s':'%s'"%k for k in A.items()))
+s=open('/tmp/w/proto.html').read().replace('@ASSETS@',','.join("'%s':'%s'"%k for k in A.items() if not k[1].startswith('@@')))
 for f in('MisoB','MisoM'):s=s.replace('@%s@'%f,u(open(D+f+'.woff2','rb').read(),'font/woff2'))
 open('/tmp/w/pub/index.html','w').write(s);print(len(s)/1e6,'MB')
