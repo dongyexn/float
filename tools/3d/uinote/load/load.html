@@ -74,6 +74,6 @@ const go=async k=>{rec();const s=ST[k];if(!s)return;cur=k;t0=performance.now();c
 const show=async nm=>{clearTimeout(tm);look(nm);L.classList.remove('ok','sh','fin');L.classList.add('in');L.hidden=false;b0=.04;b1=.44;p0=p1=0;set(0,0);void L.offsetWidth;L.classList.add('sh');L.classList.remove('in');await new Promise(r=>setTimeout(r,430));};
 const done=async()=>{if(L.hidden||L.classList.contains('ok'))return;rec();act(-1);L.classList.add('fin');set(1,420);await paint();await new Promise(r=>setTimeout(r,620));L.classList.remove('sh');L.classList.add('ok');tm=setTimeout(()=>{L.hidden=true;L.classList.remove('ok','fin');for(const x of A)x.cancel();A=[];},1050);};
 /* 꾸러미를 못 받았을 때(인터넷 끊김)만 다시 열기 단추 */
-const bad=()=>setTimeout(()=>{if(window.__ready||!L||L.hidden)return;L.classList.add('bad');$('ldn').textContent='섬에 닿지 못했어요';$('ldx').hidden=false;},1500);$('ldx').onclick=()=>location.reload();document.addEventListener('DOMContentLoaded',()=>{if(!window.__BT)bad();});/* 게임 꾸러미(module)는 이 신호 앞에 실행된다 — 안 돌았으면 받지 못한 것 */
-b0=0;b1=0;return {dl:p=>set(p*.4,500),go,show,done,paint};})();
+const bad=()=>setTimeout(()=>{if(window.__ready||!L||L.hidden)return;L.classList.add('bad');$('ldn').textContent='섬에 닿지 못했어요';$('ldx').hidden=false;},1500);$('ldx').onclick=()=>location.reload();document.addEventListener('DOMContentLoaded',()=>{if(!window.__BT&&!window.__PK)bad();});/* 게임 꾸러미(module)는 이 신호 앞에 실행된다 — 안 돌았으면 받지 못한 것 */
+b0=0;b1=0;return {dl:p=>set(p*.4,500),go,show,done,paint,bad};})();
 </script>

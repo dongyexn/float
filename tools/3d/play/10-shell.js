@@ -1,5 +1,6 @@
 /* ===== game shell ===== */
 const BT=window.__BT=[['js',Math.round(performance.now())]],bt=l=>BT.push([l,Math.round(performance.now())]);/* 시작 시간 기록(2026-12-20 불러오기 느림 조사) */
+const NEWB=(()=>{try{return !localStorage.getItem('isle3d-meta')&&!localStorage.getItem('isle3d-v1');}catch(e){return false;}})();/* 저장이 하나도 없는 첫 실행 */
 const PHV=()=>innerWidth<=700&&innerHeight>innerWidth;/* 세로로 긴 좁은 창(폰은 언제나 가로라 해당 없음) */const MOB=navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900;
 const $=id=>document.getElementById(id),msg=(t,ms=1600,must)=>{if(!must&&document.body.classList.contains('t3on'))t='';/* 2026-12-26 사용자: 캐릭터를 조작하는 동안엔 위쪽 가운데 알림을 띄우지 않는다(건축·섬 고르기에선 그대로). must = 저장이 안 됐다는 알림처럼 꼭 봐야 하는 것 */$('msg').textContent=t;clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>$('msg').textContent='',ms);};
 const noteUp=(t,w=1600)=>{/* 다른 알림이 덮지 않게 조금 뒤에, 화면이 열린 다음 띄운다 */const f=()=>{if(window.__ready!==1||SWP)setTimeout(f,400);else setTimeout(()=>msg(t,6000,1),w);};f();};let SWP=false;/* 섬을 바꾸는 동안: 옛 섬 주민의 하트·부탁·자리를 새 섬 칸에 적지 않는다 */

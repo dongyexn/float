@@ -2,6 +2,7 @@
 /* 폰은 언제나 가로(2026-12-25 사용자 결정). 아이폰은 웹에서 화면 방향을 잠글 수 없어, 게임 전체를 틀(iframe) 안에 넣고 세로로 들었으면 틀째 눕힌다 —
    틀 안에서는 폭·높이·누른 자리·CSS가 모두 진짜 가로 화면으로 보이므로 게임 쪽은 아무것도 몰라도 된다. 폰을 돌리면 그대로 이어진다.
    바깥(window.__OUT) = 틀만 두는 껍데기: 게임 코드는 돌리지 않는다. 안쪽(window.name) = 진짜 게임 */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__BIP=e;});/* 홈 화면에 추가 권하기(92-app.js) */
 (()=>{const mob=navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900,D=document,R=D.documentElement;
 if(window.name==='float-in'){/* 노치 여백은 바깥만 안다 */const g=()=>{try{const s=parent.__SA;if(s)for(const k in s)R.style.setProperty('--sa'+k,s[k]+'px');}catch(e){}};g();try{parent.__SAF=g;}catch(e){}
  addEventListener('pointerup',()=>{try{parent.__FS&&parent.__FS();}catch(e){}},{capture:true});return;}
