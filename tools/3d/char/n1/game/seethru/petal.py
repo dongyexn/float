@@ -28,7 +28,7 @@ class Mesh:
     def __init__(s):s.V=[];s.Q=[];s.UV=[];s.K=[];s.A=[];s.names=[];s.n=0;s.SW=[];s.LY=[]
     def grid(s,P,uv,ao,name,sw,layer,flip=False):
         a,b=P.shape[:2];I=s.n+np.arange(a*b).reshape(a,b);q=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);s.Q.append(q);s.V.append(P.reshape(-1,3));s.UV.append(uv.reshape(-1,2));s.A.append(ao.ravel());s.SW.append(sw.ravel());s.K.append(np.full(a*b,len(s.names)));s.names.append(name);s.LY.append(layer);s.n+=a*b
-def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.,px=None,mt=0,rib=(),cut=None,top=.0,tr=(87,70),oel=None):
+def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.,px=None,mt=0,rib=(),cut=None,top=.0,tr=(87,70),oel=None,g0=0.):
     """L·Rr: 방향 점 목록(뿌리→끝 직전), tip: 끝 방향. tilt>0이면 오른쪽 가장자리가 위로(이웃 위에 얹힌다). low: 끝으로 갈수록 두피 쪽으로"""
     if cv:      # 끝으로 갈수록 볼록한 잎 모양
         l_,r_=np.asarray(L[-1]),np.asarray(Rr[-1]);L=list(L)+[un(l_*.42+tip*.58+(l_-r_)*cv)];Rr=list(Rr)+[un(r_*.42+tip*.58-(l_-r_)*cv)]
@@ -40,7 +40,7 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     else:a=curve(list(L)+TP,nr);b=curve(list(Rr)+TP,nr)
     t=np.linspace(0,1,nr);t=np.where(t>.6,.6+.4*(1-(1-(t-.6)/.4)**1.25),t);f=np.linspace(0,1,nr)
     a=un(np.stack([np.interp(t,f,a[:,i]) for i in range(3)],1));b=un(np.stack([np.interp(t,f,b[:,i]) for i in range(3)],1))
-    gw=grow*ss(0,.10,t)*ss(1,.55,t);x_=un(a-b);a=un(a+x_*gw[:,None]);b=un(b-x_*gw[:,None])      # 이웃 밑으로 조금씩 겹치게 넓힌다
+    gw=grow*(g0+(1-g0)*ss(0,.10,t))*ss(1,.55,t);x_=a-b;x_=un(np.where(np.linalg.norm(x_,axis=1)[:,None]<1e-6,x_[[2]],x_)) if g0 else un(x_);a=un(a+x_*gw[:,None]);b=un(b-x_*gw[:,None])      # 이웃 밑으로 조금씩 겹치게 넓힌다
     s=(1-np.cos(np.linspace(0,np.pi,nc)))/2*.5+np.linspace(0,1,nc)*.5
     if cut is not None:cx,cy=np.array(cut,float).T;s=np.unique(np.round(np.r_[s[np.abs(s[:,None]-cx[None]).min(1)>.022],cx,0,1],4));nc=len(s)
     d=un(a[:,None]*(1-s)[None,:,None]+b[:,None]*s[None,:,None])
@@ -48,7 +48,7 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     w=np.linalg.norm(a-b,axis=1);wf=np.clip(w/.16,0,1)[:,None]
     c=1-np.abs(2*s-1)**2.1;up=ss(0,.12,t)[:,None];ub=ss(0,.42,t)[:,None];h=H(d);rs=R(d);T=t[:,None]
     thick=h-rs+off;ev=None if el is None else top*ss(*tr,azel(d)[1])+(1-top)*ss(el[0],el[1],azel(d)[1])      # 앞머리 위쪽은 모두 같은 면 위에(골이 이마 중간부터 생긴다)
-    if el is not None:thick=h-rs+(z0+zs*sum(n[0]==name[0] and n.endswith('_턱') for n in M.names))*(ss(-.04,.16,T) if name[0]=='앞' else 1.)*(1-ev)+off*(ev if oel is None else ss(*oel,azel(d)[1]))
+    if el is not None:thick=h-rs+(z0+zs*sum(n[0]==name[0] and n.endswith('_턱') for n in M.names))*(ss(-.04,.16,T) if name[0]=='앞' and not g0 else 1.)*(1-ev)+off*(ev if oel is None else ss(*oel,azel(d)[1]))
     if et is not None:thick=h-rs+.001+(off-.001)*ss(0,et[1],T)
     low_=low*ss(.35,1,T);thick=thick*(1-low_)+(.020+off*.4)*low_
     r=rs+thick+bulge*c[None]*wf*ub*(ev if el is not None else 1 if et is None else ss(et[0],et[1],t)[:,None])+tilt*(s-.5)[None]*wf*up*(1 if ev is None else ev if oel is None else ss(*oel,azel(d)[1]))-root*(1-up)+flare*ss(.55,1,T)
