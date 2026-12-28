@@ -40,15 +40,19 @@ SINK=lambda u,v:.042*(smp(DR,np.atleast_2d(u),np.atleast_2d(v)).reshape(np.shape
 LIFT=lambda u,v:-SINK(u,v)-.0030*ss(.22,.0,ET(u,v))+np.interp(v,_vv,_lr)*ET(u,v)**1.45        # 앞쪽은 머리 살에 스치듯 붙어 나온다(이음매 없음)
 def base(u,v):
     y=CE[1]+(367-v)*KP;z=CE[2]-(u-UC)*KP;return np.stack([HX(y,z)+LIFT(u,v),y,z],-1)
-def ear2(nr=22,nb=6,nt=72):
+RB=.22;PW=2.1                                             # 귀 뒤: 테두리(r=1)에서 머리 살(r=RB)까지 오목하게 이어 붙인다 — 떠 있는 얇은 뒤판이면 뒤·아래에서 틈과 잘린 선이 보인다
+def ear2(nr=22,nb=10,nt=72):
     L_=loop(OUT,1600)-[UC,VC];a=np.arctan2(L_[:,1],L_[:,0]);o=np.argsort(a);T=np.linspace(-np.pi,np.pi,nt,endpoint=False);R=np.interp(T,a[o],np.hypot(*L_.T)[o],period=2*np.pi)
     V=[];F=[];UVp=[]
-    for side,rs in((1,np.linspace(0,1,nr)**.85),(-1,np.linspace(0,1,nb))):
+    for side,rs in((1,np.linspace(0,1,nr)**.85),(-1,RB+(1-RB)*np.linspace(0,1,nb))):
         b0=len(V)
         for r in rs:
             u=UC+np.cos(T)*R*r;v=VC+np.sin(T)*R*r;b_=(VC-v)/245.
             z=(smp(HZ,u[None],v[None])[0]*(1-r**12)*ss(.0,.40,ET(u,v)) if side>0 else -.011*np.sqrt(max(1-r**3,0))*np.ones(nt))
-            P_=base(u,v)+NN*z[:,None];V+=list(P_);UVp+=list(np.c_[u,v])
+            P_=base(u,v)+NN*z[:,None]
+            if side<0:
+                t=(r-RB)/(1-RB);uo,vo=UC+np.cos(T)*R,VC+np.sin(T)*R;P_=base(u,v);l=LIFT(u,v);lr=LIFT(uo,vo);g=np.where(lr>0,lr*t**PW,lr)-.007*(1-t)**2;P_[:,0]+=np.minimum(g,l-.010*np.sqrt(max(1-r**3,0)))-l
+            V+=list(P_);UVp+=list(np.c_[u,v])
         n=len(rs)
         for i in range(n-1):
             for j in range(nt):
@@ -59,6 +63,8 @@ def ear2(nr=22,nb=6,nt=72):
     N=normals(V,F,1);UVp=np.array(UVp)
     # 귀 앞선은 머리 살과 이어 보이게 면 방향을 머리 것으로 잇는다
     y,z=V[:,1],V[:,2];h_=1e-3;H=np.stack([np.ones(len(V)),-(HX(y+h_,z)-HX(y-h_,z))/(2*h_),-(HX(y,z+h_)-HX(y,z-h_))/(2*h_)],-1);H/=np.linalg.norm(H,axis=1)[:,None];d=smp(DO,UVp[:,0][None],UVp[:,1][None])[0];uu,vv_=UVp.T;bu=base(uu+4,vv_)-base(uu-4,vv_);bv=base(uu,vv_+4)-base(uu,vv_-4);Nb=np.cross(bu,bv);Nb/=np.linalg.norm(Nb,axis=1)[:,None];Nb*=np.sign(Nb[:,:1]);fs_=np.arange(len(V))<nf;N=np.where(fs_[:,None],N*.66+Nb*.34,N);k=(ss(34,4,d)*ss(290,190,UVp[:,0]))[:,None];N=N*(1-k)+H*k;N/=np.linalg.norm(N,axis=1)[:,None]
+    # 뒤판 끝은 테두리에서 앞판과 같은 면 방향으로(모서리 선이 서지 않게)
+    rb_=np.repeat(np.linspace(0,1,nb),nt);w=ss(.50,1,rb_)[:,None];rim=np.tile(N[nf-nt:nf],(nb,1));B=N[nf:]*(1-w)+rim*w;N[nf:]=B/np.linalg.norm(B,axis=1)[:,None]
     return V,F,N,np.array(UVp),nf
 R0=(.006,.128,.012,.170)                                      # 얼굴 그림 왼쪽 아래 빈 자리: u0,u1,v0,v1
 W0_=(90.,550.,95.,640.)

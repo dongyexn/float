@@ -86,7 +86,7 @@ def make3():
     k=np.exp(-(P[:,0]/.035)**2-((P[:,1]-.768)/.035)**2)[:,None]*.12;Nn=A*(1-k)+B*k;N=N0*(1-f)+Nn*f;N/=np.linalg.norm(N,axis=1)[:,None]+1e-9;N=np.where(f>0,N,N0)
     EV,EF,EN,EU,nf=ear2();m2=np.array([-1,1,1]);n0=len(P);ne=len(EV);e0=np.where(EAR)[0][0];si=f32(D['body']['skinIndex'][1]).reshape(-1,4);sw=f32(D['body']['skinWeight'][1]).reshape(-1,4)
     from scipy.spatial import cKDTree
-    hm=np.where(SK&(abs(P[:,0])>.2)&(P[:,0]>0))[0];dd,jj=cKDTree(P[hm]).query(EV,k=8);wq=1/(dd+2e-3);HN=(N[hm][jj]*wq[...,None]).sum(1);HN/=np.linalg.norm(HN,axis=1)[:,None];tt=ET(EU[:,0],EU[:,1]);kb=(1-ss(.04,.40,tt))[:,None];kb[nf:]=0;EN=EN*(1-kb)+HN*kb;EN/=np.linalg.norm(EN,axis=1)[:,None]
+    hm=np.where(SK&(abs(P[:,0])>.2)&(P[:,0]>0))[0];dd,jj=cKDTree(P[hm]).query(EV,k=8);wq=1/(dd+2e-3);HN=(N[hm][jj]*wq[...,None]).sum(1);HN/=np.linalg.norm(HN,axis=1)[:,None];tt=ET(EU[:,0],EU[:,1]);kb=(1-ss(.04,.40,tt))[:,None];kb[nf:]=0;EN=EN*(1-kb)+HN*kb;EN/=np.linalg.norm(EN,axis=1)[:,None];kh=1-ss(.0,HB+.018*ss(420,520,EU[:,1])*ss(300,380,EU[:,0]),EV[:,0]-HX(EV[:,1],EV[:,2]));kh[nf:]=1-ss(.004,.045,(EV[:,0]-HX(EV[:,1],EV[:,2]))[nf:])*HK;kh=kh[:,None];EN=EN*(1-kh)+HN*kh;EN/=np.linalg.norm(EN,axis=1)[:,None]  # 살에 닿는 자리는 귀 앞뒤 모두 머리와 같은 음영으로
     keep=I0[~EAR[I0].any(1)];I=np.r_[keep,EF+n0,EF[:,::-1]+n0+ne];o={'body':dict(position=np.r_[P,EV,EV*m2],normal=np.r_[N,EN,EN*m2],skinIndex=np.r_[si,np.tile(si[e0],(2*ne,1))],skinWeight=np.r_[sw,np.tile(sw[e0],(2*ne,1))],i=I)}
     Q,NQ,uv,F=plate(P,T);ff=EF[(EF<nf).all(1)];q0=len(Q);EQ=EV[:nf]+EN[:nf]*.0012;u_=euv(EU[:nf])
     o['face']=dict(position=np.r_[Q,EQ,EQ*m2],normal=np.r_[NQ,EN[:nf],EN[:nf]*m2],uv=np.r_[uv,u_,u_],i=np.r_[F,ff+q0,ff[:,::-1]+q0+nf])
@@ -95,7 +95,7 @@ def make3():
 import art3
 BRN=(.80,.86,.68)
 def TX(cal=None,**k):return paint(art3.tex(cal=cal,**k))
-DN=(.016,.025)
+DN=(.016,.025);HB=.016;HK=.36
 def oldface(o):
     """얼굴 판의 그림 좌표를 게임 원본 얼굴 그림 것으로(위치를 그대로 옮긴다). 귀 덧그림은 뺀다"""
     from scipy.interpolate import griddata
