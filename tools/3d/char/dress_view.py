@@ -12,7 +12,7 @@ m=re.search(r'(id="chr">)(.*?)(</script>)',s,re.S);open(O+'/chr.json','w',encodi
 R("if(window.__OUT)await new Promise(()=>{});","{const r=await fetch('chr.json');if(!r.ok)throw new Error('chr.json '+r.status);document.getElementById('chr').textContent=await r.text();}")
 R("let zH=null;if(T3.on&&T3.zm","if(window.__DVB)window.__DVB(W.sc);let zH=null;if(T3.on&&T3.zm")
 R("const czClose=()=>{if(!CZ)return;","const czClose=()=>{if(!CZ||window.__DV)return;")
-R("window.__dbg={","window.__DV={THREE,me:()=>CTL,cz:()=>CZ,open:()=>czOpen(CTL),env:()=>ENV,need:()=>{need=true;}};window.__dbg={")
+R("window.__dbg={","window.__DV={THREE,cam:()=>P3,me:()=>CTL,cz:()=>CZ,head:p=>czHead(p),open:()=>czOpen(CTL),env:()=>ENV,need:()=>{need=true;},X:()=>({SHC,SHD,CHS,LT,r,T3,dr:czDress})};window.__dbg={")
 Z={"c":{"pat":"무지","body":"#f2efe8","body2":None,"bodyM":"단색","bodyF":0,"acc":"#e9b8b8","pant":"#7f93ad","pant2":None,"pantM":"단색","pantF":0,"pfront":"없음","stc":"#b39a74","pmat":"면","roll":"없음","art":"없음","ppos":"앞 가운데","psz":.7,"pcol":"#4c6727","ptxt":"FLOAT","pfont":0,"pline":"없음","shoe":"#f2f0ea","tsl":"긴팔","tfr":"없음","tin":"#ffffff","tbt":"#f4f1ea","tpk":"없음","trb":"없음","tfront":"없음","tpock":"없음","tcol":"없음","tbtn":"#d9cfc0","plen":"긴바지","pfit":"일자","bitem":"스트레이트진","ptex":"면","pcur":"#7f93ad","titem":"셔츠"},"top":"셔츠","bot":"스트레이트진","shoe":True,"hat":"없음"}
 css='''<style>body.dv{background:#dde7ec}body.dv>*:not(canvas):not(#coord):not(#ofpop):not(#ld):not(#dvn):not(script):not(style){display:none!important}#coord button[aria-label="닫기"]{display:none!important}
 #dvn{position:fixed;left:16px;bottom:14px;z-index:20;font:500 13px/1.5 MISO,system-ui,sans-serif;color:#4c5a63;pointer-events:none}@media(max-width:760px){#dvn{display:none}}</style>'''
