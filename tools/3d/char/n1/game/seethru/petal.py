@@ -28,7 +28,7 @@ class Mesh:
     def __init__(s):s.V=[];s.Q=[];s.UV=[];s.K=[];s.A=[];s.names=[];s.n=0;s.SW=[];s.LY=[]
     def grid(s,P,uv,ao,name,sw,layer,flip=False):
         a,b=P.shape[:2];I=s.n+np.arange(a*b).reshape(a,b);q=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);s.Q.append(q);s.V.append(P.reshape(-1,3));s.UV.append(uv.reshape(-1,2));s.A.append(ao.ravel());s.SW.append(sw.ravel());s.K.append(np.full(a*b,len(s.names)));s.names.append(name);s.LY.append(layer);s.n+=a*b
-def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.,px=None,mt=0,rib=(),cut=None,top=.0):
+def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0.,tipr=None,layer=1,root=.0,seed=0,sw=1.,wrap=.028,uvw=1.,grow=.022,flare=0.,et=None,wr=.35,sk=.013,el=None,tk=.6,curl=0.,zs=.0002,z0=.0002,cv=0.,px=None,mt=0,rib=(),cut=None,top=.0,tr=(87,70)):
     """L·Rr: 방향 점 목록(뿌리→끝 직전), tip: 끝 방향. tilt>0이면 오른쪽 가장자리가 위로(이웃 위에 얹힌다). low: 끝으로 갈수록 두피 쪽으로"""
     if cv:      # 끝으로 갈수록 볼록한 잎 모양
         l_,r_=np.asarray(L[-1]),np.asarray(Rr[-1]);L=list(L)+[un(l_*.42+tip*.58+(l_-r_)*cv)];Rr=list(Rr)+[un(r_*.42+tip*.58-(l_-r_)*cv)]
@@ -47,11 +47,11 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     if cut is not None:tg_=un(d[-1]-d[-4]);d=un(d+tg_[None]*(np.interp(s,cx,cy)[None]*ss(.80,1,t)[:,None])[...,None])
     w=np.linalg.norm(a-b,axis=1);wf=np.clip(w/.16,0,1)[:,None]
     c=1-np.abs(2*s-1)**2.1;up=ss(0,.12,t)[:,None];ub=ss(0,.42,t)[:,None];h=H(d);rs=R(d);T=t[:,None]
-    thick=h-rs+off;ev=None if el is None else top*ss(87,70,azel(d)[1])+(1-top)*ss(el[0],el[1],azel(d)[1])      # 앞머리 위쪽은 모두 같은 면 위에(골이 이마 중간부터 생긴다)
+    thick=h-rs+off;ev=None if el is None else top*ss(*tr,azel(d)[1])+(1-top)*ss(el[0],el[1],azel(d)[1])      # 앞머리 위쪽은 모두 같은 면 위에(골이 이마 중간부터 생긴다)
     if el is not None:thick=h-rs+(z0+zs*sum(n[0]==name[0] and n.endswith('_턱') for n in M.names))*(ss(-.04,.16,T) if name[0]=='앞' else 1.)*(1-ev)+off*ev
     if et is not None:thick=h-rs+.001+(off-.001)*ss(0,et[1],T)
     low_=low*ss(.35,1,T);thick=thick*(1-low_)+(.020+off*.4)*low_
-    r=rs+thick+bulge*c[None]*wf*ub*(ev if el is not None else 1 if et is None else ss(et[0],et[1],t)[:,None])+tilt*(s-.5)[None]*wf*up-root*(1-up)+flare*ss(.55,1,T)
+    r=rs+thick+bulge*c[None]*wf*ub*(ev if el is not None else 1 if et is None else ss(et[0],et[1],t)[:,None])+tilt*(s-.5)[None]*wf*up*(ev if ev is not None else 1)-root*(1-up)+flare*ss(.55,1,T)
     for c_,g_,w_ in rib:r=r-g_*np.exp(-((s-c_)/w_)**2)[None]*wf*(ev if ev is not None else ub)*ss(1,.80,T)      # 가닥 안의 얕은 결
     if cut is not None:
         for c_ in [cx[i] for i in range(1,len(cx)-1) if cy[i]<cy[i-1]-.001 and cy[i]<cy[i+1]]:r=r-.0022*np.exp(-((s-c_)/.03)**2)[None]*ss(.55,.95,T)      # 끝단 갈래에서 위로 이어지는 골
@@ -98,7 +98,7 @@ def finish(M,H,soft=.74,crown=None,H2=None,gn=None):
         for th in(0,.03,.06,.1,.15,.2,.3):
             J=(np.abs(an-th)<.015);print('가마',th,'법선y',HN[J][:,1].min().round(2),HN[J][:,1].max().round(2),'z',HN[J][:,2].min().round(2),HN[J][:,2].max().round(2)) if J.any() else 0
     if crown is not None:      # 겹쳐서 안 보이는 위쪽 옆면은 뺀다(틈으로 검게 비치지 않게)
-        Kq=K[Q[:,0]];kp_=np.array([H2 is not None and gn is not None and (n.startswith('옆') or n.startswith('앞') and n.endswith('_턱')) for n in M.names])[K];hide=(rm&(wc>.35)&~kp_)[Q].all(1);print('뺀 옆면',int(hide.sum()));Q=Q[~hide]
+        Kq=K[Q[:,0]];kp_=np.array([n.startswith('앞옆') or H2 is not None and gn is not None and (n.startswith('옆') or n.startswith('앞') and n.endswith('_턱')) for n in M.names])[K];hide=(rm&(wc>.35)&~(kp_&(an>.62)))[Q].all(1);print('뺀 옆면',int(hide.sum()));Q=Q[~hide]
     import igl
     qn=un(np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]));dt=(qn*NN[Q].mean(1)).sum(1)
     for kk,nm in enumerate(M.names):
