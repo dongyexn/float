@@ -15,7 +15,13 @@ def skin(d):
     r=np.full(d.shape[:-1],.36)
     for _ in range(14):r=r-hgt(HO+d*r[...,None])
     return r
-_A,_E=np.meshgrid(np.linspace(-180,180,361),np.linspace(-90,90,181));_T=skin(dirv(_A,_E))
+_A,_E=np.meshgrid(np.linspace(-180,180,361),np.linspace(-90,90,181))
+def _final():      # 게임에 나온 뒤의 두상(warp.py)으로: 살 위 점들을 변형한 다음 다시 방향 격자로
+    from warp import fwd
+    from scipy.interpolate import griddata
+    d=dirv(_A,_E);v=fwd(HO+d*skin(d)[...,None])-HO;l=np.linalg.norm(v,axis=-1);a=np.degrees(np.arctan2(v[...,0],v[...,2]));a=_A+(a-_A+180)%360-180;e=np.degrees(np.arcsin(v[...,1]/l));q=lambda x:x[:,:-1].ravel();a_,e_,l_=q(a),q(e),q(l)
+    a3=np.r_[a_-360,a_,a_+360];k=(a3>-215)&(a3<215);T=griddata(np.c_[a3,np.r_[e_,e_,e_]][k],np.r_[l_,l_,l_][k],(_A,_E));n=griddata(np.c_[a3,np.r_[e_,e_,e_]][k],np.r_[l_,l_,l_][k],(_A,_E),method='nearest');return np.where(np.isnan(T),n,T)
+_T=_final()
 def R(d):
     a=np.degrees(np.arctan2(d[...,0],d[...,2]));e=np.degrees(np.arcsin(np.clip(d[...,1],-1,1)));return mc(_T,[(e+90).ravel(),(a+180).ravel()],order=1,mode='nearest').reshape(a.shape)
 def head(k):

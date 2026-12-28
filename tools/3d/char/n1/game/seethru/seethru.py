@@ -6,8 +6,10 @@ SRC=sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.abspath(__file__
 from petal import *
 from scipy.ndimage import gaussian_filter as _G
 # ---- 그림 좌표 → 게임 좌표. 그림은 칸마다 세 배로 키운 화소(sketch.py가 같은 배율로 선을 따서 겹쳐 본다). 정수리 42, 턱 655
-K_=.001553;yp=lambda v:1.486-(np.asarray(v,float)-42)*K_
-def zp(v):v=np.asarray(v,float);return np.where(v<390,.62-(v-75)*.00179,.055-(v-390)*.00146)      # 우리 두상이 앞뒤로 더 깊다: 귀 뒤(390)를 맞춰 앞뒤 배율을 달리한다
+import warp
+CAM=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cam.json'));K_=CAM['K'];PH=np.arctan2(.25,4);V0=CAM['front'][1];U0,US,UB=(CAM[k][0] for k in('front','side','back'))      # outline.py가 게임 화면과 맞춘 카메라. 이 파일의 좌표는 모두 '게임에 나온 뒤' 자리다
+yp=lambda v,dp=0.:((V0-np.asarray(v,float))*K_+dp*np.sin(PH))/np.cos(PH)
+zp=lambda u_:(US-np.asarray(u_,float))*K_
 # ---- 부피: 그림의 윤곽선을 그대로 읽은 것(높이, 반폭·앞·뒤)
 W_=[(42,0),(47,70),(60,136),(85,186),(120,231),(180,274),(240,304),(300,322),(380,334),(430,331),(480,321),(540,304),(590,286),(630,270),(660,258),(690,246),(720,232)]
 B_=[(42,400),(50,480),(62,534),(90,584),(145,631),(210,662),(290,711),(370,744),(420,754),(480,752),(540,734),(595,700),(630,664),(655,628),(690,585),(720,555)]
@@ -21,19 +23,29 @@ _A,_E=np.meshgrid(np.linspace(-180,180,361),np.linspace(-85,90,351));_R=R(dirv(_
 for h_ in(H,H2):
     _m=_R+.030*(1-.65*ss(95,140,np.abs(_A)))*ss(-25,10,_E)+.009;_k=.010;h_.T=_G(_k*np.logaddexp(h_.T/_k,_m/_k),(4,4),mode=('nearest','wrap'));h_.T[-6:]=h_.T[-6:].mean(1)[:,None]
 _b=np.clip(np.maximum(ss(72,100,np.abs(_A))*ss(-20,2,_E),ss(80,96,np.abs(_A))*ss(-36,-16,_E))+ss(20,42,_E),0,1);H2.T=_G(H2.T*(1-_b)+H.T*_b,(5,5),mode=('nearest','wrap'));H2.T[-6:]=H.T[-6:]
-_d=dirv(_A,_E);_gv=.0075*np.exp(-(_d[...,0]/.022)**2)*ss(-.20,-.10,_d[...,2])*ss(.30,.17,_d[...,2])*(_d[...,1]>0)      # 정수리의 짧은 가르마 홈
+_oj=os.path.dirname(os.path.abspath(__file__))+'/outline.json'      # 시안 겉선과 견줘 푼 보정(방향마다 배율)
+if os.path.exists(_oj):
+    _c={k:np.interp(_E[:,0],np.arange(-85,91,1.),v) for k,v in json.load(open(_oj)).items()};_a=np.radians(_A);_w=dict(front=np.maximum(np.cos(_a),0)**2,back=np.maximum(-np.cos(_a),0)**2,side=np.sin(_a)**2);_q=ss(64,84,_E);_mn=np.full(len(_E),float(np.interp(74,_E[:,0],_c['side'])))
+    _f=1+sum(_w[k]*_c[k][:,None] for k in _c)*(1-_q)+_mn[:,None]*_q
+    for h_ in(H,H2):
+        _v=h_.T*_f;_m=_R+.013;_k=.005;_v=_G(_m+_k*np.logaddexp(0,(_v-_m)/_k),(5,5),mode=('nearest','wrap'));_v[-6:]=_v[-6:].mean(1)[:,None];h_.T=_v      # 두피에 가까운 곳은 부드럽게 띄운다(칼같이 자르면 계단이 진다)
+    if os.environ.get('GAP'):print('두피와 사이(뒤 가운데)',[(int(e_),round(float((H.T-_R)[int((e_+85)*2),360]),3)) for e_ in range(-40,90,10)])
+_d=dirv(_A,_E);_gv=.0045*np.exp(-(_d[...,0]/.022)**2)*ss(-.20,-.10,_d[...,2])*ss(.30,.17,_d[...,2])*(_d[...,1]>0)      # 정수리의 짧은 가르마 홈
 H.T=H.T-_gv;H2.T=H2.T-_gv
-def onhull(h,fix,axis,sgn):
-    p=np.array(fix,float);lo,hi=0.,.75
-    for _ in range(30):
-        m=(lo+hi)/2;q=p.copy();q[axis]=sgn*m+(HO[axis] if axis==2 else 0);v=q-HO
-        if np.linalg.norm(v)<h(un(v)[None])[0]:lo=m
-        else:hi=m
-    q[axis]=sgn*lo+(HO[axis] if axis==2 else 0);return un(q-HO)
-F=lambda *P:[onhull(H2,[(u_-448)*K_,yp(v_),0],2,1) for u_,v_ in P]      # 앞 그림의 점
-S=lambda *P:[onhull(H2,[0,yp(v_),zp(u_)],0,1) for u_,v_ in P]      # 옆 그림의 점(+x 쪽)
-SH=lambda *P:[onhull(H,[0,yp(v_),zp(u_)],0,1) for u_,v_ in P]
-BH=lambda *P:[onhull(H,[-(u_-395)*K_,yp(v_),0],2,-1) for u_,v_ in P]      # 뒤 그림의 점
+def pick(h,k,P):      # 그림 화소를 지나는 시선이 부피의 겉과 만나는 방향
+    o=[]
+    for u_,v_ in P:
+        lo,hi=0.,.75;f=lambda t:dict(front=np.array([(u_-U0)*K_,yp(v_,t),t]),side=np.array([t,yp(v_,t),zp(u_)]),back=np.array([-(u_-UB)*K_,yp(v_,t),-t]))[k]
+        for _ in range(30):
+            m=(lo+hi)/2;v=f(m)-HO
+            if np.linalg.norm(v)<h(un(v)[None])[0]:lo=m
+            else:hi=m
+        o.append(un(f(lo)-HO))
+    return o
+F=lambda *P:pick(H2,'front',P)
+S=lambda *P:pick(H2,'side',P)
+SH=lambda *P:pick(H,'side',P)
+BH=lambda *P:pick(H,'back',P)
 mx=lambda L:[d*[-1,1,1] for d in L]
 CR=[un(np.array([0.,1.,-.05]))]      # 가마
 RT=lambda z:[un(np.array([0.,1.,z]))]      # 짧은 가르마: 옆 가닥은 이 줄에서, 앞머리는 그 앞끝에서 나온다
@@ -42,12 +54,13 @@ M=Mesh()
 hem=[(0,21),(14,21),(28,18),(40,11),(50,5),(58,-3),(64,-12),(72,-13),(82,-10),(92,-10),(100,-16),(108,-28),(120,-34),(150,-37),(180,-38)]
 def base():
     c=curve(dirv(*np.array(hem,float).T),70);a,e=azel(c);a=np.abs(a);a[0]=0;a[-1]=180;rows=[];uv=[];ao=[]
+    # 뒤쪽 바탕은 살에 붙인다: 가닥 가장자리를 뚫고 나오면 골이 계단처럼 꺾여 보인다
     for f_,up,aa in((.0,.0006,.8),(.02,.004,.82),(.06,.009,.85),(.12,.012,.88),(.20,.014,.9),(.30,.015,.9),(.42,.016,.9),(.55,.017,.9),(.68,.017,.9),(.80,.017,.9),(.90,.017,.9),(.94,.017,.9),(.965,.017,.9),(.985,.017,.9),(.9995,.017,.9)):
-        d=dirv(a,e+(90-e)*f_);d[0,0]=0;d[-1,0]=0;d=un(d);w=ss(.12,.5,f_);hh=np.minimum(H(d),H2(d))-.026+.012*ss(45,62,e+(90-e)*f_)+.0108*ss(62,78,e+(90-e)*f_)+.0085*np.exp(-((d-CR[0])**2).sum(-1)/.055**2);rows.append(HO+d*((R(d)+up)*(1-w)+np.maximum(hh,R(d)+up)*w)[:,None]);uv.append(np.stack([.5+0*a,.9+0*a],-1));ao.append(aa+0*a)
+        d=dirv(a,e+(90-e)*f_);d[0,0]=0;d[-1,0]=0;d=un(d);w=ss(.12,.5,f_);hh=np.minimum(H(d),H2(d))-.026+.012*ss(45,62,e+(90-e)*f_)+.0108*ss(52,70,e+(90-e)*f_)+.0045*np.exp(-((d-RT(.08)[0])**2).sum(-1)/.17**2);up_=up+(.003-up)*ss(80,120,a)*(up>.003);rows.append(HO+d*((R(d)+up_)*(1-w)+np.maximum(hh,R(d)+up_)*w)[:,None]);uv.append(np.stack([.5+0*a,.9+0*a],-1));ao.append(aa+0*a)
     for m in(1,-1):M.grid(np.stack(rows,1)*[m,1,1],np.stack(uv,1),np.stack(ao,1),'밑머리'+'LR'[m<0],0*np.stack(ao,1),0)
 base()
 # ---- 뒷머리: 앞 가장자리와 골은 옆·뒤 그림에서 딴 선
-FE=[(300,75),(330,170),(358,262),(380,370),(384,460),(380,520),(368,578),(350,630)]      # 귀 뒤 앞선(옆 그림)
+FE=[(292,75),(322,150),(348,240),(372,330),(388,410),(396,480),(397,540),(392,600)]      # 귀 뒤 앞선(옆 그림)
 G1=[(362,80),(420,225),(458,370),(472,480),(470,560),(454,615)]
 L3=[(180,140),(120,265),(105,380),(114,480),(134,570),(152,618)];L2=[(262,112),(205,212),(182,350),(188,460),(211,552),(234,612)];L1=[(352,92),(312,215),(297,370),(301,490),(313,580),(320,622)]
 R1=[(432,95),(470,218),(487,372),(483,490),(472,575),(463,620)];R2=[(515,118),(560,240),(578,370),(571,478),(551,565),(531,618)];R3=[(607,150),(652,275),(666,385),(657,480),(640,565),(620,622)]
@@ -60,7 +73,7 @@ def elof(az,y):
 def back(nr=26,n=81):      # 받침 한 장: 가닥 사이로 속이 비지 않게. 끝은 가닥보다 짧다
     s1=np.linspace(0,1,n);a_=90+s1*180;eh=elof(np.where(a_>180,a_-360,a_),yp(640)-.003*np.abs(np.sin(np.radians(a_)*6.5)));t=np.linspace(0,1,nr)**.85;rows=[];uv=[];ao=[];fr=np.minimum(s1,1-s1)*180
     def row(e,dp,v,aa,q=1.):
-        a0=A0(e)+10;az=a0+(360-2*a0)*s1;d=dirv(az,e);rows.append(HO+d*np.maximum(H(d)-dp-.010*np.exp(-fr/4.)*q,R(d)+.004)[:,None]);uv.append(np.stack([.5+0*a_,np.full(n,v)],-1));ao.append(aa+0*a_)
+        a0=A0(e)+10;az=a0+(360-2*a0)*s1;d=dirv(az,e);rows.append(HO+d*np.maximum(H(d)-dp-.010*np.exp(-fr/4.)*q,R(d)+.002)[:,None]);uv.append(np.stack([.5+0*a_,np.full(n,v)],-1));ao.append(aa+0*a_)
     for t_ in t:row(89.8+(eh-89.8)*t_,.004*ss(0,.1,t_)+.018*ss(.10,.45,t_),t_*.84,1.,ss(.1,.5,t_))
     T=t[None]*np.ones((n,1));M.grid(np.stack(rows,1),np.stack(uv,1),np.stack(ao,1),'뒷머리',ss(.45,1,T)**1.4*.8,1)
 back()
@@ -81,14 +94,15 @@ RND=lambda h,lo=0:CT(*[(s_,lo+h*float(np.sqrt(max(0,1-(2*s_-1)**2)))) for s_ in(
 def strand(name,A,B,ta,tb,cut=TW,off=0.,**k):      # A: 긴 쪽 골, B: 짧은 쪽 골(점 수 같게), ta·tb: 끝단 양 모서리
     rib=k.pop('rib',((.5,.0026,.10),));ra,rb=k.pop('rt',(CR,CR))
     petal(M,H,name,ra+list(A)+[ta],rb+list(B)+[tb],None,off=off,**{**dict(kt,cut=cut,rib=rib),**k})
-fe,g_1,g_0=SH(*FE[:-3])+[un(np.array([(a_-448)*K_,yp(y_),zp(b_)])-HO) for a_,b_,y_ in((742,366,574),(718,354,634))],SH(*G1),SH(G1[0],(394,155),(424,240),(448,325),*G1[3:]);l3,l2,l1,r1,r2,r3=(BH(*q) for q in(L3,L2,L1,R1,R2,R3))
+_L=lambda q:bez(CR+q,3,9)[1:]
+fe=bez(RT(-.02)+SH(*FE),4,9)[1:];g_1=_L(SH(*G1));g_0=g_1;l3,l2,l1,r1,r2,r3=(_L(BH(*q)) for q in(L3,L2,L1,R1,R2,R3))
 strand('뒤3L',l2,l1,BH((242,662))[0],BH((322,644))[0]);strand('뒤3R',r2,r1,BH((530,660))[0],BH((462,644))[0],TX)
 strand('뒤0',l1,r1,BH((321,640))[0],BH((462,640))[0],CT((0,-4),(.07,6),(.17,17),(.235,11),(.265,16),(.38,27),(.48,35),(.60,26),(.72,15),(.75,10),(.81,16),(.93,5),(1,-4)),nc=15,off=.001)
 strand('뒤2L',l3,l2,BH((159,664))[0],BH((240,647))[0],TX);strand('뒤2R',r3,r2,BH((622,663))[0],BH((530,647))[0],TX)
-strand('뒤1L',g_1,l3,SH((418,668))[0],BH((159,655))[0],TF);strand('뒤1R',mx(g_1),r3,mx(SH((418,666)))[0],BH((622,653))[0],TF)
+strand('뒤1L',g_1,l3,SH((452,680))[0],BH((159,655))[0],TF);strand('뒤1R',mx(g_1),r3,mx(SH((452,678)))[0],BH((622,653))[0],TF)
 E0=CT((0,2),(.16,-2),(.45,-6),(.80,-4),(1,0))
-FT=un(np.array([(683-448)*K_,yp(694),zp(338)])-HO)
-strand('뒤0L',fe,g_0,FT,SH((432,650))[0],E0,off=.001,el=(24,-10),tk=.85,rt=(RT(-.02),CR));strand('뒤0R',mx(fe),mx(g_0),mx([FT])[0],mx(SH((432,652)))[0],E0,off=.001,el=(24,-10),tk=.85,rt=(RT(-.02),CR))
+FT=SH((376,694))[0]
+strand('뒤0L',fe,g_0,FT,SH((444,662))[0],E0,off=.001,el=(24,-10),tk=.85,rt=(RT(-.02),CR));strand('뒤0R',mx(fe),mx(g_0),mx([FT])[0],mx(SH((444,664)))[0],E0,off=.001,el=(24,-10),tk=.85,rt=(RT(-.02),CR))
 # 귀 뒤 안쪽에서 층층이 내려오는 가닥(앞에서 보면 뒷머리 속을 채운다)
 for m,t in((1,'L'),(-1,'R')):
     for k_,(x_,z_,y_,rx,rz) in enumerate(((243,.030,688,14,.045),(218,-.035,678,24,.050),(188,-.085,662,14,.045),(163,-.120,670,23,.044),(134,-.160,658,13,.040),(110,-.195,664,20,.036))):
@@ -100,31 +114,38 @@ LL=[UN+[(212,325),(258,382),(310,418),(360,440),(412,449)],UN[:3]+[(202,250),(23
 LR=[[(272,82),(190,140),(152,200),(148,262),(172,325),(232,384),(300,420),(358,440),(412,449)],[(282,82),(222,140),(196,200),(200,255),(230,312),(278,362),(330,402),(378,426),(424,438)],[(294,82),(252,140),(240,195),(256,262),(294,325),(338,372),(380,403),(416,420),(440,428)],[(308,82),(284,140),(286,200),(312,265),(350,325),(388,368),(420,393),(440,405),(455,412)]]
 Lc=[(340,80),(355,130),(385,190),(410,250),(434,310),(446,350),(452,380),(456,400),(458,415)]
 LO=[(300,464),(345,466),(385,458),(415,456)]
+SEAM=bez(RT(.062)+S((262,82),(216,140),(193,200),(185,260),(187,320),(196,385)),3)      # 앞옆 가닥이 나오는 금: 앞판과 옆머리가 이 선을 나눠 갖는다
 for m,t,LN in((1,'L',LL),(-1,'R',LR)):
-    s=(lambda L:L) if m>0 else mx
-    petal(M,H2,'옆쓸5'+t,s(RT(0.01)+S(*LN[3])),s(RT(-0.02)+S(*Lc)),s(S((462,410)))[0],**dict(kw,off=-.007,z0=-.0006,bulge=.004,rib=()))
-    petal(M,H2,'옆쓸4'+t,s(RT(0.026)+S(*LN[2])),s(RT(0.01)+S(*LN[3])),s(S((462,424)))[0],**dict(kw,off=-.004,z0=-.0006,bulge=.008))
-    petal(M,H2,'옆쓸3'+t,s(RT(0.04)+S(*LN[1])),s(RT(0.026)+S(*LN[2])),s(S((462,440)))[0],**dict(kw,off=-.002,z0=-.0006))
-    petal(M,H2,'옆쓸2'+t,s(RT(0.052)+S(*LN[0])),s(RT(0.04)+S(*LN[1])),s(S((460,449)))[0],**dict(kw,off=.0,z0=-.0006))
-    fe_=F((438,85),(460,150),(490,238),(548,288),(600,335),(645,382)) if m>0 else F((424,85),(388,150),(324,243),(282,300),(250,360),(234,420))
-    if m>0:petal(M,H2,'옆앞판L',RT(.080)+fe_,RT(.062)+S((262,82),(184,140),(166,200),(168,260),(178,320),(186,372)),S((200,405))[0],**dict(kw,off=.001,nc=11,bulge=.010,edge=.012,grow=.008,rib=((.5,.0018,.12),)))
-    petal(M,H2,'옆쓸1'+t,(RT(.054)+S((277,82),(206,140),(184,200),(180,260),(182,320),(186,385)) if m>0 else RT(.075)+fe_)+s(S((250,452),*LO)),s(RT(.052)+S(*LN[0])),s(S((455,457)))[0],**dict(kw,off=.002,nc=13,rib=((.45,.0022,.10),)))
+    s=(lambda L:L) if m>0 else mx;ln=[bez(RT(z_)+S(*q),5,12) for z_,q in zip((.052,.04,.026,.01),LN)]
+    petal(M,H2,'옆쓸5'+t,s(ln[3]),s(bez(RT(-0.02)+S(*Lc))),s(S((462,410)))[0],**dict(kw,off=-.007,z0=-.0006,bulge=.004,rib=()))
+    petal(M,H2,'옆쓸4'+t,s(ln[2]),s(ln[3]),s(S((462,424)))[0],**dict(kw,off=-.004,z0=-.0006,bulge=.008))
+    petal(M,H2,'옆쓸3'+t,s(ln[1]),s(ln[2]),s(S((462,440)))[0],**dict(kw,off=-.002,z0=-.0006))
+    petal(M,H2,'옆쓸2'+t,s(ln[0]),s(ln[1]),s(S((460,449)))[0],**dict(kw,off=.0,z0=-.0006))
+    fe_=F((448,85),(464,150),(492,238),(550,284),(602,332),(650,378)) if m>0 else F((424,85),(388,150),(324,243),(282,300),(250,360),(234,420))
+    if m>0:petal(M,H2,'옆앞판L',RT(.080)+fe_,SEAM,S((203,400))[0],**dict(kw,off=.001,nc=11,bulge=.010,edge=.012,grow=.008,rib=((.5,.0018,.12),)))
+    petal(M,H2,'옆쓸1'+t,(SEAM if m>0 else RT(.075)+fe_)+s(S((250,452),*LO)),s(ln[0]),s(S((455,457)))[0],**dict(kw,off=.002,nc=13,rib=((.45,.0022,.10),)))
 petal(M,H2,'옆쓸구렛L',S((262,370),(272,430),(282,466),(296,490)),S((348,390),(350,430),(344,466),(328,491)),S((313,503))[0],**dict(kw,off=-.007,nr=28,nc=11,grow=.0,el=None,top=0.,mt=1))
 petal(M,H2,'옆쓸구렛R',F((262,335),(243,390),(233,436),(229,468),(222,489)),F((196,350),(188,410),(190,452),(197,478),(207,496)),F((214,502))[0],**dict(kw,off=-.001,nr=28,nc=11,grow=.0,el=None,top=0.,mt=1))
 # ---- 앞머리: 폭이 고르고 끝은 가위로 자른 면(앞 그림의 선). 옆에서 봐도 도톰하다
 ka=dict(layer=3,low=.0,bulge=.044,edge=.046,nr=42,nc=13,wrap=.030,root=.0,grow=.008,el=(30,8),zs=.0,z0=-.0006,sk=0.,wr=.35,tk=.25,curl=.018,top=.55,rib=())
 def bang(name,L,Rr,cut,off,**k):
-    up=lambda q:(q[0],q[1]-7*float(ss(280,430,q[1])));L,Rr=[up(q) for q in L],[up(q) for q in Rr];petal(M,H2,name,RT(.085)+F(*L),RT(.085)+F(*Rr),None,**{**ka,'off':off,'cut':CT(*cut),**k})
+    petal(M,H2,name,bez(RT(.085)+F(*L),5),bez(RT(.085)+F(*Rr),5),None,**{**ka,'off':off,'cut':CT(*cut),**k})
 bang('앞1',[(391,85),(358,150),(316,243),(309,300),(310,360),(317,405),(328,434)],[(415,85),(392,150),(366,240),(350,300),(338,360),(333,405),(334,439)],[(0,-3.5),(.14,-.6),(.5,.6),(.86,-.6),(1,-3.5)],-.018,nc=9)
 bang('앞2',[(415,85),(392,150),(366,240),(369,300),(375,360),(382,410),(389,444)],[(436,85),(424,150),(412,240),(410,300),(410,360),(411,410),(412,441)],[(0,-6),(.08,-2.4),(.2,-.4),(.5,.8),(.8,-.4),(.92,-2.4),(1,-6)],-.014,nc=13)
 bang('앞3',[(436,85),(424,150),(412,240),(414,300),(422,350),(436,398),(456,436)],[(452,85),(446,150),(442,240),(444,300),(449,355),(456,400),(463,440)],[(0,-3.5),(.14,-.6),(.5,.6),(.86,-.6),(1,-3.5)],-.017,nc=9)
 bang('앞4',[(452,85),(446,150),(446,240),(464,300),(500,355),(542,396),(578,416)],[(470,85),(474,150),(487,240),(505,295),(530,345),(558,384),(584,410)],[(0,-3.5),(.14,-.6),(.5,.6),(.86,-.6),(1,-3.5)],-.012,nc=13)
 # ---- 귀 앞으로 떨어지는 가닥(그림처럼 한쪽만): 정수리에서 그대로 내려온다. 아래쪽은 앞 그림의 x와 옆 그림의 z를 함께 쓴다
-Q3=lambda *P:[un(np.array([(a_-448)*K_,yp(y_),zp(b_)])-HO) for a_,b_,y_ in P]
-def lkx(P,s):      # 턱 아래에서 볼을 따라 말려 들지 않고 앞 그림처럼 곧게 떨어진다
-    c=P.mean(1);w=ss(yp(450),yp(560),c[:,1]);xt=(PC([400,480,560,620,690,760],[683,683,672,655,630,608])((1.486-c[:,1])/K_+42)-448)*K_;Q=P.copy();Q[...,0]+=(w*(xt-c[:,0]))[:,None];return Q
-kl=dict(layer=4,low=.0,uvw=.84,bulge=.021,edge=.018,nr=56,nc=11,wrap=.034,root=.0,grow=.008,el=(24,0),zs=.0,z0=-.0006,sk=0.,wr=.35,tk=.3,curl=.0,top=.55,rib=((.38,.0026,.07),(.70,.0020,.06)))
-petal(M,H2,'앞옆L',RT(.062)+S((262,82),(180,140),(158,200),(156,260),(160,320),(163,390))+Q3((654,172,460),(656,177,530),(654,179,600),(650,170,690),(646,158,772)),RT(.045)+S((292,82),(232,140),(214,200),(208,260),(208,330),(208,400))+Q3((700,210,465),(700,210,530),(690,205,600),(674,192,690),(658,164,775)),None,**dict(kl,off=.012,flare=.034,px=lkx,oel=(27,3),tilt=-.010,edge=.016,wrap=.105,el=(30,8),grow=.010,rib=((.5,.0024,.09),),cut=RND(9,-4)))
+def lockL():
+    d=np.array(bez(SEAM,3,30));y_=HO[1]+d[:,1]*H2(d);k=y_>yp(330);d=d[k];top=HO+d*H2(d)[:,None];q=np.linspace(0,1,len(d))
+    # 아래는 앞 그림의 x·옆 그림의 z로 곧게
+    lo=np.array([[(u_-U0)*K_,yp(v_,zp(s_)),zp(s_)] for u_,v_,s_ in LK]);P=np.vstack([top,lo]);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];from scipy.interpolate import UnivariateSpline as US_
+    wt=np.where(np.arange(len(P))<8,60.,1.);wt[-1]=8;t=np.linspace(0,1,44)*l[-1];C=np.stack([US_(l,P[:,i],w=wt,k=4,s=len(P)*.0045**2)(t) for i in range(3)],1)
+    f=(t/l[-1]);w=(.004+.032*ss(-.05,.26,f))*(1-.76*ss(.70,1.0,f)**1.6);h=(.003+.021*ss(.10,.55,f))*(1-.70*ss(.70,1.0,f)**1.5)
+    dn=un(C-HO);n=un(np.stack([dn[:,0],dn[:,1]*ss(.15,.55,dn[:,1]),dn[:,2]*.55],1))
+    C=C+n*(h*(-.85+1.05*ss(.16,.58,f)))[:,None];return lock(M,'앞옆L',C,n,w,h)
+LK=[(686,400,206),(684,470,215),(678,540,221),(667,610,224),(652,680,224)]      # (앞 그림 x, y, 옆 그림 x)
+lockL()
+if os.environ.get('FITONLY'):np.savez(os.environ['FITONLY'],V=np.concatenate(M.V),Q=np.concatenate(M.Q));sys.exit()
 z=finish(M,H,H2=H2,crown=(CR[0],.42,.12))
 # 가마 꼭짓점을 한 점으로 모으고, 정수리에서 가닥 가장자리를 이웃 속으로 살짝 묻는다(들린 밑면이 검은 선으로 비치지 않게)
 from collections import Counter as _C
@@ -136,12 +157,12 @@ for q in z['Q'][top[K[z['Q'][:,0]]]]:
     for a_,b_ in zip(k,k[1:]+k[:1]):
         if a_!=b_:ed[tuple(sorted((a_,b_)))]+=1
 bv=sorted({i for e,c in ed.items() if c==1 for kk in e for i in vk[kk]}|set(np.where(np.array([n[0] in '뒤앞옆' and not n.startswith(('뒷','뒤사','옆쓸구렛')) and n.endswith('_턱') for n in nk])[K])[0]));yb=V[bv][:,1]
-wd=np.where(np.array([n[0] in '앞옆' for n in nk])[K[bv]],.0,.0014)*ss(1.26,1.36,yb)*(1-ss(c0[1]-.004,c0[1]-.0005,yb));V[bv]=V[bv]-un(V[bv]-np.array([0,1.0,0]))*wd[:,None]
+wd=np.where(np.array([n[0] in '앞옆' for n in nk])[K[bv]],.0,.0014)*ss(1.24,1.33,yb)*(1-ss(c0[1]-.004,c0[1]-.0005,yb));V[bv]=V[bv]-un(V[bv]-np.array([0,1.0,0]))*wd[:,None]
 n_=z['N'];lo_=n_[:,1]<-.28;n_[lo_]=un(np.stack([n_[lo_,0],np.full(lo_.sum(),-.28)*np.linalg.norm(n_[lo_][:,[0,2]],axis=1).clip(.25,1),n_[lo_,2]],1));z['N']=n_      # 밑을 보는 면이 새까만 줄이 되지 않게
-import opt;z=opt.cull(z)
+import opt;z=opt.cull(z);z['V']=warp.inv(z['V'])      # 저장은 게임이 변형하기 전 자리로
 # ---- 넣기: 색·그림은 보브컷과 같다
 nm=[str(n) for n in z['names']];is_=lambda f:np.array([f(n) for n in nm])[z['K']];tk=is_(lambda n:n.endswith('_턱'))
-a=1-.40*np.clip((z['AO']-.35)/.6,0,1);a=np.where(is_(lambda n:n.startswith('밑머리')),np.where(z['V'][:,1]>1.40,1.,a*.92),a);a=np.where(tk,np.maximum(a,.90),a);a=np.where(is_(lambda n:n=='뒷머리'),(1-(1-a)*.55)*.80,a);a=np.where(is_(lambda n:n.startswith('뒤사')),a*.86,a)
+a=1-.40*np.clip((z['AO']-.35)/.6,0,1);a=np.where(is_(lambda n:n.startswith('밑머리')),np.where(warp.fwd(z['V'])[:,1]>1.36,1.,a*.92),a);a=np.where(tk,np.maximum(a,.90),a);a=np.where(is_(lambda n:n=='뒷머리'),(1-(1-a)*.55)*.80,a);a=np.where(is_(lambda n:n.startswith('뒤사')),a*.86,a)
 a=np.where(tk&is_(lambda n:n[0]=='뒤'),a*(1-.26*np.clip((z['UV'][:,1]-.45)/.35,0,1)),a);a=np.where((z['A']<.95)&is_(lambda n:n=='뒷머리' or n.startswith('뒤') and n.endswith('_턱')),.70,a)
 a=np.where(tk&is_(lambda n:n.startswith(('앞','옆쓸','옆앞'))),np.maximum(a,.96),a);a=np.where(is_(lambda n:n.endswith('속_턱')),a*.68,a)      # 안쪽 면이 밝게 비치지 않게
 b=lambda v:base64.b64encode(np.ascontiguousarray(v).tobytes()).decode();J=json.load(open(SRC));B=next(h for h in J['hairs'] if h['id']=='bob')
