@@ -9,8 +9,12 @@ T=FIT['jeans']
 # 2026-12-28 사용자: 스커트 전체적으로 통 줄이기
 SK={'숏스커트':dict(hem=.2060,y=[.340,.318,.290,.255,.2060],hx=[.1212,.1232,.1280,.1345,.1425],F=[.1862,.1870,.1876,.1880,.1885],B=[.0072,.0064,.0054,.0044,.0034],fold=(8,.0010),box=tuple((k+.5)*np.pi/4 for k in range(8)),dy=.0095),   # 요크 + 넓은 박스 주름 여덟
  '롱스커트':dict(hem=.1330,y=[.340,.318,.290,.240,.180,.1330],hx=[.1212,.1242,.1295,.1385,.1475,.1555],F=[.1862,.1882,.1908,.1948,.1990,.2025],B=[.0072,.0054,.0020,-.0025,-.0072,-.0110],fold=(14,.0080),tuck=1,dy=.0090),   # 핀턱에서 풀리는 롱 플레어
- '티어드 스커트':dict(hem=.1330,y=[.340,.318,.290,.240,.180,.1330],hx=[.1212,.1236,.1280,.1360,.1435,.1500],F=[.1862,.1878,.1900,.1935,.1970,.2000],B=[.0072,.0058,.0030,-.0008,-.0050,-.0085],fold=(9,.0045),tier=(.2830,.2080),dy=.0090),   # 3단 셔링(롱스커트로만 부르기엔 다른 스타일). 윗단은 윗옷 밑단이 놓이는 자리라 차분하게
- '테니스 스커트':dict(hem=.2080,y=[.340,.318,.290,.255,.2080],hx=[.1214,.1256,.1328,.1420,.1520],F=[.1862,.1892,.1932,.1980,.2030],B=[.0072,.0042,.0002,-.0050,-.0105],pleat=(24,.0084),dy=.0100)}
+ '티어드 스커트':dict(hem=.1330,y=[.340,.318,.290,.240,.180,.1330],hx=[.1212,.1236,.1280,.1360,.1435,.1500],F=[.1862,.1878,.1900,.1935,.1970,.2000],B=[.0072,.0058,.0030,-.0008,-.0050,-.0085],fold=(9,.0020),lay=((.2720,13),(.2030,16),(.1330,19)),dy=.0090),   # 세 겹이 실제로 겹쳐 떨어진다(사용자 2026-12-29: 이음부가 아쉽다). 윗단은 윗옷 밑단이 놓이는 자리라 차분하게
+ '테니스 스커트':dict(hem=.2080,y=[.340,.318,.290,.255,.2080],hx=[.1214,.1256,.1328,.1420,.1520],F=[.1862,.1892,.1932,.1980,.2030],B=[.0072,.0042,.0002,-.0050,-.0105],pleat=(24,.0084),dy=.0100),
+ # 숏 후보(2026-12-29 사용자: 숏스커트 다른 거 없냐)
+ '벌룬 스커트':dict(hem=.2020,y=[.340,.325,.300,.270,.240,.218,.2020],hx=[.1212,.1285,.1395,.1490,.1515,.1470,.1385],F=[.1862,.1920,.1990,.2045,.2045,.1995,.1910],B=[.0072,.0010,-.0075,-.0130,-.0130,-.0075,.0015],fold=(9,.0030),puff=1,dy=.0085),
+ '체크 스커트':dict(hem=.2060,y=[.340,.318,.290,.255,.2060],hx=[.1212,.1236,.1290,.1370,.1470],F=[.1862,.1876,.1892,.1912,.1935],B=[.0072,.0060,.0040,.0015,-.0015],fold=(5,.0022),plain=1,dy=.0095),
+ '프릴 스커트':dict(hem=.2060,y=[.340,.318,.290,.255,.2060],hx=[.1212,.1232,.1275,.1335,.1405],F=[.1862,.1870,.1874,.1876,.1880],B=[.0072,.0064,.0056,.0050,.0042],fold=(8,.0015),lay=((.2580,15),(.2060,19)),dy=.0085)}
 def sec(q,y):
     u=(.36-y)/.28;g=lambda a:a[0]+(a[1]-a[0])*u+a[2]*4*u*(1-u);t=sm(.347,.361,y);o=[]
     for k,w in(('x',.1130),('f',.1820),('b',.0135)):
@@ -26,11 +30,20 @@ def lattice(q):
     return ys,np.array(L)
 def build(nm):
     q=SK[nm];hem=q['hem'];ys=np.r_[np.linspace(.392,.340,7)[:-1],np.linspace(.340,hem,int(round((.340-hem)/q['dy']))+1)]
-    BT,TR,TK='box' in q,'tier' in q,'tuck' in q
+    BT,LY,TK,PF,WR='box' in q,'lay' in q,'tuck' in q,'puff' in q,'plain' in q
     ins=lambda a,near:np.sort(np.r_[[v for v in ys if min(abs(v-w) for w in a)>near],a])[::-1]
     if BT:ys=ins([.3672,.3660,.3648,.3636,.3166,.3154,.3142,.3130,.3120,.3106,.3080,hem+.0125,hem+.0113,hem+.0101],.0024)   # 허리단 · 넓은 단
     if TK:ys=ins([.3672,.3660,.3648,.3636,.3600,hem+.0125,hem+.0113,hem+.0101],.0022)
-    if TR:ys=ins([.3672,.3660,.3648,.3636]+[t+d for t in q['tier'] for d in(.0016,.0004,-.0008,-.0030,-.0062)]+[hem+.0100,hem+.0088,hem+.0076],.0022)
+    if PF:ys=ins([.3672,.3660,.3648,.3636,.3610,.3570],.0022)
+    if WR:ys=ins([.3672,.3660,.3648,.3636,hem+.0125,hem+.0113,hem+.0101],.0022)
+    RL=None
+    if LY:   # 겹친 단: 단마다 위에서 펼쳐져 내려오고, 끝을 안으로 접은 뒤 그 밑에서 다음 단이 나온다
+        RL=[(y,-1,0,0) for y in ys if y>.3642 and min(abs(y-v) for v in(.3672,.3660,.3648))>.0022]+[(v,-1,0,0) for v in(.3672,.3660,.3648)];RL=sorted(set(RL),key=lambda r:-r[0]);top=.3636
+        for i,(bt,_n) in enumerate(q['lay']):
+            m_=max(4,int(round((top-bt)/q['dy'])));vs=np.r_[0,.06,.13,np.linspace(.22,1,m_)]
+            RL+=[(top-(top-bt)*v,i,v,0) for v in vs]
+            if i<len(q['lay'])-1:RL+=[(bt-.0015,i,1,1),(bt-.0008,i,1,2),(bt+.0035,i,1,3)];top=bt+.0080
+        ys=np.array([r[0] for r in RL])
     if 'pleat' in q:
         n,dp=q['pleat'];u=np.array([0,.30,.62,.90,.965]);of=np.array([-1.,-.60,-.26,0,-.62]);kk=np.array([.72,.93,1.,1.,.74]);th=(np.arange(n)[:,None]+u-.45).ravel()/n*2*np.pi;of=np.tile(of,n);kk=np.tile(kk,n)
     elif BT:
@@ -40,10 +53,11 @@ def build(nm):
         al=sorted([(v,v,9.) for v in np.r_[base,ad]]+[(a+c*.03,a,c) for a,c in pa]);th=np.array([v[0] for v in al]);ta=np.array([v[1] for v in al]);tc=np.array([v[2] for v in al]);kk=None
         near=lambda a:np.abs(wr(th-a));of=np.cos(n*(th-np.pi/6))*(.7+.3*np.cos(th))
     else:
-        n,dp=q['fold'];m=152;th=np.arange(m)/m*2*np.pi;kk=None;a=n*th+.55*np.sin(2*th+.6)+.35*np.sin(3*th);of=np.cos(a)
+        n,dp=q['fold'];m=176 if LY else 153 if WR else 152;th=np.arange(m)/(m-1 if WR else m)*2*np.pi;kk=None;a=n*th+.55*np.sin(2*th+.6)+.35*np.sin(3*th);of=np.cos(a)
         ga=lambda s_:np.cos(30*th+1.1*np.sin(3*th+s_)+.7*np.sin(5*th+2*s_))*(.75+.25*np.sin(4*th+s_))   # 셔링: 폭이 고르지 않은 잔주름
     P=[];K=[];m=len(th);TH=[]
-    for y in ys:
+    for ri,y in enumerate(ys):
+        ydz=0
         if BT:bx=np.clip((.3125-y)/(.3125-hem),0,1);ed=.150 if y>.3136 else .010+.150*bx**.85;th=np.where(tc<5,ta+np.where(np.abs(tc)<=1,tc*ed,np.sign(tc)*(ed+(.185-ed)*(np.abs(tc)-1)/.9)),ta)
         S,C=np.sin(th),np.cos(th);TH.append(th)
         hx,F,B=[float(v) for v in sec(q,np.array(y))];zc,b=(F+B)/2,(F-B)/2;e=2.55-.30*float(sm(.33,.24,y));r=(np.abs(S/hx)**e+np.abs(C/b)**e)**(-1/e);t=np.clip((.338-y)/(.338-hem),0,1)
@@ -64,28 +78,39 @@ def build(nm):
             k=k*(1-.20*np.exp(-(.3636-y)/.0060)*(y<.3634))
             if y>.3642:o=0*th+.0010;k=np.ones(m)*(.70 if abs(y-.3648)<.0004 else 1)
             if abs(y-hem-.0113)<.0003:k=k*.74
-        else:
-            tops=[.3636]+list(q['tier']);bots=list(q['tier'])+[hem];i=0
-            while i<2 and y<q['tier'][i]-.0002:i+=1
-            top,bot=tops[i],bots[i];v=np.clip((top-y)/(top-bot),0,1);G=ga(1.7*i+.4);am=.0024*np.exp(-v*2.0)+.0007;am*=np.clip((top-y)/.0028,0,1);ts=[.30,.90,1.][i];w=(.0008+.0050*v**1.2*(.55+.45*t))*(.5 if i==0 else 1)
-            o=G*am*ts+of*w*min(1,t*3)+.0020*(i-1+np.clip((top-y)/.0060,0,1) if i else 0)-(.0010 if i else 0)*np.clip(v*3,0,1);k=1-ts*(.34*np.exp(-v*1.3)+.12)*np.clip(-G,0,1)**1.2*np.clip((top-y)/.002,0,1)-.24*np.clip(-of,0,1)*v
-            k=k*(1-(.30 if i else .16)*np.exp(-(top-y)/.0065))*(y<.3636)+(y>=.3636)*1.
+        elif PF:   # 벌룬: 허리와 밑단에서 잔주름을 잡아 가운데가 부푼다
+            u=np.clip((.3636-y)/(.3636-hem),0,1);w1=np.cos(26*th+.9*np.sin(3*th+.4));w2=np.cos(24*th+1.0*np.sin(2*th+1.7));big=np.cos(9*th+.8*np.sin(2*th+.3));e1=np.exp(-u*5.5);e2=np.exp(-(1-u)*6.5)
+            on=1. if y<.3634 else 0.;o=on*(w1*.0021*e1*min(1,u*22)+w2*.0024*e2+big*.0034*np.sin(np.pi*np.clip(u*1.05,0,1)));k=1-on*(.40*np.clip(-w1,0,1)**1.2*e1+.40*np.clip(-w2,0,1)**1.2*e2+.13*np.clip(-big,0,1)*np.sin(np.pi*u)+.16*e2)
             if y>.3642:o=0*th+.0010;k=np.ones(m)*(.70 if abs(y-.3648)<.0004 else 1)
-            for tt in q['tier']:
-                if abs(y-tt-.0004)<.0003:k=k*.76   # 단 사이 이음 골
-            if abs(y-hem-.0088)<.0003:k=k*.78
-        yy_=0*th+y-(.0105*np.abs(C)**1.6*np.exp(-((y-.3130)/.020)**2) if BT else 0)   # 요크선: 앞뒤 가운데가 내려온 곡선
+        elif WR:   # 체크: 무늬가 주인공이라 옷 모양은 깨끗한 A라인
+            o=of*dp*t**1.2;k=(1-.10*t*np.clip(-of,0,1))*(1-.18*np.exp(-(.3636-y)/.0055)*(y<.3634))
+            if y>.3642:o=0*th+.0010;k=np.ones(m)*(.70 if abs(y-.3648)<.0004 else 1)
+            if abs(y-hem-.0113)<.0003:k=k*.80
+        else:
+            _y,i,v,fd=RL[ri]
+            if i<0:o=0*th+.0010;k=np.ones(m)*(.70 if abs(y-.3648)<.0004 else 1)
+            else:
+                nw=q['lay'][i][1];a=nw*th+.75*np.sin(2*th+1.3*i+.5)+.50*np.sin(3*th+2.1*i);wv=np.cos(a);wv=np.where(wv>0,np.abs(wv)**.8,-np.abs(wv)**1.25)*(.80+.20*np.sin(4*th+i));g2=np.cos(2*nw*th+1.1*np.sin(3*th+i))
+                cal=.55 if i==0 else 1;fl=(.0010+.0074*v**1.25)*(1 if i<len(q['lay'])-1 else .75 if len(q['lay'])>2 else 1.25)
+                o=fl+wv*(.0004+(.0036+.0010*i)*v**1.1)*cal+g2*.0010*np.exp(-v*5)*min(1,v*14)*cal;k=1-cal*(.34*np.clip(-wv,0,1)**1.1*v**.7+.26*np.clip(-g2,0,1)*np.exp(-v*4))
+                if i:k=k*(1-.44*np.exp(-max(0,q['lay'][i-1][0]-y)/.0165))   # 윗단이 드리우는 그늘
+                else:k=k*(1-.16*np.exp(-(.3636-y)/.0065))
+                ydz=-.0026*wv*v**3
+                if fd:o=o-[0,.0012,.0032,.0052][fd];k=k*[1,.95,.74,.62][fd]
+                if i and v<.10 and not fd:k=k*.80
+        yy_=0*th+y+ydz-(.0105*np.abs(C)**1.6*np.exp(-((y-.3130)/.020)**2) if BT else 0)   # 요크선: 앞뒤 가운데가 내려온 곡선
         P.append(np.stack([r*S+nx*o,yy_,zc+r*C+nz*o],1));K.append(k*np.ones(m)*(.80 if 'pleat' in q and abs(y-.3660)<.003 else 1))
     P=np.array(P);nr=len(ys)
     # 단: 안으로 접는다
     L=P[-1];c=np.array([0,0,(L[:,2].max()+L[:,2].min())/2]);d=L-c;d[:,1]=0;d/=np.linalg.norm(d,axis=1)[:,None]
     P=np.concatenate([P,[L-d*.0009-[0,.0016,0],L-d*.0034-[0,.0024,0],L-d*.0058-[0,.0014,0],L-d*.0066+[0,.0030,0],L-d*.0066+[0,.0140,0]]]);K+=[K[-1]*1.,K[-1]*.90,K[-1]*.68,K[-1]*.60,K[-1]*.55]
     W0=P[0];d=W0-np.array([0,0,ZC]);d[:,1]=0;d/=np.linalg.norm(d,axis=1)[:,None];P=np.concatenate([[W0-d*.0046-[0,.014,0],W0-d*.0040+[0,.0010,0],W0-d*.0010+[0,.0012,0]],P]);K=[K[0]*.6,K[0]*.85,K[0]]+K;R=len(P)
-    X=P.reshape(-1,3);Q=np.array([[a*m+i,(a+1)*m+i,(a+1)*m+(i+1)%m,a*m+(i+1)%m] for a in range(R-1) for i in range(m)])
+    X=P.reshape(-1,3);Q=np.array([[a*m+i,(a+1)*m+i,(a+1)*m+(i+1)%m,a*m+(i+1)%m] for a in range(R-1) for i in range(m-1 if WR else m)])
     N=np.zeros_like(X);fn=np.cross(X[Q[:,2]]-X[Q[:,0]],X[Q[:,3]]-X[Q[:,1]])
     mid=Q[(R//2)*m+3];s=np.sign(fn[(R//2)*m+3]@(X[mid].mean(0)-[0,X[mid][:,1].mean(),ZC]))
     if s<0:Q=Q[:,::-1];fn=-fn
     for k in range(4):np.add.at(N,Q[:,k],fn)
+    if WR:g_=np.arange(R)*m;t_=N[g_]+N[g_+m-1];N[g_]=t_;N[g_+m-1]=t_
     N/=np.linalg.norm(N,axis=1)[:,None]
     # 단면은 바로 아래를 보면 까맣게 죽어 두께가 아니라 선으로 보인다: 옆을 보게 기울여 천 색이 돌게
     e=np.arange(len(X)).reshape(-1,m)[-5:-2].ravel();o_=X[e]-[0,0,ZC];o_[:,1]=0;o_/=np.linalg.norm(o_,axis=1)[:,None];N[e]=N[e]*[1,.30,1]+o_*.45;N[e]/=np.linalg.norm(N[e],axis=1)[:,None]
@@ -95,7 +120,7 @@ def build(nm):
     for a,b,c_ in((13,14,lf),(16,17,1-lf)):W[:,a]=(1-pel)*c_*(1-kn);W[:,b]=(1-pel)*c_*kn
     J=np.argsort(-W,axis=1)[:,:4];w=np.take_along_axis(W,J,1);w/=w.sum(1)[:,None];wi=np.round(w*255).astype(int);wi[:,0]+=255-wi.sum(1)
     print(nm,'점',len(X),'사각형',len(Q))
-    ly,L_=lattice(q);TH=[TH[0]]*3+TH+[TH[-1]]*5;uu=(np.concatenate(TH)/(2*np.pi)*M)%M;yy=y
+    ly,L_=lattice(q);TH=[TH[0]]*3+TH+[TH[-1]]*5;uu=np.concatenate(TH)/(2*np.pi)*M;uu=uu if WR else uu%M;yy=y
     vv=np.interp(-np.clip(yy,ly[-1],ly[0]),-ly,np.arange(len(ly)))
     return dict(M=M,L=b64(np.round(L_.ravel()*16384),'<i2'),uv=b64(np.round(np.stack([uu,vv],1).ravel()*1024),'<u2'),T=[T[k] for k in 'xfb'],p=b64(np.round(X.ravel()*16384),'<i2'),n=b64(np.round(N.ravel()*127),'i1'),i=b64(np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]],1).ravel(),'<u2'),j=b64(J,'u1'),w=b64(wi,'u1'),k=b64(np.round(np.clip(np.concatenate([np.ravel(v) for v in K]),0,1)*255),'u1'))
 if __name__=='__main__':
