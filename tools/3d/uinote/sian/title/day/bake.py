@@ -36,7 +36,8 @@ for n in 'mabcs':
         if s=='dawn':a=a*.5+d*.5
         if s=='night':a=a*np.array([.88,.88,.92,1],np.float32)
         i=Image.fromarray(a.round().astype(np.uint8));i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(O+f's{n}_{s}.webp',quality=86,method=6)
-for k in('s1','s2','s3','m1','m2','m3'):Image.open(G+f'o_{k}.png').resize((288,288),Image.LANCZOS).save(O+f'o{k}.webp',quality=90,method=6)
+for k in('body','rays','full','cres'):Image.open(D+f'so_{k}.png').resize((288,288),Image.LANCZOS).save(O+f'os_{k}.webp',quality=90,method=6)
+for p in glob.glob(O+'o[sm][123].webp'):os.remove(p)
 for q in('sun','ray','moon'):
     if os.path.exists(O+q+'.webp'):os.remove(O+q+'.webp')
 import json;json.dump(R,open(O+'r.json','w'));print(R,sum(os.path.getsize(p) for p in glob.glob(O+'*.webp'))/1e6)

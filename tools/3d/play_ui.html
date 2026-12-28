@@ -25,12 +25,12 @@ body{margin:0;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3)
 #moon{transition:filter 1.6s ease}
 /* 해·달은 하늘(섬 뒤)에 */#top,#bar,#pick,#env,#isl,#bgm,#set,#msg,#hamb,#htip,#shot{z-index:20}
 #f3{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:19;margin:0;padding:10px 12px;--r:14px;color:#fff;font:500 11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,'Malgun Gothic',monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;max-width:calc(100vw - 24px);overflow:hidden}#f3 b{font-weight:600;opacity:.62}
-#sun::before{display:block;content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 40% 36%,#4a5372,#2a3048);box-shadow:0 0 6px 2px rgba(255,236,190,.55);transform:translateX(var(--ex,0));z-index:2;opacity:var(--eo,0);transition:opacity 1.6s ease}
+#sun::before{display:block;content:"";position:absolute;left:50%;top:50%;width:55px;height:55px;margin:-27.5px 0 0 -27.5px;border-radius:50%;background:radial-gradient(circle at 40% 36%,#4a5372,#2a3048);box-shadow:0 0 6px 2px rgba(255,236,190,.55);transform:translateX(var(--ex,0));z-index:2;opacity:var(--eo,0);transition:opacity 1.6s ease}
 #sun.ecl::before{display:block}
 #sun::after,#moon::before{content:"";position:absolute;left:50%;top:50%;background:var(--img) center/contain no-repeat}
-#sun::after{width:92px;height:92px;margin:-46px 0 0 -46px;z-index:1;filter:saturate(.85) drop-shadow(0 0 7px rgba(255,232,170,.6));opacity:.8}
-#sun .ry{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;background:center/contain no-repeat;opacity:calc(.72*var(--ra,1));filter:saturate(.85) drop-shadow(0 0 5px rgba(255,232,170,.5))}
-#moon::before{width:110px;height:110px;margin:-55px 0 0 -55px;filter:drop-shadow(0 0 8px rgba(226,234,255,.5));opacity:.8}
+#sun::after{width:96px;height:96px;margin:-48px 0 0 -48px;z-index:1;filter:drop-shadow(0 0 7px rgba(255,232,170,.6))}
+#sun .ry{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;background:center/contain no-repeat;opacity:var(--ra,1);filter:drop-shadow(0 0 5px rgba(255,232,170,.5))}
+#moon::before{width:96px;height:96px;margin:-48px 0 0 -48px;filter:drop-shadow(0 0 8px rgba(226,234,255,.5))}
 /* 판 */
 /* 블러가 없는 브라우저·투명도 줄이기 설정에선 유리판 바탕을 더 짙게(design-glass-game-hud: 블러 없이도 글자가 읽히게) */@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--fill:rgba(26,29,38,.92)}}@media (prefers-reduced-transparency:reduce){:root{--fill:rgba(26,29,38,.92)}}
 .glass{background:var(--fill);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--edge),var(--hi),var(--drop)}
