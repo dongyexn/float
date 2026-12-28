@@ -36,13 +36,14 @@ ET=lambda u,v:np.clip((np.asarray(u)-U0)/np.maximum(UR(v)-U0,75),0,1.1)
 # 귓불: 바깥선은 둥글게, 끝은 둥근 선(ROUND) 밖에서 볼 살 속으로 천천히 가라앉아 앞에서 봐도 끝이 서지 않는다
 ROUND=np.array([(330,150),(440,210),(470,300),(465,390),(432,455),(385,500),(330,520),(290,500),(258,462),(232,400),(225,300),(250,200)],float)
 _rm=np.zeros((720,720),np.uint8);cv2.fillPoly(_rm,[np.round(loop(ROUND)).astype(np.int32)],1);DR=cv2.GaussianBlur(cv2.distanceTransform(1-_rm,2,5),(0,0),8)
-SINK=lambda u,v:.042*(smp(DR,np.atleast_2d(u),np.atleast_2d(v)).reshape(np.shape(u))/60)**2*ss(410,520,v)*ss(470,330,u)
+SK_=.012                                                  # 귓불이 살에 잠기는 정도(2026-12-28 사용자: 위쪽과 같은 느낌으로 — 예전 .042)
+SINK=lambda u,v:SK_*(smp(DR,np.atleast_2d(u),np.atleast_2d(v)).reshape(np.shape(u))/60)**2*ss(410,520,v)*ss(470,330,u)
 LIFT=lambda u,v:-SINK(u,v)-.0030*ss(.22,.0,ET(u,v))+np.interp(v,_vv,_lr)*ET(u,v)**1.45        # 앞쪽은 머리 살에 스치듯 붙어 나온다(이음매 없음)
 def base(u,v):
     y=CE[1]+(367-v)*KP;z=CE[2]-(u-UC)*KP;return np.stack([HX(y,z)+LIFT(u,v),y,z],-1)
 RB=.22;PW=2.1                                             # 귀 뒤: 테두리(r=1)에서 머리 살(r=RB)까지 오목하게 이어 붙인다 — 떠 있는 얇은 뒤판이면 뒤·아래에서 틈과 잘린 선이 보인다
 # 귓불 아래(2026-12-28 사용자: 뒤·아래 이어짐이 어색하다): 앞판·뒤판을 테두리에서 한 겹으로 보고 둥글린 뒤, 살에 닿는 데서 눕혀 꼬리와 골이 지지 않게 한다
-LOW=(300,500);SG=.0115;GR=.0060
+SG=.0130;GR=.0075;TH=.026                                  # 둥글기, 윤곽 지키기, 테두리 두께
 def weld(nr,nb,nt):
     n=(nr+nb)*nt;m=np.arange(n);m[n-nt:]=np.arange((nr-1)*nt,nr*nt);return m
 def weldN(V,F,nr,nb,nt):
@@ -58,18 +59,21 @@ HR=lambda y,z:HD[0](np.stack(np.broadcast_arrays(y,z),-1))
 def lobe(V,F,UV,nr,nb,nt):
     from scipy.interpolate import LinearNDInterpolator as LI
     from scipy.ndimage import gaussian_filter as G3,map_coordinates as MC
-    nf=nr*nt;d=.0014;h=V[:,0]-HR(V[:,1],V[:,2]);o=np.array([.64,-.06,-.045]);N3=(200,215,110);y=o[0]+d*np.arange(N3[0]);z=o[1]+d*np.arange(N3[1]);k=o[2]+d*np.arange(N3[2]);Y,Z=np.meshgrid(y,z,indexing='ij')
+    nf=nr*nt;d=.0014;h=V[:,0]-HR(V[:,1],V[:,2]);o=np.array([.64,-.06,-.045]);N3=(232,215,118);y=o[0]+d*np.arange(N3[0]);z=o[1]+d*np.arange(N3[1]);k=o[2]+d*np.arange(N3[2]);Y,Z=np.meshgrid(y,z,indexing='ij')
     f=lambda a,b:LI(V[a:b,1:],h[a:b],fill_value=-1)(Y,Z);A,B=f(0,nf),f(nf,len(V));m=np.zeros(Y.shape,np.uint8);cv2.fillPoly(m,[np.round((V[nf-nt:nf][:,[2,1]]-[o[1],o[0]])/d*16).astype(np.int32)],1,shift=4);A=np.where(m>0,A,-1)
-    B=np.where(B<-.5,-1,B);c=lambda t:np.clip(t/d+.5,0,1);K=k[None,None];Q=(c(A[...,None]-K)*c(K-B[...,None])).astype(np.float32);r_=int(round(GR/d));Q=np.ascontiguousarray(cv2.dilate(Q,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r_+1,2*r_+1))));Q=np.maximum(c(-K+np.zeros(Y.shape+(1,))),Q);Q=G3(Q.astype(np.float32),SG/d);g=np.gradient(Q,d)
-    p=np.c_[V[:,1:],h];w=ss(*LOW,UV[:,1])*ss(190,340,UV[:,0]);q=p.copy();on=ss(-2.4*SG,-.9*SG,h)*(w>0)
+    B=np.where(B<-.5,-1,np.minimum(B,A-TH));c=lambda t:np.clip(t/d+.5,0,1);K=k[None,None];Q=(c(A[...,None]-K)*c(K-B[...,None])).astype(np.float32);r_=int(round(GR/d));Q=np.ascontiguousarray(cv2.dilate(Q,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r_+1,2*r_+1))));Q=np.maximum(c(-K+np.zeros(Y.shape+(1,))),Q);Q=G3(Q.astype(np.float32),SG/d);g=np.gradient(Q,d)
+    p=np.c_[V[:,1:],h];rr=np.r_[np.repeat(np.linspace(0,1,nr)**.85,nt),np.ones(nb*nt)];w=ss(.35,.80,rr)*ss(190,300,UV[:,0]);q=p.copy();on=ss(-2.4*SG,-.9*SG,h)*(w>0)
     for _ in range(40):
         t=((q-o)/d).T;v=MC(Q,t,order=1,mode='nearest');e=np.stack([MC(a,t,order=1,mode='nearest') for a in g],1);l=(e**2).sum(1);st=((.5-v)/np.maximum(l,60.))[:,None]*e;sl=np.linalg.norm(st,axis=1)[:,None];st*=np.minimum(1,.0015/np.maximum(sl,1e-9));q+=st*(on>0)[:,None]
     q=p+(q-p)*(w*on)[:,None];q[:,2]-=.0034*(1-ss(.0,.045,q[:,2]))*ss(0,.6,w);P=np.c_[HR(q[:,0],q[:,1])+q[:,2],q[:,:2]]
     import scipy.sparse as sp                            # 겹쳐 접힌 실 같은 면을 편다
-    m=weld(nr,nb,nt);n=len(V);P=P[m];f=m[F];e=np.r_[f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]];e=e[e[:,0]!=e[:,1]];A=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(n,n)).tocsr();A.data[:]=1;c_=np.asarray(A.sum(1)).ravel();ok=c_>0;lw=(ss(420,520,UV[:,1])*ss(230,340,UV[:,0]))[:,None]*.5
+    m=weld(nr,nb,nt);n=len(V);P=P[m];f=m[F];e=np.r_[f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]];e=e[e[:,0]!=e[:,1]];A=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(n,n)).tocsr();A.data[:]=1;c_=np.asarray(A.sum(1)).ravel();ok=c_>0;lw=(ss(.55,.85,rr)*ss(200,300,UV[:,0]))[:,None]*.5
     for _ in range(14):
         L=np.zeros_like(P);L[ok]=(A@P)[ok]/c_[ok][:,None]-P[ok];P=P+L*lw
-    P=P[m];return P,w[:,None]
+    P=P[m]
+    # 뒤판이 앞판을 뚫고 나오지 않게(귀가 얇은 앞쪽)
+    tb=np.repeat(np.linspace(0,1,nb),nt);bk=P[nf:];top=LI(P[:nf,1:],P[:nf,0],fill_value=9)(bk[:,1],bk[:,2]);bk[:,0]=np.where(tb<.93,np.minimum(bk[:,0],top-.006*(1-ss(.75,.93,tb))-.0005),bk[:,0]);P[nf:]=bk
+    return P,w[:,None]
 def ear2(nr=22,nb=10,nt=72):
     L_=loop(OUT,1600)-[UC,VC];a=np.arctan2(L_[:,1],L_[:,0]);o=np.argsort(a);T=np.linspace(-np.pi,np.pi,nt,endpoint=False);R=np.interp(T,a[o],np.hypot(*L_.T)[o],period=2*np.pi)
     V=[];F=[];UVp=[]
