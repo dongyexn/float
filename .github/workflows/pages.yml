@@ -18,7 +18,8 @@ jobs:
         run: |
           python3 tools/3d/pages.py
           sha1sum index.html
-          test $(stat -c%s index.html) -gt 15000000
+          test $(stat -c%s index.html) -gt 4000000
+          test $(du -sb pk | cut -f1) -gt 6000000
       - name: 문법 확인
         run: |
           python3 - <<'P'
@@ -31,7 +32,7 @@ jobs:
         run: echo "mode=$(gh api repos/${{ github.repository }}/pages --jq .build_type)" | tee -a "$GITHUB_OUTPUT"
       - name: 내보낼 것만 모으기
         run: |
-          mkdir /tmp/site; git archive HEAD | tar -x -C /tmp/site; cp index.html /tmp/site/; cp -r bgm amb /tmp/site/
+          mkdir /tmp/site; git archive HEAD | tar -x -C /tmp/site; cp index.html /tmp/site/; cp -r bgm amb pk /tmp/site/
           rm -rf /tmp/site/docs/pr /tmp/site/tools/3d/blender /tmp/site/.github; du -sh /tmp/site
       - uses: actions/upload-pages-artifact@v3
         if: steps.mode.outputs.mode == 'workflow'
