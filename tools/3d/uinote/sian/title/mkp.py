@@ -10,7 +10,7 @@ def im(p,w=None,q=88,crop=None,rad=0):
         i.putalpha(m.resize(i.size,Image.LANCZOS))
     if w and i.width>w:i=i.resize((w,round(i.height*w/i.width)),Image.LANCZOS)
     o=io.BytesIO();i.save(o,'webp',quality=q,method=6);return u(o.getvalue(),'image/webp')
-A={n:im(f'/tmp/w/{n}.png') for n in('main','b1','b2','b3','n1','s1')}
+A={n:im('/tmp/w/out/%s.png'%('mainv' if n=='main' else n),1300 if n=='main' else 1000,90) for n in('main','b1','b2','b3','n1','s1')}
 A.update({n:u(open(D+'load/'+n+'.webp','rb').read(),'image/webp') for n in('gdb','gdo','gds','gdj','block','blockf','pot','stem','leaf','flower','logo','c0','c1','c2')})
 A['city']=im('/tmp/m/i/isl.png',1400)
 for n in('port','resort','farm'):
