@@ -10,7 +10,7 @@ def im(p,w=None,q=88,crop=None,rad=0):
         i.putalpha(m.resize(i.size,Image.LANCZOS))
     if w and i.width>w:i=i.resize((w,round(i.height*w/i.width)),Image.LANCZOS)
     o=io.BytesIO();i.save(o,'webp',quality=q,method=6);return u(o.getvalue(),'image/webp')
-A={n:im('/tmp/w/out/%s.png'%('mainv' if n=='main' else n),1300 if n=='main' else 1000,90) for n in('main','b1','b2','b3','n1','s1')}
+A={i+n:im(f'/tmp/w/s2/{i}{n}.png',dict(m=1200,n=700).get(n,420),88) for i in'123' for n in'mabcs'}
 A.update({n:u(open(D+'load/'+n+'.webp','rb').read(),'image/webp') for n in('gdb','gdo','gds','gdj','block','blockf','pot','stem','leaf','flower','logo','c0','c1','c2')})
 A['city']=im('/tmp/m/i/isl.png',1400)
 for n in('port','resort','farm'):
@@ -18,6 +18,6 @@ for n in('port','resort','farm'):
 A['hero']=u(open('/tmp/m/i/hero.webp','rb').read(),'image/webp')
 A['codi']=im('/tmp/m/n/cz.png',crop=(993,12,1657,778),rad=[(0,2,663,623,28),(0,630,663,762,28)])
 A['cork']=im('/home/claude/mobpub/FLOAT_mobile_saver.png',crop=(466,136,1650,770),rad=[(0,0,1183,633,30)])
-s=open('/tmp/w/proto.html').read().replace('@ASSETS@',','.join("%s:'%s'"%k for k in A.items()))
+s=open('/tmp/w/proto.html').read().replace('@ASSETS@',','.join("'%s':'%s'"%k for k in A.items()))
 for f in('MisoB','MisoM'):s=s.replace('@%s@'%f,u(open(D+f+'.woff2','rb').read(),'font/woff2'))
 open('/tmp/w/pub/index.html','w').write(s);print(len(s)/1e6,'MB')
