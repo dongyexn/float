@@ -32,8 +32,11 @@ for n in 'mabcs':
     w=dict(m=1100,s=240).get(n,400);d=np.asarray(Image.open(G+f'g1{n}.png').convert('RGBA')).astype(np.float32)
     for s in ST:
         a=d if s=='day' else np.asarray(Image.open(G+f'{s}_{n}.png').convert('RGBA')).astype(np.float32)
-        if s=='dusk':a=a*.5+d*.5
+        if s=='dusk':a=a*.35+d*.65
+        if s=='dawn':a=a*.5+d*.5
         if s=='night':a=a*np.array([.88,.88,.92,1],np.float32)
         i=Image.fromarray(a.round().astype(np.uint8));i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(O+f's{n}_{s}.webp',quality=86,method=6)
-for a,q in(('sun','sun'),('ray','ray'),('full','moon')):Image.open(D+f'sky_{a}.png').resize((192,192),Image.LANCZOS).save(O+f'{q}.webp',quality=88)
+for k in('s1','s2','s3','m1','m2','m3'):Image.open(G+f'o_{k}.png').resize((288,288),Image.LANCZOS).save(O+f'o{k}.webp',quality=90,method=6)
+for q in('sun','ray','moon'):
+    if os.path.exists(O+q+'.webp'):os.remove(O+q+'.webp')
 import json;json.dump(R,open(O+'r.json','w'));print(R,sum(os.path.getsize(p) for p in glob.glob(O+'*.webp'))/1e6)
