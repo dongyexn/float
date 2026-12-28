@@ -575,9 +575,6 @@ html.mob body #ctlb svg,html.mob body #jbtn svg{width:26px;height:26px;fill:none
 html.mob body #ctlb button:active,html.mob body #jbtn:active,html.mob body #jbtn.on{translate:0 3px;box-shadow:0 1px 0 #DCCBA4,0 3px 6px rgba(60,40,15,.3)}
 html.mob body #ctlb [data-k=act]{right:0;bottom:0;width:86px;height:86px;background:#F6C65B;color:#6B4420;box-shadow:0 5px 0 #C9912C,0 9px 14px rgba(60,40,15,.32);gap:1px}html.mob body #ctlb [data-k=act] svg{width:32px;height:32px}html.mob body #ctlb [data-k=act] span{display:block;font:800 13.5px/1.1 var(--font);white-space:nowrap}
 html.mob body #jbtn{position:fixed;left:auto;top:auto;right:calc(var(--mr) + 98px);bottom:calc(var(--mb) - 2px);width:66px;height:66px;z-index:30}html.mob body #jbtn svg{width:30px;height:30px}html.mob body #jbtn.snk{background:#CDE6F4}
-html.mob body #ctlb [data-k=run]{right:88px;bottom:76px;width:54px;height:54px}html.mob body #ctlb [data-k=run][aria-pressed=true]{background:#4C9BCB;color:#fff;box-shadow:0 4px 0 #2E7AA8,0 7px 12px rgba(60,40,15,.28)}
-html.mob body #ctlb [data-k=view]{right:20px;bottom:100px;width:46px;height:46px}html.mob body #ctlb [data-k=photo]{right:68px;bottom:138px;width:42px;height:42px}html.mob body #ctlb :is([data-k=view],[data-k=photo]) svg{width:22px;height:22px}
-html.mob body.nt :is(#ctlb button,#jbtn,#joy i):not([data-k=act]):not([aria-pressed=true]){background:#DDD4C2;box-shadow:0 4px 0 #A79B84,0 7px 12px rgba(10,16,34,.4)}
 html.mob #coord{right:var(--mr);top:8px;bottom:8px}
 /* 수첩·설정을 펼친 동안엔 조작 단추를 치운다 */html.mob body:is(:has(#nb:not([hidden])),:has(#set:not([hidden])),:has(#isl:not([hidden]))) :is(#ctlb,#jbtn,#joy){display:none!important}
 /* 숄더뷰 단추의 글쇠 표(2026-12-25): 커서를 꺼내지 않아도 되게. 마우스 쓰는 기기에서만 */
