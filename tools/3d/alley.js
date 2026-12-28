@@ -1,6 +1,6 @@
 /* 골목 블록(2026-12-27, ALLEY.md): 계단·난간·불빛·생활 소품·꽃덤불.
    소품(GS.prop)으로 저장하고, 이웃에 따라 달라지는 모양은 번호 하나(v)로 넘겨 받는다 — 번호가 바뀐 칸만 다시 그린다.
-   재질은 꼭짓점 색 하나(aM) + 등불 하나(lM). 새 그림(텍스처)은 없다. 좌표: 칸 가운데가 원점, y=0이 땅 윗면, 앞 = +z */
+   재질은 건물과 같은 무늬 묶음 하나(prop2.js, 2026-12-29) + 잎(aM) + 등불(lM). 좌표: 칸 가운데가 원점, y=0이 땅 윗면, 앞 = +z */
 window.__ALLEY=(THREE,RBG,merge)=>{
 const PI=Math.PI,LH=.6,V3=(x,y,z)=>new THREE.Vector3(x,y,z),hs=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s);};
 const aM=()=>window.__ALYM||(window.__ALYM=(()=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.84,envMapIntensity:.2}),S=window.__SEA||(window.__SEA={gt:{value:new THREE.Color(1,1,1)},snow:{value:0},aut:{value:0},blos:{value:1}});
@@ -273,10 +273,10 @@ const postbox=b=>{const rd='#cf4338',dk='#8f2d27',o={k:'pxP',t:0},lt=(P,c,k='pxP
  b.box(-.046,.046,.262,.282,.066,.088,'#33383f',.006,{t:0});b.box(-.054,.054,.282,.292,.062,.106,rd,.005,{...o,rx:.18});b.box(-.036,.036,.182,.240,.074,.087,'#fbf6ea',.005,{t:0});b.box(-.029,.029,.222,.232,.084,.0885,'#cf4338',.002,{t:0});for(let r=0;r<3;r++)for(let c=0;c<4;c++)b.box(-.027+c*.0145,-.027+c*.0145+.0105,.190+r*.0095,.190+r*.0095+.0055,.084,.0885,'#9aa7b0',.001,{t:0});
  b.box(-.044,.044,.082,.168,.070,.0855,dk,.008,o);b.box(-.040,.040,.086,.164,.074,.0880,rd,.007,o);b.ball(.0068,.026,.125,.090,'#e2b04a',1,1,.6,{k:'pxM',t:0});};
 /* 소화전 */
-const hydrant=b=>{const rd='#d8483c',ye='#eebc3f',o={k:'pxP',t:0},lt=(P,c)=>b.p(new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),24),c,null,{...o,rd:.06});
+const hydrant=b0=>sub(b0,new THREE.Matrix4().makeScale(1.28,1.28,1.28),b=>{const rd='#d8483c',ye='#eebc3f',o={k:'pxP',t:0},lt=(P,c)=>b.p(new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),24),c,null,{...o,rd:.06});
  lt([[0,-.02],[.076,-.02],[.076,.012],[.070,.020],[.054,.022],[.052,.036],[.050,.150],[.060,.156],[.064,.166],[.064,.178],[.058,.184],[.056,.200],[.044,.222],[.026,.236],[0,.240]],rd);lt([[.0535,.128],[.0570,.130],[.0570,.144],[.0535,.146]],'#f7f1e2');for(let k=0;k<6;k++){const a=k*PI/3;b.cyl(.0062,.0062,.176,.186,Math.cos(a)*.0545,Math.sin(a)*.0545,'#c9ced2',6,{k:'pxM',t:0});b.cyl(.0062,.0062,.010,.025,Math.cos(a)*.064,Math.sin(a)*.064,'#c9ced2',6,{k:'pxM',t:0});}
  b.cyl(.018,.015,.236,.256,0,0,ye,6,o);const cap=(x,z,r,y=.110)=>{const l=Math.hypot(x,z),ux=x/l,uz=z/l;b.rod([ux*.03,y,uz*.03],[ux*.070,y,uz*.070],r*.86,rd,14,o);b.rod([ux*.066,y,uz*.066],[ux*.086,y,uz*.086],r,ye,14,o);b.rod([ux*.084,y,uz*.084],[ux*.095,y,uz*.095],r*.42,ye,6,o);};cap(1,0,.022);cap(-1,0,.022);cap(0,1,.029,.098);
- b.tube([[.022,.118,.090],[.044,.086,.088],[.060,.090,.050],[.082,.106,.020]],.0026,'#8f999f',5,18,{k:'pxM',t:0});};
+ b.tube([[.022,.118,.090],[.044,.086,.088],[.060,.090,.050],[.082,.106,.020]],.0026,'#8f999f',5,18,{k:'pxM',t:0});});
 /* 시계탑: 주물 기둥 위 네 면 시계 */
 const clockPost=b=>{const gr='#3f6b5c',gL='#4f8070',gd='#e2b04a',o={k:'pxP',t:0},lt=(P,c,n=20)=>b.p(new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),n),c,null,{...o,rd:.05});
  b.p(new THREE.CylinderGeometry(.098,.108,.045,8),C.stD,new THREE.Matrix4().makeTranslation(0,.002,0),{k:'pxS'});lt([[.074,.022],[.074,.040],[.058,.052],[.050,.080],[.046,.112],[.034,.124],[.026,.140],[.022,.300],[.0195,.520],[.026,.528],[.030,.538],[.026,.548],[.034,.562],[.046,.572]],gr);for(const y of [.128,.535])b.p(new THREE.TorusGeometry(y<.2?.033:.030,.0055,8,22).rotateX(PI/2),gd,new THREE.Matrix4().makeTranslation(0,y,0),{k:'pxM',t:0});
