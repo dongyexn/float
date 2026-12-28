@@ -1,12 +1,12 @@
 /* ---- 말풍선 이모트·인사(2026-12-10): 가까이(줌 22 이하)서만. 글자·기호로 그린다(기기마다 다른 이모지 대신) ---- */
 const EMT=new Map(),EMTX={};
 window.__fontClr=()=>{for(const k in EMTX)delete EMTX[k];for(const k in CTLH.tx)delete CTLH.tx[k];};/* 설정에서 글꼴을 바꾸면 말풍선·꼬리표도 새로 */
-const emoTex=k=>{if(EMTX[k])return EMTX[k];const c=document.createElement('canvas'),g=c.getContext('2d'),one=k.length<2,F=(one?'800 40px':'800 27px')+' '+(window.__FF||'MISO')+',"Noto Sans KR",system-ui,sans-serif';g.font=F;
+const emoTex=k=>{if(EMTX[k])return EMTX[k];const c=document.createElement('canvas'),g=c.getContext('2d'),ic=k[0]==='@',one=ic||k.length<2,F=(one?'800 40px':'800 27px')+' '+(window.__FF||'MISO')+',"Noto Sans KR",system-ui,sans-serif';g.font=F;
  /* 말 길이에 맞춘 폭(2026-12-23: 폭이 고정이라 긴 말·부탁이 잘리던 것). 길면 낱말 사이에서 두 줄 */
  let L=[k];if(!one&&g.measureText(k).width>250&&k.includes(' ')){let b=null;for(let q=k.indexOf(' ');q>0;q=k.indexOf(' ',q+1)){const m=Math.max(g.measureText(k.slice(0,q)).width,g.measureText(k.slice(q+1)).width);if(!b||m<b[0])b=[m,q];}L=[k.slice(0,b[1]),k.slice(b[1]+1)];}
  const tw=Math.max(...L.map(t=>g.measureText(t).width)),bw=Math.ceil(one?72:tw+34),bh=one?60:L.length*33+21,w=bw+16,h=bh+30;c.width=w*2;c.height=h*2;g.scale(2,2);
  g.shadowColor='rgba(58,48,30,.3)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle='#FBF7EC';g.beginPath();g.roundRect(8,6,bw,bh,Math.min(24,bh/2));g.moveTo(w/2-9,bh+4);g.lineTo(w/2+9,bh+4);g.lineTo(w/2,bh+18);g.closePath();g.fill();g.shadowColor='transparent';
- g.fillStyle=k==='♥'?'#D9566E':k==='♪'?'#2E7AA8':'#4B4038';g.font=F;g.textAlign='center';g.textBaseline='middle';L.forEach((t,n)=>g.fillText(t,w/2,6+bh/2+(n-(L.length-1)/2)*33+1));
+ g.fillStyle=k==='♥'?'#D9566E':k==='♪'?'#2E7AA8':'#4B4038';g.font=F;g.textAlign='center';g.textBaseline='middle';if(ic)emDraw(g,k.slice(1),w/2,6+bh/2,42);else L.forEach((t,n)=>g.fillText(t,w/2,6+bh/2+(n-(L.length-1)/2)*33+1));
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const M=EMTX[k]=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});M.userData.w=w/112;M.userData.h=h/112;return M;};
 /* 말풍선이 뜨면 그 주민 목소리로(화면에 보일 때만, 가까울수록·가운데일수록 크게, 동시에 둘까지) */const VXP=new WeakMap();let VXT=[];
 const voxP=o=>{let P=VXP.get(o);if(P)return P;let h=2166136261;const id=String(o.nm||o.name||o.id||PPL.P.indexOf(o));for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);h=h>>>0;h=(h^(h>>>13))>>>0;
@@ -19,8 +19,8 @@ const voxSay=(o,k)=>{if(!SND||!SND.vox||V.k>22||typeof PPL==='undefined'||!PPL||
  /* 기분(2026-12-23): 기쁜 말은 살짝 높고 빠르고 넓게, 거절·풀 죽은 말은 낮고 느리고 좁게 — 파일 없이 높이·빠르기만 */const P0=voxP(o),md=voxMood(String(k)),P=md?{...P0,f0:P0.f0*(md>0?1.12:.89),rate:P0.rate*(md>0?1.13:.8),span:md>0?Math.min(5,P0.span+1):2}:P0;
  SND.vox(md<0?String(k).replace(/[!~?♪]+$/,''):md>0?String(k)+'!':String(k),P,pan,md<0?g*.9:g);/* 거절은 끝을 내리고 기쁜 말은 끝을 올린다 */};
 const VMU=/^♥ |좋아해|좋아,|고마워|딱 필요|보고 싶었|잘 지냈|왔어\?|왔구나|반가워!|야호|신난|최고/,VMD=/벌써 받|일하는 중|다음에요|오늘은 좀|…안녕|안녕…|미끄럽|힘들|피곤|졸려|속상|미안|몰라|흥|싫/,voxMood=t=>VMD.test(t)?-1:VMU.test(t)?1:0;
-window.__VOXSAY=(o,k)=>voxSay(o,k);window.__VOXR=(t,P,A)=>SND.vox(t,P,0,1,A);window.__VOXP=o=>voxP(o);window.__VOXM=t=>voxMood(t);const emo=(o,k,d=2)=>{if(!W)return;try{voxSay(o,k);}catch(_){}feelEmo(o,k,d);let e=EMT.get(o);if(!e){const s=new THREE.Sprite(emoTex(k));s.renderOrder=20;s.userData.keep=1;s.raycast=()=>{};s.center.set(.5,0);W.sc.add(s);e={s};EMT.set(o,e);}e.s.material=emoTex(k);e.t=0;e.d=d;need=true;};
-const emoTick=dt=>{if(!EMT.size)return;for(const [o,e] of EMT){e.t+=dt;if(e.t>=e.d||!W||!e.s.parent||(e.s.parent!==W.sc)){e.s.removeFromParent();EMT.delete(o);continue;}
+window.__VOXSAY=(o,k)=>voxSay(o,k);window.__VOXR=(t,P,A)=>SND.vox(t,P,0,1,A);window.__VOXP=o=>voxP(o);window.__VOXM=t=>voxMood(t);const emo=(o,k,d=2)=>{if(!W)return;if(k[0]!=='@'){try{voxSay(o,k);}catch(_){}feelEmo(o,k,d);}let e=EMT.get(o);if(!e){const s=new THREE.Sprite(emoTex(k));s.renderOrder=20;s.userData.keep=1;s.raycast=()=>{};s.center.set(.5,0);W.sc.add(s);e={s};EMT.set(o,e);}e.s.material=emoTex(k);e.t=0;e.d=d;need=true;};
+const emoTick=dt=>{if(!EMT.size)return;for(const [o,e] of EMT){e.t+=Math.max(0,dt);if(e.t>=e.d||!W||!e.s.parent||(e.s.parent!==W.sc)){e.s.removeFromParent();EMT.delete(o);continue;}
   const G=o.b15?o.b15.g:o.g,vis=V.k<=22&&G&&G.visible&&!(o.hid||o.away>0||o.gone)&&!(T3.on&&Math.hypot(G.position.x-T3.x,G.position.z-T3.z)>9);/* 원근 시점에선 둘레 9칸만(맨 위에 그려서 먼 것이 건물을 뚫고 보이지 않게) */e.s.visible=!!vis;if(!vis)continue;
   const top=o.b15?.5:.3,a=Math.min(1,e.t/.18),z=e.t>e.d-.25?Math.max(0,(e.d-e.t)/.25):1,s=(T3.on?.2+T3.cd*.03:Math.max(.12+V.k*.02,e.s.material.userData.w>1?70*(window.__UZ||1)*V.k/cv.clientHeight:0)/* 내려다볼 때 글자가 17px 밑으로 작아지지 않게 */)*(.6+.4*a)*z;/* 화면에서 비슷한 크기로 */e.s.scale.set(s*e.s.material.userData.w,s*e.s.material.userData.h,1);e.s.position.set(G.position.x,G.position.y+top+.02*Math.sin(e.t*5),G.position.z);need=true;}};
 /* 호감도(v273): 주민 두 명마다 0~100(섬마다 localStorage). 인사 +4, 조작 중 손 흔들기 +6(높을수록 덜 오름). 20 아는 사이 · 50 친구 · 80 단짝 */
@@ -44,7 +44,7 @@ const nbMake=(p,i)=>{const R=pRnd((typeof META!=='undefined'&&META?META.cur:'')+
  p.nb={mb:a.slice(0,4).join('')+'-'+a[4],a,cp:NBCP[Math.floor(R()*NBCP.length)],bd:[mo,1+Math.floor(R()*dm)]};p.nb.fav=nbFav(p,R,a[1]);nbTime(p);};
 const nbTime=p=>{const d=p.dly;if(!d||!d.on||d.nbt)return;d.nbt=1;if(p.nb.a[3]==='J'){/* 계획형: 일찍 나가고 일찍 잔다 */d.leave-=.35;d.bed=Math.max(d.off+1.5,d.bed-.6);d.wake-=.4;}else{d.bed+=.5;d.wake+=.5;d.leave+=.2;}};
 const nbKey=()=>'isle3d-nb-'+META.cur,nbLoad=()=>{try{return JSON.parse(localStorage.getItem(nbKey())||'[]')||[];}catch(e){return [];}};
-const NBLK=['cz','fc','hr','bald','sex','sk','hc','hc2','hcF'];
+const NBLK=['cz','fc','hr','bald','sex','sk','hc','hc2','hcF','hcG'];
 const nbSaveAll=()=>{/* 이웃은 섬마다 저장 — 이름·성격·말버릇·생일·좋아하는 곳·집·생김새(주민 번호가 바뀌어도 같은 이웃으로 돌아온다) */if(!PPL)return;const L=[];for(const p of PPL.P){if(!p.nb)continue;const lk={};if(p.b15||p.nb.lk)for(const k of NBLK)if(p[k]!=null)lk[k]=p[k];const d=p.nb;const y=p.dly;L.push({id:d.id,mb:d.mb,a:d.a,cp:d.cp,bd:d.bd,fav:d.fav,nm:p.nm,home:y&&y.home,job:y&&y.job?{j:y.job,m:y.jm,w:y.work,lu:y.lunch,of:y.off}:null,lk:Object.keys(lk).length?lk:(d.lk0||null)});}try{localStorage.setItem(nbKey(),JSON.stringify(L));}catch(e){}};
 const nbPick=()=>{/* 섬을 열 때·다시 지을 때: 저장된 이웃을 먼저 같은(없으면 가까운) 집 주민에게 입히고, 모자라면 집 있는 주민 중 정해진 순서로 채운다. 이미 이웃인 주민은 그대로(이사는 4단계) */if(!PPL||!W)return;const P=PPL.P;for(let i=0;i<P.length;i++){const p=P[i];if(!p.dly)dlyInit(p,i);}
  const ok=p=>!p.nb&&p.dly&&p.dly.on&&!p.monk&&!p.stay&&!p.mk,want=nbWant(),S=nbLoad(),have=new Set(P.filter(p=>p.nb).map(p=>p.nb.id));let n=have.size,mx=S.reduce((m,r)=>Math.max(m,r.id||0),0);

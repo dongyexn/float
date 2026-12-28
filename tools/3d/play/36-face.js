@@ -29,7 +29,7 @@ const feel=(p,k,d=2)=>{if(p&&FCX&&FCX.F.FX[k])p.fe={k,t:UT.value+d};};
 const talk=(p,d)=>{if(p)p.tk=UT.value+Math.min(3,d);};
 const feelEmo=(p,s,d)=>{if(!p||!PPL||!PPL.P.includes(p))return;s=String(s);if(/^♥/.test(s))feel(p,'웃음',Math.min(d,2.4));else if(s==='♪')feel(p,'미소',d);else if(s==='!')feel(p,'놀람',Math.min(d,1.2));else if(s==='…')feel(p,'시큰둥',d);else if(s==='냠')feel(p,'뿌듯',d);else{if(s!=='똑똑')talk(p,.25+s.length*.09);const m=voxMood(s);if(m>0)feel(p,'미소',d);else if(m<0)feel(p,'시큰둥',d);}};
 const FACT={hi:'미소',bow:'미소',cheer:'활짝',dance:'웃음',shy:'부끄러움',think:'곁눈질',shrug:'시큰둥'};
-const faceWant=(p,now)=>{const hm=p.me&&MH.inside?MH.hm:p.hl&&p.hl.hm||null;if(hm==='sleep'||hm==='nap')return '쿨쿨';const a=actOf(p),f=p.fe&&p.fe.t>now?p.fe.k:'';/* 동작 표정이 말풍선 표정보다 먼저(동작 중에 표정이 두 번 바뀌지 않게). 놀람만 앞선다 */return f==='놀람'?f:a&&FACT[a]||f;};
+const faceWant=(p,now)=>{const hm=p.me&&MH.inside?MH.hm:p.hl&&p.hl.hm||null;if(hm==='sleep'||hm==='nap')return '쿨쿨';const a=actOf(p),f=p.fe&&p.fe.t>now?p.fe.k:'';/* 동작 표정이 말풍선 표정보다 먼저(동작 중에 표정이 두 번 바뀌지 않게). 놀람만 앞선다 */return f==='놀람'||f&&p.fe.hi?f:a&&FACT[a]||f;};
 /* 말하는 입: 입만 벌렸다 다문다(2026-12-28 사용자: 동작할 때 얼굴이 깜빡인다 — 예전엔 '말하기' 표정으로 통째로 바꿔 눈썹·눈길·홍조까지 1초에 7번 오갔다). 이미 벌린 입은 그대로 */
 const faceTalk=(p,now,X)=>p.tk>now&&X.m!=='M36'&&X.m!=='M25'&&((now-p.tk)*7.5&1)?'*':'';
 const faceGaze=p=>{/* 이웃이 곁눈으로 섬지기를 본다: 몸은 다른 쪽을 보고 있을 때 */const h=CTL;if(!h||h===p||p.mv>.2||p.hid)return '';const dx=h.px-p.px,dz=h.pz-p.pz,d=Math.hypot(dx,dz);if(d>1.7||d<.1)return '';let a=Math.atan2(dx,dz)-p.hd;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)>.35&&Math.abs(a)<1.25?(a>0?'>':'<'):'';};

@@ -41,7 +41,7 @@ const seatGo=p=>{if(!SEATS.length||p.cart||p.scd>0)return false;const h=W.hT(p.x
 const carNear=ci=>{const cx=ci%N+.5,cz=((ci/N)|0)+.5;for(const C of CARS)if(C.visible&&Math.hypot(C.position.x-cx,C.position.z-cz)<1.25)return true;return false;};
 /* ---- 내 캐릭터(2026-12-25 사용자 결정: 캐주얼 RPG) ---- 섬이 바뀌어도 언제나 한 명, 나만 조작하고 나만 꾸민다. 생김새·코디·이름은 isle3d-hero 하나에(섬과 상관없이), 서 있던 자리는 섬마다.
    PPL.P 맨 뒤에 me:1 로 들어가고(번호로 저장하는 주민 기록이 밀리지 않게) 집·직업·이웃·인구 상한과는 상관없다 */
-const HEROK='isle3d-hero',HEROF=['cz','fc','hr','sex','sk','hc','hc2','nm'];
+const HEROK='isle3d-hero',HEROF=['cz','fc','hr','sex','sk','hc','hc2','hcG','nm'];
 const heroLoad=()=>{try{return JSON.parse(localStorage.getItem(HEROK)||'null');}catch(e){return null;}};
 const heroSave=p=>{const o={bald:p.bald?1:0,hcF:p.hcF?1:0};for(const k of HEROF)o[k]=p[k]==null?null:p[k];try{localStorage.setItem(HEROK,JSON.stringify(o));}catch(e){}};
 const heroPosK=()=>'isle3d-mepos-'+META.cur,heroPut=p=>{if(SWP||!p||p.hid||p.sw||p.sit>=0||!pWalk(p.x,p.z))return;try{localStorage.setItem(heroPosK(),JSON.stringify([+p.px.toFixed(2),+p.pz.toFixed(2),+p.hd.toFixed(2)]));}catch(e){}};
