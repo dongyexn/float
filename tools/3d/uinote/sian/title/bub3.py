@@ -3,7 +3,7 @@ import sys;sys.path.insert(0,'/tmp/w');AV=sys.argv[1:];sys.argv=sys.argv[:1]
 import L as _L;from bal import *;import bub,cv2
 from scipy.ndimage import gaussian_filter
 COL=dict(F='#ff6a2b',L='#5cc42c',O='#ffbe1c',A='#ff72ae',T='#2f9dff')
-LY=dict(F=(-.03,.08,8,1.0,1),L=(.96,-.10,-6,.97,2),O=(1.90,.05,4,1.03,0),A=(2.89,-.10,-3,1.0,3),T=(3.82,.09,-8,1.0,1))
+LY=dict(F=(-.03,.08,8,1.0,1),L=(.96,-.10,-6,.97,3.2),O=(1.90,.05,4,1.03,0),A=(2.89,-.10,-3,1.0,3),T=(3.82,.09,-8,1.0,1))
 S=.0085;DZ=.40
 def shape(ch,X,Y):
     g=bub.G[ch];d=None
