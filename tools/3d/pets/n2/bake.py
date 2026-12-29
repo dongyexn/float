@@ -44,6 +44,63 @@ def pinna(P,c,R,w,ln,inn,rd=.035,h=.027):
     return d,q
 BN=['pel','che','head','earL','earR','t1','t2','t3']+[a+b for a in('FL','FR','HL','HR') for b in('u','l','p')];BI={n:i for i,n in enumerate(BN)}
 
+# ---------------- 따로 만드는 조각(귀·꼬리·털방울) ----------------
+def spl(K,t):
+    """점들을 지나는 매끈한 길. t 0~1"""
+    from scipy.interpolate import CubicSpline
+    K=A(K,float);u=np.r_[0,np.cumsum(np.sqrt(np.linalg.norm(np.diff(K,axis=0),axis=1)))];u/=u[-1];c=CubicSpline(u,K,bc_type='natural');return c(t),c(t,1)
+def prof(L,t):
+    from scipy.interpolate import PchipInterpolator
+    return PchipInterpolator(np.linspace(0,1,len(L)),L)(np.clip(t,0,1))
+def ball(c,r,n=10,m=14):
+    V=[];Q=[]
+    for i in range(n+1):
+        for j in range(m):
+            a,p=np.pi*i/n,2*np.pi*j/m;V.append([np.sin(a)*np.cos(p),np.cos(a),np.sin(a)*np.sin(p)])
+    V=A(V);
+    for i in range(n):
+        for j in range(m):Q.append([i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j])
+    return V,A(Q)
+def scal(D,n=26,sh=2.2):
+    """방향마다 0~1: 큰 털 송이 n개가 고르게 놓인 얕은 물결(골은 부드럽다)"""
+    i=np.arange(n)+.5;h=1-2*i/n;q=np.sqrt(1-h*h);C=np.c_[q*np.cos(i*2.39996),h,q*np.sin(i*2.39996)]
+    a=np.arccos(np.clip(D@C.T,-1,1));w=np.sqrt(4*np.pi/n)*.62;b=np.clip(1-(a/w)**2*.5,0,1);k=14;return np.log(np.exp(b*k).sum(1))/k-.12
+def mnorm(V,Q):
+    """점 법선: 같은 자리 점은 하나로 모아 잰다"""
+    _,iv=np.unique(np.round(V,6),axis=0,return_inverse=True);iv=iv.ravel();f=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);S=np.zeros((iv.max()+1,3))
+    for i in range(4):np.add.at(S,iv[Q[:,i]],f)
+    N=S[iv];return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
+def sweep(K,W,T,S,m=20,n=20,dish=0,down=None,bump=None,tip=.9,cap=None):
+    """길 K를 따라 타원 단면(너비 W, 두께 T)을 훑는다. S=너비 방향. 끝은 둥글게 닫힌다. → 점, 사각형, (길 위치 t, 너비 u -1~1, 앞뒤 v)"""
+    L=np.linalg.norm(np.diff(spl(K,np.linspace(0,1,40))[0],axis=0),axis=1).sum();e=cap or min(.45,max(W[-1],T[-1])/L*tip)
+    b=np.linspace(0,np.pi/2,7)[1:];t=np.r_[np.linspace(0,1-e,n),1-e+e*np.sin(b)];k=np.r_[np.ones(n),np.cos(b)];k[0]=.02
+    C,D=spl(K,t);D/=np.linalg.norm(D,axis=1,keepdims=True);S=A(S,float);S=np.broadcast_to(S,C.shape) if S.ndim==1 else np.stack([prof(S[:,i],t) for i in range(3)],1)
+    X=S-D*(S*D).sum(1,keepdims=True);X/=np.linalg.norm(X,axis=1,keepdims=True);Z=np.cross(X,D);w=prof(W,t)*k;h=prof(T,t)*k;a=np.arange(m)*2*np.pi/m
+    ca,sa=np.cos(a),np.sin(a);V=C[:,None]+X[:,None]*(w[:,None]*ca)[...,None];z=h[:,None]*sa
+    if dish:z=z-np.where(sa>0,1,.35)*dish*(1-ca**2)*np.clip(np.sin(np.pi*np.clip(t,0,1))[:,None],0,1)**.7
+    if down is not None:z=z+np.where(sa<0,1,0)*sa*(prof(down,t)*k)[:,None]   # 한쪽으로만 늘어지는 털
+    V=V+Z[:,None]*z[...,None]
+    if bump:
+        q=V-C[:,None];l=np.linalg.norm(q,axis=2,keepdims=True);am,fr=bump;ph=t[:,None]*fr*np.pi*2;V=V+q/np.maximum(l,1e-6)*(am*k[:,None]*np.clip(t*6,0,1)[:,None]*(.5+.5*np.cos(ph+np.where(np.arange(m)%2,0,0)[None]+2.*np.sin(a*3+ph*.5)[None]*.6)))[...,None]
+    R=len(t);V=V.reshape(-1,3);I=np.arange(R*m).reshape(R,m);Q=np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4)
+    if np.einsum('ij,ij->',mnorm(V,Q),V-np.repeat(C,m,0))<0:Q=Q[:,::-1]
+    return V,Q,np.repeat(t,m),np.tile(ca,R),np.tile(sa,R)
+def pom(c,r,am=.05,n=22,R=None,a=18,b=26):
+    """털방울: 매끈한 공에 얕은 송이 물결"""
+    V,Q=ball(0,1,a,b);V=V*(1+am*(scal(V,n)-.6))[:,None];V=V*A(r,float)
+    if R is not None:V=V@A(R).T
+    V=V+A(c,float)
+    if (mnorm(V,Q)*(V-A(c,float))).sum()<0:Q=Q[:,::-1]
+    return V,Q
+def cl(phi,n,sd=1,lo=.62):
+    """방향 phi(0=앞, 좌우 같음)의 털 갈래: 갈래 가운데 1, 골 0, 길이는 갈래마다 다르다"""
+    x=np.abs(phi)*n/np.pi/2;i=np.round(x).astype(int);L=lo+(1-lo)*np.random.default_rng(sd).random(64);return np.cos(np.pi*(x-i))**.75*L[i]
+def coat(P,c,r,n,am=.05,hem=.30,sd=1,top=.05,R=None):
+    """긴 털 덩어리: 위는 매끈하고 아래로 갈수록 갈래가 져 끝이 들쭉날쭉한 자락"""
+    q=P-A(c,float)
+    if R is not None:q=q@R
+    q=q.copy();k=cl(np.arctan2(np.abs(q[:,0])/r[0],q[:,2]/r[2]),n,sd);w=ss(top*r[1],-.75*r[1],q[:,1])*ss(.25,.62,np.hypot(q[:,0]/r[0],q[:,2]/r[2]));s=1+w*am*(k-.35);q[:,0]/=s;q[:,2]/=s;q[:,1]=np.where(q[:,1]<0,q[:,1]/(1+hem*(k-.45)*w),q[:,1]);return ell(q,(0,0,0),r)*.82
+
 # ---------------- 품종 ----------------
 BASE=dict(leg=.27,lr=.074,paw=.088,lx=.115,fz=.15,hz=-.235,br=(.155,.150),chest=1.06,belly=1.0,head=(.300,.272,.268),hc=(0,.150,.115),
   cheek=.0,muz=None,ear='drop',tail='up',fluff=None,nose=(.040,.028,.026),eye=dict(x=28,y=-4,w=.044,h=.057),scale=.186)
@@ -57,7 +114,7 @@ BREED={
  'bichon':B(kind='dog',ear='none',tail='puff',leg=.200,lr=.082,paw=.086,br=(.165,.158),fluff='bichon',head=(.262,.240,.240),muz=(.104,.080,.095,-.075,.180),eye=dict(x=28,w=.044,h=.053,y=-2)),
  'dachs':B(kind='dog',ear='long',tail='thin',leg=.140,lr=.070,paw=.084,fz=.26,hz=-.36,br=(.144,.138),head=(.258,.236,.244),hc=(0,.165,.120),muz=(.098,.086,.166,-.072,.184),eye=dict(x=29,w=.041,h=.052)),
  'husky':B(kind='dog',ear='tri',tail='brush',leg=.275,lr=.076,br=(.158,.154),muz=(.116,.086,.132,-.090,.200),cheek=.075,head=(.294,.264,.260),fluff='ruff',eye=dict(x=27.5,w=.042,h=.053)),
- 'golden':B(kind='dog',ear='gold',tail='feather',leg=.255,lr=.082,lx=.126,fz=.175,hz=-.300,br=(.184,.176),head=(.264,.240,.256),hc=(0,.172,.150),muz=(.144,.108,.212,-.070,.200),fluff='gold',eye=dict(x=30,y=2,w=.041,h=.052)),
+ 'golden':B(kind='dog',ear='gold',tail='feather',leg=.255,lr=.082,lx=.126,fz=.175,hz=-.300,br=(.184,.176),head=(.264,.240,.256),hc=(0,.172,.150),muz=(.128,.104,.212,-.072,.196),fluff='gold',eye=dict(x=27.5,y=2,w=.041,h=.052)),
  'bull':B(kind='dog',ear='rose',tail='nub',leg=.150,lr=.090,paw=.092,lx=.182,fz=.165,hz=-.215,br=(.212,.172),chest=1.20,head=(.316,.236,.250),hc=(0,.126,.140),muz=(.120,.078,.070,-.052,.212),nose=(.050,.032,.020),eye=dict(x=31,y=9,w=.042,h=.050)),
  'kshort':B(kind='cat',ear='cat',tail='cat',lr=.066,paw=.078,lx=.105,br=(.140,.140),head=(.300,.255,.255),muz=(.094,.060,.050,-.098,.222),nose=(.024,.017,.016),eye=dict(x=28.5,y=-4,w=.052,h=.059)),
  'siam': B(kind='cat',ear='catbig',tail='whip',leg=.312,lr=.050,paw=.062,lx=.086,br=(.108,.116),head=(.246,.226,.240),muz=(.084,.060,.080,-.082,.205),nose=(.023,.016,.016),eye=dict(x=29,y=-1,w=.048,h=.053)),
@@ -109,76 +166,63 @@ def model(b):
             for x in(1,-1):d=smin(d,cone(P,hc+A([0,my+.104,mz_-.004]),hc+A([x*.105,my+.066,mz_-.008]),.030,.022),.012)   # 코 위 주름
         return d
     PR.append(('head',dh,oh,.045))
-    if b['_n']=='bichon':PR.append(('head',lambda P:ell(P,hc+A([0,.022,-.082]),(.338,.312,.296)),oh,.030));PR.append(('head',lambda P:smin(ell(P,hc+A([.150,-.110,-.020]),(.205,.185,.205)),ell(P,hc+A([-.150,-.110,-.020]),(.205,.185,.205)),.06),oh,.05))
-    # 귀
-    E=b['ear'];ears=[]
+    if b['_n']=='bichon':# 쇼 컷: 머리 전체가 잘 다듬은 큰 공. 얼굴 앞은 매끈하고 둘레만 얕은 송이
+        def bb(P):
+            q=(P-hc-A([0,.030,-.075]))/A([.372,.342,.318]);l=np.linalg.norm(q,axis=1);D=q/np.maximum(l,1e-9)[:,None];m=1-ss(.35,.80,D[:,2]-np.maximum(D[:,1],0)*.45);return ell(P,hc+A([0,.030,-.075]),(.372,.342,.318))-.050*(.25+.75*m)*(scal(D,24)-.6)
+        PR.append(('head',bb,oh,.030))
+    # 귀: 머리와 섞지 않고 따로 만든 조각을 꽂는다 → 귀와 머리 사이가 또렷하다
+    E=b['ear'];EX=[];hx,hy,hz_=hr
     for s,x in(('L',1),('R',-1)):
-        n='ear'+s
-        def tri(c,R,w,ln,inn=.7,k=.068):
-            c=hc+A(c)*A([x,1,1]);J[n]=tuple(c)
-            PR.append((n,lambda P,c=c,R=R:pinna(P,c,R,w,ln,inn)[0],lambda P,c=c,R=R,i=BI[n]:(lambda t:{2:1-t,i:t})(ss(.02,ln*.55,((P-c)@R)[:,1])),k));ears.append((n,c,R,ln,w,.0,1,inn))
-        def add(c,R,ln,r1,r2,th,bend=0,k=.022,inner=None,top=.55):
-            c=hc+A(c)*A([x,1,1]);J[n]=tuple(c)
-            def f(P,c=c,R=R):return flat(P,c,R,ln,r1,r2,th,bend,bool(inner),inner)[0]
-            def w(P,c=c,R=R,i=BI[n]):
-                t=ss(-.01,ln*top*.6,((P-c)@R)[:,1]);return {2:1-t,i:t}
-            PR.append((n,f,w,k));ears.append((n,c,R,ln,r1,r2,th,inner))
-        hx,hy,hz_=hr
-        if E=='drop':add((hx*.93,hy*.44,-.030),rot(0,0,-x*163)@rot(0,x*58,0),.205,.052,.092,.60,k=.050)
-        elif E=='long':add((hx*.93,hy*.36,-.030),rot(0,0,-x*166)@rot(0,x*58,0),.262,.050,.092,.56,k=.050)
-        elif E=='tri':tri((hx*.44,hy*.62,-.02),rot(-2,x*16,-x*24),.086,.158)
-        elif E=='big':tri((hx*.43,hy*.60,-.02),rot(-2,x*14,-x*26),.088,.216)
-        elif E=='cat':tri((hx*.45,hy*.60,-.02),rot(-2,x*16,-x*28),.098,.158)
-        elif E=='catbig':tri((hx*.44,hy*.55,-.02),rot(-2,x*16,-x*34),.110,.196)
-        elif E=='catsmall':tri((hx*.54,hy*.70,-.02),rot(-2,x*16,-x*33),.070,.106)
-        elif E=='rose':# 불독: 옆으로 접혀 내려온 작고 둥근 귀
-            c=hc+A([x*hx*.80,hy*.62,.005]);J[n]=tuple(c);Rr=rot(0,0,-x*52)@rot(18,0,0)
-            PR.append((n,lambda P,c=c,Rr=Rr,x=x:smin(ell(P,c+Rr@A([x*.030,.030,.006]),(.066,.034,.060),Rr),ell(P,c+A([x*.052,-.030,.022]),(.032,.050,.042),rot(0,0,x*20)),.030),lambda P,c=c,i_=BI[n]:(lambda t:{2:1-t,i_:t})(ss(-.02,.04,np.abs(P[:,0])-abs(c[0]))),.020))
-        elif E in('fold','button','gold'):# 접힌 귀: 머리에 낮게 앉은 도톰한 뿌리 + 앞·아래로 덮인 둥근 세모 끝
-            bt=E!='fold';gd=E=='gold';u=A([x*.86,.46,-.10]) if gd else A([x*.70,.70,-.04]) if bt else A([x*.62,.76,.02]);u/=np.linalg.norm(u);p0=u*A(hr);c=hc+p0*.985;nn=p0/A(hr)**2;nn/=np.linalg.norm(nn);J[n]=tuple(c)
-            t_=A([x*.34,-1,.16]) if gd else A([x*.80,-.55,.42]) if bt else A([x*.42,-.42,.80]);t_-=nn*(t_@nn);t_/=np.linalg.norm(t_);Rr=np.stack([np.cross(t_,nn),t_,nn],1)
-            def ff(P,c=c,Rr=Rr,ln=.165 if gd else .185 if bt else .105,rb=.086 if gd else .086 if bt else .092,rt=.072 if gd else .060 if bt else .032):
-                q=(P-c)@Rr;q=q.copy();q[:,2]-=.014-.10*np.clip(q[:,1],0,.2);q[:,2]=np.where(q[:,2]>0,q[:,2]/.50,q[:,2]*.55)   # 머리에 얹힌 도톰한 세모, 끝만 살짝 들린다
-                return rcone(q,(0,-.020,0),(0,ln,0),rb,rt)*.58
-            PR.append((n,ff,lambda P,c=c,Rr=Rr,i_=BI[n]:(lambda t:{2:1-t,i_:t})(ss(-.02,.07,((P-c)@Rr)[:,1])),.012))
-        elif E=='puff':
-            c=hc+A([x*hx*.92,hy*.30,-.02]);J[n]=tuple(c)
-            for (dx,dy,dz,r) in((.0,.0,0,.074),(.040,-.075,.005,.088),(.055,-.165,.0,.094),(.045,-.245,.005,.084)):
-                PR.append((n,lambda P,q=c+A([x*dx,dy,dz]),r=r:ell(P,q,(r*.86,r,r)),lambda P,c=c,i_=BI[n]:(lambda t:{2:1-t,i_:t})(ss(.06,-.04,P[:,1]-c[1])),.020))
-        else:
-            c=hc+A([x*hx*1.10,hy*.34,-.035]);J[n]=tuple(c)
-            PR.append((n,lambda P,c=c,x=x:smin(smin(ell(P,c+A([x*.014,-.030,.0]),(.066,.076,.080)),ell(P,c+A([x*.036,-.115,.012]),(.066,.076,.084)),.022),ell(P,c+A([x*.034,-.190,-.004]),(.056,.064,.070)),.022),lambda P,c=c,i_=BI[n]:(lambda t:{2:1-t,i_:t})(ss(.02,-.08,P[:,1]-c[1])),.020))
-    # 꼬리: 세 마디
+        n='ear'+s;i_=BI[n];H=lambda K:[hc+A([x*p[0]*hx,p[1]*hy,p[2]]) for p in K]
+        def put(K,W,T,S,root,inn=False,**k):
+            V,Q,t,u,v=sweep(H(K),W,T,A(S,float)*A([x,1,1]),**k)
+            if x<0:v=v
+            J[n]=tuple(H([root])[0]);w=np.zeros((len(V),len(BN)));a=ss(.10,.42,t);w[:,2]=1-a;w[:,i_]=a;EX.append(dict(k='ear',i=i_,V=V,Q=Q,W=w,t=t,u=u,v=v,inn=inn))
+        def tri(c,d,ln,w,th,yaw=18,dish=.020):# 선 귀: 밑이 넓은 도톰한 세모
+            c=A(c);d=A(d,float);d/=np.linalg.norm(d);K=[c-d*.055,c+d*ln*.30,c+d*ln*.66,c+d*ln];V,Q,t,u,v=sweep([hc+k*A([x,1,1]) for k in K],[w*.98,w*1.0,w*.70,w*.22],[th,th*1.02,th*.72,th*.42],A([np.cos(np.radians(yaw)),0,-np.sin(np.radians(yaw))*x]),m=24,n=16,dish=dish)
+            J[n]=tuple(hc+c*A([x,1,1]));W=np.zeros((len(V),len(BN)));a=ss(.12,.55,t);W[:,2]=1-a;W[:,i_]=a;fr=v>=-1e-6;EX.append(dict(k='ear',i=i_,V=V,Q=Q,W=W,t=t,u=u,v=np.where(fr,1,-1),inn=True))
+        if E=='tri':tri((hx*.50,hy*.76,-.030),(.26,1,-.04),.158,.106,.070)
+        elif E=='big':tri((hx*.50,hy*.74,-.030),(.30,1,-.04),.222,.116,.074)
+        elif E=='cat':tri((hx*.52,hy*.74,-.025),(.30,1,-.03),.146,.110,.064)
+        elif E=='catbig':tri((hx*.52,hy*.68,-.025),(.42,1,-.03),.196,.116,.062)
+        elif E=='catsmall':tri((hx*.58,hy*.74,-.025),(.44,1,-.03),.106,.090,.050)
+        elif E=='drop':put([(.62,.44,-.03),(.95,.50,-.02),(1.11,.10,.010),(1.05,-.46,.030)],[.056,.084,.106,.080],[.034,.044,.048,.040],(-.62,0,1),(.92,.50,-.02))
+        elif E=='gold':put([(.70,.52,-.045),(.95,.52,-.030),(1.10,.10,.000),(1.05,-.46,.020)],[.070,.100,.118,.086],[.040,.050,.052,.042],(-.30,0,1),(.92,.52,-.02))
+        elif E=='long':put([(.70,.44,-.04),(.94,.42,-.03),(1.12,-.10,.0),(1.07,-.86,.020)],[.058,.084,.114,.100],[.036,.046,.052,.046],(-.28,0,1),(.92,.42,-.03))
+        elif E=='button':put([(.50,.64,-.050),(.72,.90,-.030),(.93,.81,.040),(1.00,.36,.105)],[.084,.100,.094,.044],[.034,.042,.044,.034],(-1.15,-.35,.85),(.66,.82,-.03))
+        elif E=='rose':put([(.62,.52,-.045),(.80,.79,-.03),(.97,.72,.020),(1.01,.38,.066)],[.058,.070,.064,.036],[.030,.036,.038,.030],(-1.1,-.30,.85),(.76,.72,-.03))
+        elif E=='fold':put([(.50,.62,-.04),(.57,.87,-.010),(.67,.84,.070),(.71,.55,.128)],[.074,.090,.082,.044],[.028,.036,.036,.030],(1,-.62,.0),(.56,.78,.0))
+        elif E=='puff':put([(.60,.46,-.03),(1.00,.50,-.03),(1.24,-.22,-.005),(1.18,-1.08,.015)],[.050,.084,.118,.118],[.040,.062,.080,.086],(-.45,0,1),(.95,.42,-.03),bump=(.018,2.6),n=26,m=24)
+        else:put([(.80,.40,-.06),(1.20,.40,-.06),(1.36,-.14,-.040),(1.30,-.62,-.020)],[.050,.080,.098,.088],[.030,.046,.052,.048],(-.06,0,1),(1.1,.30,-.05),bump=(.010,2.4),n=24)
+    # 꼬리: 매끈한 길을 따라 훑은 조각. 뿌리는 엉덩이 속에 묻는다
     T=b['tail'];z0=hz-rx*.80;y0=by+ry*.50
-    pt={'mid':[(0,0,0),(0,.095,-.070),(0,.190,-.075),(0,.255,-.020)],'up':[(0,0,0),(0,.08,-.05),(0,.16,-.08),(0,.24,-.08)],
-        'curl':[(0,0,0),(0,.140,-.066),(0,.240,.020),(0,.185,.105)],'brush':[(0,0,0),(0,.115,-.070),(0,.215,-.030),(0,.225,.065)],'feather':[(0,0,0),(0,.040,-.120),(0,.110,-.225),(0,.235,-.275)],'nub':[(0,0,0),(0,.022,-.022),(0,.036,-.030),(0,.048,-.028)],'stub':[(0,0,0),(0,.030,-.030),(0,.052,-.046),(0,.066,-.054)],
-        'thin':[(0,0,0),(0,.045,-.085),(0,.105,-.160),(0,.185,-.215)],'puff':[(0,0,0),(0,.055,-.030),(0,.105,-.040),(0,.140,-.030)],'pom':[(0,0,0),(0,.075,-.040),(0,.145,-.060),(0,.200,-.060)],
-        'cat':[(0,0,0),(0,.075,-.100),(0,.175,-.150),(0,.285,-.140)],'catlong':[(0,0,0),(0,.085,-.115),(0,.205,-.165),(0,.340,-.140)],
-        'whip':[(0,0,0),(0,.095,-.115),(0,.225,-.165),(0,.385,-.120)],'catfat':[(0,0,0),(0,.065,-.095),(0,.155,-.150),(0,.255,-.155)],'plume':[(0,0,0),(0,.080,-.110),(0,.185,-.165),(0,.275,-.155)]}[T]
-    tr={'mid':(.052,.056,.054,.036),'up':(.05,.05,.05,.04),'curl':(.062,.080,.084,.066),'brush':(.064,.092,.098,.070),'feather':(.052,.082,.098,.046),'nub':(.056,.052,.048,.044),'stub':(.052,.050,.046,.040),'thin':(.046,.038,.030,.022),'puff':(.060,.066,.070,.070),'pom':(.036,.034,.034,.034),
-        'cat':(.044,.042,.041,.040),'catlong':(.038,.036,.035,.034),'whip':(.040,.036,.031,.024),'catfat':(.056,.058,.058,.052),'plume':(.078,.104,.132,.088)}[T]
-    pt=[A([0,y0,z0])+A(p) for p in pt];J['t1'],J['t2'],J['t3'],J['_te']=[tuple(p) for p in pt]
-    def wt(P):
-        d=[]
-        acc=0
-        best=np.full(len(P),9.);tt=np.zeros(len(P))
-        for i in range(3):
-            ba=pt[i+1]-pt[i];t=np.clip(((P-pt[i])@ba)/(ba@ba),0,1);e=np.linalg.norm(P-pt[i]-t[:,None]*ba,axis=1);m=e<best;tt=np.where(m,i+t,tt);best=np.minimum(best,e)
-        a=ss(.0,.30,tt);c=ss(.8,1.2,tt);e=ss(1.8,2.2,tt);return {0:1-a,5:a*(1-c),6:c*(1-e),7:e},tt
-    def dt(P):
-        q=[2*pt[0]-pt[1]]+pt+[2*pt[3]-pt[2]];L=[];d=np.full(len(P),9.)
-        for i in range(3):
-            for u in(0,.25,.5,.75):
-                a_,b_,c_,e_=q[i:i+4];L.append((.5*((2*b_)+(c_-a_)*u+(2*a_-5*b_+4*c_-e_)*u*u+(-a_+3*b_-3*c_+e_)*u**3),tr[i]+(tr[i+1]-tr[i])*u))
-        L.append((pt[3],tr[3]))
-        for (a_,ra),(b_,rb) in zip(L,L[1:]):d=smin(d,cone(P,a_,b_,ra,rb),.006)
-        return d
-    PR.append(('tail',dt,lambda P:wt(P)[0],.035))
-    if T in('pom','puff'):
-        q=pt[3]
-        for i in range(9):
-            a=i*2.399;h=1-2*(i+.5)/9;r=np.sqrt(1-h*h);f_=1.35 if T=='puff' else 1;c=q+.056*f_*A([r*np.cos(a),h,r*np.sin(a)]);PR.append(('tail',lambda P,c=c,f_=f_:np.linalg.norm(P-c,axis=1)-.052*f_,one('t3'),.016))
-    b['_wt']=wt;b['_ears']=ears;b['_pt']=pt;b['_by']=by
+    K,W,Td,dn=dict(
+        mid=([(0,.055,-.040),(0,.140,-.075),(0,.225,-.062),(0,.275,-.005)],[.050,.050,.052,.046,.030],None,None),
+        curl=([(0,.085,-.042),(0,.185,-.040),(0,.240,.040),(0,.200,.120),(0,.120,.130)],[.050,.062,.076,.080,.072,.056],None,None),
+        brush=([(0,.070,-.055),(0,.170,-.085),(0,.270,-.050),(0,.325,.035),(0,.305,.125)],[.050,.070,.096,.106,.098,.070,.040],None,None),
+        feather=([(0,.012,-.070),(0,.035,-.165),(0,.095,-.255),(0,.190,-.310)],[.050,.056,.056,.050,.026],None,[.0,.0,.030,.080,.085,.020]),
+        nub=([(0,.010,-.022),(0,.030,-.036),(0,.056,-.034)],[.050,.048,.044,.038],None,None),
+        stub=([(0,.018,-.036),(0,.048,-.066),(0,.084,-.076)],[.050,.056,.056,.044],None,None),
+        thin=([(0,.030,-.060),(0,.080,-.140),(0,.150,-.200),(0,.235,-.225)],[.046,.040,.033,.025,.014],None,None),
+        puff=([(0,.050,-.030),(0,.100,-.040),(0,.140,-.030)],[.050,.054,.056,.054],None,None),
+        pom=([(0,.050,-.028),(0,.095,-.042),(0,.140,-.044)],[.034,.034,.032,.032],None,None),
+        cat=([(0,.030,-.070),(0,.105,-.140),(0,.205,-.160),(0,.300,-.125)],[.044,.041,.040,.040,.036],None,None),
+        catlong=([(0,.035,-.080),(0,.120,-.155),(0,.240,-.170),(0,.345,-.120)],[.040,.037,.036,.036,.032],None,None),
+        whip=([(0,.040,-.080),(0,.140,-.155),(0,.270,-.165),(0,.390,-.105)],[.040,.034,.030,.027,.020],None,None),
+        catfat=([(0,.030,-.070),(0,.100,-.135),(0,.190,-.155),(0,.270,-.120)],[.054,.054,.055,.055,.048],None,None),
+        plume=([(0,.045,-.070),(0,.120,-.150),(0,.235,-.185),(0,.345,-.150),(0,.415,-.085)],[.078,.096,.118,.126,.108,.050],None,None))[T]
+    o=A([0,y0,z0]);W=[W[0]*1.0,W[0]*1.16]+list(W[1:]);K=[o+A([0,-.085,.090])]+[o]+[o+A(p) for p in K];V,Q,t,u,v=sweep(K,W,Td or W,(1,0,0),m=20,n=34 if len(K)>5 or T in('plume','puff') else 26,down=dn,tip=1.6 if W[-1]<.03 else 1.)
+    us=np.linspace(0,1,200);Cs=spl(K,us)[0];t0=us[np.linalg.norm(Cs-o,axis=1).argmin()];tt=np.clip((t-t0)/(1-t0),0,1)*3;pt=[spl(K,np.array([t0+(1-t0)*f]))[0][0] for f in(0,1/3,2/3,1)]
+    J['t1'],J['t2'],J['t3'],J['_te']=[tuple(p) for p in pt];w=np.zeros((len(V),len(BN)));a_,c_,e_=ss(.0,.35,tt),ss(.70,1.30,tt),ss(1.70,2.30,tt);w[:,0]=1-a_;w[:,5]=a_*(1-c_);w[:,6]=a_*c_*(1-e_);w[:,7]=a_*c_*e_;EX.append(dict(k='tail',V=V,Q=Q,W=w,t=tt))
+    e0,e1=spl(K,np.array([t0+(1-t0)*.13]))[0][0],spl(K,np.array([t0+(1-t0)*.02]))[0][0];w0=W[2];PR.append(('mound',lambda P:rcone(P,e1+A([0,-.045,.050]),e0,w0*1.55,w0*.82),lambda P:{0:np.ones(len(P))},.055))   # 꼬리 뿌리를 감싸는 살
+    one_=lambda n,m:np.tile(np.eye(len(BN))[BI[n]],(m,1))
+    if T=='pom':V,Q=pom(pt[3]+A([0,.060,.004]),(.108,.106,.108),.12,13);J['_te']=tuple(pt[3]+A([0,.10,0]));EX.append(dict(k='tail',V=V,Q=Q,W=one_('t3',len(V)),t=np.full(len(V),3.)))
+    if T=='puff':V,Q=pom(pt[3]+A([0,-.012,.022]),(.126,.122,.132),.17,15);EX.append(dict(k='tail',V=V,Q=Q,W=one_('t3',len(V)),t=np.full(len(V),3.)))   # 등에 얹힌 솜 꼬리
+    if b['fluff']=='poodle':
+        V,Q=pom(hc+A([0,hy*.56,-.058]),(hx*1.02,hy*.90,hz_*1.08),.17,17,a=22,b=32);EX.append(dict(k='fur',V=V,Q=Q,W=one_('head',len(V))))   # 정수리 큰 솜
+        for f in('F','H'):
+            for s,x in(('L',1),('R',-1)):V,Q=pom((x*lx,pw*1.20,J[f+s+'u'][2]+.010),(.106,.094,.114),.11,12,a=14,b=22);EX.append(dict(k='cuff',V=V,Q=Q,W=one_(f+s+'p',len(V))))   # 발목 방울
+    b['_ex']=EX;b['_pt']=pt;b['_by']=by
     return J,PR,hc
 
 def field(P,PR):
@@ -224,83 +268,33 @@ def relax(V,Q,PR,it=6):
     V[:,1]=np.maximum(V[:,1],0);return V
 
 def puffs(b,PR,J,hc):
-    """곱슬(푸들·비숑)·긴 털(페르시안): 바탕 겉면에 몽글몽글한 송이를 고르게 얹는다"""
-    F=b['fluff'];
+    """긴 털·다듬은 털: 혹 대신 크고 매끈한 덩어리 + 아래로 갈래지는 자락"""
+    F=b['fluff'];out=list(PR);by=b['_by'];X,Y,Z=hc;fz,hz=b['fz'],b['hz'];rx,ry=b['br'];n_=b['_n']
     if not F:return PR
-    lo,hi=A([-.75,-.05,-.9]),A([.75,1.5,.8]);V,Q=nets(PR,lo,hi,.035);N=grad(V,PR);rng=np.random.default_rng(3);out=list(PR);by=b['_by'];hr=b['head']
-    q=V-hc;ang=np.degrees(np.arctan2(np.abs(q[:,0]),q[:,2]));isH=q[:,1]>-hr[1]*.95
-    isH&=(np.linalg.norm(q/A(hr),axis=1)<(1.6 if F=='bichon' else 1.35))
-    def scatter(mask,sp,r,sink,k,W):
-        idx=np.flatnonzero(mask);rng.shuffle(idx);sel=[]
-        half=idx[V[idx,0]>=-.001]
-        for i in half:
-            p=V[i]*A([1 if V[i,0]>sp*.35 else 0,1,1])
-            if all(np.linalg.norm(p-s)>sp for s,_ in sel):sel.append((p,N[i]))
-        for p,n in sel:
-            for x in((1,-1) if p[0]>1e-6 else (1,)):
-                c=(p-n*sink)*A([x,1,1]);R=r*(.84+.34*rng.random());out.append(('puff',lambda P,c=c,R=R:np.linalg.norm(P-c,axis=1)-R,W,k))
-    face=isH&(ang<56)&(q[:,1]<hr[1]*.42)
-    def near(P):# 바탕의 가중치를 그대로 물려받는다
-        return weights(P,PR,raw=True)
-    if F=='poodle':
-        scatter(isH&((q[:,1]>hr[1]*.30)|(ang>66))&~face,.104,.088,.022,.030,near)
-        scatter(~isH&(V[:,1]>b['leg']*1.12)&(V[:,2]>b['hz']-b['br'][0]*.95),.112,.082,.034,.032,near)
-        for f in('F','H'):
-            for x,s_ in((1,'L'),(-1,'R')):
-                for i in range(6):
-                    a=i*np.pi/3+.52;c=A([x*b['lx']+.040*np.cos(a),b['paw']*1.75,J[f+s_+'u'][2]+.040*np.sin(a)]);out.append(('puff',lambda P,c=c:ell(P,c,(.056,.066,.056)),near,.018))
+    near=lambda P:weights(P,PR,raw=True)
+    def add(f,k,w=near):out.append(('puff',f,w,k))
+    big=lambda c,r,k=.05,R=None:add(lambda P,c=A(c,float),r=r:ell(P,c,r,R),k)
+    if F=='poodle':big((0,by+.010,fz-.010),(rx*1.22,ry*1.22,rx*1.20),.06)
     if F=='bichon':
-        er=(np.abs(q[:,0])>hr[0]*1.20)&(q[:,1]<hr[1]*.35)
-        n_=46
-        for i in range(n_):
-            h_=1-2*(i+.5)/n_;a=i*2.39996;d_=A([np.sqrt(1-h_*h_)*np.cos(a),h_,np.sqrt(1-h_*h_)*np.sin(a)])
-            if d_[0]<-.02:continue
-            if d_[2]>.58 and d_[1]<.36 or d_[1]<-.80:continue
-            for x in((1,-1) if d_[0]>.02 else (1,)):
-                c=hc+A([0,.022,-.082])+d_*A([.338,.312,.296])*.80*A([x,1,1]);out.append(('puff',lambda P,c=c:np.linalg.norm(P-c,axis=1)-.092,near,.024))
-        scatter(~isH&~er&(V[:,1]>b['leg']*.80)&(V[:,1]<by+b['br'][1]*1.05)&(V[:,2]>b['hz']-b['br'][0]*1.02),.104,.080,.040,.036,near)
-    def big(c,r,R=None,k=.05):out.append(('puff',lambda P,c=A(c,float),r=r:ell(P,c,r,R),near,k))
-    def lock(c,d,ln,r1,r2,k=.030):# 끝이 모이는 털 갈래 하나(좌우 한 쌍)
-        c=A(c,float);d=A(d,float);d=d/np.linalg.norm(d)
-        for x in((1,-1) if abs(c[0])>.012 else (1,)):
-            m=A([x,1,1]);out.append(('puff',lambda P,a=c*m,e=(c+d*ln)*m:rcone(P,a,e,r1,r2),near,k))
-    X,Y,Z=hc;fz=b['fz'];hz=b['hz'];rx,ry=b['br']
-    tlz=V[:,2]<hz-rx*1.02
+        big((0,by+.004,(fz+hz)/2),(rx*1.10,ry*1.08,(fz-hz)/2+rx*1.02),.05)
+        for f in(fz,hz):
+            for x in(1,-1):add(lambda P,x=x,f=f:rcone(P,(x*b['lx'],b['leg']*.95,f),(x*b['lx'],.098,f+.012),.092,.106),.035)       # 아래로 퍼지는 기둥 다리
     if F=='gold':
-        big((0,by+.045,fz+.035),(.200,.180,.165));big((0,by+.050,fz+.050),(.200,.172,.165),k=.050)      # 목둘레 갈기
-        for a in(0,40,80):# 가슴 털: 짧고 둥근 뭉치
-            q_=np.radians(a)
-            for x in((1,-1) if a else (1,)):big((x*.150*np.sin(q_),by-.035+.050*(1-np.cos(q_)),fz+.050+.125*np.cos(q_)),(.086,.115,.078),rot(0,x*a,0),k=.034)
-        for x in(1,-1):big((x*(b['lx']-.004),b['leg']*.92,hz-.050),(.080,.125,.090),rot(-14,0,0),k=.030);big((x*(b['lx']-.004),b['leg']*.56,hz-.062),(.060,.070,.062),k=.024);big((x*b['lx'],b['leg']*.78,fz-.044),(.056,.105,.060),rot(-10,0,0),k=.045)   # 다리 뒤 깃털
-    if F=='ruff':# 가슴 털과 볼 털만 도톰하게
-        def tf(c,d,ln,r1,r2,k=.034):
-            c=A(c,float);d=A(d,float);d=d/np.linalg.norm(d)
-            for x in((1,-1) if abs(c[0])>.012 else (1,)):
-                m=A([x,1,1]);out.append(('puff',lambda P,a=c*m,e=(c+d*ln)*m:cone(P,a,e,r1,r2),near,k))
-        big((0,by+.0,fz+.060),(.150,.165,.125),k=.045)
-        if b['_n']=='husky':
-            for (dx,dy,dz,ln) in((.225,-.075,.030,.060),(.205,-.120,.050,.050)):tf((dx,hc[1]+dy,hc[2]+dz),(.62,-.78,-.05),ln,.070,.034)
+        add(lambda P:coat(P,(0,by+.030,fz+.030),(.196,.200,.176),9,.06,.26,4),.040)                                         # 가슴 갈기
+        for x in(1,-1):add(lambda P,x=x:rcone(P,(x*(b['lx']-.006),b['leg']*1.02,hz-.030),(x*(b['lx']-.002),b['leg']*.58,hz-.086),.112,.044),.040);add(lambda P,x=x:rcone(P,(x*b['lx'],b['leg']*.95,fz-.020),(x*b['lx'],b['leg']*.50,fz-.066),.076,.036),.035)
+    if F=='ruff':
+        add(lambda P:coat(P,(0,by+.030,fz+.040),(.178,.186,.160),9,.06,.24,2),.045)
+        add(lambda P:fan(P,hc,b['head'],2,.10,7),.05,lambda P:{2:np.ones(len(P))})
     if F=='long':
-        def tuft(c,d,ln,r1,r2,k=.026,W=near):
-            c=A(c,float);d=A(d,float);d=d/np.linalg.norm(d)
-            for x in((1,-1) if abs(c[0])>.012 else (1,)):
-                m=A([x,1,1]);out.append(('puff',lambda P,a=c*m,e=(c+d*ln)*m:cone(P,a,e,r1,r2),W,k))
-        X,Y,Z=hc
-        for x in(1,-1):
-            big((x*.205,Y-.055,Z+.000),(.140,.150,.165),k=.050)
-            big((x*.060,by-.020,(fz+hz)/2-.02),(.150,.160,.250),k=.050);big((x*.085,by+.02,hz-.070),(.112,.135,.100),k=.050)
-        big((0,by+.030,fz+.050),(.205,.165,.150),k=.045)
-        scatter(isH&(q[:,1]<-.015)&(ang>60)&(q[:,2]>-.16),.128,.096,.034,.030,near)
-        scatter(~isH&(V[:,1]>b['leg']*.86)&(V[:,2]>fz-.02)&(V[:,1]<by+.14),.122,.094,.030,.028,near)
-        scatter(~isH&(V[:,1]>b['leg']*.86)&(V[:,2]<=fz-.02)&~tlz&(V[:,1]<by+.03),.128,.090,.030,.034,near)
-        scatter(tlz,.120,.080,.028,.034,near)
-        big((.085,by-.030,hz-.030),(.120,.125,.125),k=.040);big((-.085,by-.030,hz-.030),(.120,.125,.125),k=.040)
-    if F=='bichon':
-        big((0,by+.105,fz-.130),(.185,.135,.150),k=.060)   # 목 뒤 골을 메운다
-        for x,y_,z_ in((0,-.030,.150),(.105,.010,.118),(-.105,.010,.118)):big((x,by+y_,fz+z_),(.082,.086,.066),k=.024)
-    if F=='long':
-        pass
+        big((0,by+.030,hz-.010),(.176,.158,.160),.05)
+        add(lambda P:coat(P,(0,by+.004,(fz+hz)/2-.02),(rx*1.10,ry*1.12,(fz-hz)/2+rx*.98),17,.045,.24,5),.030)            # 몸통 자락
+        add(lambda P:coat(P,(0,by+.060,fz+.030),(.226,.226,.200),9,.10,.34,8),.022)                                       # 가슴 갈기
+        for x in(1,-1):big((x*.170,Y-.072,Z-.010),(.165,.150,.165),.06)
     return out
+def fan(P,hc,hr,n,am,sd):
+    """볼 털: 정면에서 볼 아래 옆으로 부채처럼 갈래진다"""
+    q=P-hc;a=np.degrees(np.arctan2(q[:,1]/hr[1],np.abs(q[:,0])/hr[0]));u=np.clip((a+72)/70,0,1);x=u*n;L=A([.35,.85,1,.75,.6])[np.minimum(x.astype(int),4)];k=np.abs(np.sin(np.pi*np.clip(x,0,n)))**.7*L*((a>-72)&(a<-2))*ss(-.20,-.05,q[:,2])
+    s=1+am*k*ss(.20,.55,np.hypot(q[:,0]/hr[0],q[:,1]/hr[1]));return ell(q/np.c_[s,1+(s-1)*.25,np.ones(len(s))],(0,-hr[1]*.10,-.030),(hr[0]*1.0,hr[1]*.90,hr[2]*.80))*.8
 def weights(P,PR,raw=False,k=.022):
     W=np.zeros((len(P),len(BN)));Ds=[f(P) for n,f,w,kk in PR];m=np.min(Ds,0)
     for (n,f,w,kk),d in zip(PR,Ds):
@@ -310,15 +304,14 @@ def weights(P,PR,raw=False,k=.022):
     W/=W.sum(1,keepdims=True)
     return {i:W[:,i] for i in range(len(BN)) if W[:,i].max()>0} if raw else W
 
-def marks(b,P,N,W,hc,J,PR):
+def marks(b,P,N,W,hc,J,PR,seam=-.2,tt=None):
     """무늬 값(양수 = 안쪽, 단위 = 거리): 흰1 주둥이·가슴·배·발 / 흰2 크게(이마 줄·가슴·다리) / 짙은(귀·얼굴 가운데·발·꼬리) / 얼룩"""
     q=P-hc;hr=A(b['head']);r=np.linalg.norm(q,axis=1);ax=np.abs(P[:,0]);H=W[:,2]+W[:,3]+W[:,4];by=b['_by'];w,h,l,my,mz=b['muz'];dog=b['kind']=='dog'
-    front=np.where(q[:,2]>0,0,-9.*np.abs(q[:,2]));ear=W[:,3]+W[:,4];tt=b['_wt'](P)[1];tail=W[:,5]+W[:,6]+W[:,7];bd=1-np.clip(H*1.6,0,1);T=lambda *f:np.max(f,0)
+    front=np.where(q[:,2]>0,0,-9.*np.abs(q[:,2]));ear=W[:,3]+W[:,4];tt=np.zeros(len(P)) if tt is None else tt;seam=np.full(len(P),float(seam));tail=W[:,5]+W[:,6]+W[:,7];bd=1-np.clip(H*1.6,0,1);T=lambda *f:np.max(f,0)
     E2=lambda cx,cy,rx,ry:(1-np.hypot((q[:,0]-cx)/rx,(q[:,1]-cy)/ry))*min(rx,ry)
     El=lambda cx,cy,rx,ry:(1-np.hypot((ax-cx)/rx,(q[:,1]-cy)/ry))*min(rx,ry)
     hm=np.where(H>.5,0,-(.5-H)*.5);off=np.where(H<=.5,0,-(H-.5)*.5);ne=-ear*.4
     legm=np.max([W[:,i] for i in range(8,20)],0)*0+W[:,8:20].sum(1)
-    dE=np.min([f(P) for n,f,w_,k_ in PR if n in('earL','earR')],0);dH=np.min([f(P) for n,f,w_,k_ in PR if n=='head'],0);seam=np.clip((.020-dE)*2.,-.2,.2)
     paw=lambda y:np.minimum(y-P[:,1],(legm-.30)*.4)
     chest=(1-np.hypot(P[:,0]/.112,np.where(P[:,1]>by+.01,(P[:,1]-(by+.01))/.17,(P[:,1]-(by+.01))/.125)))*.11-np.maximum(b['fz']+.05-P[:,2],0)*1.2
     chest=np.minimum(np.minimum(chest,(bd-.05)*.3),(.80-legm)*.20)
@@ -332,9 +325,6 @@ def marks(b,P,N,W,hc,J,PR):
     if k=='shiba':W1=T(cheekW,chest+.02,belly,paw(b['leg']*.42),np.minimum(np.minimum((tt-1.2)*.08,(N[:,2]*.75+N[:,1]*-.45+.10)*.06),(tail-.3)*.6))
     if k=='corgi':W1=T(blaze,muzE+.012,chest+.080,np.minimum(np.minimum(b['hz']-b['br'][0]*.62-P[:,2],by+.050-P[:,1]),(bd-.3)*.4)+off,belly+.02,paw(b['leg']*.95),np.minimum(.085-np.abs(P[:,2]-(b['fz']+.045))*.9,(bd-.3)*.3)+off)
     if k=='poodle':W1=muzE+.006
-    if k=='mix':seam=np.clip((.015-dE)*2.,-.2,.2);DK=T(seam,np.minimum((tt-2.0)*.09,(tail-.3)*.6),paw(b['paw']*.95),.118-np.linalg.norm(P-(hc+A([.150,.030,.200])),axis=1))
-    if k=='golden':seam=np.clip((.008-dE)*2.5,-.2,.2)
-    if k in('persian','siam'):seam=seam+.03
     if k=='persian':W1=T(muzE+.010,chest+.05,belly,paw(b['leg']*.5))
     if k=='husky':
         W1=T(cheekW+.012,np.minimum(El(.092,.064,.056,.058),.2)+front+ne+hm,chest+.035,belly+.02,paw(b['leg']*.80),np.minimum((tt-1.9)*.09,(tail-.3)*.6))
@@ -348,7 +338,8 @@ def marks(b,P,N,W,hc,J,PR):
         W2=T(tux,muzE+.012,chest+.030,belly+.01,paw(b['leg']*.50),tip)
     DK=T(seam,paw(b['leg']*.62),np.minimum((tt-.75)*.09,(tail-.1)*.6))
     if k=='poodle':DK=T(seam,paw(b['leg']*.62),np.minimum((tt-.75)*.09,(tail-.1)*.6))
-    if k=='bichon':DK=-.2+0*ax
+    if k=='bichon':DK=seam
+    if k=='poodle':DK=T(seam,np.minimum((tail-.3)*.6,(tt-2.7)*.3))
     if k=='fold':DK=seam
     if k=='siam':DK=T(DK,np.minimum(E2(0,-.052,.150,.128),.2)+front+ne+hm)
     if k in('mix','dachs','golden','husky','bull'):DK=T(seam,np.minimum((tt-2.0)*.09,(tail-.3)*.6),paw(b['paw']*.95) if k=='mix' else -.2+0*ax)
@@ -359,24 +350,15 @@ def marks(b,P,N,W,hc,J,PR):
         W1=T(np.minimum(E2(0,my-.02,w*1.15,h*1.0),.2)+front+ne+hm,chest-.022,paw(b['leg']*.62))
     if k=='mix':W1=T(muzE,np.minimum(np.minimum(.004-np.abs(q[:,0])+np.maximum(.10-q[:,1],0)*.24,.10-q[:,1]),.2)+front+ne+hm,tip,chest,belly,-.2+0*ax)
     S3=lambda c,rr:rr-np.linalg.norm(P-A(c),axis=1)
-    SP=T(S3(hc+A([.19,.13,.10]),.185)+ne*0,S3((-.10,by+.12,b['hz']+.04),.150),S3((.13,by+.02,.0),.115),S3(tuple(b['_pt'][2]),.105),(W[:,4]-.35)*.1)
+    SP=T(S3(hc+A([.19,.13,.10]),.185)+ne*0,S3((-.10,by+.12,b['hz']+.04),.150),S3((.13,by+.02,.0),.115),np.minimum((tt-1.2)*.08,(tail-.3)*.6),(W[:,4]-.35)*.1)
     if k=='bull':SP=T(S3(hc+A([.205,.090,.130]),.150),S3((.150,by+.085,b['hz']+.075),.165),(tail-.3)*.4,np.where(P[:,0]>0,seam,-.2))
     if k=='persian':SP=np.minimum(E2(0,-.045,.128,.112),.2)-.004+front+ne+hm;DK=T(seam,np.minimum((tt-.55)*.045,(tail-.2)*.6),paw(b['leg']*.62))
     SP2=T(S3(hc+A([-.20,.10,.02]),.175),S3((.10,by+.14,b['hz']+.02),.120),S3((-.13,by+.03,b['fz']-.12),.095))
     return np.stack([W1,W2,DK,SP],1),SP2,tt,tail,H
 
-def ball(c,r,n=10,m=14):
-    V=[];Q=[]
-    for i in range(n+1):
-        for j in range(m):
-            a,p=np.pi*i/n,2*np.pi*j/m;V.append([np.sin(a)*np.cos(p),np.cos(a),np.sin(a)*np.sin(p)])
-    V=A(V);
-    for i in range(n):
-        for j in range(m):Q.append([i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j])
-    return V,A(Q)
 def build(name,h=None):
-    h=h or (.0200 if name in('fold','golden','persian','mix') else .0228)   # 얇은 귀·털끝이 있는 품종은 조금 촘촘하게
-    b=BREED[name];b['_n']=name;J,PR,hc=model(b);PQ=puffs(b,PR,J,hc)
+    h=h or (.0200 if name in('golden','persian','husky','bichon') else .0228)   # 얇은 귀·털끝이 있는 품종은 조금 촘촘하게
+    b=BREED[name];b['_n']=name;J,PR,hc=model(b);PQ=puffs(b,PR,J,hc);EX=b['_ex']
     V,Q=nets(PQ,A([-.75,-.0601,-.95]),A([.75,1.5,.85]),h);V=relax(V,Q,PQ);N=grad(V,PQ)
     # 떨어진 조각 버리기
     import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc
@@ -390,18 +372,30 @@ def build(name,h=None):
     F,SP2=F[:,:4],F[:,4]
     if name in('shiba','dachs'):# 눈썹 점은 다듬기에 지워지지 않게 나중에
         q=V-hc;bx,by_,rx,ry=(.088,.062,.034,.026) if name=='shiba' else (.090,.074,.030,.024);F[:,0]=np.maximum(F[:,0],np.where(q[:,2]>0,(1-np.hypot((np.abs(q[:,0])-bx)/rx,(q[:,1]-by_)/ry))*ry,-.2))
-    ao=np.ones(len(V))
-    for d,w in((.03,.42),(.07,.36),(.14,.30)):ao-=w*np.clip(1-field(V+N*d,PQ)/d,0,1)
-    G=np.zeros((len(V),4));G[:,0]=-.3;G[:,1]=SP2;G[:,2]=np.where(tail>.05,tt,-1);G[:,3]=np.clip(ao,0,1)
-    for n,c,R,ln,r1,r2,th,inn in b['_ears']:
-        if not inn:continue
-        q=(V-c)@R;nl=N@R;rr=r1+(r2-r1)*np.clip(q[:,1]/ln,0,1);t=(r1*.92*(1-np.clip(q[:,1],-.02,ln)/(ln*.98))-np.abs(q[:,0]))*.85;t=np.minimum(t,(nl[:,2]-.25)*.10);t=np.minimum(t,(q[:,1]-ln*.30)*.8);ao=np.maximum(ao,.86*ss(ln*1.75,ln*1.15,np.linalg.norm(q,axis=1)));G[:,0]=np.maximum(G[:,0],np.where(np.linalg.norm(q,axis=1)<ln*1.6,t,-.3))
-    g0=np.clip(G[:,0],-.12,.12)
-    for _ in range(4):
-        Z=np.zeros(len(V));np.add.at(Z,E[:,0],g0[E[:,1]]);np.add.at(Z,E[:,1],g0[E[:,0]]);g0=g0*.4+Z/cn[:,0]*.6
-    G[:,0]=g0;G[:,3]=np.clip(ao,0,1)
-    if b['ear'] in('fold','rose'):
-        for s_ in('earL','earR'):G[:,3]=np.maximum(G[:,3],.72*ss(.20,.13,np.linalg.norm(V-A(J[s_]),axis=1)))
+    G=np.zeros((len(V),4));G[:,0]=-.3;G[:,1]=SP2;G[:,2]=-1
+    P0=[V]
+    for e in EX:# 조각 붙이기
+        v,q=e['V'],e['Q'];n=mnorm(v,q);
+        if e['k']=='tail':
+            m_=ss(.12,.62,e['t'])[:,None];n=n*m_+grad(v,PQ)*(1-m_);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
+        pw_=np.zeros_like(e['W']);tt_=None
+        if e['k']=='ear':pw_[:,e['i']]=1
+        elif e['k']=='tail':pw_[:,5]=1;tt_=e['t']
+        else:pw_=e['W']
+        f,sp2,*_=marks(b,v,n,pw_,hc,J,PR,.2 if e['k']=='ear' else -.2,tt_);f=np.clip(f,-.2,.2);g=np.zeros((len(v),4));g[:,0]=-.3;g[:,1]=np.clip(sp2,-.2,.2);g[:,2]=e['t'] if tt_ is not None else -.5
+        if e['k']=='cuff':f[:]=-.2
+        if e.get('inn'):g[:,0]=np.where(e['v']>0,np.minimum(.056-np.abs(e['u'])*.095,np.minimum(e['t']-.20,.86-e['t'])*.16),-.3)
+        k=len(V);V=np.r_[V,v];N=np.r_[N,n];Q=np.r_[Q,q+k];W=np.r_[W,e['W']];F=np.r_[F,f];G=np.r_[G,g];e['n']=(k,k+len(v))
+    # 그늘: 몸은 조각까지, 조각은 몸까지 함께 본다(가까운 겉면 점으로 잰다)
+    from scipy.spatial import cKDTree as KD
+    nb=len(P0[0]);ao=np.ones(len(V));tr_=KD(V[nb:])
+    for d,w in((.03,.42),(.07,.36),(.14,.30)):
+        X=V+N*d;f=np.full(len(V),9.);f[:nb]=field(X[:nb],PQ);f[nb:]=np.maximum(field(X[nb:],PQ),0)
+        dd,ii=tr_.query(X[:nb],distance_upper_bound=d*1.2);ok=np.isfinite(dd);sg=np.where(ok,((X[:nb]-V[nb:][np.minimum(ii,len(V)-nb-1)])*N[nb:][np.minimum(ii,len(V)-nb-1)]).sum(1),9);f[:nb]=np.where(ok,np.minimum(f[:nb],np.maximum(np.where(sg<0,0,dd),0)),f[:nb])
+        ao-=w*np.clip(1-f/d,0,1)
+    for e in EX:
+        if e['k']=='tail':a,b_=e['n'];ao[a:b_]=np.maximum(ao[a:b_],.80)
+    G[:,3]=np.clip(ao,0,1)
     # 코: 따로 붙이는 작은 덩어리(색 섞임 없음)
     w,hh,l,my,mz=b['muz'];nr=A(b['nose']);S=A([0,hc[1]+my+hh*(.52 if b['kind']=='dog' else .62),hc[2]+.6]);
     for _ in range(80):S=S-A([0,0,1])*float(field(S[None],PQ)[0])*.8

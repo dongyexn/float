@@ -38,7 +38,7 @@ float tuf(vec2 p){float d=-1.;for(int i=-1;i<2;i++){float f=float(i);vec2 a=p-ve
 vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return mix(cN*mix(.75,1.15,smoothstep(-.8,.8,vUp)),vec3(1.,.94,.90),.34*smoothstep(.80,.98,vUp));vec3 q=vR-uHC,c=cB;{/* 붓결: 무늬 경계를 털처럼 살짝 흔든다 */float w=sin(vR.x*83.+sin(vR.y*57.)*1.7)*sin(vR.y*71.+vR.z*64.)+.6*sin(vR.y*149.+vR.x*120.)*sin(vR.z*131.);F+=w*.0006;}float hd=step(.0,1.-length(q/uHR)/(q.z>.12&&q.y>-uHR.y*.92?2.3:1.45)),ca=uPt.x;
  vec2 A=vec2(atan(q.x,q.z),atan(q.y/uHR.y,length(q.xz/uHR.xz)))*uHR.x;float fr=smoothstep(-.02,.06,q.z),ax=abs(A.x);
  /* 줄무늬: 이마 세 줄·볼 줄·등허리 띠·꼬리 고리 */if(uPt.y>0.){float s=-1.;
-  if(q.y>-uHR.y*.9&&G.z<0.&&hd>.5){float t=clamp((A.y-.13)/.20,0.,1.);s=max(s,.0185*sin(3.1416*t)-.003-abs(A.x)-step(t,.0)-step(1.,t));vec2 b=vec2(ax-.062-t*.018,0.);s=max(s,.0170*sin(3.1416*clamp((A.y-.115)/.17,0.,1.))-.003-abs(b.x)-step(A.y,.115)-step(.285,A.y));
+  if(G.z<-.05&&G.z>-.25)s=-1.;else if(q.y>-uHR.y*.9&&G.z<0.&&hd>.5){float t=clamp((A.y-.13)/.20,0.,1.);s=max(s,.0185*sin(3.1416*t)-.003-abs(A.x)-step(t,.0)-step(1.,t));vec2 b=vec2(ax-.062-t*.018,0.);s=max(s,.0170*sin(3.1416*clamp((A.y-.115)/.17,0.,1.))-.003-abs(b.x)-step(A.y,.115)-step(.285,A.y));
    s=max(s,.0085-pS(vec2(ax,A.y),vec2(.262,-.050),vec2(.345,-.035)));s=max(s,.0085-pS(vec2(ax,A.y),vec2(.258,-.100),vec2(.335,-.110)));s=min(s,(q.z+.02)*.3);
    {float k=smoothstep(.0,.06,-q.z)*smoothstep(.0,.16,q.y);s=max(s,k*.0375-.025-min(abs(q.x)+(1.-smoothstep(.20,.25,q.y))*.05,abs(abs(q.x)-.070)));}}
   else if(G.z>.30)s=.019-abs(fract(G.z*3.175/.62)-.5)*.098;
@@ -47,12 +47,6 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return 
  float sf=.017;c=mix(c,cS,pE(F.w+uTh.w,uBd<-.5?.06:sf));c=mix(c,cS2,pE(G.y*.25+uFc.w,sf));c=mix(c,cD,pE(F.z+uTh.z,uBd<-.5?.055:.028));c=mix(c,cW,max(pE(F.x+uTh.x,sf),pE(F.y+uTh.y,sf)));
  c=mix(c,cI,pE(G.x*.25,.006)*.9);
  /* 위는 볕에 바랜 듯 밝게, 아래는 조금 짙게 */{float l=dot(c,vec3(.3,.6,.1)),t=smoothstep(.05,1.,vUp)*mix(.75,smoothstep(-.1,1.,q.y/uHR.y),smoothstep(1.55,1.10,length(q/uHR)));c=mix(c,mix(c*1.35+.02,vec3(1.,.95,.86),.55),(t*.42*smoothstep(.0,.30,l)+t*.12)*(1.-st*.75));c*=mix(vec3(1.),vec3(1.,.87,.90),smoothstep(.1,-.9,vUp)*.55);}
- if(uBd<-9.){/* 긴 털: 가슴·볼·옆구리·엉덩이에 붓으로 그은 털끝 세 가닥씩 */float t=-1.,x=abs(vR.x),Y=vR.y-uPt.z;vec2 S=vec2(vR.z,Y);
-  float sd=step(.07,x)*step(length(q/uHR)<1.28?1.:0.,.5)*step(G.z,.02);
-  if(sd>.5){t=max(t,tuf(S-vec2(uTf.x,.045)));t=max(t,tuf(S-vec2(uTf.x+.085,-.015)));t=max(t,tuf(S-vec2(mix(uTf.x,uTf.y,.55),.030)));t=max(t,tuf(S-vec2(mix(uTf.x,uTf.y,.80),-.030)));}
-  if(vR.z>uTf.y+.06&&hd<.5){t=max(t,tuf(vec2(x-.0,Y+.030)));t=max(t,tuf(vec2(x-.078,Y-.022)));}
-  if(hd>.5&&uBd<0.){t=max(t,tuf(vec2(ax-.335,A.y+.105)));t=max(t,tuf(vec2(ax-.285,A.y+.165)));}
-  c=mix(c,c*uTc,pE(t,.0045)*.85);}
  float ao=clamp(G.w,0.,1.);c*=mix(vec3(.70,.64,.60),vec3(1.),smoothstep(.15,.95,ao));
  vec3 c0=c;float fm=hd*step(0.,q.z);float lum=dot(c,vec3(.3,.6,.1));
  /* 볼터치 */{vec2 b=(vec2(ax,A.y)-vec2(uEy.x+.050,uEy.y-uEy.w-.034))/vec2(.074,.050);c=mix(c,c*vec3(1.02,.60,.48)+vec3(.075,.012,.0),exp(-dot(b,b)*1.5)*mix(.0,.62,smoothstep(.10,.45,lum)));}
@@ -72,13 +66,13 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return 
 `;
  const mats=(c,cfg,n)=>{const u={},C=(k,v)=>u[k]={value:new THREE.Color(v)},d=cfg;C('cB',c.b);C('cW',c.w);C('cD',c.d);C('cS',c.s);C('cS2',c.s2);C('cT',c.t);C('cI',c.i);C('cE',c.e);C('cN',c.no);C('cM',c.m);C('cL',c.lid||c.b);
   u.uHC={value:new THREE.Vector3(...d.J._hc)};u.uHR={value:new THREE.Vector3(...d.head)};const R=d.head[0],e=d.eye;u.uEy={value:new THREE.Vector4(e.x*Math.PI/180*R,e.y*Math.PI/180*R,e.w,e.h)};u.uTh={value:new THREE.Vector4(c.th[0],c.th[1],c.th[2],c.th[3])};
-  u.uBd={value:n==='golden'?2:n==='bull'?1:n==='persian'?-2:n==='siam'?-1:0};u.uTf={value:new THREE.Vector2(d.J.HLu[2],d.J.FLu[2])};u.uTc={value:n==='golden'?new THREE.Vector3(.80,.62,.44):new THREE.Vector3(.86,.74,.62)};u.uFc={value:new THREE.Vector4(0,0,c.lid?1:0,c.th[4])};u.uPt={value:new THREE.Vector3(d.kind==='cat'?1:0,c.ta,d.J.pel[1]-.03)};u.uNo={value:new THREE.Vector3(0,d.nose[1]-(d.kind==='cat'?.012:.020),d.kind==='cat'?.020:.030)};
+  u.uBd={value:n==='golden'?2:n==='bull'?1:n==='persian'?-2:n==='siam'?-1:0};u.uTf={value:new THREE.Vector2(d.J.HLu[2],d.J.FLu[2])};u.uTc={value:n==='poodle'?new THREE.Vector3(.93,.88,.84):new THREE.Vector3(.90,.85,.80)};u.uFc={value:new THREE.Vector4(0,0,c.lid?1:0,c.th[4])};u.uPt={value:new THREE.Vector3(d.kind==='cat'?1:0,c.ta,d.J.pel[1]-.03)};u.uNo={value:new THREE.Vector3(0,d.nose[1]-(d.kind==='cat'?.012:.020),d.kind==='cat'?.020:.030)};
   const m=new THREE.MeshStandardMaterial({roughness:.92,metalness:0,shadowSide:THREE.DoubleSide});m.envMapIntensity=.3;m.userData.u=u;m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader=VS+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=position;vUp=normal.y;vF=aF;vG=vec4(aG.x,aG.y,aG.z,aG.w);');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FS).replace('#include <map_fragment>','float petGl;diffuseColor.rgb=petCol(petGl);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(petGl*.35);{float fr=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+.05,fr*fr*fr*.6);}');};m.customProgramCacheKey=()=>'pet2';return m;};
  /* ---- 자세 풀기 ---- */
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),E_=new THREE.Euler(),qE=(q,x,y,z)=>q.setFromEuler(E_.set(x,y,z,'YXZ')),DN=v3(0,-1,0),t1=v3(),t2=v3(),t3=v3(),t4=v3(),q1=Q(),q2=Q();
  const LG=['FL','FR','HL','HR'],PI=Math.PI,cl=(a,b,x)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{const t=cl(0,1,(x-a)/(b-a));return t*t*(3-2*t);},lp=(a,b,t)=>a+(b-a)*t;
  const RIG=new Map(),rig=(D,n)=>{let r=RIG.get(n);if(r)return r;const d=D[n],J={};for(const k in d.J)J[k]=v3(...d.J[k]);const H={};for(const k in d.hull)H[k]=d.hull[k].map(p=>v3(...p));const cat=d.kind==='cat';
-  r={d,J,H,cat,Lf:J.FLu.y-J.FLp.y,ay:J.FLp.y,fz:J.FLu.z,hz:J.HLu.z,lx:J.FLu.x,by:J.pel.y};
+  r={d,J,H,cat,Lf:J.FLu.y-J.FLp.y,ay:J.FLp.y,fz:J.FLu.z,hz:J.HLu.z,lx:J.FLu.x,by:J.pel.y,toe:d.lr*1.30};
   const base=()=>({y:r.by,z:J.pel.z,rp:0,ry:0,rr:0,cp:0,cy:0,hp:0,hy:0,hr:0,ho:[0,0,0],f:LG.map(k=>[J[k+'u'].x,0,J[k+'u'].z,0]),tp:0,tc:0,ty:0,ear:0});r.base=base;
   /* 겉점이 땅에 닿는 골반 높이 */const low=(P,ids)=>{let lo=9;const pq=qE(q1,P.rp,P.ry,P.rr),cq=qE(q2,P.rp+P.cp,P.ry+P.cy,P.rr),cj=t1.copy(J.che).sub(J.pel).applyQuaternion(pq);for(const i of ids)for(const h of H[i]||[]){let y;if(i===0)y=t2.copy(h).sub(J.pel).applyQuaternion(pq).y;else y=t2.copy(h).sub(J.che).applyQuaternion(cq).y+cj.y;lo=Math.min(lo,y);}return -lo;};r.low=low;
   const at=(P,j,b)=>{const pq=qE(q1,P.rp,P.ry,P.rr),o=v3(0,P.y,P.z);if(!b)return o.add(t2.copy(j).sub(J.pel).applyQuaternion(pq));const cq=qE(q2,P.rp+P.cp,P.ry+P.cy,P.rr);return o.add(t1.copy(J.che).sub(J.pel).applyQuaternion(pq)).add(t2.copy(j).sub(J.che).applyQuaternion(cq));};r.at=at;
@@ -94,7 +88,7 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return 
   r.S=S;RIG.set(n,r);return r;};
  const NUM=['y','z','rp','ry','rr','cp','cy','hp','hy','hr','tp','tc','ty','ear'];
  /* 걸음걸이: [디딘 몫, 앞뒤 발 차례] — 걷기(뒤·앞 번갈아 네 박) / 총총(대각선 두 박) / 달리기 */
- const GT=[{b:.64,o:[.25,.75,0,.5],c:.88},{b:.50,o:[.5,0,0,.5],c:.90},{b:.36,o:[.52,.62,0,.10],c:.95}];
+ const GT=[{b:.64,o:[.25,.75,0,.5],c:1.00},{b:.50,o:[.5,0,0,.5],c:1.02},{b:.36,o:[.52,.62,0,.10],c:1.10}];
  class Pet{
   constructor(D,n,ci=0){const r=this.r=rig(D,n),d=r.d;this.n=n;this.S=d.scale;this.g=new THREE.Group();this.g.scale.setScalar(this.S);const mat=this.mat=mats(PETC2[n][ci]||PETC2[n][0],d,n);const m=this.m=new THREE.SkinnedMesh(geo(D,n),mat);m.castShadow=true;m.receiveShadow=false;/* 기존 펫처럼 그림자를 받지 않는다(작은 몸에선 칼자국 같은 조각이 된다 — 음영은 구워 둔 것) */m.frustumCulled=false;
    this.B=BN.map(k=>{const b=new THREE.Bone();b.name=k;b.position.copy(r.J[k]);this.g.add(b);return b;});m.bind(new THREE.Skeleton(this.B,BN.map(k=>new THREE.Matrix4().makeTranslation(-r.J[k].x,-r.J[k].y,-r.J[k].z))),new THREE.Matrix4());this.g.add(m);
@@ -112,8 +106,8 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return 
    const vr=this.v/La,u=vr<4.2?sm(1.7,3.0,vr):1+sm(6.5,9.5,vr),a=GT[Math.min(1,u|0)],b=GT[Math.min(2,(u|0)+1)],ut=u>=2?1:u-(u|0),be=lp(a.b,b.b,ut),stp=lp(a.c,b.c,ut)*La*(1-.04*sm(.22,.10,La)),lam=stp/be;
    if(mv&&D>0){this.ph=(this.ph+D/S/lam)%1;const ux=dx/D,uz=dz/D;
     for(let i=0;i<4;i++){const f=F[i],n=pose.f[i],off=a.o[i]+(((b.o[i]-a.o[i]+1.5)%1)-.5)*ut,ph=((this.ph+off)%1+1)%1,hw=W(n[0]*.86,n[2]+(i<2?.012:-.012));
-     if(ph>=be){if(f.st!==2){f.st=2;f.a=f.x;f.b=f.z;f.ay=f.l;f.s0=ph;}const t=cl(0,1,(ph-f.s0)/Math.max(.08,1-f.s0)),e=t*t*(3-2*t),lead=S*(lam*(1-ph)+stp*.5),tx=hw[0]+ux*lead,tz=hw[1]+uz*lead;f.x=lp(f.a,tx,e);f.z=lp(f.b,tz,e);f.l=Math.sin(PI*Math.min(1,t*1.04))*(.050+.030*Math.min(1.5,u))*(.55+La)*(i<2?1:.85)*1.2;f.l=Math.max(0,f.l);f.p=.75*Math.sin(PI*Math.min(1,t*1.5))*(i<2?1:.8)-.12*sm(.6,.95,t)*(1-sm(.95,1,t));}
-     else{if(f.st===2||f.l>0){f.l=0;f.p=0;}f.st=1;/* 디딘 발은 그 자리 그대로 */
+     if(ph>=be){if(f.st!==2){f.st=2;f.a=f.x;f.b=f.z;f.ay=f.l;f.s0=ph;}const t=cl(0,1,(ph-f.s0)/Math.max(.08,1-f.s0)),e=lp(t*t*(3-2*t),1-Math.pow(1-t,2.2),.35)*sm(0,.12,t+.02),lead=S*(lam*(1-ph)+stp*.5),tx=hw[0]+ux*lead,tz=hw[1]+uz*lead;f.x=lp(f.a,tx,e);f.z=lp(f.b,tz,e);const up=Math.pow(Math.sin(PI*Math.pow(t,.72)),1.25);f.l=up*La*(i<2?.22:.18)*(1+.45*Math.min(1.5,u));/* 이른 때 높이 들고 끝은 낮게 뻗는다 */f.p=(f.p0||0)*(1-sm(0,.18,t))+(i<2?1.05:.80)*Math.pow(Math.sin(PI*Math.min(1,t*1.22)),1.1)*(t<.82?1:0)-.20*sm(.62,.90,t)*(1-sm(.92,1,t));}
+     else{f.st=1;f.l=0;/* 디딘 끝에는 발뒤꿈치가 먼저 들린다 */{const h=sm(be*.66,be,ph);f.p=f.p0=h*(.42+.12*u);}/* 디딘 발은 그 자리 그대로 */
       /* 방향이 크게 바뀌어 다리가 안 닿으면 그때만 뗀다 */if(Math.hypot(f.x-hw[0],f.z-hw[1])>S*stp*.95){const q=S*stp*.95/Math.hypot(f.x-hw[0],f.z-hw[1]);f.x=hw[0]+(f.x-hw[0])*q;f.z=hw[1]+(f.z-hw[1])*q;this.slip=(this.slip||0)+1;}}}
     this.fresh=1;this.rt=0;}
    else{/* 섰을 때: 어긋난 발만 두 발씩 살짝 떼어 제자리로 */let busy=0;for(const f of F)if(f.st===3)busy++;const du=pose.lie||pose.sit||pose.air?.30:.17;
@@ -123,8 +117,15 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return 
     this.rt=(this.rt||0)+dt;if(this.rt>.9)this.fresh=0;}
    /* 몸 */
    const P=this.P,k=Math.min(1,dt*(pose.lie||pose.sit||P.lieK>.2?6.5:9)),M=this.mvA;for(const n of NUM)P[n]+=(pose[n]-P[n])*k;for(let i=0;i<3;i++)P.ho[i]+=(pose.ho[i]-P.ho[i])*k;P.lieK=(P.lieK||0)+((pose.lie||pose.sit||this.cur==='stretch'?1:0)-(P.lieK||0))*k;
-   const w2=2*PI*this.ph,run=sm(1.05,2,u),br=Math.sin(T*(pose.slp?1.5:2.3)+this.seed),cat=r.cat;let y=P.y,z=P.z,rp=P.rp,ry=P.ry,rr=P.rr,cp=P.cp,cy=P.cy,hp=P.hp,hy=P.hy,hr=P.hr;
-   y+=M*(-La*(.085+.035*sm(.22,.12,La))+La*.012*Math.cos(2*w2+.6)*(1-run)+run*La*.030*Math.sin(w2+2.6));rr+=M*(1-run)*.008*Math.sin(w2+.8);cy+=-M*(1-run)*.012*Math.sin(w2)+cl(-.16,.16,this.turn*.08)*M;rp+=M*run*.07*Math.sin(w2+1.1);cp-=M*run*.05*Math.sin(w2+1.1);hp+=M*((cat?.003:.007)*Math.sin(2*w2+.4)+run*.018*Math.sin(w2+1.4));hy+=cl(-.25,.25,this.turn*.10);
+   const w2=2*PI*this.ph,run=sm(1.05,2,u),br=Math.sin(T*(pose.slp?1.5:2.3)+this.seed),cat=r.cat;let y=P.y,z=P.z,rp=P.rp,ry=P.ry,rr=P.rr,cp=P.cp,cy=P.cy,hp=P.hp,hy=P.hy,hr=P.hr,sx=0,cr=0,hdY=0,hdZ=0;
+   {const wk=M*(1-run),h2=w2,f2=w2+PI*.5;/* 뒷다리 박자, 앞다리 박자(반의 반 늦다) */
+    const tr=sm(.35,1,u)*(1-run);
+    y+=M*(-La*(.105+.035*sm(.22,.12,La)))+wk*La*lp(.014,.034,tr)*Math.cos(2*w2+lp(.5,1.4,tr))+M*run*La*.045*Math.sin(w2+2.6);
+    sx=wk*.006*Math.sin(h2+.55);rr+=wk*.018*Math.sin(h2+.35);ry+=wk*.022*Math.cos(h2+.30);
+    cr=wk*(.015*Math.sin(f2+.35)-.018*Math.sin(h2+.35));cy+=wk*(-.016*Math.cos(f2+.10)-.022*Math.cos(h2+.30))+cl(-.16,.16,this.turn*.08)*M;
+    rp+=wk*.012*Math.sin(2*w2+1.2)+M*run*.10*Math.sin(w2+1.1);cp-=wk*.014*Math.sin(2*w2+.4)+M*run*.08*Math.sin(w2+.6);
+    /* 머리: 앞발을 디딜 때 살짝 끄덕이고, 몸이 도는 만큼 되돌려 앞을 본다 */
+    hp+=wk*(cat?.008:.013)*Math.sin(2*w2+2.4)+M*run*.03*Math.sin(w2+2.0);hdY=wk*La*(cat?.010:.018)*Math.sin(2*w2+1.5);hdZ=wk*La*.030*Math.sin(2*w2+.6);hy+=cl(-.25,.25,this.turn*.10);}
    /* 비탈: 앞뒤 발 밑 높이 차만큼 기울인다 */{const A=W(0,r.fz),B=W(0,r.hz),ga=gy(A[0],A[1]),gb=gy(B[0],B[1]);if(!pose.air){const sl=Math.atan2((ga-gb)/S,r.fz-r.hz);this.sl=(this.sl||0)+(cl(-.7,.7,sl)-(this.sl||0))*Math.min(1,dt*10);this.gm=((ga+gb)/2-o.y)/S;}else{this.sl=0;this.gm=0;}rp-=this.sl;y+=this.gm-Math.sin(this.sl)*P.z*0;}
    /* 두리번·꼬리·기분 */if((this.lookT-=dt)<0){this.lookT=1.6+Math.random()*3;this.look=pose.slp||mv?0:(Math.random()-.5)*(Math.random()<.35?0:.95);}this.lk=(this.lk||0)+(this.look-(this.lk||0))*Math.min(1,dt*4);hy+=this.lk*(1-M);hr+=this.lk*.12*(1-M);hp+=.012*br;
    const joy=pose.joy?1:0;this.wag+=((joy?1:pose.slp?0:cat?.16:pose.sit?.55:.38)-this.wag)*Math.min(1,dt*5);if(joy){y+=La*.03*Math.abs(Math.sin(T*9));rr+=.05*Math.sin(T*18)*(cat?0:1);}
@@ -132,15 +133,15 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.9)return 
    if(pose.air)for(let i=0;i<4;i++){const f=F[i];if(f.st!==3){const n=pose.f[i],w=W(n[0],n[2]+.055*Math.sin(T*11+[0,PI,PI,0][i]));f.x=w[0];f.z=w[1];f.l=n[1]+.02*Math.sin(T*11+1+[0,PI,PI,0][i]);}}
    /* 어느 순간에도 몸통이 땅 밑으로 가지 않게(자세가 바뀌는 사이) */if(!pose.air&&(P.lieK>.02||this.cur!=='stand'&&!mv)){const lo=r.low({rp:rp+this.sl,ry,rr,cp,cy},[0,1])-.016+(this.gm||0);if(y<lo)y=lo;}
    /* 뼈: 골반 → 가슴 → 머리 */
-   const B=this.B,bp=B[0],bc=B[1],bh=B[2];bp.position.set(0,y,z);qE(bp.quaternion,rp,ry,rr);
-   /* 다리가 닿을 만큼만 몸을 낮춘다 */const hip=(i,out)=>{const b=i<2?bc:bp,j=i<2?J.che:J.pel;return out.copy(J[LG[i]+'u']).sub(j).applyQuaternion(b.quaternion).add(b.position);};const setC=()=>{bc.position.copy(J.che).sub(J.pel).applyQuaternion(bp.quaternion).add(bp.position);qE(bc.quaternion,rp+cp,ry+cy,rr);};setC();
-   const T_=[];for(let i=0;i<4;i++){const f=F[i],yy=pose.air?0:(gy(f.x,f.z)-o.y)/S;T_.push([Lx(f.x,f.z),yy+f.l+r.ay,Lz(f.x,f.z),f.p]);}
+   const B=this.B,bp=B[0],bc=B[1],bh=B[2];bp.position.set(sx,y,z);qE(bp.quaternion,rp,ry,rr);
+   /* 다리가 닿을 만큼만 몸을 낮춘다 */const hip=(i,out)=>{const b=i<2?bc:bp,j=i<2?J.che:J.pel;out.copy(J[LG[i]+'u']).sub(j);if(M>.001&&!pose.air){const f=F[i],n=pose.f[i],dz=cl(-1,1,(Lz(f.x,f.z)-n[2])/(La*.55));out.z+=M*La*(i<2?.17:.10)*dz;out.y+=M*La*(i<2?.055:.035)*(f.st===2?-.4:cl(-1,1,dz*.2+.6));out.x*=1-M*.05;}return out.applyQuaternion(b.quaternion).add(b.position);};const setC=()=>{bc.position.copy(J.che).sub(J.pel).applyQuaternion(bp.quaternion).add(bp.position);qE(bc.quaternion,rp+cp,ry+cy,rr+cr);};setC();
+   const T_=[];for(let i=0;i<4;i++){const f=F[i],yy=pose.air?0:(gy(f.x,f.z)-o.y)/S;T_.push([Lx(f.x,f.z),yy+f.l+r.ay+M*Math.max(0,Math.sin(f.p))*r.toe*.85,Lz(f.x,f.z)+M*(1-Math.cos(f.p))*r.toe*.6,f.p]);}
    if(!pose.air){let low=0;const mx=La*1.03;for(let i=0;i<4;i++){hip(i,t1);const h=Math.hypot(t1.x-T_[i][0],t1.z-T_[i][2]),up=t1.y-T_[i][1],al=Math.sqrt(Math.max(.0001,mx*mx-h*h));if(F[i].l<.004&&up-al>low)low=up-al;}low=Math.min(low,La*.35);this.lw=(this.lw||0)+(low-(this.lw||0))*Math.min(1,dt*30);if(this.lw>1e-4&&low>0){bp.position.y-=Math.max(low,this.lw*.0);setC();}}
    const bs=1+.010*br*(1+(pose.slp?.8:0));bc.scale.setScalar(bs);
-   bh.position.copy(J.head).sub(J.che).applyQuaternion(bc.quaternion).add(bc.position);bh.position.x+=P.ho[0];bh.position.y+=P.ho[1]+(pose.slp?.002*br:0);bh.position.z+=P.ho[2];qE(bh.quaternion,hp-this.sl*.35*(P.lieK>.5?1:1),ry*.3+hy,rr*.4+hr);
+   bh.position.copy(J.head).sub(J.che).applyQuaternion(bc.quaternion).add(bc.position);bh.position.x+=P.ho[0];bh.position.z+=hdZ;bh.position.y+=hdY+P.ho[1]+(pose.slp?.002*br:0);bh.position.z+=P.ho[2];qE(bh.quaternion,hp-this.sl*.35*(P.lieK>.5?1:1),(ry+cy)*.35+hy,(rr+cr)*.35+hr);
    /* 귀: 걸음과 고갯짓을 조금 늦게 따른다 */{const e=M*.10*Math.sin(2*w2-.6)*(1+run)+joy*.10*Math.sin(T*18)+P.ear;this.tw=(this.tw||0)-dt;if(this.tw<-3-this.seed){this.tw=.28;this.te=Math.random()<.5?3:4;}for(const i of[3,4]){const b=B[i],x=i===3?1:-1,tw=this.tw>0&&this.te===i?.28*Math.sin(this.tw/.28*PI*2):0;b.position.copy(J[BN[i]]).sub(J.head).applyQuaternion(bh.quaternion).add(bh.position);qE(q1,-e*.8+(cat?-run*.4*M:0),0,-x*(e*.5+tw));b.quaternion.copy(bh.quaternion).multiply(q1);}}
    /* 꼬리: 마디마다 늦게 흔들고, 끝이 땅에 닿으면 그만큼 든다 */{const wg=this.wag,sp=joy?17:cat?2.1:pose.sit?7:8,am=joy?.55:cat?.9*wg+.05:.75*wg,rt=[.045,.045,.045],K=[J.t1,J.t2,J.t3,J._te];q2.copy(bp.quaternion);t3.copy(J.t1).sub(J.pel).applyQuaternion(bp.quaternion).add(bp.position);const lift=P.tp+(cat?M*.30:M*.05);
-    for(let i=0;i<3;i++){const b=B[5+i],yw=am*(i?.55:.8)*Math.sin(T*sp-i*.75+this.seed)+((pose.lie?.40:pose.sit?.22:0)+P.ty)*(P.lieK||0),px=(i?lift*.25+(cat?.05*Math.sin(T*1.7-i):0):lift);b.position.copy(t3);qE(q1,px,yw,0);q2.multiply(q1);t4.copy(K[i+1]).sub(K[i]);const l=t4.length();const gnd=(this.gm||0)+(r.d.tail==='plume'?.105:r.d.tail==='pom'&&i===2?.09:.048);
+    for(let i=0;i<3;i++){const b=B[5+i],yw=M*(1-run)*.16*Math.sin(w2-.5-i*.7)+am*(1-M*.45)*(i?.55:.8)*Math.sin(T*sp-i*.75+this.seed)+((pose.lie?.40:pose.sit?.22:0)+P.ty)*(P.lieK||0),px=(i?lift*.25+(cat?.05*Math.sin(T*1.7-i):0):lift);b.position.copy(t3);qE(q1,px,yw,0);q2.multiply(q1);t4.copy(K[i+1]).sub(K[i]);const l=t4.length();const gnd=(this.gm||0)+(r.d.tail==='plume'?.105:r.d.tail==='pom'&&i===2?.09:.048);
      for(let n=0;n<14;n++){t2.copy(t4).applyQuaternion(q2);if(pose.air||t3.y+t2.y>=gnd-1e-3)break;/* 뒤로 눕힌 채 끝을 들어 올린다 */t1.set(t2.z,0,-t2.x);if(t1.lengthSq()<1e-8)t1.set(-1,0,0);t1.normalize();q1.setFromAxisAngle(t1,-.10);q2.premultiply(q1);}
      b.quaternion.copy(q2);t3.add(t2.copy(t4).applyQuaternion(q2));}}
    /* 다리: 두 마디를 발 자리에 맞춘다(앞은 팔꿈치 뒤로, 뒤는 무릎 앞으로) */
