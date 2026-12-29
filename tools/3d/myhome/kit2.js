@@ -51,7 +51,7 @@ const def=(k,o)=>{const f=o.draw;PARTS[k]=Object.assign(o,{ext:1,draw:(A,M,P,H,W
 const topAt=(H,P)=>{/* 지붕 받침 높이: 지붕 밑 벽 블록 중 가장 높은 단 */let t=0;for(const k in H.V){const [x,y,z]=k.split(',').map(Number);if(x>=P.x&&x<P.x+(P.w||PARTS[P.k].w)&&z>=P.z&&z<P.z+(P.d||PARTS[P.k].d))t=Math.max(t,y+1);}return t;};
 /* ===== 문·창 ===== */
 const WC={white:'white',brown:'timR',dark:'metal',teal:'teal'};
-def('sash',{n:'흰 살림창',tab:'open',wall:1,w:2,h:2,draw:(b,P,W,H)=>b.win(0,0,W/2,.055,W-.09,H-.075,{f:P.c||'white',nx:P.nx??2,ny:P.ny??2,cur:P.cur,box:P.box,shut:P.shut,arch:P.arch,hood:P.hood,lit:P.lit,sill:P.sill})});
+def('sash',{n:'흰 살림창',tab:'open',wall:1,w:2,h:2,draw:(b,P,W,H)=>(P.lit===2&&(b.wl=255)/* 밤마다 켜지는 창 */,b).win(0,0,W/2,.055,W-.09,H-.075,{f:P.c||'white',nx:P.nx??2,ny:P.ny??2,cur:P.cur,box:P.box,shut:P.shut,arch:P.arch,hood:P.hood,lit:P.lit,sill:P.sill})});
 def('sashB',{n:'꽃상자 창',tab:'open',wall:1,w:2,h:2,draw:(b,P,W,H)=>b.win(0,0,W/2,.075,W-.09,H-.095,{f:P.c||'white',cur:P.cur||'#fff6e6',box:P.box||['#ff9fb4','#fff'],lit:P.lit})});
 def('sashA',{n:'아치 창',tab:'open',wall:1,w:2,h:3,draw:(b,P,W,H)=>b.win(0,0,W/2,.06,W-.10,H-.10,{f:P.c||'white',nx:2,ny:P.ny??3,arch:1,cur:P.cur,lit:P.lit})});
 def('sashW',{n:'넓은 창',tab:'open',wall:1,w:4,h:2,draw:(b,P,W,H)=>b.win(0,0,W/2,.055,W-.09,H-.075,{f:P.c||'white',nx:P.nx??4,ny:P.ny??1,cur:P.cur,box:P.box,lit:P.lit??.8,t:P.t})});
