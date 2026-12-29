@@ -19,7 +19,7 @@ body{margin:0;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3)
 @keyframes tw{from{opacity:var(--a)}to{opacity:.08}}
 @media (prefers-reduced-motion:reduce){#stars i{animation:none}}
 /* 해·달 — 카툰 클레이: 무광 공에 부드러운 명암, 둥근 꽃잎 햇살, 움푹한 분화구 */
-#sun,#moon{position:fixed;left:-300px;top:0;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
+#sun,#moon{position:fixed;left:-300px;top:0;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);transform-origin:0 0;scale:var(--sks,1)}
 #sun{width:150px;height:150px;background:radial-gradient(circle closest-side,rgba(255,236,190,calc(.36*var(--gl,1))) 20%,rgba(255,228,170,calc(.14*var(--gl,1))) 46%,rgba(255,222,165,0) 100%)}
 #moon::after{display:none}
 #moon{transition:filter 1.6s ease}
