@@ -21,3 +21,4 @@ tools/3d/sfx/bark.wav
 __pycache__/
 *.pyc
 /index.html
+/pk/
