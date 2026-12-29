@@ -34,10 +34,7 @@ def solve(r,vv,uu,L):
         y=((V0-v)*K+z*np.sin(PH))/np.cos(PH);vside=V0-(y*np.cos(PH)-x*np.sin(PH))/K;z=.5*z+.5*zf(np.clip(vside,vv[0],vv[-1]))
     return np.stack([x,y,z],-1)
 F=solve(In,vs,sL,LI);B=solve(Ou,vr,rR,LO_)
-# 우리 귀는 시안보다 뒤에 있다(뒷머리 앞선을 뒤로 물린 만큼: v240 +22, 330 +36, 410 +48). 띠도 같은 만큼 뒤로 — 시안처럼 띠 뒤선이 뒷머리 앞선을 따라 귀 뒤로 들어간다
-sh=PI([60,110,240,330,410,470],[0,0,21,36,49,56])
-for E in(F,B):
-    v=V0-(E[:,1]*np.cos(PH)-E[:,0]*np.sin(PH))/K;E[:,2]-=sh(np.clip(v,60,470))*K
+# 뒷머리 앞선이 귀 위까지 시안과 같아져서(2026-12-29) 띠를 뒤로 밀지 않고 읽은 자리 그대로 쓴다
 TI=float(sys.argv[3]) if len(sys.argv)>3 else .47;CC=np.array([0,.868,.075]);ct,st=np.cos(TI),np.sin(TI)
 def cyl(P):
     x=P[:,0];y=P[:,1]-CC[1];z=P[:,2]-CC[2];u=y*ct+z*st;return np.arctan2(x,u),-y*st+z*ct,np.hypot(x,u)
@@ -68,3 +65,5 @@ sc,hw=(a+b)/2,(a-b)/2
 i0=np.where(e)[0][-1];sc=PI(np.r_[g[:i0+1],1.66,1.80],np.r_[sc[:i0+1],-.021,-.006])(g);hw=PI(np.r_[g[:i0+1],1.6,1.80],np.r_[hw[:i0+1],.0115,.0110])(g);dF[i0+1:]=dF[i0];dB[i0+1:]=dB[i0]
 sm=lambda v:np.r_[v[0],G1(np.r_[v[::-1],v],.6)[len(v)+1:]]
 o={k:[round(float(x),4) for x in sm(v)] for k,v in dict(sc=sc,hw=hw,dF=dF,dB=dB).items()};o.update(TI=TI,C=CC.tolist());json.dump(o,open(D+'/band_ref.json','w'));print(json.dumps(o))
+
+g2=[(k,float(MC(M,[[(k*.1+PM)/(2*PM)*(NP-1)],[(o['sc'][k]+SM)/(2*SM)*(NS-1)]],order=1)[0])) for k in range(16)]
