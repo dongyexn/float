@@ -10,6 +10,7 @@ const ashlar=()=>cv(256,(g,n,R)=>{g.fillStyle='#a9adb3';g.fillRect(0,0,n,n);for(
 const tileSq=()=>cv(256,(g,n,R)=>{g.fillStyle='#cfd3d6';g.fillRect(0,0,n,n);for(let i=0;i<8;i++)for(let j=0;j<8;j++){const c=240+R()*14|0;g.fillStyle=`rgb(${c},${c},${c})`;g.beginPath();g.roundRect(i*32+1.2,j*32+1.2,29.6,29.6,4);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.fillRect(i*32+5,j*32+4,20,3);}});
 const NW={/* 이름, 색, 단면, 무늬 */
  mint:['민트 회벽','#bfe0cd',flat,'grain'],peach:['살구 회벽','#f6d5b4',flat,'grain'],sky:['하늘 회벽','#c4dcea',flat,'grain'],shik:['흰 회벽','#f8f3e6',flat,'grain'],hoeK:['한옥 회벽','#fdf1da',flat,'grain'],hony:['꿀빛 돌','#ecd3a0',flat,'k_ashlar'],half:['목골 회벽','#fbf0da',flat,'grain'],sstn:['하늘돌','#f6f1e6',flat,'grain'],mudw:['황토벽','#e6c799',flat,'trowel'],
+ glhs:['온실 유리','#e4f0ea',flat,'grain'],gbrw:['빛바랜 벽돌','#f0c8b2',flat,'k_brickW'],
  brickC:['크림 벽돌','#f3e3c3',flat,'k_brickW'],brickG:['회색 벽돌','#c9ced2',flat,'k_brickW'],granite:['화강석','#e9e8e2',flat,'k_ashlar'],tilew:['흰 타일','#f6f4ec',flat,'k_tile'],
  boardD:['짙은 판자','#7a5340',flat,'k_plankV'],boardL:['밝은 판자','#e0b27a',flat,'k_plankV'],boardG:['초록 판자','#7fa58c',flat,'k_plankV'],boardW:['흰 판자','#f3eee2',flat,'k_plankH'],log:['통나무','#b9824f',ribs(2,.026),'wood']};
 const TXS={k_brickW:tint(TC.brick,'grayscale(1) brightness(1.95)'),k_ashlar:ashlar,k_tile:tileSq,k_plankV:planks(8,1),k_plankH:planks(8,0,.3)};
