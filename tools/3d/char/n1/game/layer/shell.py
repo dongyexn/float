@@ -49,7 +49,7 @@ class Shell:
             if add:a.poly=big(unary_union([a.poly]+add).buffer(.0005).intersection(a.half))
         acc=Polygon()
         for i in range(n-1,-1,-1):      # 위 가닥 옆으로 실처럼 비어져 나오는 자투리는 버린다
-            v=L[i].poly.difference(acc);v=opn(v,.006);k=L[i].poly.intersection(acc).buffer(.001);L[i].poly=big(unary_union([v,k]).buffer(.0005));acc=unary_union([acc,L[i].poly])
+            v=L[i].poly.difference(acc);v=opn(v,.006 if L[i].flick is None else .001);k=L[i].poly.intersection(acc).buffer(.001);L[i].poly=big(unary_union([v,k]).buffer(.0005));acc=unary_union([acc,L[i].poly])
         # 이웃 사이 실틈은 가장 아래 가닥을 늘려 막는다(앞머리 끝의 갈라짐은 남긴다)
         gp=acc.buffer(.05).buffer(-.05).difference(acc);gp=[gp] if gp.geom_type=='Polygon' else list(gp.geoms)
         up_=[None]*n;a2=Polygon()
@@ -143,7 +143,7 @@ class Shell:
                     if not L[j].poly.intersects(g) or L[j].sd*l.sd<0:continue
                     k=shapely.contains_xy(L[j].poly,*c.T);dd=shapely.distance(L[j].poly.exterior,shapely.points(c))
                     if k.any():
-                        hj=height(j,c[k]);dr=np.maximum(r[k]-(hj-.0012-.010*ss(0,dl*.8,dd[k])*(l.rt_(c[k]) if l.half_ else 1)),0);x[k]-=ci(c[k])*dr[:,None];cov[k]=1
+                        hj=height(j,c[k]);dr=np.maximum(r[k]-(hj-.0012-.010*ss(0,dl*.8,dd[k])*np.minimum(l.rt_(c[k]),L[j].rt_(c[k]))),0);x[k]-=ci(c[k])*dr[:,None];cov[k]=1
                     if KE[j] is not None:
                         d,sv,hm=edge(j,c);sv=sv*~hm;sh=np.minimum(sh,1-.54*np.clip(sv/.016,0,1)**.8*np.where(k,1.,.62*np.exp(-d/.020)+.38*np.exp(-d/.075)))
                 deep=(cov>0)&(shapely.distance(vis[i],shapely.points(c))>.016);f=f[~deep[f].all(1)]
@@ -154,11 +154,14 @@ class Shell:
                 # 옆벽: 드러난 가장자리에서 아래 가닥 밑까지. 허공이면 두께를 주고 안으로 말아 넣는다. 윗줄은 겉면의 가장자리 점을 그대로 쓴다
                 if KE[i] is None:continue
                 for q in RG:
-                    m=len(q);fr=shapely.distance(KE[i][0],shapely.points(q))<.0025;nr=inw(g,q,True);lo,hem,st=below(i,q,nr);k=fr&(st>.0012)
+                    m=len(q);fr=shapely.distance(KE[i][0],shapely.points(q))<.0025;nr=inw(g,q,True);lo,hem,st=below(i,q,nr);k=fr&(st>.0012)&~((np.abs(q[:,0])<.035)&(q[:,1]<0)&(q[:,1]>-.62))
                     if k.sum()<2:continue
                     P0=pos(i,q);d=ci(q);t=np.clip(l.smp(l.Lt,q),0,1);r0=height(i,q);rows=[P0];nn=un(-(ci(q+nr*.02)-d));aa=[np.ones(m)];fl=0 if l.flick is None else np.asarray(l.flick,float)*(ss(l.fk[0],1,t)**l.fk[1])[:,None];th=l.tk*(1-.45*ss(.8,1,t))
                     for a_,b_,sd in((.0035,.35,.93),(.014,1.,.66)):
-                        c_=q+nr*np.where(hem,a_*2.2,a_*.6)[:,None];dc=ci(c_);rr=np.where(hem,np.maximum(r0-th*b_,R(dc)+.003),np.minimum(r0,np.nan_to_num(lo)-.005*b_+(1-b_)*.6*np.minimum(st,.02)));rows.append(HO+dc*rr[:,None]+fl*np.where(hem,1.,1-b_)[:,None] if l.flick is not None else HO+dc*rr[:,None]);aa.append(np.full(m,sd))
+                        c_=q+nr*np.where(hem,a_*2.2,a_*.6)[:,None];dc=ci(c_);rr=np.where(hem,np.maximum(r0-th*b_,R(dc)+.003),np.minimum(r0,np.nan_to_num(lo)-.005*b_+(1-b_)*.6*np.minimum(st,.02)));X_=HO+dc*rr[:,None]
+                        if l.flick is not None:      # 뻗친 끝은 뿌리 쪽만 바닥에 붙고, 끝으로 갈수록 얇아져 한 점으로 모인다
+                            w_=ss(.80,1,t)[:,None];X_=(X_+fl*(1-b_))*(1-w_)+(P0-d*((.060*(1-ss(.70,1,t))+.002)*b_)[:,None])*w_
+                        rows.append(X_);aa.append(np.full(m,sd))
                     W=np.stack(rows,1);N=[un(nn*.45+d*.8),un(nn*.8+d*.4),un(nn*.9+d*.1)];I=np.arange(m*3).reshape(m,3);Fq=[]
                     for a in range(m):
                         a2=(a+1)%m
