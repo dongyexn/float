@@ -277,8 +277,8 @@ const czDraw=()=>{if(!CZ)return;const p=CZ.p,z=p.cz,c=$('coord'),card=c.firstChi
  const off=(d,o)=>{if(o){d.classList.add('off');d.setAttribute('aria-disabled','true');for(const b of d.querySelectorAll('button,input'))b.disabled=true;}return d;};
  const sub=(opts,cur,en)=>{const d=el('div','sg st');for(const [v,l] of opts){const b=el('button',null,l);b.type='button';b.setAttribute('aria-pressed',String(v===cur));if(en&&v in en&&!en[v])b.disabled=true;b.onclick=()=>{CZ.st=v;czDraw();};d.appendChild(b);}return d;};/* v418 작은 탭: 늘 같은 자리, 못 쓰는 칸은 흐리게 */
  const topOn=z.top!=='없음',botOn=z.bot!=='없음',H=B15TT&&B15TT.head,SHK_=[['on','캔버스'],['ss','코트'],['ch','청키'],['db','더비'],['lf','로퍼'],['mj','메리제인'],['bf','발레 플랫'],['bt','부츠'],['rb','장화'],['sl','슬리퍼'],['sd','샌들']];
- /* 머리줄 없음(2026-12-29 사용자: 이름·되돌리기·무작위 필요 없음 — 내 캐릭터 하나만 꾸민다). 닫기만 창 모서리에, 저장은 코디 탭 첫 칸 */
- const hd=el('div','ch');hd.appendChild(ib('<path d="M7 7l10 10M17 7 7 17"/>','닫기',czClose));
+ /* 머리줄 없음(2026-12-29 사용자: 이름·되돌리기·무작위 필요 없음 — 내 캐릭터 하나만 꾸민다). 닫기는 왼쪽 테두리의 나무 손잡이(시안 '가' 결재): 누르면 창이 오른쪽으로 밀려 들어간다. 저장은 코디 탭 첫 칸 */
+ const hd=el('div','ch');{const b=ib('<path d="M9 5l7 7-7 7"/>','닫기',()=>{if(c.classList.contains('bye'))return;const me=CZ;c.classList.add('bye');setTimeout(()=>{if(CZ===me)czClose();const d=$('coord');if(d)d.classList.remove('bye');},matchMedia('(prefers-reduced-motion:reduce)').matches?0:190);});hd.appendChild(b);}
  /* 부위 탭 */
  const rl=el('div','czr');rl.setAttribute('role','tablist');rl.setAttribute('aria-label','부위');
  for(const [k,l] of CZTABS){if(p.monk&&(k==='hat'||k==='outer'||k==='one'))continue;const b=el('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===CZ.t));b.setAttribute('aria-pressed',String(k===CZ.t));b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+CZTI[k]+'</svg>';b.appendChild(el('span',null,l));b.onclick=()=>{if(CZ.t===k)return;CZ.t=k;CZ.st=null;CZ.fe=undefined;czPopClose();czDraw();const q=c.querySelector('.czp');if(q)q.scrollTop=0;};rl.appendChild(b);}
