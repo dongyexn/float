@@ -21,11 +21,11 @@ def gridn(P):
 def smooth(P,m=80,s=3.2):
     P=np.asarray(P,float);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];l+=np.arange(len(l))*1e-7;q=np.linspace(0,l[-1],m);X=np.stack([np.interp(q,l,P[:,i]) for i in range(3)],1)
     e=np.concatenate([2*X[0]-X[1:20][::-1],X,2*X[-1]-X[-20:-1][::-1]]);return un(g1(e,s,axis=0)[19:-19])
-def lock(M,name,F,B,tip,off=0.,root=.012,rt=.30,h=.018,hb=.006,tipz=.004,wall=.030,nr=30,nc=13,grow=.030,gf=.004,sw=1.,tw=.30,flick=None,crease=(),edge=.004,rs=.0,rt0=.35,wfl=0.,hull=None,uv0=0.,s=2.4,up=(0.,.16),h0=.55,mid_=True,mn=.010,dk=.52,ub=None,upb=None,bw=.15):
+def lock(M,name,F,B,tip,off=0.,root=.012,rt=.30,h=.018,hb=.006,tipz=.004,wall=.030,nr=30,nc=13,grow=.030,gf=.004,sw=1.,tw=.30,flick=None,crease=(),edge=.004,rs=.0,rt0=.35,wfl=0.,hull=None,uv0=0.,s=2.4,up=(0.,.16),h0=.55,mid_=True,mn=.010,dk=.52,ub=None,upb=None,bw=.15,gt=.62,fk=(.62,1.8)):
     """up: 단차가 생기기 시작·끝나는 자리(그 위는 이웃과 한 면). h0: 뿌리 쪽 단차 비율. off: 겉부피에서 이만큼 아래(위로 갈수록 root만큼 더 묻힌다, rt까지 풀린다). h: 앞 가장자리가 솟는 높이, hb: 뒤 가장자리가 내려가는 깊이"""
     HH=hull or H;t=np.linspace(0,1,nr);t=1-(1-t)**1.12
     a=res(smooth(list(F)+[tip],s=s),t);b=res(smooth(list(B)+[tip],s=s),t)
-    x=b-a;w=np.linalg.norm(x,axis=1);wd=un(np.where(w[:,None]<1e-6,np.roll(x,1,0),x));wd[0]=wd[1];g=ss(1,.62,t)*(rt0+(1-rt0)*ss(0,.08,t));w0=np.linalg.norm(x,axis=1);b=un(b+wd*(grow*g)[:,None]);a=un(a-wd*(gf*g)[:,None])
+    x=b-a;w=np.linalg.norm(x,axis=1);wd=un(np.where(w[:,None]<1e-6,np.roll(x,1,0),x));wd[0]=wd[1];g=ss(1,gt,t)*(rt0+(1-rt0)*ss(0,.08,t));w0=np.linalg.norm(x,axis=1);b=un(b+wd*(grow*g)[:,None]);a=un(a-wd*(gf*g)[:,None])
     w=np.arccos(np.clip((a*b).sum(1),-1,1));wf=np.maximum(np.clip(w/.20,0,1),wfl*(1-ss(.45,.8,t)));u=np.linspace(0,1,nc);u=.6*(1-np.cos(np.pi*u))/2+.4*u
     d=un(a[:,None]*(1-u)[None,:,None]+b[:,None]*u[None,:,None]);T=t[:,None]
     # 단면: 앞 가장자리 바로 안쪽이 가장 높고 뒤로 완만히 낮아진다. 끝으로 갈수록 가운데가 솟은 잎
@@ -39,7 +39,7 @@ def lock(M,name,F,B,tip,off=0.,root=.012,rt=.30,h=.018,hb=.006,tipz=.004,wall=.0
     ee=np.zeros(nc);ee[0]=1;ee[-1]=.6;ee[1]=.25;ee[-2]=.15;r=r-edge*ee[None]*np.minimum(1,wf[:,None]*1.6)*(.12+.88*rp)
     r=np.maximum(r,R(d)+mn+np.minimum(0,pr))
     P=HO+d*r[...,None]
-    if flick is not None:P=P+np.asarray(flick,float)[None,None]*(ss(.62,1,T)**1.8)[...,None]
+    if flick is not None:P=P+np.asarray(flick,float)[None,None]*(ss(fk[0],1,T)**fk[1])[...,None]
     if mid_:P[0,:,0]=-.005*np.sign(P[2:6,:,0].mean())      # 가르마에서 좌우가 맞닿는다
     N=gridn(P);out=un(P-HO)
     fl=(N*out).sum()<0
