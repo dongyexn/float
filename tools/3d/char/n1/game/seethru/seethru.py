@@ -46,6 +46,16 @@ F=lambda *P:pick(H2,'front',P)
 S=lambda *P:pick(H2,'side',P)
 SH=lambda *P:pick(H,'side',P)
 BH=lambda *P:pick(H,'back',P)
+def RV(ry,*P):      # 비스듬 그림(judge_b 아랫줄, 706칸)에 사용자가 그은 선 → 머리 겉의 방향. 카메라는 앞 그림과 같고 몸만 ry만큼 돈다
+    o=[];c_,s_=np.cos(ry),np.sin(ry)
+    for px_,py_ in P:
+        u_,v_=1.1773*px_+32.4,1.1773*py_-54.5;f=lambda t:(lambda q:np.array([q[0]*c_-q[2]*s_,q[1],q[0]*s_+q[2]*c_]))(np.array([(u_-U0)*K_,yp(v_,t),t]));lo,hi=0.,.75
+        for _ in range(30):
+            m=(lo+hi)/2;v=f(m)-HO
+            if np.linalg.norm(v)<H2(un(v)[None])[0]:lo=m
+            else:hi=m
+        o.append(un(f(lo)-HO))
+    return o
 mx=lambda L:[d*[-1,1,1] for d in L]
 CR=[un(np.array([0.,1.,-.05]))]      # 가마
 RT=lambda z:[un(np.array([0.,1.,z]))]      # 짧은 가르마: 옆 가닥은 이 줄에서, 앞머리는 그 앞끝에서 나온다
@@ -118,18 +128,29 @@ LO=[(300,464),(345,466),(385,458),(415,456)]
 FAN=[]
 for x_,y_ in((314,240),(364,240),(411,240),(442,240),(490,262)):
     a_=un(np.array([(x_-448)*K_*.22,1.,.325]));b_=F((x_,y_))[0];FAN.append([un(a_*(1-t_)+b_*t_) for t_ in(0,.18,.36,.54,.72,.87,1.)])
+# 넘김머리의 앞 가장자리(사용자가 그은 선): 앞머리 밑에서 세로로 나와 둥글게 휘며 귀 위로 넘어간다
+_u=lambda i,j,w:[un(p*(1-w)+q*w) for p,q in zip(FAN[i],FAN[j])][:4]      # 뿌리는 앞머리 밑으로 조금 들어간다
+EL=bez(_u(4,3,.25)+RV(-.6,(209,180),(207,208),(212,236),(227,264),(247,292),(277,320),(309,348),(350,376)),7,18)
+ER=bez(_u(0,1,.25)+RV(.7,(459,251),(454,279),(437,307),(417,335),(394,363),(362,391),(318,415),(282,428)),7,18)
 SEAM=bez(RT(.33)+S((222,140),(193,200),(185,260),(187,320),(196,385)),3)      # 앞옆 가닥이 나오는 금: 앞판과 옆머리가 이 선을 나눠 갖는다
 for m,t,LN in((1,'L',LL),(-1,'R',LR)):
     s=(lambda L:L) if m>0 else mx;ln=[bez(RT(z_)+S(*q[1:]),4,12) for z_,q in zip((.31,.29,.27,.25),LN)]
-    petal(M,H2,'옆쓸5'+t,s(ln[3]),s(bez(RT(.22)+S(*Lc[1:]))),s(S((462,410)))[0],**dict(kw,off=-.007,z0=-.0006,bulge=.004,rib=()))
-    petal(M,H2,'옆쓸4'+t,s(ln[2]),s(ln[3]),s(S((462,424)))[0],**dict(kw,off=-.004,z0=-.0006,bulge=.008))
-    petal(M,H2,'옆쓸3'+t,s(ln[1]),s(ln[2]),s(S((462,440)))[0],**dict(kw,off=-.002,z0=-.0006))
-    petal(M,H2,'옆쓸2'+t,s(ln[0]),s(ln[1]),s(S((490,446)))[0],**dict(kw,off=.0,z0=-.0006))
-    fe_=F((520,274),(562,302),(606,337),(650,378)) if m>0 else F((282,300),(250,360),(234,420))
-    if m>0:petal(M,H2,'옆앞판L',FAN[4]+fe_,SEAM,S((203,400))[0],**dict(kw,off=.001,nc=11,bulge=.010,edge=.012,grow=.008,rib=((.28,.0026,.07),(.52,.0028,.07),(.75,.0026,.07))))
-    petal(M,H2,'옆쓸1'+t,(SEAM if m>0 else [un(p*.80+q*.20) for p,q in zip(FAN[0],FAN[1])]+fe_)+s(S((250,452),*LO)),s(ln[0]),s(S((490,451)))[0],**dict(kw,off=.007,nc=11,rib=((.45,.0022,.10),)))
+    # 층: 앞 다발이 바로 뒤 다발을 덮는다(기와처럼). 뒤로 갈수록 한 겹씩 낮고, 끝은 모두 귀 뒤 머리 밑으로 들어간다. 구렛나루는 이 모두의 밑
+    ks=dict(kw,z0=-.0006,bulge=.021,edge=.030,grow=.010)
+    petal(M,H2,'옆쓸5'+t,s(ln[3]),s(bez(RT(.22)+S(*Lc[1:]))),s(S((462,410)))[0],**dict(ks,off=-.013,bulge=.008,rib=()))
+    petal(M,H2,'옆쓸4'+t,s(ln[2]),s(ln[3]),s(S((462,424)))[0],**dict(ks,off=-.009,bulge=.014))
+    petal(M,H2,'옆쓸3'+t,s(ln[1]),s(ln[2]),s(S((462,440)))[0],**dict(ks,off=-.005))
+    petal(M,H2,'옆쓸2'+t,s(ln[0]),s(ln[1]),s(S((490,446)))[0],**dict(ks,off=-.001))
+    if m>0:      # 이마 왼쪽 앞판도 두 겹: 이마 쪽 다발이 바깥 다발을 덮는다. 바깥 다발은 앞가닥 밑으로 들어간다
+        a_,b_=curve(EL,18),curve(SEAM,18);q1,q2=(list(un(a_*(1-w_)+b_*w_)) for w_ in(.36,.70));kp=dict(ks,nc=11,rib=(),tr=(80,62))
+        petal(M,H2,'옆앞판3L',q2,SEAM,S((203,400))[0],**dict(kp,off=-.004))
+        petal(M,H2,'옆앞판2L',q1,q2,S((203,402))[0],**dict(kp,off=.000))
+        petal(M,H2,'옆앞판L',EL,q1,S((203,404))[0],**dict(kp,off=.004,nr=38))
+    A_=SEAM+S((216,424),(252,452),*LO) if m>0 else ER+s(S(*LO[1:]));md=list(un(curve(A_,18)*.5+curve(s(ln[0]),18)*.5))      # 앞 다발은 두 겹
+    petal(M,H2,'옆쓸1'+t,md,s(ln[0]),s(S((490,449)))[0],**dict(ks,off=.003,nc=11,rib=((.5,.0024,.09),)))
+    petal(M,H2,'옆쓸0'+t,A_,md,s(S((490,452)))[0],**dict(ks,off=.008,nc=13,nr=38,rib=((.33,.0026,.07),(.66,.0026,.07))))
 for m,t in((1,'L'),(-1,'R')):
-    s=(lambda L:L) if m>0 else mx;petal(M,H2,'옆쓸구렛'+t,s(S((246,360),(257,420),(266,466),(279,510),(297,545))),s(S((334,380),(339,424),(339,468),(334,512),(324,546))),s(S((315,560)))[0],**dict(kw,off=-.004,rd=1.,bulge=.016,cv=.0,nr=30,nc=9,grow=.0,g0=0.,el=None,top=0.,mt=1))
+    s=(lambda L:L) if m>0 else mx;petal(M,H2,'옆쓸구렛'+t,s(S((268,360),(273,420),(279,466),(289,510),(303,545))),s(S((326,380),(328,424),(327,468),(324,512),(318,546))),s(S((313,560)))[0],**dict(kw,off=-.008,low=.85,rd=1.,bulge=.012,cv=.0,nr=30,nc=9,grow=.0,g0=0.,el=None,top=0.,mt=1))
 # ---- 앞머리: 폭이 고르고 끝은 가위로 자른 면(앞 그림의 선). 옆에서 봐도 도톰하다
 ka=dict(layer=3,low=.0,bulge=.044,edge=.046,nr=34,nc=11,wrap=.030,root=.0,grow=.008,el=(30,8),zs=.0,z0=-.0006,sk=0.,wr=.35,tk=.25,curl=.018,top=.55,tr=(68,46),g0=1.,rib=())
 def bang(name,k,L,Rr,cut,off,**q):petal(M,H2,name,FAN[k]+F(*L),FAN[k+1]+F(*Rr),None,**{**ka,'off':off,'cut':CT(*cut),**q})
