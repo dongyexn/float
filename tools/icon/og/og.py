@@ -15,11 +15,11 @@ def put(B,n,cx,cy,w,op=1,sh=0,flip=0,k=1):# 가운데 자리·폭(1200x630 기�
     if sh:
         L=Image.new('L',B.size,0);L.paste(a,(x,y+round(9*S*k)));L=L.filter(ImageFilter.GaussianBlur(11*S*k)).point(lambda v:round(v*sh));B.paste(Image.new('RGBA',B.size,(24,84,160,255)),(0,0),L)
     B.alpha_composite(m,(max(x,0),max(y,0)),(max(-x,0),max(-y,0)))
-def ga(B,k,dy=0):# 가: 왼쪽 로고와 구름이, 오른쪽 섬
+def ga(B,k,dy=0):# 가(2026-12-29 사용자: 섬은 왼쪽): 왼쪽 섬, 오른쪽 로고와 구름이
     P=lambda n,x,y,w,**o:put(B,n,x,y+dy,w,k=k,**o)
-    P('c1_day',1060,100,230,op=.75);P('c3_day',610,95,170,op=.6)
-    P('resort_day',835,330,720);P('c2_day',1090,585,380,op=.97);P('c0_day',690,610,400,op=.97,flip=1)
-    P('la_day',318,160,500,sh=.28);P('goorm',300,425,440,sh=.3)
+    P('c1_day',150,95,220,op=.75);P('c3_day',455,72,160,op=.6)
+    P('resort_day',370,335,700);P('c2_day',110,590,370,op=.97,flip=1);P('c0_day',555,612,360,op=.97)
+    P('la_day',885,158,500,sh=.28);P('goorm',900,425,440,sh=.3)
 def na(B,k,dy=0):# 나: 가운데 로고와 큰 구름이, 양옆 섬
     P=lambda n,x,y,w,**o:put(B,n,x,y+dy,w,k=k,**o)
     P('c1_day',150,95,210,op=.7);P('c3_day',1060,90,190,op=.7)
@@ -28,5 +28,5 @@ def na(B,k,dy=0):# 나: 가운데 로고와 큰 구름이, 양옆 섬
     P('goorm',600,440,520,sh=.3);P('la_day',600,135,560,sh=.28)
 def make(f,w=1200,h=630):
     k=w/1200;B=sky(w*S,h*S);f(B,k,dy=(h/k-630)/2);return B.convert('RGB').resize((w,h),Image.LANCZOS)
-if __name__=='__main__':# python3 tools/icon/og/og.py [ga|na] -> icons/og.jpg
-    make(ga if sys.argv[1:]==['ga'] else na).save(os.path.join(D,'../../../icons/og.jpg'),quality=88,optimize=True,progressive=True)
+if __name__=='__main__':# python3 tools/icon/og/og.py [na] -> icons/og.jpg
+    make(na if sys.argv[1:]==['na'] else ga).save(os.path.join(D,'../../../icons/og.jpg'),quality=88,optimize=True,progressive=True)
