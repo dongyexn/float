@@ -46,12 +46,12 @@ const IN=M('#6b2f35',.6),TG=M('#ff8f8f',.7),open=new THREE.Group(),oh=new THREE.
 {const b=new THREE.Mesh(S,IN),t=new THREE.Mesh(S,TG);b.scale.set(.062,.075,.018);t.scale.set(.036,.026,.01);t.position.set(0,-.036,.014);oh.add(b,t);put(oh,0,-.255,.002);}
 /* 잠꼬대 방울 */const bub=new THREE.Group();{const b=new THREE.Mesh(S,M('#c9ecff',.1,{transparent:true,opacity:.62,depthWrite:false})),h=new THREE.Mesh(S,WH);b.scale.setScalar(.2);b.position.set(.13,-.1,.12);h.scale.set(.035,.05,.03);h.position.set(.06,-.01,.27);bub.add(b,h);put(bub,.07,-.2,.01);bub.quaternion.identity();}
 hats(o,sd,.2,0,1);o.hatT.children[2].scale.setScalar(.88);/* 잠모자는 키가 커서 조금 작게 */o.sun=[-.64,.72];
-const props=o=>{const [sx,sy]=o.sun,sun=new THREE.Group(),sm=M('#ffc13d',.55,{emissive:'#ff9d1a',emissiveIntensity:.28}),b=new THREE.Mesh(S,sm);b.scale.set(.33,.33,.28);sun.add(b);for(let i=0;i<9;i++){const a=i/9*TAU,q=new THREE.Mesh(new THREE.CapsuleGeometry(.047,.08,6,12),sm);q.position.set(Math.cos(a)*.49,Math.sin(a)*.49,0);q.rotation.z=a-Math.PI/2;sun.add(q);}sun.position.set(sx,sy,-.6);
- const sh=new THREE.Shape(),R=.38,A=Math.PI*1.72,B=Math.PI*.32;sh.absarc(0,0,R,B,A,false);sh.bezierCurveTo(-.1,-.19,-.1,.19,Math.cos(B)*R,Math.sin(B)*R);const e=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:8,curveSegments:40});e.center();const moon=new THREE.Mesh(e,M('#ffd978',.5,{emissive:'#e8a83a',emissiveIntensity:.25}));moon.position.set(sx*1.12,sy,-.45);
+const props=o=>{const [sx,sy]=o.sun,K=window.__SKO(THREE),sun=new THREE.Group(),sr=K.rays(),moon=new THREE.Group(),mf=K.full(.45),mc=K.cres(.6);/* 하늘과 같은 모델(skyobj.js) */
+ for(const m of [K.body(),sr]){m.scale.setScalar(.55);sun.add(m);}sun.position.set(sx,sy,-.6);mf.scale.setScalar(.47);mc.scale.setScalar(.52);moon.add(mf,mc);moon.position.set(sx*1.12,sy,-.45);o.moonF=f=>{mf.visible=f;mc.visible=!f;};o.moonF(false);
  const dg=new THREE.LatheGeometry([...Array(19)].map((_,i)=>{const a=i/18*Math.PI;return new THREE.Vector2(.092*Math.sin(a)*Math.pow(1-i/18*.9,.55),-.1*Math.cos(a)+(i>9?Math.pow((i-9)/9,2)*.06:0));}),24),dm=M('#58b4ea',.18,{emissive:'#2f8fd0',emissiveIntensity:.2}),fm=M('#8fd0f2',.6,{emissive:'#5fb4e4',emissiveIntensity:.25});
  const X=o.drop?[[-.74,.1],[-.52,.6],[.56,.3],[.78,.85]]:[[-.5,.1],[-.17,.6],[.2,.3],[.52,.85]],y0=o.drop?-.05:-.5;const dr=X.map(([x])=>{const m=new THREE.Mesh(dg,dm);m.position.set(x,0,.1);return m;}),fl=X.map(([x])=>{const q=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.CapsuleGeometry(.027,.15,4,8),fm);m.rotation.z=i*Math.PI/3;q.add(m);}q.position.set(x,0,.1);return q;});
  o.W.add(sun,moon,...dr,...fl);/* L = 각각 얼마나 나와 있나(0~1): 해·달은 구름 뒤로 가라앉았다 떠오르고, 비·눈은 잦아들었다 내린다 */
- o.pr=(T,u,L)=>{const up=(m,l,x0)=>{m.visible=l>.02;const k=1-l;m.position.set(x0+k*.52,sy-k*1.0,-.6);return .62+.38*l;};sun.scale.setScalar(up(sun,L.sun,sx));sun.rotation.z=u*TAU/9-(1-L.sun)*1.4;moon.scale.setScalar(up(moon,L.moon,sx*1.05));moon.rotation.set(0,Math.sin(T)*.3,-.35+(1-L.moon)*1.1);
+ o.pr=(T,u,L)=>{const up=(m,l,x0)=>{m.visible=l>.02;const k=1-l;m.position.set(x0+k*.52,sy-k*1.0,-.6);return .62+.38*l;};sun.scale.setScalar(up(sun,L.sun,sx));sr.rotation.z=u*TAU/5-(1-L.sun)*1.4;moon.scale.setScalar(up(moon,L.moon,sx*1.05));moon.rotation.set(0,0,Math.sin(T)*.05+(1-L.moon)*1.1);
   dr.forEach((m,i)=>{m.visible=L.rain>.02;const f=(u*3+X[i][1])%1;m.position.y=y0-f*.52;m.scale.setScalar(Math.min(1,f*5,(1-f)*5)*1.1*L.rain+.001);});fl.forEach((m,i)=>{m.visible=L.snow>.02;const f=(u+X[i][1])%1;m.position.y=y0-f*.52;m.position.x=X[i][0]+Math.sin(T+i*2)*.05;m.rotation.z=T/6;m.scale.setScalar(Math.min(1,f*6,(1-f)*6)*1.15*L.snow+.001);});};};
 props(o);
 
@@ -86,14 +86,14 @@ const acc=(T,A,q)=>{FL.forEach((h,i)=>{const d=h.userData,l=ez(i*.25,.75+i*.25,A
  PF.forEach((h,i)=>{const f=Math.max(0,Math.min(1,q.fl*1.25-i*.08)),a=[2.7,1.9,.75,3.6][i],r=ez(0,.7,f)*1.05,l=f>0&&f<1?Math.min(1,f*7,(1-f)*4):0;h.visible=l>.02;h.position.set(-.38+Math.cos(a)*r*.75,.32+Math.sin(a)*r*.75-f*f*.75,.5+Math.sin(f*8+i)*.06);h.rotation.set(f*5+i,f*3,a+f*4);h.scale.setScalar(1.15*Math.max(.01,l));});
  GL.visible=A.gl>.02;const t=1-A.gl;GL.position.set(0,q.gu*.3+t*.55,Math.max(0,q.gu)*GZ+t*.12);GL.rotation.x=-q.gu*.22-t*.5;GL.scale.setScalar(.6+.4*Math.min(1,A.gl*1.6));};
 const NF=48;
-/* k = 밤 0·1 + 날씨 + 계절(예: '0clear1') */
-const parse=k=>({nt:k[0]==='1',wx:k.slice(1,-1),sea:+k.slice(-1)}),lev=a=>({sun:+(!a.nt&&a.wx==='clear'),moon:+a.nt,rain:+(a.wx==='rain'),snow:+(a.wx==='snow')}),hatOf=a=>a.nt?'nt':a.wx!=='clear'?a.wx:a.sea===1?'straw':'';
+/* k = 낮 0·밤 1(초승달)·보름밤 2 + 날씨 + 계절(예: '0clear1') */
+const parse=k=>({nt:k[0]!=='0',full:k[0]==='2',wx:k.slice(1,-1),sea:+k.slice(-1)}),lev=a=>({sun:+(!a.nt&&a.wx==='clear'),moon:+a.nt,rain:+(a.wx==='rain'),snow:+(a.wx==='snow')}),hatOf=a=>a.nt?'nt':a.wx!=='clear'?a.wx:a.sea===1?'straw':'';
 const C1=new THREE.Color(),C2=new THREE.Color(),tone=(c,a)=>c.copy(a.nt?NT:a.wx==='rain'?RN:WH.color);
 const paintAll=(rr,q,T,u,L,A,B,m)=>{hl.intensity=(A.nt?1.75:2.1)*(1-m)+(B.nt?1.75:2.1)*m;tone(C1,A).lerp(tone(C2,B),m);for(const x of o.body)x.color.copy(x.userData.c0).multiply(C1);
  for(const j of [0,1]){const z=q.w&&j?'joy':q.e;eye[j].visible=z==='open';eye[j].scale.setScalar(q.ek);eye[j].position.x=q.ex;eye[j].position.y=q.ey;shut[j].visible=z==='shut';joy[j].visible=z==='joy';}
  if(GL.visible&&GL.position.y<.045)for(const L of [eye,shut,joy])for(const e of L)e.visible=false;/* 선글라스 뒤의 눈은 그리지 않는다(밑으로 삐져나온다) */
  smile.visible=!q.m;open.visible=q.m==='open';oh.visible=q.m==='oh';oh.scale.setScalar(q.mo);bub.visible=q.bu>.05;bub.scale.setScalar(Math.max(.01,q.bu));
- o.G.scale.set(1+q.s,1-q.s,1+q.s);o.G.position.set(q.x,q.y,0);o.G.rotation.set(q.rx,q.ry,q.rz);o.pr(T,u,L);rr.render(sc,cm);};
+ o.G.scale.set(1+q.s,1-q.s,1+q.s);o.G.position.set(q.x,q.y,0);o.G.rotation.set(q.rx,q.ry,q.rz);o.moonF((B.nt?B:A).full);o.pr(T,u,L);rr.render(sc,cm);};
 const Q0=()=>({e:0,m:0,x:0,y:0,s:0,rx:0,ry:0,rz:0,ex:0,ey:0,ek:1,mo:1,bu:0,gu:0,hu:0,hr:0,sp:0,fl:0});
 /* c = 동작 이름('' 기본), i = 몇째 장 */
 const draw=(rr,k,c,i)=>{const a=parse(k),nt=a.nt,C=CLIP[c],u=C?0:i/NF,T=TAU*u,q=Q0();
