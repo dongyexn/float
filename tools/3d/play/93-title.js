@@ -1,9 +1,9 @@
 /* ---- 타이틀(2026-12-29, uinote/title/title.html)과 게임을 잇는 손잡이: 섬 고르기·새 섬·설정·내 캐릭터·시간, 그리고 타이틀에 띄울 내 섬 그림 찍기 ---- */
 if(window.__TTL&&!window.__CV){const T=window.__TTL,until=(ok,fn,ms=150)=>{const t=setInterval(()=>{if(ok()){clearInterval(t);fn();}},ms);};
  T.hook({env:()=>ENV,adv:d=>envAdv(d,UT.value),meta:()=>META,tap:()=>{try{SND.ui('tap');}catch(e){}},
-  pick:i=>{META.cur=i;saveMeta();},fresh:(i,seed,bl)=>newSlot(i,seed,bl,'kr'),seed:(ty,n)=>islSeed(ty==='flat'?'city':ty,n),make:(i,seed,bl)=>makeIsland(i,seed,bl,'kr'),open:i=>openSlot(i),
+  pick:i=>{META.cur=i;saveMeta();},fresh:(i,seed,bl)=>newSlot(i,seed,bl,'kr'),seed:(ty,n,sh)=>islSeed(ty==='flat'?'city':ty,n,sh),name:(i,nm)=>{const s=META.slots[i];if(s&&nm){s.name=nm;saveMeta();}},make:(i,seed,bl)=>makeIsland(i,seed,bl,'kr'),open:i=>openSlot(i),
   back:()=>{if(W&&T.ready){applyEnv();r.shadowMap.needsUpdate=true;need=true;}},
-  del:async(i,nm)=>{if(!i||i===META.cur||!(await confirmBox(nm+' 섬을 지울까요?','지우기')))return false;for(const k of SLOTX(i))try{localStorage.removeItem(k);}catch(e){}delete META.slots[i];saveMeta();return true;},
+  del:async(i,nm)=>{if(!i||i===META.cur||!(await confirmBox(nm+(/섬$/.test(nm)?'을':' 섬을')+' 지울까요?','지우기')))return false;for(const k of SLOTX(i))try{localStorage.removeItem(k);}catch(e){}delete META.slots[i];saveMeta();return true;},
   set:done=>{if($('set').hidden)$('setb').onclick();until(()=>$('set').hidden,done);},
   unset:()=>panelClose('set'),
   dress:done=>{applyEnv();need=true;let n=0;until(()=>CTL&&CTL.b15||++n>40,()=>{if(!CTL||!CTL.b15){done();return;}HERO0=0;czOpen(CTL);until(()=>!CZ,done);});}});
