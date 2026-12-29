@@ -15,10 +15,10 @@ def put(B,n,cx,cy,w,op=1,sh=0,flip=0,k=1):# 가운데 자리·폭(1200x630 기�
     if sh:
         L=Image.new('L',B.size,0);L.paste(a,(x,y+round(9*S*k)));L=L.filter(ImageFilter.GaussianBlur(11*S*k)).point(lambda v:round(v*sh));B.paste(Image.new('RGBA',B.size,(24,84,160,255)),(0,0),L)
     B.alpha_composite(m,(max(x,0),max(y,0)),(max(-x,0),max(-y,0)))
-def ga(B,k,dy=0):# 가(2026-12-29 사용자: 섬은 왼쪽): 왼쪽 섬, 오른쪽 로고와 구름이
+def ga(B,k,dy=0,isl=('resort_day',370,335,700)):# 가(2026-12-29 사용자: 섬은 왼쪽): 왼쪽 섬, 오른쪽 로고와 구름이
     P=lambda n,x,y,w,**o:put(B,n,x,y+dy,w,k=k,**o)
     P('c1_day',150,95,220,op=.75);P('c3_day',455,72,160,op=.6)
-    P('resort_day',370,335,700);P('c2_day',110,590,370,op=.97,flip=1);P('c0_day',555,612,360,op=.97)
+    P(*isl);P('c2_day',110,590,370,op=.97,flip=1);P('c0_day',555,612,360,op=.97)
     P('la_day',885,158,500,sh=.28);P('goorm',900,425,440,sh=.3)
 def na(B,k,dy=0):# 나: 가운데 로고와 큰 구름이, 양옆 섬
     P=lambda n,x,y,w,**o:put(B,n,x,y+dy,w,k=k,**o)
