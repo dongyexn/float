@@ -11,5 +11,5 @@ const job=Promise.all(Object.entries(L).map(async([k,v])=>[k,(await Promise.all(
 window.__PK=async()=>{let R;try{R=await job;}catch(e){const K='isle3d-pkr';let t=0;try{t=+sessionStorage.getItem(K)||0;sessionStorage.setItem(K,String(Date.now()));}catch(_){}
   if(navigator.onLine!==false&&Date.now()-t>60000){await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload();await new Promise(()=>{});}
   window.__LD&&__LD.bad&&__LD.bad();throw e;}
- for(const [k,t] of R)document.getElementById(k).textContent=t;const s=document.createElement('script');s.textContent=document.getElementById('fp-code').textContent;document.head.append(s);s.remove();
+ for(const x of R){document.getElementById(x[0]).textContent=x[1];x[1]='';}/* 원본 글은 바로 놓는다(약 40MB) */const s=document.createElement('script');s.textContent=document.getElementById('fp-code').textContent;document.head.append(s);s.remove();
  const c=await box;if(c){const keep=new Set(all.map(x=>x[0]));c.keys().then(q=>{for(const r of q){const h=/pk\/(\w+)\.bin/.exec(r.url);if(h&&!keep.has(h[1]))c.delete(r);}}).catch(()=>{});}};}

@@ -48,8 +48,8 @@ html.mob body #nb .ib{min-width:40px;min-height:40px}
 /* 서랍 갈래표 */
 html.mob body #cats .cscr>button,html.mob body #cats>button{min-height:33px;padding-top:6px;padding-bottom:5px;font-size:13.5px}html.mob body #pnx.on,html.mob body #ppv.on{width:36px;height:46px;bottom:24px}
 /* 코디: 옷 목록을 크게, 동작은 한 줄로 넘긴다 */
-html.mob #coord{width:min(400px,54%);top:8px;bottom:8px}html.mob body #coord .czact{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px 5px;touch-action:pan-x}html.mob #coord .czact::-webkit-scrollbar{display:none}html.mob body #coord .czact button{flex:0 0 62px;min-height:48px}
-html.mob body #coord .ch .ib,html.mob body #coord .ib{min-width:42px;min-height:42px}html.mob body #coord .sg button{min-height:38px}html.mob body #coord .sw .cd{width:27px;height:27px;position:relative}html.mob body #coord .swr{gap:3px}html.mob body #coord .sw .cd:not(.more)::after{content:"";position:absolute;inset:-11px -3px}/* 누르는 자리만 위아래로 넓힌다 */
+html.mob #coord{width:min(470px,60%);top:8px;bottom:8px}html.mob body #coord .czact{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px 5px;touch-action:pan-x}html.mob #coord .czact::-webkit-scrollbar{display:none}html.mob body #coord .czact button{flex:0 0 62px;min-height:48px}
+html.mob body #coord .ch .ib,html.mob body #coord .ib{min-width:42px;min-height:42px}html.mob body #coord .sg button{min-height:38px}html.mob body #coord .sg button{min-height:44px}html.mob body #coord .sw .cd{width:34px;height:34px;position:relative}html.mob body #coord .swr{gap:5px;justify-content:space-between}html.mob body #coord .sw .cd:not(.more)::after{content:"";position:absolute;inset:-11px -4px}/* 색은 크게, 누르는 자리는 위아래로 더(2026-12-29 사용자) */html.mob body #coord .ch button.nm{position:relative}html.mob body #coord .ch button.nm::after{content:"";position:absolute;inset:-14px -10px}
 html.mob body #coord .czr button{width:58px;height:52px}
 html.mob #coord:has(.fcs) .czact{display:none}
 html.mob #env{z-index:31}html.mob body:has(#nb:not([hidden])) #envb{visibility:hidden}html.mob body:has(#nb:not([hidden])) #top :is(#bldb,#mecz,#undo,#redo,#rotv){display:none!important}
