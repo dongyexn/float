@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>FLOAT 강아지·고양이 시안</title>
-<meta name="claude:search" content="FLOAT 게임의 강아지·고양이 새 모델 시안. 강아지 아홉 품종과 고양이 다섯 품종을 골라 털색, 동작, 빠르기를 바꾸며 3D로 돌려 본다. 옛 모델과 나란히 걷는 비교, 언덕길, 발자국 보기가 있다.">
+<meta name="claude:search" content="FLOAT 게임의 강아지·고양이 새 모델 시안. 강아지 열 품종과 고양이 다섯 품종을 골라 털색, 동작, 빠르기를 바꾸며 3D로 돌려 본다. 옛 모델과 나란히 걷는 비교, 언덕길, 발자국 보기가 있다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--ink:#4a3b31;--paper:#fffaf0;--line:#e9dcc6;--sky:#58aede;--deep:#2b7fb0}
@@ -54,7 +54,7 @@ let P=[],OLD=null;const drop=()=>{for(const o of P){sc.remove(o.p?o.p.g:o.g);if(
 const add=(n,c,x,z,k={})=>{const p=K.make(D,n,c);sc.add(p.g);const o={p,n,x,z,hd:0,x0:x,...k};P.push(o);return o;};
 const oldAdd=async(k,x)=>{OLD=OLD||{};if(!OLD[k])OLD[k]=await new GLTFLoader().loadAsync('old_'+k+'.glb');const T=OLD[k],g=SU.clone(T.scene),s={dog:.186,cat:.19}[k];g.scale.setScalar(s);g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false;m.material.roughness=1;}});const mx=new THREE.AnimationMixer(g),A={};for(const c of T.animations)A[c.name]=mx.clipAction(c);sc.add(g);P.push({g,mx,A,old:k,x,z:0,hd:0,x0:x,cur:''});};
 const setup=async()=>{drop();cam.off.set(0,0,0);if(S.m==='one'){add(S.n,S.c,0,0);cam.to(.62,.24,.62);}
- else if(S.m==='all'){NM.forEach((n,i)=>{const row=i<5?0:i<9?1:2,k=i-[0,5,9][row],w=[5,4,5][row];add(n,n==='kshort'?3:0,(k-(w-1)/2)*.27,(row-1)*.34);});cam.to(.0,.62,innerWidth<700?2.1:innerHeight<500?2.3:1.42);}
+ else if(S.m==='all'){NM.forEach((n,i)=>{const row=i<5?0:i<10?1:2,k=i-row*5,w=5;add(n,n==='kshort'?3:0,(k-(w-1)/2)*.27,(row-1)*.34);});cam.to(.0,.62,innerWidth<700?2.1:innerHeight<500?2.3:1.42);}
  else{const m=S.m;const L=[['old','dog',.39],['new','mix',.13],['old','cat',-.13],['new','kshort',-.39]];for(const[t,k,x]of L)if(t==='new')add(k,0,x,0);else{await oldAdd(k,x);if(S.m!==m)return;}cam.to(.62,.20,innerWidth<700?1.5:.98);}ui();};
 /* 카메라 */const C=new THREE.PerspectiveCamera(26,1,.02,30),cam={a:.6,e:.24,d:.6,ta:.6,te:.24,td:.6,off:new THREE.Vector3(),f:new THREE.Vector3(),to(a,e,d){this.ta=a;this.te=e;this.td=d*(innerWidth<innerHeight?1.35:1);}};
 const pt=new Map();cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);cv.style.cursor='grabbing';};cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);cv.style.cursor='';};
@@ -74,7 +74,7 @@ const mk=(h,t,f,k)=>{const b=document.createElement('button');b.type='button';b.
 for(const[k,t]of[['one','한 마리'],['all','모두'],['cmp','옛 모델과 비교']])mk($('md'),t,()=>{S.m=k;setup();},k);mk($('md'),'언덕길',()=>{hill=hill?0:1;ui();},'hill');mk($('md'),'느리게',()=>{S.slow=!S.slow;ui();},'slow');
 for(const[k,t]of ACT)mk($('ac'),t,()=>{S.a=k;ui();},k);
 $('spd').oninput=e=>{S.v=+e.target.value;S.a='walk';ui();};
-const ui=()=>{const one=S.m==='one',d=PETC2[S.n];$('nm').children[0].textContent=one?PETN2[S.n]:S.m==='all'?'강아지 아홉, 고양이 다섯':'옛 모델과 새 모델';$('nm').children[1].textContent=one?d[S.c].n:S.m==='all'?'아래에서 고르면 가까이 봅니다':'같은 빠르기로 걷습니다';on($('md'),b=>b.dataset.k===S.m||b.dataset.k==='hill'&&!!hill||b.dataset.k==='slow'&&!!S.slow);on($('ac'),b=>b.dataset.k===S.a);on($('br'),b=>one&&b.dataset.k===S.n);
+const ui=()=>{const one=S.m==='one',d=PETC2[S.n];$('nm').children[0].textContent=one?PETN2[S.n]:S.m==='all'?'강아지 열, 고양이 다섯':'옛 모델과 새 모델';$('nm').children[1].textContent=one?d[S.c].n:S.m==='all'?'아래에서 고르면 가까이 봅니다':'같은 빠르기로 걷습니다';on($('md'),b=>b.dataset.k===S.m||b.dataset.k==='hill'&&!!hill||b.dataset.k==='slow'&&!!S.slow);on($('ac'),b=>b.dataset.k===S.a);on($('br'),b=>one&&b.dataset.k===S.n);
  $('co').style.display=one?'':'none';$('co').replaceChildren();d.forEach((c,i)=>{const b=mk($('co'),'',()=>{S.c=i;P[0].p.color(i);ui();},i),q=document.createElement('i');const w=c.th[0]>-1||c.th[1]>-1?c.w:c.b,x=c.th[2]>-1?c.d:c.th[3]>-1?c.s:c.b;q.style.background=`conic-gradient(${c.b} 0 55%,${w} 0 78%,${x} 0)`;b.append(q,c.n);});on($('co'),b=>+b.dataset.k===S.c);
  $('spd').value=S.v;$('sp').lastElementChild.textContent=S.v<.1?'느긋하게':S.v<.22?'산책':S.v<.36?'종종걸음':'달리기';$('sp').style.opacity=S.a==='walk'?1:.55;
  $('lb').replaceChildren();lbs.length=0;if(!one&&!(S.m==='all'&&innerHeight<500))for(const o of P){const s=document.createElement('span');s.textContent=o.old?'지금 '+(o.old==='dog'?'강아지':'고양이'):S.m==='cmp'?'새 '+(D[o.n].kind==='dog'?'강아지':'고양이'):PETN2[o.n];$('lb').append(s);lbs.push(s);}};
