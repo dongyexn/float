@@ -619,3 +619,5 @@ body #ofpop{width:300px;padding:9px 11px 11px;gap:8px}
 @media (max-height:480px){body #ofpop{padding:6px 9px 8px;gap:5px}#ofpop .sg button{padding:4px 0}#ofpop .sv{height:52px}#ofpop .own{gap:6px;padding:6px}#ofpop .pgr{padding:6px 7px;gap:5px 4px}#ofpop .gtk{height:20px;margin:4px 0}#ofpop .gh{height:26px;margin-top:-13px}#ofpop input[type=text]{padding:4px 9px}}
 
 body #nb .stp .fc,body #ltr .stp .fc{object-position:50% 100%}/* 몸통이 우표 아래 테두리에 닿게 */
+/* 코디 창 동작 줄은 두 줄까지(2026-12-29 사용자). 나머지는 굴려서 — 줄 단위로 멈춘다. 폰은 mob.css가 한 줄 */
+html:not(.mob) body #coord .czact{grid-auto-rows:54px;max-height:110px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scroll-padding:6px;scrollbar-width:thin;scrollbar-color:rgba(120,90,50,.35) transparent}html:not(.mob) body #coord .czact button{scroll-snap-align:start}
