@@ -1,7 +1,36 @@
 diff --git a/tools/3d/block3d.html b/tools/3d/block3d.html
-index be08762..331b1e0 100644
+index be08762..03a4202 100644
 --- a/tools/3d/block3d.html
 +++ b/tools/3d/block3d.html
+@@ -3124,7 +3124,7 @@ const mk=(A,m,cast)=>{const g=new THREE.BufferGeometry();g.setAttribute('positio
+  /* sand: painted (terr 6), plus natural sandbanks — empty grass (terr 0) next to the river, in patches picked by a slow noise so not every bank turns sandy */
+  /* 분수 못(bgFount)의 물은 물가 모래를 만들지 않는다(2026-12-19) */const FNTW=new Set();for(const [bi,x0,y0,w,d] of BIGP)if(SNF[bi]==='bgFount')for(let yy=y0;yy<y0+d;yy++)for(let xx=x0;xx<x0+w;xx++)FNTW.add(yy*N+xx);
+  const SANDT=new Uint8Array(N*N);const sandRun=()=>{SANDT.fill(0);const hh=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+(D.seed||0)*.013)*43758.5453;return v-Math.floor(v);},vn=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return (hh(X,Y)*(1-sx)+hh(X+1,Y)*sx)*(1-sy)+(hh(X,Y+1)*(1-sx)+hh(X+1,Y+1)*sx)*sy;};
+-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!isLawn(x,y))continue;if(terr[i]===6||terr[i]===13){SANDT[i]=1;continue;}if((terr[i]!==0&&terr[i]!==2)||(kind[i]!==K.EMPTY&&kind[i]!==K.PARK)||lmkA[i]>=0||PAVE[i]||(MAN&&MAN[i]))continue;
++  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!isLawn(x,y))continue;if(terr[i]===6||terr[i]===13){SANDT[i]=1;continue;}if(window.__ISW)continue;if((terr[i]!==0&&terr[i]!==2)||(kind[i]!==K.EMPTY&&kind[i]!==K.PARK)||lmkA[i]>=0||PAVE[i]||(MAN&&MAN[i]))continue;
+    let d=9;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(riv(x+b,y+a)&&!FNTW.has((y+a)*N+x+b))d=Math.min(d,Math.max(Math.abs(a),Math.abs(b)));if(d>2)continue;
+    const n=vn(x/4.5,y/4.5)*.75+hh(x,y)*.25+(terr[i]===2?.25:0);if((d===1&&n>.42)||(d===2&&n>.62))SANDT[i]=1;}};sandRun();window.__SANDRUN=sandRun;
+  window.__SAND=SANDT;SANDR=SANDT;
+@@ -3404,8 +3404,8 @@ mat.onBeforeCompile=sh=>{{const MK=window.__MOCK||(window.__MOCK={rd:{value:new
+   {const M1=N+2,DD=new Float32Array(M1*M1),at=(x,y)=>(y+1)*M1+x+1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)DD[at(x,y)]=land(x,y)?1e6:0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=at(x,y);DD[i]=Math.min(DD[i],DD[i-1]+1,DD[i-M1]+1,DD[i-M1-1]+1.414,DD[i-M1+1]+1.414);}for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=at(x,y);DD[i]=Math.min(DD[i],DD[i+1]+1,DD[i+M1]+1,DD[i+M1+1]+1.414,DD[i+M1-1]+1.414);}
+    const hv=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);},vn=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,s=u*u*(3-2*u),t=v*v*(3-2*v);return (hv(X,Y)*(1-s)+hv(X+1,Y)*s)*(1-t)+(hv(X,Y+1)*(1-s)+hv(X+1,Y+1)*s)*t;};
+-   /* 턱 목록: [가장자리 거리, 그 턱까지의 블록 수] — 바깥은 가파르게, 안으로 갈수록 턱이 넓어진다 */const TR=[];{const Dm=N*.21/* 섬 폭의 1/5쯤(2026-12-24: 너무 길지 않게) */;let q=0;for(let k=0;;k++){q+=[2,3,2,3,3][k%5];const z=q*LH/Dm;if(z>.98)break;TR.push([Math.max(1.5+k*.9,Dm/2.5*Math.atanh(z)),q]);}}
+-   const QB=new Uint8Array(M1*M1);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=at(x,y);if(!land(x,y))continue;let d=DD[i];if(d>=1.5){const X=x&~1,Y=y&~1;let m=0,c=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])if(land(X+a,Y+b)){m+=DD[at(X+a,Y+b)];c++;}d=Math.max(1.5,m/c);}/* 두 칸 묶음으로 물러나 큰 덩어리로 보이게 */const e=d<1.5?0:d+((vn((x>>2)*.55,(y>>2)*.55)-.5)*2.6)/* 네 칸 덩어리로 들쭉날쭉 */*Math.min(1,d/4);let q=1;/* 맨 위 턱이 얇은 선반으로 보이지 않게 가장자리도 한 단은 두껍게 */for(const [a,b] of TR){if(e<a)break;q=b;}QB[i]=q;}
++   /* 턱 목록: [가장자리 거리, 그 턱까지의 블록 수] — 바깥은 가파르게, 안으로 갈수록 턱이 넓어진다 */const TR=[];{const Dm=(window.__ISW||N)*.21/* 섬 폭의 1/5쯤(2026-12-24: 너무 길지 않게) */;let q=0;for(let k=0;;k++){q+=[2,3,2,3,3][k%5];const z=q*LH/Dm;if(z>.98)break;TR.push([Math.max(1.5+k*.9,Dm/2.5*Math.atanh(z)),q]);}}
++   if(window.__ISW){TR.length=0;TR.push([1.6,3],[2.8,5],[4.4,7]);}const QB=new Uint8Array(M1*M1);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=at(x,y);if(!land(x,y))continue;let d=DD[i];if(d>=1.5){const X=x&~1,Y=y&~1;let m=0,c=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])if(land(X+a,Y+b)){m+=DD[at(X+a,Y+b)];c++;}d=Math.max(1.5,m/c);}/* 두 칸 묶음으로 물러나 큰 덩어리로 보이게 */const e=d<1.5?0:d+((vn((x>>2)*.55,(y>>2)*.55)-.5)*(window.__ISW?1.2:2.6))/* 네 칸 덩어리로 들쭉날쭉 */*Math.min(1,d/4);let q=1;/* 맨 위 턱이 얇은 선반으로 보이지 않게 가장자리도 한 단은 두껍게 */for(const [a,b] of TR){if(e<a)break;q=b;}QB[i]=q;}
+    const P=[],Nn=[],Cc=[],quad=(a,b,c,d,n,s0,s1)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],w=(u[1]*v[2]-u[2]*v[1])*n[0]+(u[2]*v[0]-u[0]*v[2])*n[1]+(u[0]*v[1]-u[1]*v[0])*n[2];if(w<0)P.push(...a,...c,...b,...a,...d,...c);else P.push(...a,...b,...c,...a,...c,...d);for(let k=0;k<6;k++)Nn.push(...n);for(const s of w<0?[s0,s1,s0,s0,s1,s1]:[s0,s0,s1,s0,s1,s1])Cc.push(s,s,s);};
+    /* 둥근 밑면(2026-12-25 사용자: 하부도 똑같이 부드럽게): 땅 블록과 같은 규칙 — 튀어나온 모퉁이는 둥글게, 안쪽 모퉁이는 메우고, 맨 아랫단은 밑모서리를 안으로 말아 넣는다. 맨 위에 얇은 테 한 단(H0)을 두어 섬 가장자리 밑도 말린다 */
+    const H0=.26,qA=(x,y)=>land(x,y)?QB[at(x,y)]+1:0,yT=k=>k?UB-H0-LH*(k-1):UB,NC=3,RC=.49,RF=.38,RB=.30,
+@@ -3630,7 +3630,7 @@ vLN=lfN;vec3 objectNormal=lfN;`).replace('#include <begin_vertex>','vec3 transfo
+    for(let k=0;k<30;k++){c2.fillStyle=`rgba(${Rr()<.5?'190,150,90':'255,240,200'},.25)`;c2.beginPath();c2.ellipse(Rr()*256,Rr()*256,10+Rr()*30,6+Rr()*12,Rr()*3,0,7);c2.fill();}
+    for(let k=0;k<14&&!NT;k++){const x=Rr()*256,y=Rr()*256,r=5+Rr()*9;c2.fillStyle='#b9a283';c2.beginPath();c2.ellipse(x,y,r,r*.7,0,0,7);c2.fill();c2.fillStyle='rgba(255,255,255,.4)';c2.beginPath();c2.ellipse(x-r*.3,y-r*.3,r*.3,r*.2,0,0,7);c2.fill();}
+    const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;{const bm=new THREE.MeshStandardMaterial({map:t,color:NT?'#b4d8cf':'#b9c8c4',roughness:.9});if(NT){bm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=max(outgoingLight,reflectedLight.indirectDiffuse*vec3(1.7,2.3,2.4));\n#include <opaque_fragment>');};bm.customProgramCacheKey=()=>'natBed';}add2(g,bm,false);}}/* 물 밑은 모래·돌(물빛에 살짝 잠긴 색) */
+- if(NT)water.envMapIntensity=.05;/* 조명용 가상 방의 네모 천장 등이 숄더뷰 물에 흰 얼룩으로 비쳤다 — 하늘은 셰이더가 따로 비춘다 */water.transparent=true;water.opacity=.88;water.depthWrite=false;{/* 바다섬처럼 둘레가 거의 물이면 폭포 장막을 짧게 — 블록으로 좁아지는 밑면이 보이게(2026-12-24) */let e=0,wv=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(land(x,y)&&!(land(x+1,y)&&land(x-1,y)&&land(x,y+1)&&land(x,y-1))){e++;if(riv(x,y))wv++;}const u=window.__UFE||(window.__UFE={value:new THREE.Vector2()});if(wv>e*.4)u.value.set(-6.5,-1.2);else u.value.set(-26,-6);}water.onBeforeCompile=sh=>{sh.uniforms.uFE=window.__UFE;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;uniform vec2 uFE;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(uFE.x,uFE.y,vWY);');
++ if(NT)water.envMapIntensity=.05;/* 조명용 가상 방의 네모 천장 등이 숄더뷰 물에 흰 얼룩으로 비쳤다 — 하늘은 셰이더가 따로 비춘다 */water.transparent=true;water.opacity=.88;water.depthWrite=false;{/* 바다섬처럼 둘레가 거의 물이면 폭포 장막을 짧게 — 블록으로 좁아지는 밑면이 보이게(2026-12-24) */let e=0,wv=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(land(x,y)&&!(land(x+1,y)&&land(x-1,y)&&land(x,y+1)&&land(x,y-1))){e++;if(riv(x,y))wv++;}const u=window.__UFE||(window.__UFE={value:new THREE.Vector2()});if(wv>e*.4)u.value.set(-6.5,-1.2);else u.value.set(window.__ISW?-6.2:-26,window.__ISW?-1.6:-6);}water.onBeforeCompile=sh=>{sh.uniforms.uFE=window.__UFE;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;uniform vec2 uFE;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(uFE.x,uFE.y,vWY);');
+  if(!sh.fragmentShader.includes('#define TOON')){/* 수면만(폭포 재질은 이 함수를 빌려 쓰므로 건너뜀): 물가 거리에 따라 얕은 청록 → 깊은 남색, 깊은 물 위 햇빛 반짝임 */
+   sh.uniforms.uT=UT;sh.uniforms.tSh={value:water.userData.tSh};sh.uniforms.uShN={value:water.userData.shN||128};Object.assign(sh.uniforms,window.__WSKY||(window.__WSKY={uSkyR:{value:new THREE.Color('#cfe9fb')},uSkyK:{value:0},uSunV:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color('#fff1d0')},uSunA:{value:0},uWN:{value:0}}),window.__WRF||(window.__WRF={tRf:{value:null},uRfM:{value:new THREE.Matrix4()},uRfY:{value:0},uRfK:{value:0},uRfC:{value:new THREE.Vector2(1,1)}}));Object.assign(sh.uniforms,window.__RPU||(window.__RPU={uRq:{value:Array.from({length:12},()=>new THREE.Vector4(0,0,-99,0))},uRt:{value:Array.from({length:14},()=>new THREE.Vector4(0,0,-1,0))},uRw:{value:Array.from({length:4},()=>new THREE.Vector4())},uRr:{value:[0,0,0,0]},uRtE:{value:0},uRqB:{value:new THREE.Vector4(0,0,0,0)},uRqC:{value:new THREE.Vector4(0,0,0,.6)}}));/* 헤엄 물결(85-render.js RIP) */window.__WATM=water;/* 잠수한 내 캐릭터 위의 물만 맑게(2026-12-27): uDv = 수면에서 그 자리 x,z, 반경, 세기 */sh.uniforms.uDv=window.__UDV||(window.__UDV={value:new THREE.Vector4(0,0,.4,0)});sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor.a*=smoothstep(uFE.x,uFE.y,vWY);','gl_FragColor.a*=smoothstep(uFE.x,uFE.y,vWY);\nif(uDv.w>.01)gl_FragColor.a*=1.-uDv.w*(1.-smoothstep(0.,uDv.z,distance(vWXZ,uDv.xy)));').replace('uniform vec2 uFE;','uniform vec2 uFE;uniform vec4 uDv;');sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWXZ;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWXZ=(modelMatrix*vec4(transformed,1.0)).xz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;uniform sampler2D tSh;uniform float uShN;uniform vec3 uSkyR;uniform float uSkyK;uniform vec3 uSunV,uSunC;uniform float uSunA,uWN;uniform sampler2D tRf;uniform mat4 uRfM;uniform float uRfY,uRfK;uniform vec2 uRfC;varying vec2 vWXZ;float vSh;float wh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh2(i),wh2(i+vec2(1,0)),f.x),mix(wh2(i+vec2(0,1)),wh2(i+vec2(1,1)),f.x),f.y);}\n'+RIPG+'')
 @@ -3917,7 +3917,7 @@ pzMake('lane',paint,{},i=>{const m=rmk(i);return m.w.length?m.k:'';},i=>rmk(i).w
    /* 잎 색 5단계(연두 → 진한 녹색): 넓은잎 나무 중간색 대비 배율을 인스턴스 색으로 곱한다. 가까운 나무끼리 비슷한 색이 모이게(4칸 묶음마다 한 단계, 나무마다 40%는 이웃 단계로). 벚나무는 철마다 색이 바뀌어 뺀다 */
    const PCOL=window.__PCOL=(()=>{/* 보도블록 무늬별 평균색(경계석 바탕 #bdbdbd 대비 배율) — PAVE 1~6 = PT1·PT2·PT3·PT4·PT5·농로 */const B=window.__BTX||{},base=new THREE.Color('#bdbdbd'),cv=document.createElement('canvas');cv.width=cv.height=8;const g=cv.getContext('2d');return [B.PT1,B.PT2,B.PT3,B.PT4,B.PT5,B.NGT,B.PCK].map(t=>{if(!t||!t.image)return null;try{g.clearRect(0,0,8,8);g.drawImage(t.image,0,0,8,8);const d=g.getImageData(0,0,8,8).data;let r=0,gg=0,b=0;for(let k=0;k<d.length;k+=4){r+=d[k];gg+=d[k+1];b+=d[k+2];}const n=d.length/4,c=new THREE.Color().setRGB(r/n/255,gg/n/255,b/n/255,THREE.SRGBColorSpace);c.r/=base.r;c.g/=base.g;c.b/=base.b;return c;}catch(e){return null;}}).concat([null,null,null,(()=>{const c=new THREE.Color('#cdbfa4');c.r/=base.r;c.g/=base.g;c.b/=base.b;return c;})()]);})();PCOL.w=new THREE.Color(1,1,1);
@@ -12,29 +41,42 @@ index be08762..331b1e0 100644
     const sc2=T3_?ST_?.92:T4[t][1]+hs(i,9)*T4[t][2]/* 2026-12-23: 건물·주민에 견줘 줄임 — 주민 키(.4)의 두 배 반쯤, 2층집 처마 아래 */:.88+hs(i,9)*.5;/* 나무를 전체적으로 조금 키웠다 */q.setFromAxisAngle(Y,((T3_&&t!==2?hs(i,75)*4:(hs(i,75)*4)|0)+ROT[i])*Math.PI/2);const st=TT[t].h*sc2/.4;
     S.set(0,0,0);/* 기둥은 새 줄기(뿌리 줄기 묶음)가 그린다 */m4.compose(V.set(x,h,z),q,S);iT.setMatrixAt(iT.count++,m4);S.set(sc2,1,sc2);const qT=q.clone();if(T3_&&PAVE[i]){S.set(1,1,1);q.identity();}/* 가로수 바닥(tree.js base): 줄눈에 맞춰 돌리지 않는다 */if(!PAVE[i])S.set(0,0,0);/* 잔디 위 나무는 널빤지 대신 뿌리 */m4.compose(V.set(x,h,z),q,S);{const pp=PAVE[i]?iPg:iP;if(PAVE[i])iPg.setColorAt(iPg.count,T3_?PCOL.w:PCOL[PAVE[i]-1]||PCOL.w);pp.setMatrixAt(pp.count++,m4);(pp.userData.propA||(pp.userData.propA=[])).push(i);}q.copy(qT);
 diff --git a/tools/3d/gen.js b/tools/3d/gen.js
-index 8ba9ca3..a5d7d34 100644
+index 8ba9ca3..0a65f77 100644
 --- a/tools/3d/gen.js
 +++ b/tools/3d/gen.js
-@@ -605,4 +605,21 @@ const eco42=o=>{const {N,NN,K,TWA,terr,kind,deco,ocean,LVL,lmkA,pv,sl,prop,bigm,
+@@ -605,4 +605,34 @@ const eco42=o=>{const {N,NN,K,TWA,terr,kind,deco,ocean,LVL,lmkA,pv,sl,prop,bigm,
  };
  /* 41판(2026-12-25): 나무를 약 30% 줄인다 — 풀밭 나무는 셋에 하나, 포장 위 가로수는 조금만. 칸 번호로 정해 언제나 같다. 예전 섬은 게임이 열 때 한 번 같은 규칙으로 솎는다(keep = 사람이 심은 칸) */
  const thin41=(deco,pv,keep)=>{for(let i=0;i<deco.length;i++){if(!(deco[i]>=1&&deco[i]<=21)||(keep&&keep[i]&2))continue;const s=Math.sin(i*39.3467+4.17)*24634.6345;if(s-Math.floor(s)<(pv[i]?.18:.34))deco[i]=0;}};
 -const genIsland=(type,shape,num,NS=128,ver=1)=>{const g=genIsland0(type,shape,num,NS,ver);if(!g.q)return g;const sc=q=>Math.min(1,q[0]/(NS*1.5))+Math.min(1,q[1]/6);let b=g,bs=sc(g.q);for(let k=1;k<=9&&(b.q[0]<NS*1.5||b.q[1]<4);k++){const h=genIsland0(type,shape,num+k*1009,NS,ver),s=sc(h.q);if(s>bs+1e-9){b=h;bs=s;}}return b;};
 +const genIsland=(type,shape,num,NS=128,ver=1)=>{if(num>=7000)return MINI(num-7000);const g=genIsland0(type,shape,num,NS,ver);if(!g.q)return g;const sc=q=>Math.min(1,q[0]/(NS*1.5))+Math.min(1,q[1]/6);let b=g,bs=sc(g.q);for(let k=1;k<=9&&(b.q[0]<NS*1.5||b.q[1]<4);k++){const h=genIsland0(type,shape,num+k*1009,NS,ver),s=sc(h.q);if(s>bs+1e-9){b=h;bs=s;}}return b;};
 +
-+const MINI=v=>{const B=genIsland0('resort','round',5,50,43);const N=50,n=N*N,U=()=>new Uint8Array(n),terr=U(),kind=U(),lvl=U(),deco=U(),ocean=U(),LVL=U(),pv=U(),sl=U(),prop=U(),SP=U(),H=new Uint8Array(51*51),L=new Int32Array(n).fill(-1);
-+ const id=(x,y)=>y*N+x,h=(x,y,k)=>{const s=Math.sin(x*12.9898+y*78.233+k*37.7)*43758.5453;return s-Math.floor(s);};
-+ const land=(x,y)=>{const a=Math.abs(x-24.5),b=Math.abs(y-24.5),t=Math.atan2(y-24.5,x-24.5);return Math.pow(a**2.8+b**2.8,1/2.8)<8.75+.4*Math.sin(t*3+1)+.35*Math.sin(t*5);};
-+ const big=[['hanok',18,18,2,2,'x+'],['farmhouse',17,23,2,2,'x+'],['yangok',18,28,2,2,'z+'],['chapel',25,17,2,2,'z+'],['slateHouse',26,21,2,2,'x+'],['farmhouse',30,22,2,2,'z+'],['yangok',26,26,2,2,'z+'],['yangokBlue',30,27,2,2,'x+'],['farmhouse',26,30,2,2,'z+'],['lighthouse',29,17,2,2,'z+']];
-+ const used=new Set();for(const [k,x,y,w,d] of big)for(let b=0;b<d;b++)for(let a=0;a<w;a++)used.add(id(x+a,y+b));
-+ const path=new Set();const P=(x0,y0,x1,y1)=>{for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++)for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)path.add(id(x,y));};
-+ P(19,26,28,26);P(25,20,25,32);P(28,24,28,32);P(25,24,31,24);P(28,29,30,29);P(19,25,19,27);P(25,20,30,20);P(26,19,26,20);
-+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=id(x,y);if(!land(x,y)){ocean[i]=1;continue;}const s=x+y,q=s+Math.sin(x*.9)*.7;LVL[i]=1+(q<42.5&&x<25?1:0)+(q<36.4?1:0);if(x-y>10.5&&LVL[i]===1)terr[i]=6;
-+  const river=(x===22||x===23)&&y>17||(y>=18&&y<=20&&x>=22&&x<=24);if(river){terr[i]=1;if(path.has(i))pv[i]=4;continue;}if(used.has(i))continue;if(path.has(i)){pv[i]=10;continue;}
-+  const r=h(x,y,1),r2=h(x,y,2),e=!land(x+1,y)||!land(x-1,y)||!land(x,y+1)||!land(x,y-1),back=s<42;if(terr[i]===6){if(r<.3)deco[i]=1+((r*97)|0)%20;else if(r>.85)prop[i]=12;continue;}
-+  if(r<(back?.46:e&&s<56?.34:.13)){deco[i]=1+((r*997)|0)%20;SP[i]=1+(back?(r2<.3?2:r2<.55?3:r2<.8?0:4):(r2<.55?3:r2<.8?0:4));}else if(r>(back?.8:.45))deco[i]=201;}
-+ for(const [k,x,y,w,d] of big){const l=LVL[id(x+w-1,y+d-1)];for(let b=0;b<d;b++)for(let a=0;a<w;a++){LVL[id(x+a,y+b)]=l;terr[id(x+a,y+b)]=0;}}
-+ for(const [x,y,s] of [[24,28,4],[29,31,4],[20,24,4],[31,20,4],[24,22,4]]){const i=id(x,y);if(terr[i]===1||pv[i]||used.has(i))continue;deco[i]=5;SP[i]=s;}
++/* 손바닥 섬 설계도: 숫자 = 단(3 언덕·2 숲·1 마을), W·w = 물(2단·1단), s 모래, f 밭, p 흙길, B 다리 */
++const PLAN=[
++'..33322222211....',
++'.3333222222211s..',
++'3333322WW22211ss.',
++'333322WWW2211sss.',
++'333222WWW2111ssss',
++'222222www1111ssss',
++'222222www1pppppss',
++'111111ww11p11111s',
++'111111ww11p11111s',
++'1pppppBBppp111111',
++'1ffp1ww111p111111',
++'1fff1ww111p111111',
++'1fffww1111pppppp.',
++'.1ffww11111p1111.',
++'.11ww111111p1111.',
++'...ww111111p11...'];
++const MINI=v=>{const B=genIsland0('resort','round',5,50,43);const N=50,n=N*N,U=()=>new Uint8Array(n),terr=U(),kind=U(),lvl=U(),deco=U(),ocean=U().fill(1),LVL=U(),pv=U(),sl=U(),prop=U(),SP=U(),H=new Uint8Array(51*51),L=new Int32Array(n).fill(-1),id=(x,y)=>y*N+x;
++ PLAN.forEach((r,b)=>{if(r.length!==17)throw Error('plan '+b+' '+r.length);[...r].forEach((c,a)=>{if(c==='.')return;const i=id(16+a,16+b);ocean[i]=0;LVL[i]=c==='3'?3:c==='2'||c==='W'?2:1;if('WwB'.includes(c))terr[i]=1;if(c==='B')pv[i]=4;if(c==='p')pv[i]=10;if(c==='s')terr[i]=6;if(c==='f')terr[i]=10;});});
++ /* 건물은 모두 한 채씩 */const big=[['bgMill',17,17,3,3,'z+'],['cabin',25,17,2,2,'z+'],['hanok',19,20,2,2,'z+'],['farmhouse',17,23,2,2,'z+'],['terraceBakery',28,25,4,3,'z+'],['lighthouse',30,19,2,2,'z+'],['villageTree',24,26,2,2,'z+'],['bgTulip',22,29,4,2,'z+']];
++ const T=(sp,L)=>{for(const [x,y] of L){const i=id(x,y);deco[i]=1+((x*7+y*13)%20);SP[i]=sp+1;}};
++ /* 개울 따라 벚꽃 */T(3,[[21,24],[25,23],[20,27],[18,30],[30,30],[25,21]]);
++ T(2,[[20,16],[22,16],[24,16],[16,19],[16,20],[17,21]]);T(0,[[23,16],[27,18],[16,22],[27,20],[28,17]]);T(4,[[18,22],[24,17]]);T(0,[[29,18],[32,24],[31,17]]);
++ const enc=(n,d)=>(n&15)|((d+1)<<4)|((n>>4)<<7);for(const [x,y,k,d] of [[25,31,1,0],[31,29,1,1],[27,24,8,0],[32,22,12,1],[31,22,12,1],[21,21,17,0]])prop[id(x,y)]=enc(k,d);
++ for(const [x,y] of [[22,31],[24,31],[26,30],[28,30],[29,31],[28,29],[26,29],[24,22],[25,23],[22,24],[22,17],[23,17],[21,20],[20,22],[19,24],[16,24],[16,27],[32,26],[21,28]])deco[id(x,y)]=deco[id(x,y)]||201;
 + for(let y=1;y<50;y++)for(let x=1;x<50;x++)H[y*51+x]=Math.max(0,Math.min(LVL[id(x,y)],LVL[id(x-1,y)],LVL[id(x,y-1)],LVL[id(x-1,y-1)])-1);
-+ window.__SPK=SP;
++ window.__SPK=SP;window.__ISW=25;
 + return Object.assign({},B,{N,HN:51,H:b64e(H),terr:b64e(terr),kind:b64e(kind),lvl:b64e(lvl),deco:b64e(deco),ocean:b64e(ocean),LVL:b64e(LVL),lmkA:b64e(new Uint8Array(L.buffer)),pv:b64e(pv),sl:b64e(sl),prop:b64e(prop),p16:0,big,rail:null,q:undefined});};

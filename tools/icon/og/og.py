@@ -17,8 +17,8 @@ def put(B,n,cx,cy,w,op=1,sh=0,flip=0,k=1):# 가운데 자리·폭(1200x630 기�
     B.alpha_composite(m,(max(x,0),max(y,0)),(max(-x,0),max(-y,0)))
 def ga(B,k,dy=0):# 가(2026-12-29 사용자: 섬은 왼쪽, 넓은 섬 넷은 고르지 않음): 왼쪽 손바닥 섬(mini.md), 오른쪽 로고와 구름이
     P=lambda n,x,y,w,**o:put(B,n,x,y+dy,w,k=k,**o)
-    P('c1_day',112,72,180,op=.75);P('c3_day',520,66,150,op=.6)
-    P('mini_day',318,420,596);P('c2_day',70,612,330);P('c0_day',500,618,400)
+    P('c1_day',118,84,180,op=.75);P('c3_day',535,92,150,op=.6)
+    P('mini_day',325,312,620);P('c2_day',80,618,330);P('c0_day',500,612,380)
     P('la_day',900,158,490,sh=.28);P('goorm',905,425,440,sh=.3)
 def na(B,k,dy=0):# 나: 가운데 로고와 큰 구름이, 양옆 섬
     P=lambda n,x,y,w,**o:put(B,n,x,y+dy,w,k=k,**o)
