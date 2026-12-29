@@ -83,7 +83,7 @@ const HPA=(k,v,q,w,d)=>{const PI=Math.PI,stool=.102;
  if(k==='bed')return q==='sleep'?[w>.6?.165:0,.240,-d/2+.375,0]:[w/2-.10,.255,.10,PI/2];
  if(k==='tub')return[w/2-.225,.190,0,-PI/2];
  if(k==='piano')return[0,.166,.195,PI];if(k==='kota')return[0,.114,.425,PI];
- if(k==='toilet')return[0,.172,.0,0];if(k==='wbench')return[0,.200,.010,0];if(k==='swing')return[0,.176,-.065,0];if(k==='seat')return[-.055,.105,-.034,0];
+ if(k==='toilet')return[0,.172,.0,0];if(k==='wbench')return[0,.200,.010,0];if(k==='swing')return[0,.176,-.050,0];if(k==='seat')return[-.055,.105,-.034,0];
  if(k==='arm')return[0,[.180,.172,.160][v||0]||.18,hpS(k,v,-.022),0];if(k==='chair')return[0,[.154,.142,.145][v||0]||.154,hpS(k,v,-.034),0];
  if(q==='wash'){/* 물이 떨어지는 자리 [x, 꼭지 끝 높이, 앞뒤, 물낯 높이]: 그 앞에 선다 */const W=(w-.02)/Math.max(1,Math.round(w/.25)),T=k==='basin'?[-.03,.336,-.031,.306]:k==='kitchen'?[w/2-.01-W*1.1,.284,-.028,.228]:[-.045,.308,.004,.178],z=d/2+.040,st=k==='basin'?.172:stool;/* 세면대는 그릇 턱(.334)이 높아 발판도 높다 */return[T[0],st,z,PI,st/stool,[(T[1]-st)/B15S,(z-T[2])/B15S,(T[3]-st)/B15S]];}
  if(k==='kitchen'&&q==='cook')return[-w/2+.01+(w-.02)/Math.max(1,Math.round(w/.25))*1.5,stool,d/2+.050,PI,1];
