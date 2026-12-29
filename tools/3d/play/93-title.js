@@ -5,8 +5,7 @@ if(window.__TTL&&!window.__CV){const T=window.__TTL,until=(ok,fn,ms=150)=>{const
   back:()=>{if(W&&T.ready){applyEnv();r.shadowMap.needsUpdate=true;need=true;}},
   del:async(i,nm)=>{if(!i||i===META.cur||!(await confirmBox(nm+((c=>c>=0&&c<11172&&c%28)(nm.charCodeAt(nm.length-1)-44032)?'과':'와')+' 영영 헤어질까요?','헤어지기')))return false;for(const k of SLOTX(i))try{localStorage.removeItem(k);}catch(e){}delete META.slots[i];saveMeta();return true;},
   set:done=>{if($('set').hidden)$('setb').onclick();until(()=>$('set').hidden,done);},
-  unset:()=>panelClose('set'),
-  dress:done=>{applyEnv();need=true;let n=0;until(()=>CTL&&CTL.b15||++n>40,()=>{if(!CTL||!CTL.b15){done();return;}HERO0=0;czOpen(CTL);until(()=>!CZ,done);});}});
+  unset:()=>panelClose('set')});
  /* 처음 하는 사람: 섬에 들어서면 내 캐릭터부터 꾸민다(타이틀에서 이미 꾸몄으면 건너뜀) */until(()=>T.ready&&!T.on&&$('ld').hidden&&CTL&&CTL.b15&&T3.on,()=>{if(!HERO0||CZ||/still/.test(location.hash))return;HERO0=0;setTimeout(()=>{if(CTL&&!CZ&&!T.on){czOpen(CTL);msg('나만의 캐릭터를 꾸며 보세요',2600);}},500);},400);
  /* 타이틀로 나가기: 폰은 오른쪽 위 메뉴, PC는 설정 판 맨 아래 쪽지 */{const b=document.createElement('button');b.id='tout';b.type='button';b.innerHTML=(window.__NI?window.__NI('home'):'')+'<span class="tl">첫 화면으로</span>';b.onclick=()=>{panelClose('set',true);if(CZ)czClose();plUnlock();KEYS.clear();lateFlush();saveEnv();thumbNow();T.show();capT=performance.now();};const P=$('mpop');if(P){b.setAttribute('role','menuitem');P.append(b);}else{const m=document.createElement('div');m.className='memo m5';m.append(b);$('set').append(m);}}
  /* 내 섬 그림: 타이틀이 떠 있고 아무 일이 없을 때 낮·아침·저녁·밤을 한 장씩. 섬을 고쳤거나 계절이 바뀌었을 때만. 브라우저 칸(Cache 'float-ttl')에 둔다. 카메라·빛은 시안의 섬 그림(sian/title/day/cap.js)과 같다 */
