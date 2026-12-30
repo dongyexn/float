@@ -16,7 +16,7 @@
 | 주민 얼굴 나머지 96종(옛 G001~G100 중) | `base15/facepng/w/` (`faces.json`의 old가 G로 시작) | 생성 그림 | 제미나이 생성 시트 100종을 잘라 가공(FACE-EXPR.md 19~20차) | **확인 필요**: 생성 서비스 약관상 상업 이용 가능 여부, "Gemini 파생물 베끼지 않기" 결정과의 관계 |
 | 얼굴 부위(눈·눈썹·입·홍조)와 프리셋 76종 | `face/cut/parts.json`, `face/cut/w/` | 위 두 줄의 얼굴 그림에서 파생 | 남긴 얼굴에서 부위를 떼어 손질(`face/README.md`). 눈물·별·꽃 눈은 직접 제작 | 위 두 줄과 같다 |
 | 주민 테스트용 옛 점토 얼굴 A~T·U·V | `base15/faces15.json` | 직접 제작 | `faces15.py`(게임에서는 v184부터 뺌, 배치 도구용) | 우리 것 |
-| 개·고양이 | `pets/cat.glb`, `pets/dog.glb` | **미확인** | `animate_pets.py`로 동작만 넣음. 원본 .blend 출처 기록 없음 | 확인 필요 |
+| 개·고양이 | `pets/cat.glb`, `pets/dog.glb` | **미확인** | `animate_pets.py`로 동작만 넣음. 원본 .blend 출처 기록 없음 | 확인 필요 — 지우고 직접 만든 새 판(PETS.md)으로 바꿀 예정(2026-12-29 사용자) |
 | 옛 사람 주민 템플릿(기록용) | `blender/` | 외부 각색 | CGTrader Sunny Lazy Bear 각색. 원본·각색 .blend는 재배포 금지라 레포에 없음, 게임에서도 안 씀 | 재배포 금지 |
 | 배경음 메인 테마 '떠다니는 구름 사이로'(2026-12-19 새로 씀) | `bgm/main.mp3`·`main_night.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/main.py`(E장조 96BPM, 피아노 주선율·비브라폰 B·인트로 필터 열림·점8분 딜레이·역재생 피아노 스웰) — 업라이트 피아노·비브라폰·마림바·하이햇·스네어는 VCSL, 비올라·콘트라베이스 피치카토·클라리넷은 VSCO2 CE, 뮤트 킥은 VSCO 1 | VCSL CC0 / VSCO CC0 |
 | 배경음 봄 테마 '꽃의 행진'(2026-12-19 새로 씀) | `bgm/spring.mp3`·`spring_night.mp3` (빌드 시 루트 `bgm/`로 복사) | 직접 제작(외부 재료) | `bgm/src/spring.py`(F장조 90BPM, 피아노 주선율·하프 3-3-2 분산화음·피치카토 합주 A1·플루트 B·행진 타악) — 업라이트 피아노·하프·셰이커·스네어는 VCSL, 비올라·첼로·콘트라베이스 피치카토·플루트·클라리넷은 VSCO2 CE, 뮤트 킥은 VSCO 1 | VCSL CC0 / VSCO CC0 |
@@ -32,7 +32,8 @@
 | (2026-12-18까지) UI·편집 효과음 15종(버튼·창·도구·항목·켜기/끄기·저장·칠하기·건물·회전·불가·되돌리기·다시하기, 2026-12-13) | `sfx/*.wav`(`sfx/mkesm.py`) → index.html `#sfx` | Epic Stock Media 'Hyper Casual Game UI' 팩(사용자 보유) / 사진 셔터만 wyzowl SFX Kit | 잔향·딜레이·음높이·자르기 후 0.5배, 24kHz 모노 | Epic Stock Media 상용 라이선스(사용자 구매) — 원본 팩은 저장소에 두지 않음 / SFX Kit CC0 |
 | 조작 효과음 4종(점프·첨벙·헤엄 2, 2026-12-12) | `sfx/{jump,splash,swim0,swim1}.wav` | 직접 제작 | `sfx/mkctl.py`로 사인 스윕·노이즈만 합성(샘플 안 씀) | 해당 없음 |
 | 커서 | `float-cursor.js` | 직접 제작 | float-cursor | 우리 것 |
-| 아이콘 | `icons/` | 미확인 | 기록 없음 | 확인 필요 |
+| 링크 미리보기 그림 | `icons/og.jpg` | 직접 제작 | 게임에서 찍은 섬·구름 로고·구름이를 `tools/icon/og/og.py`로 합침 | 우리 것 |
+| 앱 아이콘·파비콘 | `icons/` | 직접 제작 | 게임의 구름이 모델을 `tools/icon/goorm.py`로 구움 | 우리 것 |
 | three.js 0.160 | 빌드에 포함 | 외부 | three.js | MIT |
 | 환경음·물체 소리·정각 차임(2026-12-19) | `amb/*.mp3`(빌드 시 루트 `amb/`로 복사) | 직접 제작(외부 재료) | `sfx/mkamb.py` — 파도(오션 드럼)·차임(튜뷸러 벨)·건널목 종(아고고)·새(볼 휘슬)·기적(장난감 기차 호루라기)은 VCSL, 바람은 HYOSIN 96종 팩, 새 지저귐·귀뚜라미·매미·비·잎·개울·분수·바퀴·엔진은 직접 합성 | VCSL CC0 / HYOSIN 상업 이용 가능 |
 | 놓기 재질·이어 놓기 반짝(2026-12-19) | `sfx/mat_*.wav`·`sfx/spark.wav` | 직접 가공 | `sfx/mkamb.py` — 우드블록·트라이앵글·마크 트리는 VCSL, 유리잔·물방울은 HYOSIN 96종 팩(돌·풀·흙·모래는 기존 발소리 재사용) | VCSL CC0 / HYOSIN 상업 이용 가능 |

@@ -1,0 +1,10 @@
+(()=>{window.__CL=v=>{let st=document.getElementById('cls');if(!st){st=document.createElement('style');st.id='cls';document.head.appendChild(st);}
+document.querySelectorAll('.zcl').forEach(e=>e.remove());const c=document.getElementById('coord'),mob=document.documentElement.classList.contains('mob');
+const base='body #coord>.ch{display:none!important}body #coord .ofcard{padding-top:10px}';
+if(v==='A'){st.textContent=base+`#coord .zcl{all:unset;position:absolute;left:-27px;top:calc(50% - 90px);width:30px;height:84px;box-sizing:border-box;border-radius:14px 0 0 14px;background:var(--wg);box-shadow:0 4px 0 #8F5F32,-4px 9px 14px rgba(60,40,15,.25);display:grid;place-items:center;cursor:pointer;z-index:0}#coord .ofcard{position:relative;z-index:1}#coord .zcl svg{width:20px;height:20px;fill:none;stroke:#FFF6E2;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;margin-right:3px}`;
+ const b=document.createElement('button');b.className='zcl';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';c.appendChild(b);}
+if(v==='B'){st.textContent=base+`#coord .czr{position:relative}#coord .czr .zcl{position:sticky;bottom:0;margin-top:auto;background:var(--fill)!important;border-radius:0!important;box-shadow:0 -8px 8px var(--fill)}`;
+ const b=document.createElement('button');b.className='zcl';b.innerHTML='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" style="fill:#7DB36B;stroke:none"/><path d="M15 24.500l6.500 6.500L33.500 18" style="fill:none;stroke:#FFFDF6;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/></svg><span>완료</span>';document.querySelector('#coord .czr').appendChild(b);}
+if(v==='C'){st.textContent=base+`#coord .czb{flex:1;min-height:0}#coord .zcl{all:unset;flex:none;margin:6px 10px 10px;height:42px;border-radius:14px;background:#CDE6F4;color:#1F5877;font:800 16px var(--font);text-align:center;line-height:42px;cursor:pointer}html.mob #coord .zcl{margin:4px 8px 6px;height:38px;line-height:38px}`;
+ const b=document.createElement('button');b.className='zcl';b.textContent='다 입었어요';document.querySelector('#coord .ofcard').appendChild(b);}
+return 1};return 1})()
