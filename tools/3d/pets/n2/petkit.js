@@ -108,6 +108,7 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.5&&G.x<.9
   /* 기지개: 앞은 낮추고 엉덩이는 높게 */{const P=base();let a=0,b=.9;for(let k=0;k<20;k++){const m=(a+b)/2;P.rp=m;P.cp=-m*.15;P.y=r.by-r.Lf*.03;P.y-=at(P,J.HLu,0).y-J.HLu.y+r.Lf*.05;const g=low(P,[1]);const y=P.y;if(y<g+.012)b=m;else a=m;}const hh=at(P,J.HLu,0);P.z+=r.hz-hh.z-.02;const fh=at(P,J.FLu,1);P.f[0]=[r.lx*1.05,.020,fh.z+r.Lf*.90,0];P.f[1]=[-r.lx*1.05,.020,fh.z+r.Lf*.90,0];P.hp=-.12;P.tp=.5;S.stretch=P;}
   /* 세수(고양이)·손(강아지): 앉아서 앞발 하나를 든다 */{const P=JSON.parse(JSON.stringify(S.sit));P.up=1;const h=at(P,J.FLu,1);P.f[0]=[cat?.150:.10,cat?h.y+.055:h.y-r.Lf*.30,h.z+(cat?.235+Math.max(0,(d.mt??0)-d.J._hc[2]-.215)*1.1:r.Lf*.92),cat?-1.3:-.35];P.hp=cat?.20:-.06;P.hr=cat?-.16:.12;P.hy=cat?.30:0;if(cat)P.ho=[-.02,-.01,-.055];P.rr=0;S.paw=P;}
   {const P=base();P.y-=r.Lf*.03;P.hp=-.16;P.tp=.35;P.joy=1;S.happy=P;}
+  /* 먹기: 고개를 바닥 그릇까지 */{const P=base();P.rp=.10;P.cp=.20;P.y-=r.Lf*.06;P.hp=.42;P.ho=[0,0,.02];P.ho[1]=-headLow(P)*.82;P.ear=.2;P.tp=.15;S.eat=P;}
   {const P=base();P.rp=-.42;P.cp=.05;P.air=1;P.hp=.02;const a=at(P,J.FLu,1),h=at(P,J.HLu,0);P.f=[[r.lx*.9,a.y-r.Lf*.93,a.z+.06,.5],[-r.lx*.9,a.y-r.Lf*.93,a.z+.06,.5],[r.lx*.9,h.y-r.Lf*.96,h.z+.03,.7],[-r.lx*.9,h.y-r.Lf*.96,h.z+.03,.7]];P.f.forEach(f=>f[1]-=0);P.tp=-1.0;S.held=P;}
   r.S=S;RIG.set(n,r);return r;};
  const NUM=['y','z','rp','ry','rr','cp','cy','hp','hy','hr','tp','tc','ty','ear','sq','hn','hl'];
@@ -187,7 +188,7 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.5&&G.x<.9
    /* 비탈: 앞뒤 발 밑 높이 차만큼 기울인다 */{const A=W(0,r.fz),B=W(0,r.hz),ga=gy(A[0],A[1]),gb=gy(B[0],B[1]);if(!pose.air){const sl=Math.atan2((ga-gb)/S,r.fz-r.hz);this.sl=(this.sl||0)+(cl(-.7,.7,sl)-(this.sl||0))*Math.min(1,dt*10);this.gm=((ga+gb)/2-o.y)/S;}else{this.sl=0;this.gm=0;}rp-=this.sl;y+=this.gm-Math.sin(this.sl)*P.z*0;}
    /* 두리번·꼬리·기분 */if((this.lookT-=dt)<0){this.lookT=1.6+Math.random()*3;this.look=pose.slp||mv?0:(Math.random()-.5)*(Math.random()<.35?0:.95);}this.lk=(this.lk||0)+(this.look-(this.lk||0))*Math.min(1,dt*4);hy+=this.lk*(1-M);hr+=this.lk*.12*(1-M);hp+=.012*br;
    const joy=pose.joy?1:0;this.wag+=((joy?1:pose.slp?0:cat?.16:pose.sit?.55:.38)-this.wag)*Math.min(1,dt*5);if(joy){y+=La*.03*Math.abs(Math.sin(T*9));rr+=.05*Math.sin(T*18)*(cat?0:1);}
-   if(this.cur==='paw'){const f=F[0];if(f.st!==3){const q=T*(cat?5.2:2.2);const w=W(pose.f[0][0]+(cat?.012*Math.sin(q):0),pose.f[0][2]);f.x=w[0];f.z=w[1];f.l=pose.f[0][1]+(cat?.030:.012)*Math.sin(q);if(cat)hp+=.075*Math.sin(q+.9);}}
+   if(this.cur==='eat')hp+=.07*Math.sin(T*12);if(this.cur==='paw'){const f=F[0];if(f.st!==3){const q=T*(cat?5.2:2.2);const w=W(pose.f[0][0]+(cat?.012*Math.sin(q):0),pose.f[0][2]);f.x=w[0];f.z=w[1];f.l=pose.f[0][1]+(cat?.030:.012)*Math.sin(q);if(cat)hp+=.075*Math.sin(q+.9);}}
    if(pose.air)for(let i=0;i<4;i++){const f=F[i];if(f.st!==3){const n=pose.f[i],w=W(n[0],n[2]+.055*Math.sin(T*11+[0,PI,PI,0][i]));f.x=w[0];f.z=w[1];f.l=n[1]+.02*Math.sin(T*11+1+[0,PI,PI,0][i]);}}
    /* 어느 순간에도 몸통이 땅 밑으로 가지 않게(자세가 바뀌는 사이) */if(!pose.air&&(P.lieK>.02||this.cur!=='stand'&&!mv)){const lo=r.low({rp:rp+this.sl,ry,rr,cp,cy,sq:P.sq},[0,1])-.016+(this.gm||0);if(y<lo)y=lo;}
    /* 뼈: 골반 → 가슴 → 머리 */
