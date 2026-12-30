@@ -12,7 +12,9 @@ def mm(V,Q,k):
     for t in np.round(p[T]*16).astype(np.int32):cv2.fillConvexPoly(m,t,1,shift=4)
     return m
 VK=('front','side','back');cen={k:PJ[k](HO[None])[0,:2] for k in VK};from_=__import__('scipy.ndimage',fromlist=['x']).grey_opening;tg={k:polar(mask(refimg(k)),cen[k]) for k in VK};tg={k:from_(v,23) if k!='side' else v for k,v in tg.items()}      # 뻗친 끝은 부피에 넣지 않는다
-warnings=0
+def smt(T):
+    """정수리 꼭대기는 각도 격자가 한 점에 몰려 우묵한 구덩이가 생기기 쉽다: 위에서 내려다본 평면에서 고르게 편다"""
+    from scipy.interpolate import griddata;d=dirv(A_,E_);d=d.reshape(T.shape+(3,));m=d[...,1]>.80;g=np.linspace(-.62,.62,125);X,Z=np.meshgrid(g,g,indexing='ij');G=griddata(d[m][:,[0,2]],T[m],(X,Z),method='linear');G=np.where(np.isfinite(G),G,griddata(d[m][:,[0,2]],T[m],(X,Z),method='nearest'));B=G2(G,(1.5,9.));v=mc(B,((d[...,0]+.62)/1.24*124,(d[...,2]+.62)/1.24*124),order=1,mode='nearest');w=ss(.86,.95,d[...,1]);return T*(1-w)+v*w
 RG=dict(front=(TH>-17)&(TH<197),back=(TH>-8)&(TH<188),side=(TH>-28)&(TH<186))
 if __name__=='__main__':
     n=int(sys.argv[1]) if len(sys.argv)>1 else 3;T=np.load(D0+'/hull.npy') if os.path.exists(D0+'/hull.npy') else hull0()
@@ -22,9 +24,10 @@ if __name__=='__main__':
         # 겉선 각도마다의 배율 → 방향 격자. 옆 그림: 0도=뒤, 180도=앞. 앞 그림: 0도=왼(+x), 180도=-x. 좌우는 평균
         q={}
         for k in VK:
-            r=np.where(RG[k],tg[k]/md[k],np.nan);i=np.isfinite(r);q[k]=np.clip(g1(np.interp(TH,TH[i],r[i]),7),.9,1.1)
+            r=np.where(RG[k],tg[k]/md[k],np.nan);i=np.isfinite(r);q[k]=np.clip(g1(np.interp(TH,TH[i],r[i]),2.5 if k!='side' else 6),.9,1.1)
         d=dirv(A_,E_);el=np.degrees(np.arcsin(np.clip(d[...,1],-1,1)))
         fb=(q['front']+q['back'])/2;fb=(fb+fb[::-1])/2                               # TH→180-TH 대칭
         xs=np.interp(el,TH,fb);bk=np.interp(el,TH,q['side']);fr=np.interp(180-el,TH,q['side']);x,z=d[...,0],d[...,2];h=np.sqrt(x*x+z*z)+1e-9;wx=(x/h)**2
-        f=wx*xs+(1-wx)*np.where(z>0,fr,bk);top=ss(74,88,el);f=f*(1-top)+top*np.interp(90,TH,q['side']);f=G2(f,(10,12),mode=('nearest','wrap'))
-        T=T*(1+(f-1)*.75);np.save(D0+'/hull.npy',T)
+        f=wx*xs+(1-wx)*np.where(z>0,fr,bk);f=G2(f,(10,12),mode=('nearest','wrap'));top=ss(48,66,el);y=d[...,1]      # 정수리: 앞·뒤에서 본 둥근 선(가로)과 옆에서 본 선(세로)을 따로 맞춘다
+        fx=np.interp(np.degrees(np.arctan2(y,x)),TH,fb);fz=np.interp(np.degrees(np.arctan2(y,-z)),TH,q['side']);f=f*(1-top)+top*(1+(fx-1)*.8+(fz-1)*.4)
+        T=smt(T*(1+(f-1)*.75));np.save(D0+'/hull.npy',T)
