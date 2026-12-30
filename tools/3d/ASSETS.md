@@ -32,6 +32,7 @@
 | (2026-12-18까지) UI·편집 효과음 15종(버튼·창·도구·항목·켜기/끄기·저장·칠하기·건물·회전·불가·되돌리기·다시하기, 2026-12-13) | `sfx/*.wav`(`sfx/mkesm.py`) → index.html `#sfx` | Epic Stock Media 'Hyper Casual Game UI' 팩(사용자 보유) / 사진 셔터만 wyzowl SFX Kit | 잔향·딜레이·음높이·자르기 후 0.5배, 24kHz 모노 | Epic Stock Media 상용 라이선스(사용자 구매) — 원본 팩은 저장소에 두지 않음 / SFX Kit CC0 |
 | 조작 효과음 4종(점프·첨벙·헤엄 2, 2026-12-12) | `sfx/{jump,splash,swim0,swim1}.wav` | 직접 제작 | `sfx/mkctl.py`로 사인 스윕·노이즈만 합성(샘플 안 씀) | 해당 없음 |
 | 커서 | `float-cursor.js` | 직접 제작 | float-cursor | 우리 것 |
+| 링크 미리보기 그림 | `icons/og.jpg` | 직접 제작 | 게임에서 찍은 섬·구름 로고·구름이를 `tools/icon/og/og.py`로 합침 | 우리 것 |
 | 앱 아이콘·파비콘 | `icons/` | 직접 제작 | 게임의 구름이 모델을 `tools/icon/goorm.py`로 구움 | 우리 것 |
 | three.js 0.160 | 빌드에 포함 | 외부 | three.js | MIT |
 | 환경음·물체 소리·정각 차임(2026-12-19) | `amb/*.mp3`(빌드 시 루트 `amb/`로 복사) | 직접 제작(외부 재료) | `sfx/mkamb.py` — 파도(오션 드럼)·차임(튜뷸러 벨)·건널목 종(아고고)·새(볼 휘슬)·기적(장난감 기차 호루라기)은 VCSL, 바람은 HYOSIN 96종 팩, 새 지저귐·귀뚜라미·매미·비·잎·개울·분수·바퀴·엔진은 직접 합성 | VCSL CC0 / HYOSIN 상업 이용 가능 |
@@ -48,3 +49,5 @@
 - `uinote/load/block.webp` — 불러오기 화면 잔디 블록. 게임 지형 재질·잎(`__TMAT`·`__TUFT`)을 직접 그려 찍은 것(자체 제작, 2026-12-26)
 - `uinote/load/logo.webp` — FLOAT 영문 로고. Blender로 직접 만들어 구운 것(새싹은 게임 잎 그림, 자체 제작, 2026-12-28)
 - `uinote/load/blockf.webp` — 화분 밑동을 가리는 앞쪽 잎. 위 블록 그림의 잎을 `blockf.py`(OpenCV)로 옮겨 심은 것(자체 제작, 2026-12-26)
+- `uinote/title/jua.woff2` — 주아(Jua) 글꼴, 한글 2350자로 줄인 것. © 2018 The Jua Project Authors, SIL OFL 1.1 (2026-12-30)
+- `uinote/title/*.webp` — 타이틀의 로고·구름·섬·해·달. 게임 재질과 게임 화면으로 직접 구운 것(자체 제작, `sian/title/`, 2026-12-29)
