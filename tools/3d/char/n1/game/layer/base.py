@@ -60,7 +60,7 @@ def smax(a,b,k=.008):return k*np.logaddexp(a/k,b/k)
 _f=D0+'/hull.npy'
 H=Hull(np.load(_f)) if os.path.exists(_f) and not os.environ.get('NEWHULL') else Hull(hull0())
 T_=H.T;H=Hull(smax(H.T,RS+.022))
-_d=dirv(A_,E_);H.T=H.T-.031*np.exp(-(np.abs(_d[...,0]*H.T)/.042)**1.25)*ss(.05,.35,_d[...,1])*ss(-.66,-.36,_d[...,2])      # 가르마 골
+_d=dirv(A_,E_);H.T=H.T-.031*np.exp(-(np.abs(_d[...,0]*H.T)/.052)**1.4)*ss(.05,.35,_d[...,1])*ss(-.66,-.36,_d[...,2])      # 가르마 골
 def pick(k,P,h=None):
     """시안 화소들 → 그 시선이 겉부피와 만나는 방향"""
     h=h or H;uv=r2g(k,np.asarray(P,float).reshape(-1,2));p=PJ[k];c=p(HO[None])[0,2];lo=np.full(len(uv),c);hi=np.full(len(uv),c+700.)
