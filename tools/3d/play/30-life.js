@@ -81,7 +81,7 @@ const ctlHint=()=>{let s=CTLH.s;const T=CTLH.T,p=CTL;let pos=null;if(p&&T&&W&&!C
 const ctlWalk=(p,o)=>{/* 같이 걷기 청하기 */if(o.dly&&o.dly.on&&o.dl!=='out'){ltrSay(o,'지금은 일하는 중이에요',1.8);return;}if(meH(o)<2){ltrSay(o,meH(o)<1?'다음에요~':'오늘은 좀…',1.8);actDo(o,'shrug',0,1);return;}ltrClose();o.fol={p,t:UT.value+60,me:1};if(o.sp0===undefined)o.sp0=o.sp;o.path=null;o.q=null;o.wait=0;ltrSay(o,nbAx(o,'E')?'좋아, 가자!':'응, 같이 가요.',1.8);meAdd(o,1);need=true;return;};
 const ctlAct=p=>{const T=ctlTgt(p);if(T.t==='mh'){MH.enter(T.id,p);return;}if(T.t==='hl'){hlOn(p,T);return;}if(T.t==='up'&&p.hl){hlOff(p);return;}if(T.t==='up'){seatOff(p);freeNear(p);emo(p,'…',1);return;}
  if(T.t==='seat'){const sk=T.k,S=SEATS[sk];SOCC.add(sk);p.sit=sk;p.px=p.tx=S[0];p.pz=p.tz=S[1];p.hd=S[3];p.x=S[4];p.z=S[5];p.mv=0;p.on=-1;p.cw=-1;need=true;emo(p,'♪',1.4);return;}
- if(T.t==='pet'){petTouch(p,T.o);return;}if(T.t==='shop'){pstOpen();return;}
+ if(T.t==='pet'){petTouch(p,T.o);return;}if(T.t==='shop'){shopIn(T.s);return;}
  if(T.t==='ppl'){/* 그 주민과 마주 보고 인사(친해진다) */const o=T.o;p.hd=Math.atan2(o.px-p.px,o.pz-p.pz);o.hd=Math.atan2(p.px-o.px,p.pz-o.pz);if(o.sit<0){o.path=null;o.q=null;}
   if(o.nb){/* 2026-12-22: 이웃에게 E = 말 걸기(하트가 오른다), 5초 안에 한 번 더 E = 같이 걷기(하트 둘부터, 1분쯤 따라온다) */if(p.tkO===o&&UT.value-p.tkT<5&&!o.fol&&o.sit<0&&!(o.dly&&o.dly.on&&o.dl==='go')){p.tkO=null;ctlWalk(p,o);return;}p.wv=1.2;p.wvD=0;meTalk(o);o.wait=Math.max(o.wait||0,3.2);o.mv=0;p.tkO=o;p.tkT=UT.value;need=true;return;}
   greet(p,o);need=true;return;}
