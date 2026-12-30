@@ -30,7 +30,7 @@
 - 같은 씨앗은 언제나 같은 섬: `gen.js`에서 무작위로 섞을 때 내장 `sort` 금지(`ST()`). `gen.js`를 고치면 `node tools/3d/roadcheck.js 41 full`로 tips=0·multi=0.
 - 근접 디테일은 가까이 볼 때만 그린다. 재질·안개 상태를 바꾸는 기능은 첫 장면에 새로 생기는 셰이더 수(지금 5개)를 늘리지 않는지 본다.
 - 저장은 브라우저에만, `save`/`load`만 거친다. 섬마다 따로 적는 열쇠는 `SLOTX`에 넣는다(`SAVE.md`).
-- 이름은 '구름○○'. 실제 브랜드 이름·연꽃 간판 금지.
+- 이름은 '구름○○'(펫 하우스만 예외, 사용자 결정). 실제 브랜드 이름·연꽃 간판 금지.
 - UI는 섬 생활의 물건, 중첩 테두리 금지, 문구는 짧게 줄넘김 없이. 조작 중 위쪽 가운데 알림 없음. 도구 줄의 조경과 소품은 따로.
 
 ## 분야 문서 (`tools/3d/`) — 그 분야를 고치기 전에 읽는다
@@ -41,7 +41,7 @@
 | 계단·난간·불빛·생활 소품 | `ALLEY.md`, 하늘 블록·층층 화단 `SKYB.md`, 신전 정원·물갈기 석재 `PLAZA.md` |
 | 땅·경사·밑면 | `TERRAIN.md`, 풀 `GRASS.md`, 물가 `NATURE.md` |
 | 나무·조경·계절 | `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
-| 건물·시설 | `KMOD.md`, `FACILITY.md`, 부두·빵집 `PIER.md`, 구름펫 안쪽 `myhome/petshop.js`(머리말), 크기 기록 `REBALANCE.md` |
+| 건물·시설 | `KMOD.md`, `FACILITY.md`, 부두·빵집 `PIER.md`, 펫 하우스 안쪽 `myhome/petshop.js`(머리말), 크기 기록 `REBALANCE.md` |
 | 조작·카메라·빛·물속 | `SHOULDER.md`, 몸이 걸리는 자리 `WALK.md` |
 | 인구·방문객 | `PEOPLE.md` |
 | 저장·불러오기 | `SAVE.md` |
