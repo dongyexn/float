@@ -49,5 +49,5 @@
 - `uinote/load/block.webp` — 불러오기 화면 잔디 블록. 게임 지형 재질·잎(`__TMAT`·`__TUFT`)을 직접 그려 찍은 것(자체 제작, 2026-12-26)
 - `uinote/load/logo.webp` — FLOAT 영문 로고. Blender로 직접 만들어 구운 것(새싹은 게임 잎 그림, 자체 제작, 2026-12-28)
 - `uinote/load/blockf.webp` — 화분 밑동을 가리는 앞쪽 잎. 위 블록 그림의 잎을 `blockf.py`(OpenCV)로 옮겨 심은 것(자체 제작, 2026-12-26)
-- `uinote/title/jua.woff2` — 주아(Jua) 글꼴, 한글 2350자로 줄인 것. © 우아한형제들(Woowahan Brothers), SIL OFL 1.1 (2026-12-30)
+- `uinote/title/jua.woff2` — 주아(Jua) 글꼴, 한글 2350자로 줄인 것. © 2018 The Jua Project Authors, SIL OFL 1.1 (2026-12-30)
 - `uinote/title/*.webp` — 타이틀의 로고·구름·섬·해·달. 게임 재질과 게임 화면으로 직접 구운 것(자체 제작, `sian/title/`, 2026-12-29)
