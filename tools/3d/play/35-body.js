@@ -332,20 +332,20 @@ const b15Pose=()=>{if(!B15||!PPL)return;smTick();const on=V.k<=40,far=on&&V.k>(w
  if(far)for(const m of LD){m.count=m.c;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}};
 window.__b15={has:()=>!!B15D,ready:()=>!!B15,n:()=>PPL?PPL.P.length:0,stat:()=>Object.assign(RST,{q:PRQ}),sit:SIT};
 /* ---- 반려동물: 개·고양이(뼈대 애니메이션 GLB, tools/3d/pets). 걷는 길 위를 천천히 돌아다니다 서서 쉬거나 앉는다. 주민처럼 가까이 볼 때만 그린다
-   · 자기 자리(반지름 PET_R)를 가져 소품·조경(__OBS)·다른 동물·주민과 겹치지 않는다
+   · 자기 자리(petCap·petD, 보이는 몸 크기)를 가져 소품·조경(__OBS)·다른 동물·주민과 겹치지 않는다
    · 강아지 일부는 주민과 산책(주인 발자취를 따라 걷고, 주인이 서면 앉는다). 혼자 있는 동물 곁을 지나는 주민은 가끔 멈춰 바라본다 ---- */
 /* 모양·동작은 pets/n2(품종 14, petkit.js). 여기서는 어디로 갈지만 정하고, 몸놀림은 옮겨진 자리를 보고 petkit이 푼다(디딘 발은 땅에 붙어 있다) */
-const PET_SP={dog:.15,cat:.12},PET_R={dog:.1,cat:.1},PETN={dog:'강아지',cat:'고양이'},PET_D=['mix','shiba','jindo','corgi','poodle','bichon','dachs','chi','husky','golden'],PET_C=['kshort','kshort','siam','persian','munch','fold'];let PETT=null,PETS=null;
+const PET_SP={dog:.15,cat:.12},PETN={dog:'강아지',cat:'고양이'},PET_D=['mix','shiba','jindo','corgi','poodle','bichon','dachs','chi','husky','golden'],PET_C=['kshort','kshort','siam','rblue','persian','munch','fold'];/* 몸 범위(2026-12-30): 한가운데 둥근 원(.1) 하나였는데 옆에서는 보이는 몸보다 배로 넓었다 → 코~엉덩이를 잇는 선 + 엉덩이·머리 굵기로 품종마다 잰다. petD = 보이는 겉까지 거리(몸속이면 0 아래) */const petCap=p=>{if(p.cap)return p.cap;const d=p.kit&&p.kit.r&&p.kit.r.d;if(!d)return [-.05,.05,.04,.05];const s=d.scale,rb=Math.max(d.br[0],d.J.FLp[0]+d.paw*.8)*s,rh=d.head[0]*1.06*s;return p.cap=[(d.J.HLu[2]-d.br[0]*.95)*s+rb,(d.J._hc[2]+d.head[2])*s-rh,rb,rh];},petD=(o,x,z)=>{const [a,b,ra,rb]=petCap(o),s=Math.sin(o.hd),c=Math.cos(o.hd),dx=x-o.px,dz=z-o.pz,f=dx*s+dz*c,t=Math.max(0,Math.min(1,(f-a)/(b-a||1)));const m=a+(b-a)*t;petD.q=[o.px+s*m,o.pz+c*m];return Math.hypot(f-m,dx*c-dz*s)-ra-(rb-ra)*t;},petR=p=>{const c=petCap(p);return Math.max(c[2],c[3])+.008;}/* 돌아설 때도 걸리지 않게 벽·소품에는 가장 굵은 곳으로 */;let PETT=null,PETS=null;
 const petLoad=()=>PETT||(PETT=(async()=>{const D=JSON.parse($('pets').textContent);return {D,K:PETKIT(THREE,1.8)};})());
 /* 한 마리: g=바깥 묶음(자리·방향), kit=몸. 부르는 쪽은 petAct(동작 이름)와 petStep(자리 옮긴 뒤 한 번)만 쓴다 */
 const petBody=(T,n,ci)=>{const kit=T.K.make(T.D,n,ci),p={n,ci,kit,sp:PETV2[n]||.13,A:{Idle:1,Sit:1,Walk:1},cur:'',kd:0};p.g=kit.g;p.mx={update:dt=>{p.kd+=dt;}};return p;};
 const petAct=(p,n)=>{if(p.cur!==n&&p.A[n])p.cur=n;};
 const petStep=(p,x,y,z,hd,gy)=>{const dt=Math.min(.05,p.kd);p.kd=0;if(!dt&&p.kit.F)return;const c=p.cur,k=p.held||p.fall>0?'held':p.happy>0?'happy':c==='Sit'?p.rest||'sit':'stand';if(p.happy>0)p.happy-=dt;p.kit.act(k);p.kit.tick(dt,{x,y,z,hd,gy,d:T3.on?Math.hypot(P3.position.x-x,P3.position.y-y,P3.position.z-z):V.k>150?0:99});};
 /* 자리 비었나: 소품·조경(OBS), 다른 동물, 주민 */
-const petFree=(p,bx,bz,ax=p.px,az=p.pz)=>{const OB=window.__OBS,R=PET_R[p.kind],cx=Math.floor(bx),cz=Math.floor(bz);if(bldHit(bx,bz,R+.02))return false;
+const petFree=(p,bx,bz,ax=p.px,az=p.pz)=>{const OB=window.__OBS,R=petR(p),cx=Math.floor(bx),cz=Math.floor(bz);if(bldHit(bx,bz,R+.02))return false;
  if(OB)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const L=OB.get((cz+dz)*N+cx+dx);if(!L)continue;for(const [ox,oz,r] of L){if(Math.hypot(bx-ox,bz-oz)<r+R+.02)return false;if(Math.hypot(ax-ox,az-oz)<r+R*.8){if((bx-ax)*(ax-ox)+(bz-az)*(az-oz)<0)return false;}else if(segD(ax,az,bx,bz,ox,oz)<r+R*.8)return false;}}
- for(const o of PETS||[])if(o!==p&&!o.gone&&Math.hypot(bx-o.px,bz-o.pz)<R+PET_R[o.kind]+.04)return false;
- if(PPL)for(const o of PPL.P)if(!o.hid&&o!==p.own&&Math.abs(o.px-bx)<.3&&Math.abs(o.pz-bz)<.3&&Math.hypot(o.px-bx,o.pz-bz)<R+.1)return false;return true;};
+ for(const o of PETS||[])if(o!==p&&!o.gone&&Math.abs(o.px-bx)<.4&&Math.abs(o.pz-bz)<.4&&petD(o,bx,bz)<R+.02)return false;
+ if(PPL)for(const o of PPL.P)if(!o.hid&&o!==p.own&&Math.abs(o.px-bx)<.3&&Math.abs(o.pz-bz)<.3&&Math.hypot(o.px-bx,o.pz-bz)<R+.08)return false;return true;};
 const petSpot=(p,nx,nz)=>{for(let k=0;k<10;k++){const sx=nx+.15+Math.random()*.7,sz=nz+.15+Math.random()*.7;if(petFree(p,sx,sz))return [sx,sz];}return null;};
 const petPlace=(p,x,z)=>{for(let k=0;k<20;k++){const sx=x+.15+Math.random()*.7,sz=z+.15+Math.random()*.7;if(petFree(p,sx,sz,sx,sz)){p.x=x;p.z=z;p.px=p.tx=sx;p.pz=p.tz=sz;return true;}}return false;};
 const ownerOK=o=>o&&!o.hid&&!o.cart&&!o.mk&&!(o.sit>=0)&&!(o.away>0),ownerKeep=o=>o&&!o.hid&&!o.cart&&!(o.away>0);/* 주인이 벤치에 앉으면 곁에 앉아 기다린다 */
@@ -355,7 +355,7 @@ const mkPets=async()=>{if(PETS&&PETS.length&&W&&window.__WALK&&!LIFE0){/* 다시
  for(let k=0;k<n;k++){const kind=k%2?'cat':'dog',L=kind==='cat'?PET_C:PET_D,nm=L[Math.floor(Rn()*L.length)],b=petBody(T,nm,Math.floor(Rn()*PETC2[nm].length)),g=b.g;olAdd(g);
   const p=Object.assign(b,{kind,x:0,z:0,px:0,pz:0,tx:0,tz:0,hd:Rn()*6.28,wait:Rn()*4,steps:0,own:null,trail:[],bw:0,look:0});
   for(let t=0;t<30;t++){const i=tiles[Math.floor(Rn()*tiles.length)];if(petPlace(p,i%N,(i/N)|0))break;}
-  petAct(p,'Idle');{/* 발밑 그림자 판(사람·차와 같은 것): 동물은 해 그림자 맵에 들어가지만 작아서 부드러운 그림자 처리에 묻혀 보이지 않는다 */const b=new THREE.Mesh(blobG,blobM);b.scale.setScalar(.3/g.scale.x);b.rotation.y=Math.PI/2;b.position.y=.016/g.scale.x;b.renderOrder=2;b.raycast=()=>{};g.add(b);}g.userData.pet=1;(window.__SHD||(window.__SHD=new Set())).add(g);g.traverse(m=>{m.userData.petP=p;});W.sc.add(g);PETS.push(p);}
+  petAct(p,'Idle');{/* 발밑 그림자 판(사람·차와 같은 것): 동물은 해 그림자 맵에 들어가지만 작아서 부드러운 그림자 처리에 묻혀 보이지 않는다 */const b=new THREE.Mesh(blobG,blobM);b.scale.setScalar(1.55);b.rotation.y=Math.PI/2;b.position.y=.016/g.scale.x;b.renderOrder=2;b.raycast=()=>{};g.add(b);}g.userData.pet=1;(window.__SHD||(window.__SHD=new Set())).add(g);g.traverse(m=>{m.userData.petP=p;});W.sc.add(g);PETS.push(p);}
  /* 산책: 강아지 절반쯤은 가까이 있는 걷는 주민을 주인으로 */for(const p of PETS){if(p.kind!=='dog'||Rn()<.45||!PPL)continue;petOwner(p);}
  petPose();need=true;};
 const petOwner=(p,cand)=>{let best=null,bd=1e9;for(const o of cand?[cand]:PPL.P){if(!ownerOK(o)||(PETS||[]).some(q=>q.own===o))continue;const d=Math.hypot(o.px-p.px,o.pz-p.pz);if(d<bd){bd=d;best=o;}}if(!best)return;p.own=best;p.trail=[[best.px,best.pz]];
