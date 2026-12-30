@@ -340,7 +340,7 @@ const PETG={};let PETI=null;const petLoad=async(...ns)=>{if(!PETT)PETT={D:{},K:P
 /* 한 마리: g=바깥 묶음(자리·방향), kit=몸. 부르는 쪽은 petAct(동작 이름)와 petStep(자리 옮긴 뒤 한 번)만 쓴다 */
 const petBody=(T,n,ci)=>{const kit=T.K.make(T.D,n,ci),p={n,ci,kit,sp:PETV2[n]||.13,A:{Idle:1,Sit:1,Walk:1},cur:'',kd:0};p.g=kit.g;p.mx={update:dt=>{p.kd+=dt;}};return p;};
 const petAct=(p,n)=>{if(p.cur!==n&&p.A[n])p.cur=n;};
-const petStep=(p,x,y,z,hd,gy)=>{const dt=Math.min(.05,p.kd);p.kd=0;if(!dt&&p.kit.F)return;const c=p.cur,k=p.held||p.fall>0||p.swm?'held':p.happy>0?'happy':c==='Sit'?p.rest||'sit':'stand';if(p.happy>0)p.happy-=dt;p.kit.act(k);p.kit.tick(dt,{x,y,z,hd,gy,d:MH.inside?(MH.shop?(MOB?99:5):1):T3.on?Math.hypot(P3.position.x-x,P3.position.y-y,P3.position.z-z):V.k>150?0:99});};
+const petStep=(p,x,y,z,hd,gy)=>{const dt=Math.min(.05,p.kd);p.kd=0;if(!dt&&p.kit.F)return;const c=p.cur,k=p.held||p.fall>0||p.swm?'held':p.happy>0?'happy':c==='Sit'?p.rest||'sit':'stand';if(p.happy>0)p.happy-=dt;p.kit.act(k);p.kit.tick(dt,{x,y,z,hd,gy,d:MH.inside?(p.fd||1):T3.on?Math.hypot(P3.position.x-x,P3.position.y-y,P3.position.z-z):V.k>150?0:99});};
 /* 자리 비었나: 소품·조경(OBS), 다른 동물, 주민 */
 const petFree=(p,bx,bz,ax=p.px,az=p.pz)=>{const OB=window.__OBS,R=petR(p),cx=Math.floor(bx),cz=Math.floor(bz);if(bldHit(bx,bz,R+.02))return false;
  if(OB)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const L=OB.get((cz+dz)*N+cx+dx);if(!L)continue;for(const [ox,oz,r] of L){if(Math.hypot(bx-ox,bz-oz)<r+R+.02)return false;if(Math.hypot(ax-ox,az-oz)<r+R*.8){if((bx-ax)*(ax-ox)+(bz-az)*(az-oz)<0)return false;}else if(segD(ax,az,bx,bz,ox,oz)<r+R*.8)return false;}}
