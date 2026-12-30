@@ -28,7 +28,7 @@ const RF=(o)=>{/* a 처마까지 반폭, L 끝까지 반길이, rise, y0 처마 
  const X0=L-rv,pos=(x,s,h=0,sd=1)=>{const [z,y,nz,ny]=at(s),ax=Math.abs(x),g=Math.sign(x)||1;let X=x,d=0,c=1;if(ax>X0){const th=(ax-X0)/rv;c=Math.cos(th);X=g*(X0+rv*Math.sin(th)+h*Math.sin(th));d=rv*(1-c);}const sg=sag*(1-Math.pow(Math.min(1,ax/L),2))*Math.max(0,s)/S;return [X,y0+y-ny*d+ny*h*c-sg,sd*(z-nz*d+nz*h*c)];};
  return {S,rr,rv,X0,at,pos,Xm:X0+rv*1.9,s0:-rr*2.25,hY:z=>{const t=1-Math.min(1,Math.abs(z)/a);return y0+rise*f(t);},...o};};
 const shRoof=(b,F,o={})=>{const lo=LOQ(),R=rn(o.seed||5),Q=PU(),{S,pos,Xm,s0,L}=F,C=o.col||TER,xL=o.xL??-Xm,xR=o.xR??Xm,jt=o.jt??1;
- for(const sd of [1,-1]){/* 밑판 */const nx=lo?8:16,ny=lo?6:12,xs=i=>{const k=i/nx*2-1;return Math.max(xL,Math.min(xR,Math.sign(k)*Math.pow(Math.abs(k),.8)*Xm));};Q.add(nx,ny,(i,j)=>pos(xs(i),s0+(S-s0)*j/ny,lo?.012:-.013,sd),lo?(i,j)=>C[(j*3+(i>>1))%C.length]:UND,sd<0);
+ for(const sd of [1,-1]){/* 밑판 */const nx=lo?8:16,ny=lo?6:12,xs=i=>{const k=i/nx*2-1;return Math.max(xL,Math.min(xR,Math.sign(k)*Math.pow(Math.abs(k),.8)*Xm));};Q.add(nx,ny,(i,j)=>pos(xs(i),s0+(S-s0)*j/ny,lo?.012:-.013,sd),lo?(i,j)=>C[(j*3+(i>>1))%C.length]:o.und?C3(o.und):UND,sd<0);
   if(lo)continue;const e=o.e||.104,W=o.tw||.150,n=Math.round((S+F.rr*1.3)/e),st=(S+F.rr*1.3)/n;
   /* 옆 끝은 단마다 한 장(엇갈리지 않게) — 톱니처럼 뜯겨 보이지 않는다 */const vL=o.xL!=null?xL:-F.X0+.050,vR=o.xR!=null?xR:F.X0-.050,m=Math.max(1,Math.round((vR-vL)/W)),w=(vR-vL)/m;
   for(let k=0;k<n;k++){const sb=-F.rr*1.3+k*st,od=k%2,T=[];for(let i=0;i<m+od;i++){const a=vL+(i-od*.5)*w;T.push([Math.max(vL,a),Math.min(vR,a+w)]);}if(o.xL==null)T.push([-Xm,vL,1]);if(o.xR==null)T.push([vR,Xm,1]);

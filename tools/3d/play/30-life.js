@@ -63,7 +63,7 @@ const greet=(a,b)=>{for(const [x,y] of [[a,b],[b,a]]){x.wait=Math.max(x.wait||0,
  /* 친구 이상: 절반은 잠깐 나란히 걷는다(출퇴근·조작 중 제외) */if(v>=50&&Math.random()<.5&&!b.fol&&!a.fol&&a!==CTL&&b!==CTL&&a.dl!=='go'&&b.dl!=='go'&&!a.mk&&!b.mk){b.fol={p:a,t:UT.value+20+Math.random()*25};if(b.sp0===undefined)b.sp0=b.sp;}};
 /* 조작 중 E(2026-12-12 대상별): 앞쪽의 빈 벤치에 앉기(앉아 있으면 일어나기) → 반려동물 쓰다듬기 → 주민과 마주 보고 인사 → 건물 문 두드리기(안에 있던 주민이 나온다) → 손 흔들기(둘레 주민이 답한다). 조작 줄 버튼 이름이 지금 할 일로 바뀐다 */
 const ctlFwd=p=>{if(PL.on&&T3.on)return [-Math.cos(T3.a),-Math.sin(T3.a)];return [Math.sin(p.hd),Math.cos(p.hd)];};/* 바라보는 쪽(마우스 고정이면 카메라 앞) */
-const ctlTgt=p=>{if(p.hl)return {t:'up',l:p.hl.k==='pool'?'나가기':'일어나기'};if(!(p.sit>=0)){const e=MH.near(p)||shopNear(p);if(e)return e;}/* E가 무엇을 할지: 앉기 → 쓰다듬기 → 인사 → 문 두드리기 → 손 흔들기. 앞쪽에 있는 것을 먼저 고른다 */if(p.sit>=0)return {t:'up'};const [fx,fz]=ctlFwd(p),fr=(x,z,R)=>{const vx=x-p.px,vz=z-p.pz,d=Math.hypot(vx,vz);if(d>R)return -1;const c=d<.05?1:(vx*fx+vz*fz)/d;return d<.42||c>.25?d-c*.3+.3:-1;/* 바로 앞(.3 안)이면 음수가 되어 못 고르던 것(2026-12-29) */};
+const ctlTgt=p=>{if(p.hl)return {t:'up',l:p.hl.k==='pool'?'나가기':'일어나기'};if(!(p.sit>=0)){const e=MH.near(p);if(e)return e;}/* E가 무엇을 할지: 앉기 → 쓰다듬기 → 인사 → 문 두드리기 → 손 흔들기. 앞쪽에 있는 것을 먼저 고른다 */if(p.sit>=0)return {t:'up'};const [fx,fz]=ctlFwd(p),fr=(x,z,R)=>{const vx=x-p.px,vz=z-p.pz,d=Math.hypot(vx,vz);if(d>R)return -1;const c=d<.05?1:(vx*fx+vz*fz)/d;return d<.42||c>.25?d-c*.3+.3:-1;/* 바로 앞(.3 안)이면 음수가 되어 못 고르던 것(2026-12-29) */};
  let b=null,bs=9;for(let q=0;q<SEATS.length;q++){if(SOCC.has(q))continue;const S=SEATS[q];if(Math.abs(W.hT(S[4],S[5])-W.hT(p.x,p.z))>=.02)continue;const v=fr(S[0],S[1],.8);if(v>=0&&v<bs){bs=v;b={t:'seat',k:q,l:S[7]?({slide:'미끄럼 타기',lie:'눕기'}[S[7].k]||'타기'):undefined};}}if(b)return b;
  if(PETS)for(const q of PETS){if(q.gone||q.held||q.my)continue;const v=fr(q.px,q.pz,.95);if(v>=0&&v<bs){bs=v;b={t:'pet',o:q};}}if(b)return b;
  for(const o of PPL.P){if(o===p||o.hid||o.held||o.czf||o.away>0)continue;const v=fr(o.px,o.pz,1.5);if(v>=0&&v<bs){bs=v;b={t:'ppl',o};}}if(b)return b;
@@ -81,7 +81,7 @@ const ctlHint=()=>{let s=CTLH.s;const T=CTLH.T,p=CTL;let pos=null;if(p&&T&&W&&!C
 const ctlWalk=(p,o)=>{/* 같이 걷기 청하기 */if(o.dly&&o.dly.on&&o.dl!=='out'){ltrSay(o,'지금은 일하는 중이에요',1.8);return;}if(meH(o)<2){ltrSay(o,meH(o)<1?'다음에요~':'오늘은 좀…',1.8);actDo(o,'shrug',0,1);return;}ltrClose();o.fol={p,t:UT.value+60,me:1};if(o.sp0===undefined)o.sp0=o.sp;o.path=null;o.q=null;o.wait=0;ltrSay(o,nbAx(o,'E')?'좋아, 가자!':'응, 같이 가요.',1.8);meAdd(o,1);need=true;return;};
 const ctlAct=p=>{const T=ctlTgt(p);if(T.t==='mh'){MH.enter(T.id,p);return;}if(T.t==='hl'){hlOn(p,T);return;}if(T.t==='up'&&p.hl){hlOff(p);return;}if(T.t==='up'){seatOff(p);freeNear(p);emo(p,'…',1);return;}
  if(T.t==='seat'){const sk=T.k,S=SEATS[sk];SOCC.add(sk);p.sit=sk;p.px=p.tx=S[0];p.pz=p.tz=S[1];p.hd=S[3];p.x=S[4];p.z=S[5];p.mv=0;p.on=-1;p.cw=-1;need=true;emo(p,'♪',1.4);return;}
- if(T.t==='pet'){petTouch(p,T.o);return;}if(T.t==='shop'){shopIn(T.s);return;}
+ if(T.t==='pet'){petTouch(p,T.o);return;}
  if(T.t==='ppl'){/* 그 주민과 마주 보고 인사(친해진다) */const o=T.o;p.hd=Math.atan2(o.px-p.px,o.pz-p.pz);o.hd=Math.atan2(p.px-o.px,p.pz-o.pz);if(o.sit<0){o.path=null;o.q=null;}
   if(o.nb){/* 2026-12-22: 이웃에게 E = 말 걸기(하트가 오른다), 5초 안에 한 번 더 E = 같이 걷기(하트 둘부터, 1분쯤 따라온다) */if(p.tkO===o&&UT.value-p.tkT<5&&!o.fol&&o.sit<0&&!(o.dly&&o.dly.on&&o.dl==='go')){p.tkO=null;ctlWalk(p,o);return;}p.wv=1.2;p.wvD=0;meTalk(o);o.wait=Math.max(o.wait||0,3.2);o.mv=0;p.tkO=o;p.tkT=UT.value;need=true;return;}
   greet(p,o);need=true;return;}
