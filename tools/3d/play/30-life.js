@@ -90,7 +90,7 @@ let ASD=null;const aside=(p,o,rm,fn)=>{ASD=null;const vx=o.px-p.px,vz=o.pz-p.pz,
   if(ok){p.cpath=[Math.floor(g[1])*N+Math.floor(g[0])];p.cgoal=g;p.runL=false;ASD={o,fn,t:UT.value+1.6};need=true;return;}}go();},
  asdTick=p=>{const q=ASD;if(!q)return;if(p.cpath&&UT.value<q.t)return;ASD=null;p.cpath=null;p.fcT=Math.atan2(q.o.px-p.px,q.o.pz-p.pz);if(q.o.nb&&q.o.sit<0)q.o.hd=Math.atan2(p.px-q.o.px,p.pz-q.o.pz);if(q.fn&&!q.o.gone&&!q.o.hid)q.fn();need=true;};
 const ctlTalk=(p,o)=>{p.hd=Math.atan2(o.px-p.px,o.pz-p.pz);o.hd=Math.atan2(p.px-o.px,p.pz-o.pz);if(o.sit<0){o.path=null;o.q=null;}p.wv=1.2;p.wvD=0;meTalk(o);o.wait=Math.max(o.wait||0,3.2);o.mv=0;p.tkO=o;p.tkT=UT.value;aside(p,o,.5);need=true;};
-const ctlAct=p=>{const T=ctlTgt(p);if(T.t==='mh'){MH.enter(T.id,p);return;}if(T.t==='hl'){hlOn(p,T);return;}if(T.t==='up'&&p.hl){hlOff(p);return;}if(T.t==='up'){seatOff(p);freeNear(p);emo(p,'…',1);return;}
+const ctlAct=p=>{if(MH.inside){MH.act();return;}const T=ctlTgt(p);if(T.t==='mh'){MH.enter(T.id,p);return;}if(T.t==='hl'){hlOn(p,T);return;}if(T.t==='up'&&p.hl){hlOff(p);return;}if(T.t==='up'){seatOff(p);freeNear(p);emo(p,'…',1);return;}
  if(T.t==='seat'){const sk=T.k,S=SEATS[sk];SOCC.add(sk);p.sit=sk;p.px=p.tx=S[0];p.pz=p.tz=S[1];p.hd=S[3];p.x=S[4];p.z=S[5];p.mv=0;p.on=-1;p.cw=-1;need=true;emo(p,'♪',1.4);return;}
  if(T.t==='pet'){const o=T.o;if(o.cat)petTouch(p,o);/* 골목냥은 다가서면 달아난다 */else{o.way=null;o.hug=1.8;/* 비켜서는 동안 따라오지 않게 */aside(p,o,.42,()=>petTouch(p,o));}return;}
  if(T.t==='ppl'){/* 그 주민과 마주 보고 인사(친해진다) */const o=T.o;p.hd=Math.atan2(o.px-p.px,o.pz-p.pz);o.hd=Math.atan2(p.px-o.px,p.pz-o.pz);if(o.sit<0){o.path=null;o.q=null;}
