@@ -83,8 +83,11 @@ def bow(S):
                 xx=x-.0040*(u>.6)*(np.abs(cy)**2.5)*(u-.6)/.4   # 바깥 끝은 살짝 둥글게
                 R.append(np.stack([s*(xx*np.cos(rot)-yy*np.sin(rot)*(u>0)),yc+yy*np.cos(rot)+xx*np.sin(rot),z+.0062+dz+cz*d*pl],1));K.append((1-.26*np.exp(-(u/.10)**2))*(1-.20*f*np.clip(-np.cos(cy*np.pi*2.2),0,1))*(.94+.06*cz))
             P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f))
-    R=[];K=[];cx,cz=se(22,2.5);z0=S.zc(0,yc)+.0075
-    for t in np.r_[0,.03,.09,.18,np.linspace(.3,.7,4),.82,.91,.97,1]:e=.40+.60*cap(t,.24);R.append(np.stack([cx*.0152*(.70+.30*e),np.full(22,yc+.0128*(1-2*t)),z0+cz*.0098*e],1));K.append((.86+.14*e)*(1-.10*np.exp(-(cx/.18)**2)*(cz>0)))
+    # 매듭(2026-12-30 사용자: 네모는 이상하다. 실제로 묶은 나비넥타이 사진 대조): 위가 넓고 아래로 좁아지는 둥근 사다리꼴, 아래로 모이는 세로 주름 둘
+    R=[];K=[];n=40;cx,cz=se(n,2.3);z0=S.zc(0,yc)+.0075;H=.0124
+    for v in np.sin(np.linspace(-1,1,19)*np.pi/2)*.985:   # v: 위 -1 → 아래 1
+        o=(1-abs(v)**3.2)**(1/2.4);w=(.0150-.0036*v)*(.16+.84*o);d=.0104*(.12+.88*o);fd=sum(np.exp(-((cx-c)/.13)**2) for c in(-.40+.06*v,.30-.06*v))*(cz>0)*o
+        R.append(np.stack([cx*w,np.full(n,yc-H*v)+.0010*(1-cx**2)*(-v),z0+cz*d-.0012*fd],1));K.append((.86+.14*o)*(1-.17*fd)*(1-.10*np.clip(np.abs(cx)-.7,0,1)/.3))
     P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f));return L+(band(S,.562) if S.loose else [])
 if __name__=='__main__':
     T={};A=Shirt('긴팔티','셔츠',0.);B=Shirt('오버긴','셔츠|o',.0330)
