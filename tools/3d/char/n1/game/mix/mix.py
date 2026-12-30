@@ -1,4 +1,4 @@
-"""센터파트(작업 때 이름 레이어드컷, id layer) = 가르마 + 댄디컷. python3 mix.py [n1game.json] [나갈 파일] — 'layer' 하나만 바꾼다.
+"""쉐도우 가르마펌(작업 때 이름 레이어드컷, id layer) = 가르마 + 댄디컷. python3 mix.py [n1game.json] [나갈 파일] — 'layer' 하나만 바꾼다.
  바탕·뒷머리·정수리·가르마 골·가닥 틀은 가르마를 만든 bang.py 그대로 돌리고(뒷머리는 원래 댄디컷 다발), 앞·윗 가닥의 자리(LK)만 시안에서 딴 선으로 준다."""
 import sys,os,json,subprocess
 D0=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1] if len(sys.argv)>1 else D0+'/../../../n1game.json';OUT=sys.argv[2] if len(sys.argv)>2 else SRC;_a=sys.argv;sys.argv=[_a[0]]
@@ -211,6 +211,6 @@ def front(h):
     n=int(os.environ.get('FIT','0'))
     if n:json.dump(OF,open(OF_,'w'));os.environ['FIT']=str(n-1);sys.stdout.flush();os.execv(sys.executable,[sys.executable]+[os.path.abspath(__file__)]+_a[1:])
 if not os.environ.get('NOFIT'):trim(h);sway(h);fit(h);front(h)
-dn=next(x for x in J['hairs'] if x['id']=='dandy');h.update({k:dn[k] for k in('tex','fy','kc','ts','ro','col')});h.update(ec=1,id='layer',name='센터파트',bang=1)
+dn=next(x for x in J['hairs'] if x['id']=='dandy');h.update({k:dn[k] for k in('tex','fy','kc','ts','ro','col')});h.update(ec=1,id='layer',name='쉐도우 가르마펌',bang=1)
 json.dump(h,open(os.environ.get('HOUT','/tmp/w/layer_h.json'),'w'))
 if OUT!='/dev/null':J['hairs']=[x for x in J['hairs'] if x['id']!='layer']+[h];json.dump(J,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
