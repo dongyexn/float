@@ -138,7 +138,7 @@ const rflDraw=()=>{const U=window.__WRF,h=RFL.y,C=RFL.c;P3.updateMatrixWorld();c
 
  U.uRfM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse);U.uRfY.value=h;
  /* 물 밑은 잘라 낸다(기운 앞면) */RFL.p.set(RFL.a.set(0,1,0),-(h-.02)).applyMatrix4(C.matrixWorldInverse);const c=RFL.cp.set(RFL.p.normal.x,RFL.p.normal.y,RFL.p.normal.z,RFL.p.constant),M=C.projectionMatrix,e=M.elements,q=RFL.q;q.x=(Math.sign(c.x)+e[8])/e[0];q.y=(Math.sign(c.y)+e[9])/e[5];q.z=-1;q.w=(1+e[10])/e[14];c.multiplyScalar(2/c.dot(q));e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;C.projectionMatrixInverse.copy(M).invert();
- if(RFL.W!==W){RFL.W=W;RFL.hide=[];W.sc.traverse(o=>{if(o.isMesh&&(o.material===window.__WATM||o.material===window.__FW))RFL.hide.push(o);});}
+ if(RFL.W!==W){RFL.W=W;RFL.hide=[];W.sc.traverse(o=>{if(o.isMesh&&(o.material===window.__WATM||o.material===window.__PONDM||o.material===window.__FW))RFL.hide.push(o);});}
  const H=[...RFL.hide,NG.a,GH,MOT.p].filter(o=>o&&o.visible),au=r.shadowMap.autoUpdate,s0=FGA.uFgS.value.w,c0=FGA.uFgC.value.w;const nu=r.shadowMap.needsUpdate,G=[],g=(m,q)=>{if(q&&m.geometry!==q){G.push(m,m.geometry);m.geometry=q;}};
  /* 비친 그림은 작고 흔들리므로 값싼 모양으로: 나무는 가장 먼 단계, 땅은 가벼운 블록, 풀 술·여섯 칸 밖 사람은 뺀다. 그림자도 다시 그리지 않는다 */
  if(TRM.on){const sn=SC.snow>.01?1:0;for(const q of TRM.L)if(q.LD&&q.t!=='x'&&q.m.visible)g(q.m,q.LD(2,sn)||q.LD(1,sn));}for(const c of window.__CUBEC||[]){g(c.m,c.lo);if(c.lf&&c.lf.visible)H.push(c.lf);}if(PPL)for(const q of PPL.P){const o=q!==CTL&&q.b15&&q.b15.g;if(o&&o.visible&&Math.hypot(q.px-p.x,q.pz-p.z)>6)H.push(o);}
