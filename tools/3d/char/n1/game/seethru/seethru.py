@@ -161,6 +161,7 @@ E_T,E_B=(float(azel(F((400,v_))[0][None])[1][0]) for v_ in(165,262));print('골 
 FP=np.array([(132,168),(144,151),(156,137),(168,126),(180,116),(192,108),(204,101),(216,95),(228,90),(240,86),(252,82),(264,79),(276,76.5),(288,75),(300,74),(312,74),(324,74.2),(336,75),(348,76.2),(360,78),(372,80.7),(384,84),(396,88.3),(408,93.5),(420,99.5),(432,107)],float)
 _y=(CAM['side'][1]-FP[:,0])*K_/np.cos(PH);_z=(CAM['side'][0]-FP[:,1])*K_;_p=np.stack([_y*0,_y-HO[1],_z-HO[2]],1);_r=np.linalg.norm(_p,axis=1);_e=azel(_p/_r[:,None])[1];_g=g1(_r-R(_p/_r[:,None]),1.2,mode='nearest');_o=np.argsort(_e)
 FD=lambda e:np.interp(e,_e[_o],_g[_o])
+UPB,UPG=.013,.0075
 def bang(name,k,L,Rr,off,th=.056,nr=46,nc=13):
     """속이 찬 앞머리 한 다발(사용자 2026-12-29: 옆에서 보면 쥐 파먹은 것 같다 — 얇은 판을 가위로 자른 모양이라 뒷면과 단면이 보였다).
     위쪽 겉면은 이웃과 같은 면(ka의 el·top·tr)을 쓰고, 바깥선은 시안 옆 그림(FD)을 따른다. 아래로 갈수록 두께 th가 붙고, 끝은 가위로 자른 것처럼 반듯한 면으로 막는다(사용자 2026-12-30)"""
@@ -172,7 +173,9 @@ def bang(name,k,L,Rr,off,th=.056,nr=46,nc=13):
     # 끝으로 갈수록 단면이 납작한 네모에 가까워 자른 선이 곧다
     x=2*s_-1;q=np.sqrt(np.clip(1-np.abs(x)[None]**(2.4+6*fl),0,1));c=1-np.abs(x)[None]**(2.1+3*fl)
     tk=(th*np.clip(w/.085,.55,1)*(1-.30*ss(.70,1,t))*zc)[:,None]*ss(.10,.55,T)*np.minimum(1,ev*1.6)+.0012
-    rs=R(d);B=.044*np.clip(w/.16,0,1)[:,None]*ev*(1-.6*fl);g=ss(E_T+14,E_T+3,e_);r=(H2(d)-.0006-.0003*k)*(1-g)+(rs+FD(e_)+(off+.014)*ev-.0003*k-B)*g
+    rs=R(d);B=.044*np.clip(w/.16,0,1)[:,None]*ev*(1-.6*fl);g=ss(E_T+14,E_T+3,e_);side=np.where((x<0)==(k==0),x*0+(k in(0,3)),0.)[None]      # 앞머리 바깥쪽 가장자리(옆 다발과 만나는 쪽)
+    up=ss(.03,.22,T);cu=1-np.abs(x)[None]**2.2;rg=(UPB*up*(1-g*(.55-.75*side))*(.62+.38*cu)-UPG*up*(1-cu)*(1-.8*side)*np.clip(w/.05,.3,1)[:,None])*(1-ss(E_T+2,E_B-14*side,e_))      # 윗머리 결(2026-12-30 사용자: 결 정리 불량): 합쳐진 윗부분도 가르마부터 얕은 골로 네 가닥이 이어지고, 옆 다발보다 한 겹 위에 놓인다. 같은 높이로 겹치면 만나는 선이 울퉁불퉁하다
+    r=rg+(H2(d)-.0006-.0003*k)*(1-g)+(rs+FD(e_)+(off+.014)*ev-.0003*k-B)*g
     ro=r+B*c-.42*tk*(1-q);ri=np.maximum(ro-tk*q*.98,rs+.004);ro=np.maximum(ro,ri+.0004*q)
     uv=np.stack([.5+(s_-.5)[None]*(.12+.88*ev),np.broadcast_to(T,ro.shape)],-1);sw=ss(.45,1,T)**1.4*np.ones((1,nc))
     M.grid(HO+d*ro[...,None],uv,np.ones(ro.shape),name,sw,3);M.grid(HO+d*ri[...,None],np.stack([.5+(uv[...,0]-.5)*.8,uv[...,1]],-1),np.full(ro.shape,.85),name+'_턱',sw,3)
