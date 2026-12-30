@@ -18,10 +18,10 @@ async def main(jobs):
             u=await g.evaluate(js);open(f'/tmp/w/gm/{n}.png','wb').write(base64.b64decode(u.split(',')[1]));print('OK',n,flush=True)
         await b.close()
 C1="{F:'#ee7f55',L:'#6fb545',O:'#f2bd45',A:'#ef8fae',T:'#5fa6dd'}"
-BX=dict(m='[-2.45,2.45,-.80,.98]',a='[-.92,.92,-.86,.90]',b='[-.92,.92,-.86,.90]',c='[-.92,.92,-.86,.90]',s='[-.62,.62,-.62,.62]')
+BX=dict(m='[-2.45,2.45,-.80,.98]',a='[-.92,.92,-.86,.90]',b='[-.92,.92,-.86,.90]',c='[-.92,.92,-.86,.90]',s='[-.62,.62,-.62,.62]',h='[-2.45,2.45,-.80,2.20]',n='[-2.35,2.35,-1.40,1.40]',i='[-2.35,2.35,-.56,.56]')
 J={}
 for v in(1,2):
-    for k in'mabcs':J[f'g{v}{k}']=f"(window.GND=window.FR=window.SUN=0,window.SF='saturate(.94) contrast(.88) brightness(1.07)',window.SM=SMV,0)||snap(sign('{k}',{v}),{BX[k]},300)"
+    for k in'mabcsnih':J[f'g{v}{k}']=f"(window.GND=window.FR=window.SUN=0,window.SF='saturate(.94) contrast(.88) brightness(1.07)',window.SM=SMV,0)||snap(sign('{k}',{v}),{BX[k]},300)"
 LB='[-.70,5.12,-.76,1.66]'
 J['l1']=f"(window.SUN=[-1.8,5,9],0)||logo({{c:{C1}}}).then(G=>snap(G,{LB},280,6))";J['l2']=f"(window.SUN=[-1.8,5,9],0)||logo({{c:{C1},p:'#5b3a28'}}).then(G=>snap(G,{LB},280,6))";J['l3']=f"(window.SUN=[-1.8,5,9],0)||logo({{c:{C1},p:'#fbf1da',pk:'P1'}}).then(G=>snap(G,{LB},280,6))"
 KB='[-.30,5.46,-.42,2.0]'
@@ -38,7 +38,7 @@ J['w1']="(window.GND='#b8a898',window.FR=1.5,window.SUN=[-3.2,6,7],0)||vil({ry:-
 LQ={'dawn':"{sc:'#ffc2a0',si:3.7,sp:[-6,4.2,5.5],hc:'#f0ccda',hg:'#b98f80',hi:1.15,fi:.6}",'dusk':"{sc:'#ff9f58',si:4.2,sp:[6,3.8,5.5],hc:'#e8b6d0',hg:'#b08068',hi:1.05,fi:.6}",'night':"{sc:'#b9c0ff',si:1.0,sp:[-3.2,7,6.4],hc:'#8f92ea',hg:'#46507a',hi:1.15,fc:'#9aa4f0',fi:.25,ei:.35,pl:[['#ffb457',7,0,1.2,1.7,7]]}"}
 BXS=dict(m='1',a='1',b='1',c='1',s='1')
 for st,q in LQ.items():
-    for k in 'mabcs':J[f'{st}_{k}']=f"(window.GND=window.FR=window.SUN=0,window.LQ={q},window.SF='saturate(.94) contrast(.88) brightness(1.07)',window.SM=SMV,0)||snap(sign('{k}',1),{BX[k]},300)"
+    for k in 'mabcsnih':J[f'{st}_{k}']=f"(window.GND=window.FR=window.SUN=0,window.LQ={q},window.SF='saturate(.94) contrast(.88) brightness(1.07)',window.SM=SMV,0)||snap(sign('{k}',1),{BX[k]},300)"
 for k in('s1','s2','s3','m1','m2','m3'):J['o_'+k]=f"orb('{k}')"
 import os
 for _k in J:J[_k]=J[_k].replace('SMV',os.environ.get('SM','1')) if isinstance(J[_k],str) else J[_k]

@@ -48,7 +48,15 @@ float kn(vec2 p,vec2 k,float r,inout float yy){vec2 d=(p-k)*vec2(1.,1.7);float l
  vec3 c=diffuseColor.rgb*mix(vec3(1.),vec3(t,t*mix(1.,.985,line),t*mix(1.02,.93,line)),isP);c=mix(c,c*1.34+vec3(.035,.022,.01),ed*isP*.25);diffuseColor.rgb=c;
  gH=isP*(-.0010*line-.0010*kd);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 R1=cross(dy,normal),R2=cross(normal,dx);float dt=dot(dx,R1);vec3 g=sign(dt)*(dFdx(gH)*R1+dFdy(gH)*R2);normal=normalize(abs(dt)*normal-g*1.5);}`);};M.customProgramCacheKey=()=>'wood'+ed.join()+hw;});
-window.sign=(kind,v)=>{let b=new Bd();
+/* 구름에 매달린 팻말(화면마다 하나): 널 석 장, 꼰 밧줄 두 가닥이 위로 뻗는다. 위 끝은 로고나 구름 뒤로 숨긴다 */
+const rope=(b,x,y0,y1,z,r=.040)=>{const n=Math.round((y1-y0)*26);for(let s=0;s<3;s++){const P=[];for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n,a=y*15+s*2.0944;P.push(new THREE.Vector3(x+Math.cos(a)*r*.62,y,z+Math.sin(a)*r*.62));}b.p(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),n*2,r*.72,8,false),['#ecd8ae','#e4cd9d','#f1dfba'][s],null,{t:.02});}};
+const hung=()=>{let b=new Bd();const W=4.3,H=1.12,xs=[-W/2+.42,W/2-.42];for(const x of xs)b.box(x-.105,x+.105,-H/2+.04,H/2-.04,-.26,-.06,SMC().b,.055);const n=[.23,.54,.23];plankRow(b,W,H,n,{s:109,j:.14,tl:.010});{let y=-H/2;ED.length=0;for(let k=0;k<2;k++){y+=(H-.028)*n[k]+.007;ED.push(y);y+=.007;}}const G=new THREE.Group();b.put(G);woodify(G,ED,W/2);
+ b=new Bd();for(const x of xs){const y=H/2-.125;rope(b,x,y+.02,2.35,.135);const t=new THREE.TorusGeometry(.062,.030,10,22);b.p(t,'#e4cd9d',mt(x,y,.115,0,0,0,1),{t:.02});b.p(new THREE.SphereGeometry(.068,16,12),'#ecd8ae',mt(x,y+.075,.15,0,0,0,1),{t:.02});}
+ const Q=W/2,T=H/2,z=.10;for(const q of[[-.14,.0,-.6,.25],[-.28,-.02,3.6,.26,'#86bd50'],[-.08,.10,.9,.20]])leaf(b,Q+q[0],-T+q[1],z,q[2],q[3],q[4]);flw(b,Q-.16,-T+.04,z+.05,.125,FLW.pink[0],.1);flw(b,Q-.40,-T+.0,z+.05,.085,'#fbf1da',.7);b.put(G);return G;};
+/* 값 창: 으뜸 단추와 같은 폭의 널. n = 새 섬(큰 널 하나 + 줄마다 널 하나), i = 있는 섬(널 하나). 꽃은 없다(조용하게) */
+const board=kind=>{const b=new Bd(),W=4.3,H=kind==='n'?2.36:.74,n=kind==='n'?[.205,.205,.59]:[1],xs=[-W/2+.52,W/2-.52];for(const x of xs)b.box(x-.105,x+.105,-H/2-.10,H/2+.10,-.26,-.06,SMC().b,.055);const YS=plankRow(b,W,H,n,{s:kind==='n'?71:33,j:.10,tl:.006});ED.length=0;let y=-H/2;for(let k=0;k<n.length-1;k++){y+=(H-.014*(n.length-1))*n[k]+.007;ED.push(y);y+=.007;}
+ for(const s of[-1,1])for(const [k,yy] of YS.entries())if(k===2){for(const q of[.52,-.52])nail(b,s*(W/2-.10),yy+q,.098,.030);}else nail(b,s*(W/2-.10),yy,.098,.030);const G=new THREE.Group();b.put(G);woodify(G,ED,W/2+.05);return G;};
+window.sign=(kind,v)=>{if(kind==='h')return hung();if(kind==='n'||kind==='i')return board(kind);let b=new Bd();
  const big=kind==='m',W=big?4.3:kind==='s'?.92:1.36,H=big?1.12:kind==='s'?.92:1.24,S0=kind.charCodeAt(0);
  if(v===1){/* 가: 도톰한 널을 이어 붙이고 뒤에서 버팀목 둘이 잡는다. 못은 게임 난간과 같은 쇠 */
   const n=big?[.23,.54,.23]:kind==='s'?[1]:[.22,.78],j=big?.16:.07,xs=big?[-W/2+.40,W/2-.40]:kind==='s'?[-.25,.25]:[-W/2+.27,W/2-.27],w=big?.105:.075;

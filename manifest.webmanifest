@@ -1,7 +1,7 @@
 {
   "name": "FLOAT",
   "short_name": "FLOAT",
-  "description": "섬 위에 펼쳐진 한국 도시를 구경하고 꾸미는 감상형 도시 게임",
+  "description": "구름 위 작은 섬마을에서 이웃과 지내고, 섬과 집을 내 손으로 꾸며요",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
