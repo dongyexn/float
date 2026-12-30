@@ -30,10 +30,14 @@ def pieces(v):
         if M and (len(x)<2000 or len(M[-1])<2000):M[-1]+=x
         else:M.append(x)
     assert json.loads(''.join(M))==v;return M
-LIST={}
+LIST={};LAZY={}   # 펫은 품종마다 따로, 필요할 때만 받는다(2026-12-30)
 def _take(m):
     k=m[1]
     if k not in IDS:return m[0]
+    if k=='pets':
+        for n,v in json.loads(m[2]).items():
+            b=_dp(v).encode();h=hashlib.sha1(b).hexdigest()[:14];z=gzip.compress(b,9,mtime=0);open(os.path.join(PK,h+'.bin'),'wb').write(z);LAZY[n]=[h,len(z)]
+        LIST[k]=[];return '<script type="application/json" id="pets"></script>\n'
     LIST[k]=[]
     for x in pieces(json.loads(m[2])):
         b=x.encode();h=hashlib.sha1(b).hexdigest()[:14];z=gzip.compress(b,9,mtime=0);open(os.path.join(PK,h+'.bin'),'wb').write(z);LIST[k].append([h,len(z)])
@@ -46,7 +50,7 @@ def _one(a,b):
 _one('<script id="fp-code">','<script type="text/plain" id="fp-code">')  # 얼굴 자료를 받은 뒤 pk.js가 돌린다
 _one('<script type="module">if(window.__OUT)await new Promise(()=>{});','<script type="module">if(window.__OUT)await new Promise(()=>{});if(window.__TTL)await __TTL.first;await window.__PK();')
 _i=out.index('window.__LD');_i=out.index('</script>',_i)+9
-out=out[:_i]+'\n<script>if(!window.__OUT){'+open(os.path.join(D,'uinote/load/pk.js'),encoding='utf-8').read().replace('@LIST@',_dp(LIST))+'}</script>'+out[_i:]
+out=out[:_i]+'\n<script>if(!window.__OUT){'+open(os.path.join(D,'uinote/load/pk.js'),encoding='utf-8').read().replace('@LIST@',_dp({k:v for k,v in LIST.items() if v})).replace('@LAZY@',_dp(LAZY))+'}</script>'+out[_i:]
 import shutil;os.makedirs(os.path.join(R,'bgm'),exist_ok=True)
 for f in os.listdir(os.path.join(D,'bgm')):
     if f.endswith('.mp3'):shutil.copy(os.path.join(D,'bgm',f),os.path.join(R,'bgm',f))   # 배경음 파일은 index.html 옆 bgm/에
