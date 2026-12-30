@@ -71,20 +71,20 @@ def blade(S):
     Q=[[j*nu+i,j*nu+i+1,(j+1)*nu+i+1,(j+1)*nu+i] for j in range(len(ts)) for i in range(nu-1)];P=np.array(P);W=S.wt(P,10);k=sm(.545-S.dy,.572-S.dy,P[:,1])[:,None];return P,Q,W*(1-k)+S.NK*k,np.array(K),(lambda q:np.repeat([[0,0,1.]],len(q),0))
 def bow(S):
     """나비: 깃과 가슴 면을 따라 뒤로 휘어 그 위에 살짝 얹힌다(곧은 판으로 두면 떠 보인다)"""
-    yc=.5905-S.dy;n=28;cy,cz=se(n,2.5);L=[];XN=.0590
+    yc=.5905-S.dy;n=28;cy,cz=se(n,2.5);L=[];XN=.0556;X0=.0076   # 날개 뿌리(매듭 너비 2026-12-30 사용자: 매듭을 넓힌 만큼 주름이 가려지지 않게 바깥에서 시작, 전체 폭은 그대로)
     for s in(1,-1):
         for ly,(sx,sy,rot,dz) in enumerate(((1.,1.,.03,0.),)):
             us=np.r_[np.linspace(0,.80,14),.86,.91,.95,.98,1.];hh=PI([0,.10,.38,.80,1],[.0076,.0090,.0158,.0232,.0238]);dd=PI([0,.15,.45,.85,1],[.0048,.0072,.0070,.0046,.0040]);R=[];K=[]
-            zb=np.array([S.zc(s*(.004+XN*sx*u),yc+.004) for u in us])
+            zb=np.array([S.zc(s*(X0+XN*sx*u),yc+.004) for u in us])
             for i in range(1,len(zb)):zb[i]=min(max(zb[i],zb[i-1]-.0030),zb[0]+.004)
             for _ in range(8):zb[1:-1]=zb[1:-1]*.5+(zb[:-2]+zb[2:])*.25
             for u,z in zip(us,zb):
-                e=cap(min(1,.5+u/2) if u>.5 else .5,.13);x=.004+XN*sx*u;h=float(hh(u))*sy*(.70+.30*e);d=float(dd(u))*(.35+.65*e);f=np.exp(-(u/.32)**2);pl=1+.30*f*np.cos(cy*np.pi*2.2)*np.sign(cz)*np.abs(cz);yy=cy*h
+                e=cap(min(1,.5+u/2) if u>.5 else .5,.13);x=X0+XN*sx*u;h=float(hh(u))*sy*(.70+.30*e);d=float(dd(u))*(.35+.65*e);f=np.exp(-(u/.32)**2);pl=1+.30*f*np.cos(cy*np.pi*2.2)*np.sign(cz)*np.abs(cz);yy=cy*h
                 xx=x-.0040*(u>.6)*(np.abs(cy)**2.5)*(u-.6)/.4   # 바깥 끝은 살짝 둥글게
                 R.append(np.stack([s*(xx*np.cos(rot)-yy*np.sin(rot)*(u>0)),yc+yy*np.cos(rot)+xx*np.sin(rot),z+.0062+dz+cz*d*pl],1));K.append((1-.26*np.exp(-(u/.10)**2))*(1-.20*f*np.clip(-np.cos(cy*np.pi*2.2),0,1))*(.94+.06*cz))
             P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f))
     R=[];K=[];cx,cz=se(22,2.5);z0=S.zc(0,yc)+.0075
-    for t in np.r_[0,.03,.09,.18,np.linspace(.3,.7,4),.82,.91,.97,1]:e=.40+.60*cap(t,.24);R.append(np.stack([cx*.0112*(.60+.40*e),np.full(22,yc+.0128*(1-2*t)),z0+cz*.0098*e],1));K.append((.86+.14*e)*(1-.10*np.exp(-(cx/.18)**2)*(cz>0)))
+    for t in np.r_[0,.03,.09,.18,np.linspace(.3,.7,4),.82,.91,.97,1]:e=.40+.60*cap(t,.24);R.append(np.stack([cx*.0152*(.70+.30*e),np.full(22,yc+.0128*(1-2*t)),z0+cz*.0098*e],1));K.append((.86+.14*e)*(1-.10*np.exp(-(cx/.18)**2)*(cz>0)))
     P,Q,K,f=loft(R,K);L.append((P,Q,rigid(S,P),K,f));return L+(band(S,.562) if S.loose else [])
 if __name__=='__main__':
     T={};A=Shirt('긴팔티','셔츠',0.);B=Shirt('오버긴','셔츠|o',.0330)
