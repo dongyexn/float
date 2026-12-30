@@ -69,12 +69,20 @@ dSh.shadowRadius,vDirectionalShadowCoord[0]):1.;vec3 dc=directionalLights[0].col
    그늘은 푸르게·볕은 따뜻하게, 형광 연두는 눌러 풀빛으로, 가장 밝은 곳은 그대로 */
 /* 공기 층(2026-12-25, 원신·야숨식): 안개 한 색 대신 ① 해 쪽을 보면 먼 곳이 햇빛 색으로 물든다 ② 새벽·밤엔 낮은 땅과 물 위에 옅은 안개가 깔린다. 후처리 없이 안개 조각에서 바로 한다.
    값 넷은 모든 재질이 함께 쓴다 — clone이 자기 자신을 돌려주는 벡터라 재질마다 복사되지 않는다. 숄더뷰에서만 0이 아니다. 색은 화면 색(sRGB) 그대로 */
-const FGA=(()=>{const v=()=>{const q=new THREE.Vector4(0,0,0,0);q.clone=function(){return this;};return {value:q};},U={uFgS:v()/* 해 방향(카메라 기준)·세기 */,uFgU:v()/* 위쪽 방향·카메라 높이 */,uFgC:v()/* 깔린 안개 색·세기 */,uFgW:v()/* 햇빛 색·깔린 안개 높이 */,uFgM:v()/* 밤 등불 번짐(SGL): x=1이면 빛나는 면의 세기를 알파에 적는다 */},C=THREE.ShaderChunk;
+const FGA=(()=>{const v=()=>{const q=new THREE.Vector4(0,0,0,0);q.clone=function(){return this;};return {value:q};},U={uFgS:v()/* 해 방향(카메라 기준)·세기 */,uFgU:v()/* 위쪽 방향·카메라 높이 */,uFgC:v()/* 깔린 안개 색·세기 */,uFgW:v()/* 햇빛 색·깔린 안개 높이 */,uFgM:v()/* 밤 등불 번짐(SGL): x=1이면 빛나는 면의 세기를 알파에 적는다 */,uGlW:v()/* 가로등 불빛 지도: 1/섬 칸 수·세기 */,tGlM:{value:(()=>{const t=new THREE.DataTexture(new Uint16Array(4),1,1,THREE.RGBAFormat,THREE.HalfFloatType);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;t.clone=function(){return this;};return t;})()}},C=THREE.ShaderChunk;
  for(const n in THREE.ShaderLib){const u=THREE.ShaderLib[n].uniforms;if(u&&u.fogColor)Object.assign(u,U);}
  C.fog_pars_vertex=C.fog_pars_vertex.replace('varying float vFogDepth;','varying float vFogDepth;varying vec3 vFgP;');C.fog_vertex=C.fog_vertex.replace('vFogDepth = - mvPosition.z;','vFogDepth=-mvPosition.z;vFgP=mvPosition.xyz;');
- C.fog_pars_fragment=C.fog_pars_fragment.replace('varying float vFogDepth;','varying float vFogDepth;varying vec3 vFgP;uniform vec4 uFgS,uFgU,uFgC,uFgW,uFgM;');
+ C.fog_pars_fragment=C.fog_pars_fragment.replace('varying float vFogDepth;','varying float vFogDepth;varying vec3 vFgP;uniform vec4 uFgS,uFgU,uFgC,uFgW,uFgM;\n#if defined(STANDARD)&&(defined(OPAQUE)||defined(GLWAT))\nuniform vec4 uGlW;uniform sampler2D tGlM;\n#endif');
  const k='gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';if(!C.fog_fragment.includes(k)||!C.fog_vertex.includes('vFgP'))console.warn('FGA');
- C.fog_fragment=C.fog_fragment.replace(k,`vec3 fgC=fogColor;
+ C.fog_fragment=C.fog_fragment.replace(k,`/* 가로등이 바닥에 까는 빛(2026-12-30, glowMk): 떠 있는 판이 아니라 땅이 스스로 밝아진다 — 비탈·턱·풀에서 끊기지 않고, 땅에서 .2 넘게 솟은 것(사람·나무·차)은 덮지 않는다. 지도 = 색(rgb)·땅 높이(a) */
+#if defined(STANDARD)&&(defined(OPAQUE)||defined(GLWAT))
+if(uGlW.y>.003){vec3 gw=transpose(mat3(viewMatrix))*(vFgP-viewMatrix[3].xyz);vec4 gm=texture2D(tGlM,gw.xz*uGlW.x);float ga=max(gm.r,max(gm.g,gm.b));if(ga>.002){vec3 gc=gm.rgb/ga*vec3(1.,.50,.155);
+#if defined(TONE_MAPPING)
+gc=toneMapping(gc);
+#endif
+gl_FragColor.rgb+=linearToOutputTexel(vec4(gc,1.)).rgb*min(ga,1.)*uGlW.y*(1.-smoothstep(.08,.22,gw.y-gm.a));}}
+#endif
+vec3 fgC=fogColor;
 if(uFgC.w>.001){float wy=uFgU.w+dot(vFgP,uFgU.xyz),h=1.-smoothstep(uFgW.w-.2,uFgW.w+2.2,wy);gl_FragColor.rgb=mix(gl_FragColor.rgb,uFgC.rgb,h*uFgC.w*smoothstep(2.2,11.,vFogDepth));}
 if(uFgS.w>.001){float g=max(dot(normalize(vFgP),uFgS.xyz),0.);g*=g;g*=g;g*=uFgS.w;fgC=mix(fgC,uFgW.rgb,g);fogFactor=max(fogFactor,g*.75*smoothstep(3.,26.,vFogDepth));}
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fgC,fogFactor);

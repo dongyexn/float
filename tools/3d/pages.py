@@ -48,7 +48,7 @@ def _one(a,b):
     global out
     assert out.count(a)==1,(out.count(a),a[:60]);out=out.replace(a,b)
 _one('<script id="fp-code">','<script type="text/plain" id="fp-code">')  # 얼굴 자료를 받은 뒤 pk.js가 돌린다
-_one('<script type="module">if(window.__OUT)await new Promise(()=>{});','<script type="module">if(window.__OUT)await new Promise(()=>{});await window.__PK();')
+_one('<script type="module">if(window.__OUT)await new Promise(()=>{});','<script type="module">if(window.__OUT)await new Promise(()=>{});if(window.__TTL)await __TTL.first;await window.__PK();')
 _i=out.index('window.__LD');_i=out.index('</script>',_i)+9
 out=out[:_i]+'\n<script>if(!window.__OUT){'+open(os.path.join(D,'uinote/load/pk.js'),encoding='utf-8').read().replace('@LIST@',_dp({k:v for k,v in LIST.items() if v})).replace('@LAZY@',_dp(LAZY))+'}</script>'+out[_i:]
 import shutil;os.makedirs(os.path.join(R,'bgm'),exist_ok=True)

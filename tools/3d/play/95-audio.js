@@ -38,7 +38,7 @@ const BGM=(()=>{
  window.__BGMD=(hold=.12)=>{if(!ac||!on||!duck)return;const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(duck.gain.value,t);duck.gain.linearRampToValueAtTime(.7,t+.03);duck.gain.setTargetAtTime(1,t+.03+hold,.25);};
  return {TR,get indoor(){return inr;},room(v){v=!!v;if(v===inr)return;inr=v;if(ac)wxSet(.18);},get cur(){return cur;},get on(){return on;},get vol(){return vol;},get shuf(){return shuf;},
   duck(v){dk=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.5);}}/* 내 집 피아노를 치는 동안 배경음을 낮춘다 */,play(k){on=true;startT(k);sv();},stop(){on=false;gen++;if(ac){ramp(0,1.5);kill(1.5);}sv();},
-  setShuf(v){shuf=v;sv();},rand(){this.play(seaK());},resume(){this.play(shuf?seaK():(cur>=0?cur:0));},
+  setShuf(v){shuf=v;sv();},rand(){this.play(seaK());},wake(){if(!ac)return false;if(ac.state!=='running')ac.resume().catch(()=>{});return ac.state==='running';},resume(){this.play(shuf?seaK():(cur>=0?cur:0));},
   setVol(v){vol=v;if(ac&&on&&P){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(lv(),t,.1);}sv();}};})();
 /* ---- 환경음 = 빗소리 하나(2026-12-19 사용자: 나머지는 산만). 비 올 때 화면을 당겨야(줌 30→8) 아주 작게 차오른다. 음량은 설정의 환경음(UIP.amb).
    2026-12-22: 꺼 둔 새·매미·물체 소리 코드를 걷어 냈다(쓰지 않는 칸 훑기가 1초에 네 번 돌고, 소리 장치와 4.5초 울림을 늘 켜 두고 있었다). 효과음과 같은 소리 장치를 쓰고, 비가 올 때만 만든다 ---- */
