@@ -50,20 +50,20 @@ SPs=lambda *P:SP(*P,h=SK)
 sE=('윗넷',q(72)+SP((430,110),(505,215),(560,310),(625,390),(668,418)),q(88)+SP((570,80),(650,190),(690,310),(692,385)),SP((712,434))[0],dict(tp,q=218,off=.002,flare=.010,wrap=.05))
 sC=('윗셋',q(56)+SP((290,150),(345,270),(398,355),(450,404),(495,422)),q(76)+SP((450,100),(505,215),(532,310),(528,385)),SP((552,436))[0],dict(tp,q=212,off=.003,flare=.007,wrap=.05))
 sD=('귀위',SP((205,255),(240,360),(275,440),(303,500),(338,540),(388,560)),SP((360,250),(392,370),(408,450),(424,512)),SP((458,556))[0],dict(q=150,hb=0,off=.002,dip=.02,ds=0.,dep=.010,bulge=.013,edge=.010,flare=.012,grow=.05,wrap=.05,nr=28,nc=11))
-def lo_(sg):return ('앞여섯',SP((120,330),(140,430),(168,520)),SP((330,360),(385,450),(392,540)),(0,0),dict(FK(sg,[('t',(170,572)),('t',(228,602)),('m',(250,594)),('t',(290,602)),('t',(340,606)),('t',(388,602))],4,SP),q=130,off=-.001,dip=.03,ds=0.,dep=.010,nr=28))
-def sb(sg):return ('귀앞',SPs((252,470),(246,540),(242,600)),SPs((384,470),(384,540),(378,590)),(0,0),dict(FK(sg,[('m',(243,625)),('t',(255,654)),('n',(280,630)),('m',(284,662)),('t',(293,692)),('m',(328,658)),('m',(362,620)),('t',(374,598))],4,SPs),q=100,hb=3,sink=.05,off=.006,zi=0.,bulge=.006,edge=.006,wrap=.02,sw=0.,nr=20))
+def lo_(sg):return ('앞여섯',SP((120,330),(140,430),(168,520)),SP((330,360),(420,450),(446,540)),(0,0),dict(FK(sg,[('t',(170,572)),('t',(228,602)),('m',(250,594)),('t',(290,602)),('t',(340,606)),('t',(392,616)),('t',(448,618))],4,SP),q=130,off=-.001,dip=.03,ds=0.,dep=.010,nr=28))
+def sb(sg):return ('귀앞',SPs((262,470),(260,540),(256,600)),SPs((384,470),(384,540),(378,590)),(0,0),dict(FK(sg,[('m',(256,620)),('t',(263,648)),('n',(286,628)),('t',(297,690)),('m',(334,650)),('t',(376,598))],6,SPs),q=100,hb=3,sink=.05,fd=.002,off=-.011,zi=0.,bulge=.003,edge=.003,wrap=.007,grow=0.,sw=0.,nr=26))
 # 위에 놓인 것부터. 뒤 다발이 앞 다발을 기와처럼 덮는다
 L_=[('뒤하나',q(94)+B((435,118),(365,182),(329,282),(329,376),(365,471),(406,518)),q(117)+B((465,130),(432,220),(418,300),(409,359),(421,447),(445,520)),B((452,542))[0],dict(bk,q=230)),
- ('뒤둘',q(80)+Z((860,60),(1030,250),(1190,470))+B((190,400),(210,447)),q(109)+B((430,120),(355,200),(312,290),(300,353),(299,418),(304,494),(305,541)),(0,0),dict(FK(1,[('t',(210,447)),('n',(221,428)),('m',(240,480)),('t',(305,541))],5,1),**dict(bk,q=226,nc=16))),]+[sE,sC,('윗둘',r(158)+F((575,138),(650,160),(708,195),(760,240),(798,298),(826,352))+SP((222,378),(252,405)),[(-3,71),(24,73),(48,65),(62,47),(67,30),(67,14)],SP((292,420))[0],dict(tp,q=206,off=.004,hb=0,flare=.004,nr=30)),
+ ('뒤둘',q(80)+Z((860,60),(1030,250),(1190,470))+B((203,430),(228,478),(265,516)),q(109)+B((430,120),(362,195),(330,285),(319,350),(310,418),(306,494)),B((305,541))[0],dict(bk,q=226)),]+[sE,sC,('윗둘',r(158)+F((575,138),(650,160),(708,195),(760,240),(798,298),(826,352))+SP((222,378),(252,405)),[(-3,71),(24,73),(48,65),(62,47),(67,30),(67,14)],SP((292,420))[0],dict(tp,q=206,off=.004,hb=0,flare=.004,nr=30)),
  ('윗하나',r(238)+F((540,229),(580,244),(625,268),(660,298),(700,345),(735,395),(764,432),(777,466)),q(43)+F((600,165),(690,215),(750,285),(788,360),(801,425),(797,466)),F((775,507))[0],dict(tp,q=202,off=.004,hb=0,nr=30)),
  sD,
- ('앞',r(338)+F((508,338),(536,378),(545,420),(545,470),(538,525),(527,571)),r(222)+F((650,262),(740,370),(785,470),(812,550),(808,604)),(0,0),FK(1,[('t',(527,571)),('m',(556,540)),('m',(575,490)),('n',(581,438)),('m',(598,482)),('m',(609,532)),('m',(621,560)),('t',(640,576)),('m',(664,535)),('n',(675,478)),('m',(688,522)),('t',(708,577)),('m',(722,560)),('n',(731,547)),('m',(752,580)),('m',(778,598)),('t',(808,604))])),
+ ('앞',r(326)+F((504,336),(533,376),(545,420),(545,470),(538,525),(527,571)),r(222)+F((650,262),(740,370),(785,470),(812,550),(808,604)),(0,0),FK(1,[('t',(527,571)),('m',(556,540)),('m',(571,490)),('n',(584,414)),('m',(600,476)),('m',(609,532)),('m',(621,560)),('t',(640,576)),('m',(664,535)),('n',(675,478)),('m',(688,522)),('t',(708,577)),('m',(722,560)),('n',(731,547)),('m',(752,580)),('m',(778,598)),('t',(808,604))])),
  lo_(1),sb(1)]
 R_=[('뒤하나',q(94)+BR((559,100),(624,176),(665,271),(662,365),(629,447)),q(117)+BR((530,130),(562,200),(582,259),(597,341),(588,435),(580,480)),BR((575,501))[0],dict(bk,q=230)),
- ('뒤둘',q(80)+Z((860,60),(1030,250),(1190,470))+BR((812,400),(795,450)),q(109)+BR((570,120),(645,200),(690,290),(700,365),(703,435),(702,482),(705,516)),(0,0),dict(FK(-1,[('t',(795,450)),('n',(785,430)),('m',(766,476)),('t',(705,516))],5,1),**dict(bk,q=226,nc=16))),]+[sE,sC,('윗둘',r(160)+FR((440,145),(390,151),(335,180),(270,221),(222,246)),[(-3,71),(24,73),(46,65),(60,50),(67,38)],FR((193,242))[0],dict(tp,q=206,off=.004,hb=0,flare=.012,nr=30)),
+ ('뒤둘',q(80)+Z((860,60),(1030,250),(1190,470))+BR((797,420),(775,462),(742,494)),q(109)+BR((570,120),(638,192),(668,285),(677,350),(692,425),(702,482)),BR((705,516))[0],dict(bk,q=226)),]+[sE,sC,('윗둘',r(160)+FR((440,145),(390,151),(335,180),(270,221),(222,246)),[(-3,71),(24,73),(46,65),(60,50),(67,38)],FR((193,242))[0],dict(tp,q=206,off=.004,hb=0,flare=.012,nr=30)),
  ('윗하나',r(195)+FR((450,194),(410,205),(370,230),(330,265),(290,305),(255,345),(225,390),(210,430),(205,464),(203,490)),[(-3,50),(20,57),(38,51),(50,38)]+FR((187,305),(166,368),(159,420),(164,449)),(0,0),dict(FK(-1,[('t',(203,490)),('m',(190,450)),('n',(182,398)),('m',(172,428)),('t',(164,449))],5),q=202,off=.004,wrap=.03,nr=32)),
  sD,
- ('앞',r(330)+FR((493,334),(462,385),(447,430),(438,480),(438,530),(447,592)),r(184)+FR((350,245),(262,365),(215,460),(189,545),(194,604)),(0,0),FK(-1,[('t',(447,592)),('m',(422,556)),('n',(401,510)),('m',(376,545)),('t',(343,570)),('m',(338,540)),('n',(334,508)),('m',(315,534)),('m',(284,563)),('t',(248,590)),('m',(224,598)),('t',(194,604))])),
+ ('앞',r(326)+FR((496,336),(465,382),(447,430),(438,480),(438,530),(447,592)),r(184)+FR((350,245),(262,365),(215,460),(189,545),(194,604)),(0,0),FK(-1,[('t',(447,592)),('m',(422,556)),('n',(401,510)),('m',(376,545)),('t',(343,570)),('m',(338,540)),('n',(334,508)),('m',(315,534)),('m',(284,563)),('t',(248,590)),('m',(224,598)),('t',(194,604))])),
  lo_(-1),sb(-1)]
 LK=[(n,sg,tuple(a),tuple(b),t,o) for sg,Q in((1,L_),(-1,R_)) for n,a,b,t,o in Q]
 # 살갗 높이 지도(구렛나루용)
@@ -82,7 +82,7 @@ _e=sph(G['P'])[1];_a=np.abs(sph(G['P'])[0]);_lo=(_e<44)[G['I']].all(1);G=cat(sub
 rp("tg=tg*(1-b2)+np.minimum(tg,smp(fill(k0),a,e)-.004)*b2;w=np.maximum(w,b2);","")
 rp("*(smp(distance_transform_edt(np.concatenate([np.isnan(k0)]*3,1))[:,NA:2*NA],a,e)<1.5)","*0")
 rp("G=ld(H['garma']);","DK=%r;G=ld(H['garma']);"%(list(DK),))
-rp("for v in(1.,.75,.5,.4)","for v in(1.,.86,.72,.62)")
+rp("for v in(1.,.75,.5,.4)","for v in(.96,.80,.66,.58)")
 # 좌우를 따로 짓는다(시안의 앞머리·가르마 선이 좌우로 다르다)
 rp('''for n,F,Bk,t,o in LK[::-1]:
     k=len(M)
@@ -90,10 +90,10 @@ rp('''for n,F,Bk,t,o in LK[::-1]:
     UP.append((M[k]['P'],M[k]['I']))''','''UPS={1:[],-1:[]}
 for n,sg,F,Bk,t,o in LK:
     k=len(M);UP=[] if o.get('hb')==3 else UPS[sg];petal(n+('L' if sg>0 else 'R'),F,Bk,t,sg,1,**o);UP.append((M[k]['P']*[sg,1,1],M[k]['I'],n[0]))''')
-rp("zi=0.,hb=0,","zi=0.,hb=0,ly=.38,tap=0.,fe=1.5,f0=.55,sol=0.,ds=.12,fk=None,dip=0.,fl=0,fs=0,fp=0,sink=0.,");rp("s=(1-np.cos(np.linspace(0,np.pi,nc)))","_m=a+c_;_t=(tap*ss(.62,.95,t))[:,None]*.5;a,c_=un(a*(1-_t)+c_*_t),un(c_*(1-_t)+a*_t);s=(1-np.cos(np.linspace(0,np.pi,nc)))");rp("ue=np.where((side>.5)==(sg>0),.985,.015)","ue=.2+.6*(side if sg>0 else 1-side)");rp("lay=ss(.02,.38,T)","lay=ss(.02,ly,T)");rp("ss(.55,1,T)**1.5","ss(f0,1,T)**fe");rp("rw=.16+.84*ss(.02,.26,ring(np.repeat(T,nc,1)))","rw=(.16+.84*ss(.02,.26,ring(np.repeat(T,nc,1))))*(1-.75*ss(.72,1,ring(np.repeat(T,nc,1))))");rp("-wrap*dp*rw)","-(wrap*rw+sol*flare*ss(f0,1,ring(np.repeat(T,nc,1)))**fe)*dp)");rp("    r=r-E_.get('gv',.009)*GV(d)","    r=r-E_.get('gv',.009)*GV(d)-sink*ss(.66,.44,T)-dip*ss(.30,.04,T)");rp("for uP,uI in UP:","for uP,uI,uN in UP:");rp("dep*ss(.12,.34,T)","(dep*ss(ds,ds+.22,T) if uN=='앞' else .009*ss(.06,.24,T))");rp("curve(list(F)+[tip],nr);c_=curve(list(Bk)+[tip],nr)","curve(list(F)+([] if fk else [tip]),nr);c_=curve(list(Bk)+([] if fk else [tip]),nr)")
+rp("zi=0.,hb=0,","zi=0.,hb=0,ly=.38,tap=0.,fe=1.5,f0=.55,sol=0.,ds=.12,fk=None,fd=.011,dip=0.,fl=0,fs=0,fp=0,sink=0.,");rp("s=(1-np.cos(np.linspace(0,np.pi,nc)))","_m=a+c_;_t=(tap*ss(.62,.95,t))[:,None]*.5;a,c_=un(a*(1-_t)+c_*_t),un(c_*(1-_t)+a*_t);s=(1-np.cos(np.linspace(0,np.pi,nc)))");rp("ue=np.where((side>.5)==(sg>0),.985,.015)","ue=.2+.6*(side if sg>0 else 1-side)");rp("lay=ss(.02,.38,T)","lay=ss(.02,ly,T)");rp("ss(.55,1,T)**1.5","ss(f0,1,T)**fe");rp("rw=.16+.84*ss(.02,.26,ring(np.repeat(T,nc,1)))","rw=(.16+.84*ss(.02,.26,ring(np.repeat(T,nc,1))))*(1-.75*ss(.72,1,ring(np.repeat(T,nc,1))))");rp("-wrap*dp*rw)","-(wrap*rw+sol*flare*ss(f0,1,ring(np.repeat(T,nc,1)))**fe)*dp)");rp("    r=r-E_.get('gv',.009)*GV(d)","    r=r-E_.get('gv',.009)*GV(d)-sink*ss(.66,.44,T)-dip*ss(.30,.04,T)");rp("for uP,uI in UP:","for uP,uI,uN in UP:");rp("dep*ss(.12,.34,T)","(dep*ss(ds,ds+.22,T) if uN=='앞' else .009*ss(.06,.24,T))");rp("curve(list(F)+[tip],nr);c_=curve(list(Bk)+[tip],nr)","curve(list(F)+([] if fk else [tip]),nr);c_=curve(list(Bk)+([] if fk else [tip]),nr)")
 rp("d=un(a[:,None]*(1-s)","s=np.array(fs) if fk else s;d=un(a[:,None]*(1-s)")
 rp("d[...,0]*=1;","d=un(d+(dirv(*np.array(fk).T)-d[-1])[None]*ss(.22,1,t)[:,None,None]) if fk else d;")
-rp("r[-1]-=edge*.3","r=r-(.020*(1-np.array(fl))**1.3*ss(.34,.95,T) if fk else 0);r[-1]-=edge*.3")
+rp("r[-1]-=edge*.3","r=r-(fd*(1-np.array(fl))**1.3*ss(.34,.95,T) if fk else 0);r[-1]-=edge*.3")
 rp("rd=ring(d);md=","ring=(lambda x:np.concatenate([x[:,0],x[-1,1:-1],x[::-1,-1]])) if fk else ring;rd=ring(d);md=np.concatenate([d[:,5],d[-5,1:-1],d[::-1,-6]]) if fk else ")
 rp("side=np.r_[np.zeros(nr),np.ones(nr-1)]","side=np.r_[np.zeros(nr),s[1:-1],np.ones(nr)] if fk else np.r_[np.zeros(nr),np.ones(nr-1)];tt=np.r_[t,np.ones(nc-2),t[::-1]] if fk else tt")
 rp("*ss(5,2.5,do)*ss(.03,.14,T)","*ss(16 if fk or dip else 5,2.5,do)*(1. if dip or fk else ss(.03,.14,T))");rp("-.0025*lz-","-(.0045 if fk else .0025*lz)-");rp("    m=np.array([sg,1,1]);P=","    r=r+1.1*np.minimum(d[...,0],0)*ss(.4,.2,T);m=np.array([sg,1,1]);P=");rp("ub=ss(0,.40,T)","ub=ss(0,ly+.02,T)");rp("HX=HB if hb else HM","HX=(HM,HB,HE,HK)[hb]")
@@ -119,7 +119,7 @@ h=next(x for x in json.load(open('/tmp/_mix.json'))['hairs'] if x['id']=='garma'
 # ---- 부피를 시안 겉선에 맞춘다: 방향마다 부드러운 배율 하나(가닥·결은 그대로, vol.py와 같은 생각)
 def trim(h):      # 댄디컷 구렛나루는 뺀다: 시안 모양을 새로 놓는다
     import base64
-    u=lambda s,t:np.frombuffer(base64.b64decode(s),t);P=warp.fwd(u(h['p'],'<i2').reshape(-1,3)/16384);I=u(h['i'],'<u2').reshape(-1,3);K=u(h['k'],'u1');p=base.PJ['side'](P*[1,1,1]*np.where(P[:,:1]<0,[-1,1,1],1));z=(K==44)&(p[:,0]<384)&(p[:,1]>505);h['i']=base64.b64encode(I[~z[I].any(1)].astype('<u2').tobytes()).decode()
+    u=lambda s,t:np.frombuffer(base64.b64decode(s),t);P=warp.fwd(u(h['p'],'<i2').reshape(-1,3)/16384);I=u(h['i'],'<u2').reshape(-1,3);K=u(h['k'],'u1');p=base.PJ['side'](P*[1,1,1]*np.where(P[:,:1]<0,[-1,1,1],1));z=(K==44)&(p[:,0]<402)&(p[:,1]>505);h['i']=base64.b64encode(I[~z[I].any(1)].astype('<u2').tobytes()).decode()
 def fit(h,n=8):
     import base64,importlib.util as iu;sp=iu.spec_from_file_location('lay_outline',D0+'/../layer/outline.py');o=iu.module_from_spec(sp);sp.loader.exec_module(o);
     _g=next(x for x in J['hairs'] if x['id']=='garma');_u=lambda s,t:np.frombuffer(base64.b64decode(s),t);_I=_u(_g['i'],'<u2').reshape(-1,3).astype(int);o.tg['side']=o.polar(o.mm(warp.fwd(_u(_g['p'],'<i2').reshape(-1,3)/16384),np.c_[_I,_I[:,2]],'side'),o.cen['side'])      # 옆은 시안이 아니라 본편 가르마의 겉선
@@ -144,9 +144,15 @@ def fit(h,n=8):
         q['side']=np.where(o.TH>90,np.maximum(q['side'],1-.02*0),q['side']);TH=o.TH;d=dirv(A_,E_);el=E_;x,y,z=d[...,0],d[...,1],d[...,2];fb=q['front']*.8+q['back']*.2;fb=(fb+fb[::-1])/2;h_=np.sqrt(x*x+z*z)+1e-9;wx=(x/h_)**2
         f=wx*np.interp(el,TH,fb)+(1-wx)*np.where(z>0,np.interp(180-el,TH,q['side']),np.interp(el,TH,q['side']));f=G2(f,(8,10),mode=('nearest','wrap'));top=ss(48,66,el);fx=np.interp(np.degrees(np.arctan2(y,x)),TH,fb);fz=np.interp(np.degrees(np.arctan2(y,-z)),TH,q['side']);f=f*(1-top)+top*(1+(fx-1)+(fz-1)*.5*(1-(x/np.sqrt(np.maximum(1-0*y,1e-6)))**2)**3)
         v=P-HO;l=np.linalg.norm(v,axis=1);dd=v/l[:,None];a,e=azel(dd);k_=mc(f,[(e+85)*2,a+180],order=1,mode='nearest');hh=l-R(dd);k_=1+(k_-1)*ss(-38,-12,e);rs=R(dd);lo=smp(d_out(P),a,e);g=np.clip((lo*(1+(k_-1))-rs)/np.maximum(lo-rs,.02),.55,1.6);P=HO+dd*(rs+np.maximum(hh,0)*g+np.minimum(hh,0))[:,None]      # 살갗에서 뜬 높이를 비율로: 층 순서가 그대로다
-    v=P-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];e=azel(d)[1];w=np.where(d[:,2]>0,ss(14,32,e),ss(40,62,e))*np.exp(-(np.abs(P[:,0])/.050)**1.5);P=P-d*(.026*w)[:,None];ao=u(h['ao'],'u1')*(1-.22*w);h['ao']=b(np.round(ao).astype('u1'))      # 가르마: 가운데가 넓게 들어가고 그늘진다
+    v=P-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];e=azel(d)[1];w=np.where(d[:,2]>0,ss(14,32,e),ss(40,62,e))*np.exp(-(np.abs(P[:,0])/.050)**1.5);kk=u(h['k'],'u1');pf=base.PJ['front'](P);pt=(kk==44)&(P[:,2]>.1)*(np.abs(pf[:,0]-500)<90)&(pf[:,1]>300)&(pf[:,1]<400);w=np.where(pt,0,w);P=P-d*(.026*w)[:,None];ao=u(h['ao'],'u1')*(1-.22*w)*np.where(pt,.72,1.);h['ao']=b(np.round(ao).astype('u1'))      # 가르마: 가운데가 넓게 들어가고 그늘진다
     kk=u(h['k'],'u1');v=P-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];v0=P0-HO;up=(np.linalg.norm(v0,axis=1)-R(un(v0)))>.002;P=np.where(((kk==44)&up&(azel(d)[1]<-5))[:,None],HO+d*np.maximum(l,R(d)+.009)[:,None],P)      # 목덜미·구렛나루가 살 밑으로 꺼지지 않게
-    N=un(N+(vn(P)-vn(P0)));h['p']=b(np.round(warp.inv(P)*16384).astype('<i2'))
+    sbk=[60+2*j for j,q_ in enumerate(LK) if q_[0]=='귀앞'];ao=u(h['ao'],'u1').copy()
+    for k0 in sbk:      # 구렛나루: 살 표면에서 고른 두께로 붙인다(부피 맞춤을 거치면 묻히거나 뜬다)
+        for k1 in(k0,k0+1):
+            i_=np.nonzero(kk==k1)[0];v=P[i_]-HO;dd=un(v);o_=np.full(len(i_),.011);o_[(np.arange(len(i_))%4>0)&(k1>k0)]=-.004;P[i_]=HO+dd*(R(dd)+o_)[:,None];ao[i_]=np.where(o_>0,226,200)
+    h['ao']=b(ao);N=un(N+(vn(P)-vn(P0)))
+    for k0 in sbk:i_=np.nonzero((kk==k0)|(kk==k0+1))[0];N[i_]=un(P[i_]-HO)
+    h['p']=b(np.round(warp.inv(P)*16384).astype('<i2'))
     kk=u(h['k'],'u1');v=P-HO;e=np.degrees(np.arcsin(v[:,1]/np.linalg.norm(v,axis=1)));w=np.where(kk==44,.42,np.where((kk==46)|(kk==47),.75,0))*ss(5,-25,e)+np.where(kk>=60,.55,0)*ss(22,-12,e);N[:,1]+=w*np.maximum(.10-N[:,1],0);N=un(N)      # 목덜미는 아래를 봐서 검게 죽는다: 빛 받는 방향만 세운다
     h['n']=b(np.round(N*127).astype('i1'))
 def front(h):
