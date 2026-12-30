@@ -25,7 +25,7 @@ def fill(m,f=26,a0=-58,a1=-9,n=22,k=12):      # 가르마 반대쪽 앞머리 �
     N=np.zeros_like(P2);ff=fn(P2,F)
     for q_ in range(3):np.add.at(N,F[:,q_],ff)
     g=lambda x:x[v][j].mean(1);print('속머리 이음',len(F));return dict(P=P2,N=un(N),I=F,U=m['U'][v][j[:,0]],S=g(m['S']),A=g(m['A']))
-def close(m,tops=(4,6,8,10,12,14,16,18,20,22,24),el=(36,50)):      # 앞머리 옆벽을 새로: 원본은 벽이 중간에서 끝나고 절반은 뒤집혀 있어 안쪽이 까맣게 보였다. 가닥 테두리에서 살까지 바로 내려오는 옆면으로 바꾼다
+def close(m,tops=(4,6,8,10,12,14,16,18,20,22,24),el=(46,60)):      # 앞머리 옆벽을 새로: 원본은 벽이 중간에서 끝나고 절반은 뒤집혀 있어 안쪽이 까맣게 보였다. 가닥 테두리에서 살까지 바로 내려오는 옆면으로 바꾼다
     I=m['I'];K=m['K'];new=[];old=np.zeros(len(I),bool)
     for k in tops:
         f=I[(K[I]==k).all(1)];key=np.unique(np.round(m['P'][K==k]*2e4).astype(int),axis=0,return_inverse=True)[1].ravel();g=np.full(len(K),-1);g[K==k]=key;ids=np.nonzero(K==k)[0];rep=np.zeros(key.max()+1,int);rep[key]=ids
@@ -44,7 +44,8 @@ def close(m,tops=(4,6,8,10,12,14,16,18,20,22,24),el=(36,50)):      # 앞머리 �
         for x in range(3):np.add.at(N,F[:,x],fq)
         if (fq*(-inn)[F[:,0]%n]).sum()<0:F=F[:,::-1];N=-N
         N=un(N);nt=m['N'][u];N[:n]=nt;N[n:]=un(un(N[n:]*np.array([1,.6,1]))+np.array([0,.35,.15])+np.repeat([.6,.3,.1],n)[:,None]*np.tile(nt,(3,1)))
-        ao=np.repeat([1.,.94,.88,.80],n);new.append(dict(P=R_,N=N,I=F,U=np.tile(m['U'][u],(4,1)),S=np.tile(m['S'][u],4),A=np.tile(m['A'][u],4)*ao));old|=(K[I]==k+1).all(1)
+        up=np.tile(ss(12,28,eu),4)[:,None];sk_=un(np.tile(d,(4,1))*np.array([1,.5,1])+np.array([0,.45,.25]));N=un(N*(1-up)+un(np.tile(nt,(4,1))*.5+sk_*.5)*up)      # 가르마 밑 아치는 아래를 보는 면이라 까만 홈으로 보인다: 겉면과 비슷하게 빛을 받게
+        ao=np.repeat([1.,.94,.88,.80],n);ao=ao+(np.repeat([1.,.98,.95,.92],n)-ao)*up[:,0];new.append(dict(P=R_,N=N,I=F,U=np.tile(m['U'][u],(4,1)),S=np.tile(m['S'][u],4),A=np.tile(m['A'][u],4)*ao));old|=(K[I]==k+1).all(1)
     fl=m.get('fl');keep=~old;m=dict(m,I=I[keep],fl=None if not fl else int(fl-3*old[:fl//3].sum()));used=np.zeros(len(K),bool);used[m['I']]=True;ix=np.cumsum(used)-1;m['I']=ix[m['I']]
     for q in('P','N','U','S','K','A','Q'):
         if m.get(q) is not None:m[q]=m[q][used]
