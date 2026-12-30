@@ -1,6 +1,6 @@
 /* 접지 그림자(2026-12-09 시안 채택, drei ContactShadows 방식): 섬을 밑에서 올려다보며 각 물체가 '받는 면(지형 윗면·건물 낮은 단)'보다 얼마나 떠 있나를 그리고(가까울수록 진하게, 0.7 위로는 0), 살짝 흐려서 받는 면 위에 반투명 격자 한 장으로 깐다.
    지형·도로·단 윗면은 받는 면과 높이가 같아 저절로 빠지고, 움직이는 것(차·주민·주차 차)은 빼고 굽는다. 섬이 바뀌면(BUILT=snap) 잠깐 뒤 다시 굽는다. 시안 기본값: 진하기 .6 · 번짐 2.5 */
-/* 땅에 덮는 그늘판(접지 그림자·나무 밑 그늘): 자리는 그대로 두고 깊이만 카메라 쪽으로 .07 당긴다 — 풀잎 끝이 판을 뚫고 나와 점무늬가 지던 것(2026-12-25) */const liftZ=(m,k)=>window.__LIFTZ(m,k);
+/* 땅에 덮는 그늘판(접지 그림자·나무 밑 그늘): 자리는 그대로 두고 깊이만 카메라 쪽으로 .07 당긴다 — 풀잎 끝이 판을 뚫고 나와 점무늬가 지던 것(2026-12-25) */const liftZ=(m,k,h)=>window.__LIFTZ(m,k,h);
 const CSV={dark:.6,h:.7,res:16,ch:16};let CSG=null,CST=0,CSW=null,CSTOP=null,CSA_=null,CSH_=null;const CSQ=[],CSCH=new Map();
 /* 고친 것만 다시 굽는다: 그림자 값은 섬 전체 1/8칸 저장소(CSA_ 진하기·CSH_ 받는 면 높이)에 두고, 편집하면 바뀐 칸을 감싼 사각형(±1칸)만 다시 구워 그 칸들의 값만 바꾼다 — 나머지 칸 값은 건드리지 않는다.
    그리기는 16×16칸 조각 메시(저장소에서 만듦): 값이 바뀐 칸이 걸친 조각만 메시를 다시 엮는다. 섬을 새로 열 때만 전부, 한 프레임에 한 조각씩 */
@@ -22,9 +22,9 @@ const tfNow=()=>{const M=window.__TFM,S=N*8;if(!M||!W)return;const t=M.value;if(
 const PADR={busStop:[.46,.34],swing:[.47,.25],slide:[.49,.22],seesaw:[.48,.19],camp:[.47,.475],campA:[.46,.46],statue:[.2,.2],xmasTree:[.36,.36,1],postbox:[.12,.12,1],hydrant:[.12,.12,1],clockPost:[.12,.12,1],jangseung:[.30,.13],pavilion:[.5,.44],phone:[.22,.22],fire:[.42,.2],gardenPond:[.42,.29,1],jars:[.28,.2]}/* 반폭·반깊이(칸), 1 = 타원 */;
 const tfMask=()=>{const M=window.__TFM,BG=window.__BLDG,U=window.__TFN;if(!M||!CSH_||!BG)return;const S=N*8,T=csTop(),a=new Uint8Array(S*S);for(let z=0;z<S;z++)for(let x=0;x<S;x++){const i=(z>>3)*N+(x>>3);if(!T.g[i])continue;const o=z*S+x;{const h=CSH_[o]-T[i];if(h>.004&&h<.075)continue;}/* 풀 높이보다 얕은 바닥판만 뺀다 — 높은 단은 풀을 가리고, 떠 있는 디딤판 밑은 비어 보였다 */if(BG.a[(z*BG.s/8|0)*BG.w+(x*BG.s/8|0)])continue;a[o]=255;}
  tfPads(a,S);
- if(M.value)M.value.dispose();const t=new THREE.DataTexture(a,S,S,THREE.RedFormat);t.needsUpdate=true;M.value=t;U.value=N;poolUp();};
+ if(M.value)M.value.dispose();const t=new THREE.DataTexture(a,S,S,THREE.RedFormat);t.needsUpdate=true;M.value=t;U.value=N;poolUp();glowMk();};
 /* 바닥에 깔린 빛 웅덩이(더하기 합성)도 풀에 묻히면 풀만 어둡게 떠 점무늬가 된다 — 깊이를 당겨 풀 위까지 비춘다. 당긴 만큼 사람도 덮여 내려다보면 머리카락·모자챙에 조명 막이 얹혔다(2026-12-30 사용자) → 불투명 줄로 옮겨 땅·물건 다음, 사람·동물 앞에 그린다(순서는 75-dress.js opR). 높이로 자르면 풀에 점무늬가 되살아난다 */
-const poolUp=()=>{W.sc.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||!m.isMeshBasicMaterial||m.blending!==THREE.AdditiveBlending||m.userData.lz||m.hasOwnProperty('onBeforeCompile'))continue;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y>.05||b.max.x-b.min.x<.1)continue;m.userData.lz=1;m.transparent=false;o.raycast=()=>{};liftZ(m,.22);m.needsUpdate=true;}});};
+const poolUp=()=>{W.sc.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||!m.isMeshBasicMaterial||m.blending!==THREE.AdditiveBlending||m.userData.lz||m.hasOwnProperty('onBeforeCompile'))continue;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y>.05||b.max.x-b.min.x<.1)continue;m.userData.lz=1;m.transparent=false;o.raycast=()=>{};liftZ(m,.22,.1);m.needsUpdate=true;}});};
 const csTop=()=>{/* 칸마다 지형 윗면 높이: 블록 윗면 = 지형 높이 hT + 0.135 */if(CSTOP)return CSTOP;const T=new Float32Array(N*N).fill(-99);T.g=new Uint8Array(N*N);/* 풀이 덮인 칸 */for(const c of window.__CUBEC||[]){const K_=c.hi.attributes.aKind.array,P_=c.hi.attributes.aTop.array;if(!c.hi.boundingBox)c.hi.computeBoundingBox();const top=c.hi.boundingBox.max.y,a=c.m.instanceMatrix.array,L=c.m.userData.tl||[];for(let q=0;q<L.length;q++){const [x,z,k]=L[q];if(k===0&&x>=0&&z>=0&&x<N&&z<N){T[z*N+x]=a[q*16+13]+top*a[q*16+5];T.g[z*N+x]=K_[q]===0&&P_[q]===0?1:0;}}}
  for(let z=0;z<N;z++)for(let x=0;x<N;x++)if(T[z*N+x]<-90)T[z*N+x]=W.land(x,z)?W.hT(x,z)+.135:-9;return CSTOP=T;};
 /* 사각형 [X0,Z0,X1) 칸만 굽는다: 둘레 1칸은 흐림이 이어지게 함께 그리지만 저장소에는 넣지 않는다 */
