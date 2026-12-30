@@ -3,7 +3,8 @@
  이미 한 자료에 두 번 돌리지 않는다. wave.py·run.py 다음에 한 번."""
 import sys,copy
 from util import *
-def slide(P,top=.30,dn=8.,el=(-4,62)):      # 점만 옮긴다(arch.py도 쓴다)
+UP=1.5      # 2026-12-30 사용자: 이마를 아주 살짝만 더 — 이마 선과 가르마 아치를 함께 올린다(정수리 높이는 그대로)
+def slide(P,top=.30,dn=8.-UP,el=(-4,62)):      # 점만 옮긴다(arch.py도 쓴다)
     d=un(P-C);r=np.linalg.norm(P-C,axis=1);a,e=azel(d);h=r-skin(d);a_=np.abs(a)
     dl=dn*ss(-58,14,e)*ss(86,30,e)*ss(96,24,a_);s=1-top*ss(el[0],el[1],e);h2=np.where(h>0,h*s,h);A,E=np.radians(a),np.radians(e-dl);D=np.stack([np.sin(A)*np.cos(E),np.sin(E),np.cos(A)*np.cos(E)],-1);return C+D*(skin(D)+h2)[:,None]
 def low(m,**k):
@@ -29,6 +30,7 @@ def line(m,Ks=(17,18),base=0.,nv=20,hi=.034):      # 2026-12-30 사용자: 사�
     for sg,TT in((-1,TL),(1,TR)):      # TL은 화면 왼쪽
         a0=[];e0=[];w_=[];g0=[]
         for x,y,l_,u_,gd in TT:
+            l_,u_=(None,None) if l_ is None else (l_+UP,u_+UP)
             n=max(16,int((y-x)/.75));w=np.r_[0,.03,.08,np.linspace(.16,1,n)];a0+=list(x+(y-x)*w+(.10 if x else 0)*(w==0));xx=x+(y-x)*w;e0+=list(at(xx)-1.+1.6*w if l_ is None else l_-.35*np.sin(np.pi*np.clip(w/.7,0,1))+(u_-l_)*w**2.6+.5*(1-ss(0,.12,w))**2*(x>0));w_+=list(w);g0+=[gd]*len(w)
         a0,e0,w_,g0=map(np.array,(a0,e0,w_,g0));nc=len(a0);V=np.r_[0,.012,.03,np.linspace(.07,1,nv-3)][:,None];far=a0;bow=ss(0,1,V)
         a1=np.minimum(a0+.55*far*ss(0,12,far)+9*ss(0,12,far),66);e1=np.maximum(e0+30-.22*far,e0+12);A=np.radians(sg*(a0[None]*(1-bow)+a1[None]*bow));E=np.radians(e0[None]*(1-V)+e1[None]*V);d=np.stack([np.sin(A)*np.cos(E),np.sin(E),np.cos(A)*np.cos(E)],-1);dd=d.reshape(-1,3);z=skin(dd).reshape(nv,nc)
