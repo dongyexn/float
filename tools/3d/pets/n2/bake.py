@@ -140,7 +140,7 @@ SK={'mix':(.50,28,.46,.70),'shiba':(.52,28,.46,.66),'jindo':(.63,24,.44,.68),'co
 def anat(b):
     """잰 비율 → 우리 두상. 줄이는 규칙: 두개는 그대로 둥글게, 주둥이 길이 ×KL·굵기 ×KD, 스톱 각은 ×.75+24(이마를 조금 더 둥글게), 품종 사이 차례는 지킨다. 이마는 그 각만큼 뒤로 눕힌다(sh)"""
     m,st,df,dr=SK[b['_n']];rx,ry,rz=b['head'];C=2*rz;dog=b['kind']=='dog';o={**dict(top=.95,jaw=.90 if dog else .93,zx=.53 if dog else .55,zy=-.23 if dog else -.18,zr=A([.120,.115,.130])+b['cheek']*.25,asp=1.12 if dog else 1.40,pitch=20 if dog else 30,sy=-.030 if dog else -.052,sz=.90,mk=.040 if dog else .030,pad=None,eye=1,fy=.34,fz=0,up=24),**b.get('sk',{})}
-    KL,KD=(.50,.74) if dog else (.62,.62);L=m*C*KL;p=np.radians(o['pitch']);u=A([0,-np.sin(p),np.cos(p)]);n=A([0,-np.cos(p),-np.sin(p)])   # 콧등 방향, 콧등에 직각(아래)
+    KL,KD=(.31,.76) if dog else (.46,.62);L=m*C*KL;p=np.radians(o['pitch']);u=A([0,-np.sin(p),np.cos(p)]);n=A([0,-np.cos(p),-np.sin(p)])   # 콧등 방향, 콧등에 직각(아래)
     S=A([0,o['sy'],rz*o['sz']]);N=S+u*L;hp=df*C*.5*KD;hR=dr*C*.5*KD;T=N+n*hp-u*hp*.55;R=S+n*hR-u*hR*.6
     ch=N+n*hp*1.62-u*hp*1.05;e=b['eye'];a,c=np.radians(e['x']),np.radians(e['y'])*rx/ry
     o.update(S=S,N=N,hp=hp,hr=hR,T=tuple(T),R=tuple(R),C=tuple(ch),cr=hp*.62,brow=np.clip((st-20)/30,-.4,1)*.026,sh=float(np.clip(np.tan(np.radians(90-o['pitch']-(st*.75+o['up'])))-.12,0,.55)),muz=(hp*o['asp']*1.12,hp*1.22,hp,float(T[1]-.006),float(T[2])))
