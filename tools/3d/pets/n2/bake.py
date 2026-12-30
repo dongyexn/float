@@ -123,6 +123,9 @@ BREED={
  'corgi':B(kind='dog',sit=dict(up=.10,sq=.64,rz=.03,ry=.02,nape=.032,back=.006),ear='big',tail='stub',leg=.160,lr=.080,paw=.090,fz=.19,hz=-.290,br=(.176,.166),muz=(.112,.082,.128,-.090,.200),cheek=.05,head=(.290,.258,.258),scale=.186),
  'poodle':B(kind='dog',sk=dict(jaw=.94,zx=.50,zr=(.115,.112,.120),pitch=18),sit=dict(hx=.110,hf=.30,tp=-.35,rz=.02,ry=.0),ear='puff',tail='pom',leg=.285,lr=.064,paw=.070,br=(.140,.135),fluff='poodle',head=(.262,.236,.236),muz=(.098,.080,.128,-.080,.180),eye=dict(x=29,w=.042,h=.053)),
  'bichon':B(kind='dog',hq=(.118,.225,.190),sit=dict(rz=.02,ry=.0,nape=.022,back=.0),ear='none',tail='puff',leg=.200,lr=.082,paw=.086,br=(.165,.158),fluff='bichon',head=(.262,.240,.240),muz=(.104,.080,.095,-.075,.180),eye=dict(x=28,w=.044,h=.053,y=-2)),
+ 'malt':B(kind='dog',sk=dict(jaw=.92,zx=.50,zr=(.112,.108,.118),pitch=16,up=27),sit=dict(rz=.02,ry=.0),ear='malt',tail='over',leg=.210,lr=.060,paw=.072,lx=.096,fz=.130,hz=-.205,br=(.138,.138),head=(.258,.240,.238),nose=(.036,.026,.024),eye=dict(x=28,y=-2,w=.045,h=.054),scale=.168),
+ 'pom':B(kind='dog',sk=dict(jaw=.88,zx=.50,zr=(.112,.108,.118),pitch=17),hq=(.112,.205,.185),sit=dict(rz=.02,ry=.0,nape=.03,back=.004),ear='pom',tail='fan',leg=.190,lr=.055,paw=.062,lx=.092,fz=.125,hz=-.195,br=(.158,.156),fluff='pom',head=(.250,.236,.234),nose=(.034,.025,.023),eye=dict(x=28,y=-2,w=.043,h=.051),scale=.166),
+ 'shih':B(kind='dog',sk=dict(jaw=.96,zx=.50,zy=-.22,zr=(.126,.114,.122),pitch=10,sy=-.036,asp=1.25,up=14,eye=0),sit=dict(up=.10,sq=.66,rz=.02,ry=.0,nape=.03,back=.005),ear='shih',tail='over',leg=.168,lr=.072,paw=.082,lx=.108,fz=.155,hz=-.245,br=(.162,.154),head=(.274,.256,.244),nose=(.038,.025,.022),eye=dict(x=29.5,y=-3,w=.050,h=.057),scale=.176),
  'dachs':B(kind='dog',sk=dict(jaw=.84,zx=.47,zr=(.105,.105,.120),pitch=17,sy=-.018,fy=.27,fz=-.018,up=33),sit=dict(up=.13,sq=.54,rz=.03,ry=.02,nape=.032,back=.006),ear='long',tail='thin',leg=.140,lr=.070,paw=.084,fz=.26,hz=-.36,br=(.144,.138),head=(.258,.236,.244),hc=(0,.165,.120),muz=(.102,.088,.146,-.072,.182),eye=dict(x=27,w=.041,h=.052)),
  'chi':B(kind='dog',sk=dict(up=26,jaw=.80,zx=.46,zy=-.24,zr=(.096,.090,.106),pitch=14,sy=-.028,top=1.0,fy=.36,fz=.012),sit=dict(hf=.24),ear='chi',tail='chi',leg=.232,lr=.048,paw=.058,lx=.076,fz=.116,hz=-.180,br=(.108,.114),head=(.248,.236,.224),hc=(0,.156,.108),muz=(.1,.1,.1,0,0),nose=(.041,.030,.026),eye=dict(x=32,y=-2.5,w=.055,h=.065),scale=.160),
  'husky':B(kind='dog',ear='tri',tail='brush',leg=.275,lr=.076,br=(.158,.154),muz=(.116,.086,.132,-.090,.200),cheek=.075,head=(.294,.264,.260),fluff='ruff',eye=dict(x=27.5,w=.042,h=.053)),
@@ -136,11 +139,11 @@ BREED={
 }
 
 # 실제 두상에서 잰 값(두개 길이 = 1): 주둥이 길이, 스톱 각(도), 주둥이 굵기 앞·뿌리  ·  콧등이 숙은 각은 고개를 든 자세 기준
-SK={'mix':(.50,28,.46,.70),'shiba':(.52,28,.46,.66),'jindo':(.63,24,.44,.68),'corgi':(.57,40,.43,.71),'poodle':(.73,30,.40,.60),'bichon':(.44,45,.42,.62),'dachs':(.62,23,.41,.57),'chi':(.60,44,.44,.64),
+SK={'mix':(.50,28,.46,.70),'shiba':(.52,28,.46,.66),'jindo':(.63,24,.44,.68),'corgi':(.57,40,.43,.71),'poodle':(.73,30,.40,.60),'bichon':(.44,45,.42,.62),'dachs':(.62,23,.41,.57),'malt':(.46,34,.40,.60),'pom':(.46,36,.36,.60),'shih':(.20,48,.50,.68),'chi':(.60,44,.44,.64),
  'husky':(.54,32,.40,.70),'golden':(.47,27,.50,.78),'kshort':(.24,24,.40,.70),'siam':(.40,2,.42,.66),'rblue':(.32,14,.41,.66),'persian':(.07,60,.40,.60),'munch':(.24,24,.40,.70),'fold':(.19,34,.42,.70)}
 def anat(b):
     """잰 비율 → 우리 두상. 줄이는 규칙: 두개는 그대로 둥글게, 주둥이 길이 ×KL·굵기 ×KD, 스톱 각은 ×.75+24(이마를 조금 더 둥글게), 품종 사이 차례는 지킨다. 이마는 그 각만큼 뒤로 눕힌다(sh)"""
-    m,st,df,dr=SK[b['_n']];rx,ry,rz=b['head'];C=2*rz;dog=b['kind']=='dog';o={**dict(top=.95,jaw=.90 if dog else .93,zx=.53 if dog else .55,zy=-.23 if dog else -.18,zr=A([.120,.115,.130])+b['cheek']*.25,asp=1.12 if dog else 1.40,pitch=20 if dog else 30,sy=-.030 if dog else -.052,sz=.90,mk=.040 if dog else .030,pad=None,eye=1,fy=.34,fz=0,up=24,shm=.24 if b['ear'] in('tri','jindo','big','chi') else .10),**b.get('sk',{})}
+    m,st,df,dr=SK[b['_n']];rx,ry,rz=b['head'];C=2*rz;dog=b['kind']=='dog';o={**dict(top=.95,jaw=.90 if dog else .93,zx=.53 if dog else .55,zy=-.23 if dog else -.18,zr=A([.120,.115,.130])+b['cheek']*.25,asp=1.12 if dog else 1.40,pitch=20 if dog else 30,sy=-.030 if dog else -.052,sz=.90,mk=.040 if dog else .030,pad=None,eye=1,fy=.34,fz=0,up=24,shm=.24 if b['ear'] in('tri','jindo','big','chi','pom') else .10),**b.get('sk',{})}
     KL,KD=(.21,.78) if dog else (.26,.66);L=m*C*KL;p=np.radians(o['pitch']);u=A([0,-np.sin(p),np.cos(p)]);n=A([0,-np.cos(p),-np.sin(p)])   # 콧등 방향, 콧등에 직각(아래)
     S=A([0,o['sy'],rz*o['sz']]);N=S+u*L;hp=df*C*.5*KD;hR=dr*C*.5*KD;T=N+n*hp-u*hp*.55;R=S+n*hR-u*hR*.6
     ch=N+n*hp*1.62-u*hp*1.05;e=b['eye'];a,c=np.radians(e['x']),np.radians(e['y'])*rx/ry
@@ -220,6 +223,7 @@ def model(b):
         d=smin(d,m,k['mk'])                                                                                # 주둥이: 뿌리는 두 눈 사이, 끝은 코
         d=smin(d,rcone(Q,(0,-hr[1]*.55,hr[2]*.30),k['C'],k['hp']*.95,k['cr']),.030)                         # 아래턱
         if k['eye']:d=-smin(-d,ell(Q,k['ey'],k['es'])*1.,.030)                                              # 눈자리: 콧등 옆 얕은 골
+        if b['_n']=='shih':d=smin(d,ell(V0,(.070,k['T'][1]-.030,k['T'][2]-.034),(.078,.052,.056)),.022)   # 코 밑에서 양옆으로 갈라진 수염
         if b['_n']=='chi':d=smin(d,ell(V0,(0,hr[1]*.34,-.012),(hr[0]*.80,hr[1]*.74,hr[2]*.84)),.07)   # 봉긋한 정수리
         if b['_n']=='chi':# 눈: 견종 표준대로 크고 둥글게 차오르되 불거지지는 않는다 — 눈 둘레가 얕게 꺼지고 눈알만 도톰하다
             ec,en=EY;d=smin(d,ell(V0,ec,(.062,.072,.050),en),.012)
@@ -227,7 +231,7 @@ def model(b):
     if b['_n']=='chi':
         e=b['eye'];a=np.radians(e['x']);p0=A([np.sin(a),e['y']*np.pi/180*hr[0]/hr[1],np.cos(a)]);EY=(A([9.,9,9]),np.eye(3));t=.30
         for _ in range(60):t-=float(dh((hc+p0*t)[None])[0])*.8
-        z=A([np.sin(a*.8),0,np.cos(a*.8)]);x=np.cross([0,1,0],z);EY=(p0*t-z*.013,np.stack([x,[0,1,0],z],1))
+        z=A([np.sin(a*.8),0,np.cos(a*.8)]);x=np.cross([0,1,0],z);EY=(p0*t-z*.003,np.stack([x,[0,1,0],z],1))
     PR.append(('head',dh,oh,.045))
     if b['_n']=='poodle':# 정수리 솜: 머리에 살짝 녹여 얹는다(따로 꽂으면 가발 같다)
         tc=hc+A([0,hr[1]*.54,-.030]);tr=A([hr[0]*1.05,hr[1]*.84,hr[2]*1.06])
@@ -258,6 +262,7 @@ def model(b):
         if E=='tri':tri((hx*.50,hy*.76,-.030),(.26,1,-.04),.160,.110,.084,30)
         elif E=='jindo':tri((hx*.52,hy*.74,-.028),(.22,1,.02),.170,.112,.088,30)
         elif E=='big':tri((hx*.50,hy*.74,-.030),(.30,1,-.04),.222,.118,.086,28)
+        elif E=='pom':tri((hx*.50,hy*.80,-.034),(.30,1,-.04),.104,.084,.056,28)
         elif E=='chi':tri((hx*.64,hy*.60,-.030),(.40,1,-.02),.236,.114,.064,24,.020,(.78,.31))
         elif E=='cat':tri((hx*.52,hy*.74,-.025),(.30,1,-.03),.146,.110,.064)
         elif E=='catbig':tri((hx*.52,hy*.68,-.025),(.42,1,-.03),.196,.116,.062)
@@ -266,6 +271,7 @@ def model(b):
         elif E=='drop':put([(.52,.40,-.03),(.90,.46,-.02),(1.11,.10,.010),(1.05,-.46,.030)],[.056,.084,.106,.080],[.034,.044,.048,.040],(-.62,0,1),(.92,.50,-.02))
         elif E=='gold':put([(.62,.42,-.060),(.88,.50,-.048),(1.07,.12,-.022),(1.05,-.46,.004)],[.060,.086,.100,.074],[.040,.050,.052,.042],(-.30,0,1),(.92,.52,-.02))
         elif E=='long':put([(.70,.44,-.04),(.94,.42,-.03),(1.12,-.10,.0),(1.07,-.86,.020)],[.058,.084,.114,.100],[.036,.046,.052,.046],(-.28,0,1),(.92,.42,-.03))
+        elif E in('malt','shih'):put([(.60,.52,-.05),(.92,.50,-.040),(1.10,-.04,-.012),(1.07,-.80,.012)],[.050,.080,.104,.092],[.034,.046,.054,.050],(-.34,0,1),(.90,.52,-.03))
         elif E=='button':put([(.46,.58,-.045),(.70,.88,-.020),(.92,.80,.050),(1.00,.36,.112)],[.084,.100,.094,.044],[.044,.054,.054,.042],(-.55,-.25,1),(.66,.80,-.03))
         elif E=='fold':put([(.50,.62,-.04),(.57,.83,-.010),(.68,.79,.070),(.73,.50,.120)],[.080,.096,.088,.046],[.028,.033,.032,.026],(1,-.62,.0),(.56,.78,.0))
         elif E=='puff':put([(.60,.46,-.03),(1.00,.50,-.03),(1.24,-.22,-.005),(1.18,-1.08,.015)],[.050,.084,.118,.118],[.040,.062,.080,.086],(-.45,0,1),(.95,.42,-.03),bump=(.006,1.0),n=26,m=24)
@@ -277,6 +283,8 @@ def model(b):
         curl=([(0,.085,-.042),(0,.185,-.040),(0,.240,.040),(0,.200,.120),(0,.120,.130)],[.050,.062,.076,.080,.072,.056],None,None),
         sickle=([(0,.080,-.050),(0,.185,-.070),(0,.275,-.020),(0,.318,.062),(0,.292,.140)],[.052,.066,.080,.080,.062,.030],None,None),
         brush=([(0,.070,-.055),(0,.170,-.085),(0,.270,-.050),(0,.325,.035),(0,.305,.125)],[.050,.070,.096,.106,.098,.070,.040],None,None),
+        over=([(0,.085,-.040),(0,.190,-.060),(0,.262,.000),(0,.262,.090),(0,.190,.140)],[.040,.052,.070,.078,.070,.044],None,None),
+        fan=([(0,.080,-.045),(0,.190,-.070),(0,.300,-.030),(0,.350,.060),(0,.310,.140)],[.050,.080,.120,.138,.120,.060],None,None),
         feather=([(0,.040,-.070),(0,.115,-.145),(0,.215,-.175),(0,.310,-.140)],[.050,.060,.074,.072,.036],None,[.0,.0,.030,.060,.060,.010]),
         flag=([(0,.030,-.085),(0,.050,-.190),(0,.090,-.290),(0,.150,-.375)],[.050,.050,.048,.044,.026],None,None),
         chi=([(0,.075,-.060),(0,.180,-.100),(0,.275,-.055),(0,.290,.040)],[.034,.033,.032,.028,.018],None,None),
@@ -302,6 +310,14 @@ def model(b):
     if b['fluff']=='poodle':
         for f in('F','H'):
             for s,x in(('L',1),('R',-1)):V,Q=pom((x*lx,pw*1.20,J[f+s+'u'][2]+.010),(.106,.094,.114),.0,12,a=14,b=22);EX.append(dict(k='cuff',V=V,Q=Q,W=one_(f+s+'p',len(V))))   # 발목 방울
+    if b['_n']=='shih':# 사과머리: 정수리 털을 묶어 올린 솔 + 분홍 고무줄(혀와 같은 색 표식)
+        c=hc+A([0,hy*.905,.020]);
+        for j in range(10):# 분수처럼 벌어지는 털 다발
+            a=j*2.39996 if j else 0;l=(1.0,.92,.66,.98,.62,1.0,.70,.90,.64,.96)[j];o=1. if j else .0;d_=A([np.sin(a),0,np.cos(a)])*o;up=1.55-.60*l if j else 1.42;S_=(np.cos(a),0,-np.sin(a)) if j else (1,0,0)
+            V,Q,t,u,v=sweep([c+A([0,y*up,0])+d_*r for r,y in((.004,-.040),(.012*l,.024),(.040*l,.074),(.074*l,.076),(.104*l,.040))],[.026,.024,.032,.026,.006],[.020,.020,.024,.020,.006],S_,m=12,n=12);EX.append(dict(k='cuff',V=V,Q=Q,W=one_('head',len(V)),wh=1))
+        a=np.linspace(0,2*np.pi,24,endpoint=False);e_=np.linspace(0,2*np.pi,10,endpoint=False);V=A([[(.040+.013*np.cos(z))*np.cos(y),.026+.014*np.sin(z),(.040+.013*np.cos(z))*np.sin(y)] for y in a for z in e_])+c;I=np.arange(240).reshape(24,10);Q=np.stack([I,np.roll(I,-1,1),np.roll(np.roll(I,-1,0),-1,1),np.roll(I,-1,0)],-1).reshape(-1,4)
+        if (mnorm(V,Q)*(V-c-A([0,.026,0]))).sum()<0:Q=Q[:,::-1]
+        EX.append(dict(k='cuff',V=V,Q=Q,W=one_('head',len(V)),pk=1))
     b['_ex']=EX;b['_pt']=pt;b['_by']=by
     return J,PR,hc
 
@@ -369,6 +385,8 @@ def puffs(b,PR,J,hc):
         add(lambda P:ell(P,(0,by+.030,fz+.058),(.180,.168,.150)),.028,CH)
         big((0,by+.085,fz+.010),(.168,.150,.165),.08)   # 목둘레 갈기 자리
         for x in(1,-1):add(lambda P,x=x:rcone(P,(x*(b['lx']-.006),b['leg']*1.02,hz-.030),(x*(b['lx']-.002),b['leg']*.62,hz-.092),.112,.036),.040);add(lambda P,x=x:rcone(P,(x*b['lx'],b['leg']*.95,fz-.020),(x*b['lx'],b['leg']*.52,fz-.070),.076,.030),.035)
+    if F=='pom':# 공처럼 부푼 몸 + 얼굴을 받치는 갈기
+        big((0,by+.012,(fz+hz)/2),(rx*1.20,ry*1.18,(fz-hz)/2+rx*1.0),.05);big((0,by+.085,fz-.020),(.208,.185,.185),.07);add(lambda P:ell(P,(0,by+.040,fz+.050),(.196,.190,.160)),.040,CH);big((0,Y-.062,Z-.105),(.262,.218,.165),.06)
     if F=='ruff':add(lambda P:cape(P,(0,by+.050,fz+.020),(.176,.190,.166),9,by-.080,by+.10,.058),.020,CH)
     if F=='long':
         big((0,by+.030,hz-.010),(.180,.160,.165),.05)
@@ -417,6 +435,10 @@ def marks(b,P,N,W,hc,J,PR,seam=-.2,tt=None):
     if k=='jindo':W1=T(muzE-.010,chest+.004,-.2+0*ax,np.minimum(np.minimum((tt-1.4)*.045,(N[:,2]*.75+N[:,1]*-.45+.10)*.040),(tail-.3)*.6))
     if k=='corgi':W1=T(blaze,muzE+.012,chest+.080,np.minimum(np.minimum(b['hz']-b['br'][0]*.80-P[:,2],by+.010-P[:,1]),(bd-.3)*.4)+off,belly+.02,paw(b['leg']*.95),np.minimum(.085-np.abs(P[:,2]-(b['fz']+.045))*.9,(bd-.3)*.3)+off)
     if k=='poodle':W1=muzE+.006
+    if k=='pom':W1=T(muzE+.008,chest+.030,belly+.02,np.minimum(np.minimum((tt-1.5)*.05,(N[:,2]*-.7+N[:,1]*-.4+.05)*.05),(tail-.3)*.6))
+    if k=='shih':# 이마로 올라가며 넓어지는 흰 줄, 흰 수염·목·다리, 꼬리 끝
+        bz=np.minimum(np.minimum(.030-np.abs(q[:,0])+np.maximum(q[:,1]-.02,0)*.30+np.maximum(-q[:,1]-.02,0)*.75,.2),.2)+np.where(q[:,2]>-.03,0,-9.*np.abs(q[:,2]+.03))+ne+hm
+        W1=T(bz,muzE+.020,chest+.060,belly+.03,paw(b['leg']*.95),np.minimum(.075-np.abs(P[:,2]-(b['fz']+.02))*.9,(bd-.3)*.3)+off,np.minimum((tt-1.5)*.08,(tail-.3)*.6))
     if k=='persian':W1=T(np.minimum(E2(0,my-.006,w*1.40,h*1.30),.2)+front+ne+hm,paw(b['leg']*.45))
     if k=='husky':
         W1=T(cheekW+.012,np.minimum(El(.092,.064,.056,.058),.2)+front+ne+hm,chest+.035,belly+.02,paw(b['leg']*.80),np.minimum((tt-1.9)*.09,(tail-.3)*.6))
@@ -429,7 +451,7 @@ def marks(b,P,N,W,hc,J,PR,seam=-.2,tt=None):
         W2=T(tux,muzE+.012,chest+.030,belly+.01,paw(b['leg']*.50),tip)
     DK=T(seam,paw(b['leg']*.62),np.minimum((tt-.75)*.09,(tail-.1)*.6))
     if k=='poodle':DK=T(seam,paw(b['leg']*.62),np.minimum((tt-.75)*.09,(tail-.1)*.6))
-    if k=='bichon':DK=seam
+    if k in('bichon','malt','pom','shih'):DK=seam
     if k=='poodle':DK=T(seam,np.minimum((tail-.3)*.6,(tt-2.7)*.3))
     if k=='fold':DK=seam
     if k=='jindo':DK=seam
@@ -451,7 +473,7 @@ def marks(b,P,N,W,hc,J,PR,seam=-.2,tt=None):
     return np.stack([W1,W2,DK,SP],1),SP2,tt,tail,H
 
 def build(name,h=None):
-    h=h or (.0200 if name in('golden','persian','husky','bichon') else .0228)   # 얇은 귀·털끝이 있는 품종은 조금 촘촘하게
+    h=h or (.0200 if name in('golden','persian','husky','bichon','malt','pom','shih') else .0228)   # 얇은 귀·털끝이 있는 품종은 조금 촘촘하게
     b=BREED[name];b['_n']=name;J,PR,hc=model(b);PQ=puffs(b,PR,J,hc);EX=b['_ex']
     FN=((0.,.13,.66),(hc[1]-.05,.12,.66),(hc[2]+.27,.10,.66)) if name in HEAD else (None,)*3;V,Q=nets(PQ,A([-.75,-.0601,-.95]),A([.75,1.5,.85]),h,FN);V=relax(V,Q,PQ);N=grad(V,PQ)
     # 떨어진 조각 버리기
@@ -482,7 +504,8 @@ def build(name,h=None):
         f,sp2,*_=marks(b,v,n,pw_,hc,J,PR,.2 if e['k']=='ear' else -.2,tt_);f=np.clip(f,-.2,.2);g=np.zeros((len(v),4));g[:,0]=-.3;g[:,1]=np.clip(sp2,-.2,.2);g[:,2]=e['t'] if tt_ is not None else -.5
         if e['k']=='cuff':f[:]=-.2
         if name=='jindo' and e['k']=='ear':f[:,2]=np.clip((e['t']-.55)*.10,-.2,.2)   # 귀 끝으로 갈수록 누렇다
-        if e.get('wh'):f[:]=-.2;f[:,0]=.2
+        if e.get('wh'):f[:]=-.2;f[:,0]=.2;g[:,2]=-1
+        if e.get('pk'):g[:,0]=.16;g[:,2]=1
         if e.get('inn'):g[:,0]=np.where(e['v']>0,np.minimum(.056-np.abs(e['u'])*.095,np.minimum(e['t']-.20,.86-e['t'])*.16),-.3)
         k=len(V);V=np.r_[V,v];N=np.r_[N,n];Q=np.r_[Q,q+k];W=np.r_[W,e['W']];F=np.r_[F,f];G=np.r_[G,g];e['n']=(k,k+len(v))
     # 그늘: 몸은 조각까지, 조각은 몸까지 함께 본다(가까운 겉면 점으로 잰다)
@@ -497,7 +520,7 @@ def build(name,h=None):
         ao-=w*np.clip(1-f/d,0,1)
     for e in EX:
         if e['k']=='tail':a,b_=e['n'];ao[a:b_]=np.maximum(ao[a:b_],.80)
-    if name=='bichon':ao=.55+.45*np.clip(ao,0,1)   # 흰 털의 접힌 그늘이 때처럼 보이지 않게
+    if name in('bichon','malt'):ao=.55+.45*np.clip(ao,0,1)   # 흰 털의 접힌 그늘이 때처럼 보이지 않게
     G[:,3]=np.clip(ao,0,1)
     # 코: 따로 붙이는 작은 덩어리(색 섞임 없음)
     w,hh,l,my,mz=b['muz'];nr=A(b['nose']);S=A([0,hc[1]+my+hh*(.46 if b['kind']=='dog' else .52),hc[2]+.6]);
