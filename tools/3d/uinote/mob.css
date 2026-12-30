@@ -66,3 +66,4 @@ html.mob body #set .mrc{grid-area:1/2/3/2;display:flex;flex-direction:column;gap
 /* 코디 창 손잡이: 보이는 폭 27, 누르는 폭은 45 */html.mob body #coord>.ch .ib{width:32px;height:84px;min-width:0;min-height:0}html.mob body #coord>.ch .ib::after{content:"";position:absolute;inset:-8px 0 -8px -18px}
 /* 동작 줄 쪽 넘김(폰은 여섯 개 한 줄) */html.mob body #coord .czact{display:block;overflow:visible;padding:3px 5px 2px;touch-action:auto}html.mob body #coord .czap{touch-action:pan-x}html.mob body #coord .czap>div{grid-auto-rows:50px}html.mob body #coord .czact .czap button{min-width:0;width:auto;min-height:0}html.mob body #coord .czact .czdt button{flex:none;min-height:0;min-width:0}html.mob #coord:has(.fcs) .czact{display:none!important}
 /* 코디 칸은 폰에서 한 줄 네 개(2026-12-30 사용자): 두 줄이 온전히 보인다. 코디 탭(전신)은 두 개 그대로, PC는 세 개 */html.mob body #coord .czp .ig:not(.lg){grid-template-columns:repeat(4,1fr)}
+/* 처음 꾸미기: 끝내기 단추 자리만큼 동작 줄을 접어 얼굴이 두 줄 보이게 */html.mob #coord:has(.czgo) .czact{display:none!important}
