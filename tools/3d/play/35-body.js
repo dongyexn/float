@@ -335,7 +335,7 @@ window.__b15={has:()=>!!B15D,ready:()=>!!B15,n:()=>PPL?PPL.P.length:0,stat:()=>O
    · 자기 자리(반지름 PET_R)를 가져 소품·조경(__OBS)·다른 동물·주민과 겹치지 않는다
    · 강아지 일부는 주민과 산책(주인 발자취를 따라 걷고, 주인이 서면 앉는다). 혼자 있는 동물 곁을 지나는 주민은 가끔 멈춰 바라본다 ---- */
 /* 모양·동작은 pets/n2(품종 14, petkit.js). 여기서는 어디로 갈지만 정하고, 몸놀림은 옮겨진 자리를 보고 petkit이 푼다(디딘 발은 땅에 붙어 있다) */
-const PET_SP={dog:.15,cat:.12},PET_R={dog:.1,cat:.1},PETN={dog:'강아지',cat:'고양이'},PET_D=['mix','shiba','jindo','corgi','poodle','bichon','dachs','husky','golden','bull'],PET_C=['kshort','kshort','siam','persian','munch','fold'];let PETT=null,PETS=null;
+const PET_SP={dog:.15,cat:.12},PET_R={dog:.1,cat:.1},PETN={dog:'강아지',cat:'고양이'},PET_D=['mix','shiba','jindo','corgi','poodle','bichon','dachs','husky','golden'],PET_C=['kshort','kshort','siam','persian','munch','fold'];let PETT=null,PETS=null;
 const petLoad=()=>PETT||(PETT=(async()=>{const D=JSON.parse($('pets').textContent);return {D,K:PETKIT(THREE,1.8)};})());
 /* 한 마리: g=바깥 묶음(자리·방향), kit=몸. 부르는 쪽은 petAct(동작 이름)와 petStep(자리 옮긴 뒤 한 번)만 쓴다 */
 const petBody=(T,n,ci)=>{const kit=T.K.make(T.D,n,ci),p={n,ci,kit,sp:PETV2[n]||.13,A:{Idle:1,Sit:1,Walk:1},cur:'',kd:0};p.g=kit.g;p.mx={update:dt=>{p.kd+=dt;}};return p;};
