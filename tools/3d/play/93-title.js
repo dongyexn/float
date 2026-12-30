@@ -2,7 +2,7 @@
 if(window.__TTL&&!window.__CV){let pvS='';const T=window.__TTL,until=(ok,fn,ms=150)=>{const t=setInterval(()=>{if(ok()){clearInterval(t);fn();}},ms);};
  T.hook({env:()=>ENV,adv:d=>envAdv(d,UT.value),meta:()=>META,tap:()=>{try{SND.ui('tap');}catch(e){}},
   pick:i=>{META.cur=i;saveMeta();},fresh:(i,seed,bl)=>newSlot(i,seed,bl,'kr'),seed:(ty,n,sh)=>islSeed(ty==='flat'?'city':ty,n,sh),/* 새 섬 미리 보기: 그 씨앗의 섬 지도(지금 보는 것 하나만 갖고 있는다) */map:async(sd,bl,w)=>{if(pvS&&pvS!==sd&&pvS!==String((META.slots[META.cur]||{}).seed))delete MAPC[pvS];pvS=sd;const M=await getMap(sd);return window.__ISO(M,{w,h:Math.round(w/1.264),blank:bl,big:M.big||[]});},name:(i,nm)=>{const s=META.slots[i];if(s&&nm){s.name=nm;saveMeta();}},make:(i,seed,bl)=>makeIsland(i,seed,bl,'kr'),open:i=>openSlot(i),
-  back:()=>{if(W&&T.ready){applyEnv();r.shadowMap.needsUpdate=true;need=true;}},
+  go:()=>vwIn(),back:()=>{if(W&&T.ready){applyEnv();r.shadowMap.needsUpdate=true;need=true;}},
   del:async(i,nm)=>{if(!i||i===META.cur||!(await confirmBox(nm+((c=>c>=0&&c<11172&&c%28)(nm.charCodeAt(nm.length-1)-44032)?'과':'와')+' 영영 헤어질까요?','헤어지기')))return false;for(const k of SLOTX(i))try{localStorage.removeItem(k);}catch(e){}delete META.slots[i];saveMeta();return true;},
   set:done=>{if($('set').hidden)$('setb').onclick();until(()=>$('set').hidden,done);},
   unset:()=>panelClose('set')});
