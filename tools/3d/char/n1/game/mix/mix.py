@@ -115,9 +115,12 @@ rp("4,1),1)\n# 아래층","""4,1),1)
         I=np.arange(a_*b_).reshape(a_,b_);qd=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4);n=np.cross(V[qd[:,2]]-V[qd[:,0]],V[qd[:,3]]-V[qd[:,1]])
         if (n*(V[qd].mean(1)-np.repeat(md_[:-1],b_-1,0))).sum()<0:qd=qd[:,::-1]
         if sg<0:qd=qd[:,::-1]
-        k_=M[-1];n0=len(k_['P']);lr=np.repeat(ring(lm*(np.arange(nc)<=lk))[:,None],4,1).ravel();k_['I']=k_['I'][(lr[k_['I']]<.5).any(1)];k_['lm']=np.r_[np.zeros(n0),np.ones(a_*b_)];tv=np.repeat(np.r_[np.linspace(.3,.55,n1)[:-1],np.linspace(.55,1,n2)],b_);uv_=np.tile(np.linspace(.15,.85,b_),a_)
-        for q_,v in(('P',V*m),('U',np.stack([uv_,.26+.74*tv],1)),('A',np.full(a_*b_,.90)),('S',sw*ss(.45,1,tv)**1.4*255),('I',np.concatenate([qd[:,[0,1,2]],qd[:,[0,2,3]]])+n0),('Q',np.full(a_*b_,20)),('T',tv),('d',dd*m)):k_[q_]=np.concatenate([k_[q_],v])
+        k_=M[-1];n0=len(k_['P']);sB=SWY(azel(dd)[1])*255      # 앞면과 같은 높이 규칙
+        lr=np.repeat(ring(lm*(np.arange(nc)<=lk))[:,None],4,1).ravel();k_['I']=k_['I'][(lr[k_['I']]<.5).any(1)];k_['lm']=np.r_[np.zeros(n0),np.ones(a_*b_)];tv=np.repeat(np.r_[np.linspace(.3,.55,n1)[:-1],np.linspace(.55,1,n2)],b_);uv_=np.tile(np.linspace(.15,.85,b_),a_)
+        for q_,v in(('P',V*m),('U',np.stack([uv_,.26+.74*tv],1)),('A',np.full(a_*b_,.90)),('S',sB),('I',np.concatenate([qd[:,[0,1,2]],qd[:,[0,2,3]]])+n0),('Q',np.full(a_*b_,20)),('T',tv),('d',dd*m)):k_[q_]=np.concatenate([k_[q_],v])
 # 아래층""")
+rp("sy=sw*ss(.45,1,T)**1.4*np.ones((1,nc))","""sy=sw*ss(.45,1,T)**1.4*np.ones((1,nc))
+    if lk:e0_=float(np.interp(.42,t,el[:,0]));e1_=float(el[-1].min());SWY=lambda x:sw*ss(e0_,e1_,x)**1.3;sy=SWY(el)      # 앞머리 흔들림은 높이로만 정한다: 결을 따라 정하면 틈의 꼭짓점이 혼자 세게 흔들려 접힌다""")
 rp("LK=[(","LR,LF,LB=.046,.015,.42      # 두 가닥 단면: 둥글기 반지름(각), 앞으로 부푼 높이, 뒤는 폭의 몇 배\nLK=[(")
 rp(";g=GV(m['d']);",";lm_=m.get('lm',np.zeros(len(k)))[:,None];k=k*(1-.45*lm_) if m['kind']==0 else np.maximum(k,.86*lm_);g=GV(m['d']);")
 rp("side=np.r_[np.zeros(nr),np.ones(nr-1)]","side=np.r_[np.zeros(nr),s[1:-1],np.ones(nr)] if fk else np.r_[np.zeros(nr),np.ones(nr-1)];tt=np.r_[t,np.ones(nc-2),t[::-1]] if fk else tt")
@@ -145,6 +148,10 @@ h=next(x for x in json.load(open('/tmp/_mix.json'))['hairs'] if x['id']=='garma'
 def trim(h):      # 댄디컷 구렛나루는 뺀다: 시안 모양을 새로 놓는다
     import base64
     u=lambda s,t:np.frombuffer(base64.b64decode(s),t);P=warp.fwd(u(h['p'],'<i2').reshape(-1,3)/16384);I=u(h['i'],'<u2').reshape(-1,3);K=u(h['k'],'u1');p=base.PJ['side'](P*[1,1,1]*np.where(P[:,:1]<0,[-1,1,1],1));z=(K==44)&(p[:,0]<402)&(p[:,1]>505);h['i']=base64.b64encode(I[~z[I].any(1)].astype('<u2').tobytes()).decode()
+def sway(h):      # 흔들림은 머리 전체가 높이 하나로: 겹친 가닥끼리 세기가 다르면 흔들릴 때 서로 뚫는다. 속머리(44)와 구렛나루는 그대로(안 흔들림), 안 흔들리는 속머리에 바로 얹힌 옆·뒤 아랫단은 작게
+    import base64
+    u=lambda s,t:np.frombuffer(base64.b64decode(s),t);v=u(h['p'],'<i2').reshape(-1,3)/16384-C;K=u(h['k'],'u1');e=np.degrees(np.arcsin(v[:,1]/np.linalg.norm(v,axis=1)));f=base.ss(SW0,SW1,e)**1.3*(1-.65*base.ss(62,85,np.abs(np.degrees(np.arctan2(v[:,0],v[:,2]))))*base.ss(14,-8,e));sb=[60+2*j+i for j,q_ in enumerate(LK) if q_[0]=='귀앞' for i in(0,1)];m=(K>=46)&~np.isin(K,sb);S=np.where(m,np.round(f*255),u(h['sw'],'u1'));print('흔들림',{int(k):int(u(h['sw'],'u1')[K==k].max()) for k in(44,46,47)});h['sw']=base64.b64encode(S.astype('u1').tobytes()).decode()
+SW0,SW1=42.,-18.
 def fit(h,n=8):
     import base64,importlib.util as iu;sp=iu.spec_from_file_location('lay_outline',D0+'/../layer/outline.py');o=iu.module_from_spec(sp);sp.loader.exec_module(o);
     _g=next(x for x in J['hairs'] if x['id']=='garma');_u=lambda s,t:np.frombuffer(base64.b64decode(s),t);_I=_u(_g['i'],'<u2').reshape(-1,3).astype(int);o.tg['side']=o.polar(o.mm(warp.fwd(_u(_g['p'],'<i2').reshape(-1,3)/16384),np.c_[_I,_I[:,2]],'side'),o.cen['side'])      # 옆은 시안이 아니라 본편 가르마의 겉선
@@ -203,7 +210,7 @@ def front(h):
         c=np.array(OF.get(k,(0,0)))+np.clip(np.mean([x[0] for x in v],0)*.8,-25,25);OF[k]=[round(float(x),1) for x in np.clip(c,-70,70)*(1. if 170<float(k.split(',')[0])<830 else .35)]
     n=int(os.environ.get('FIT','0'))
     if n:json.dump(OF,open(OF_,'w'));os.environ['FIT']=str(n-1);sys.stdout.flush();os.execv(sys.executable,[sys.executable]+[os.path.abspath(__file__)]+_a[1:])
-if not os.environ.get('NOFIT'):trim(h);fit(h);front(h)
+if not os.environ.get('NOFIT'):trim(h);sway(h);fit(h);front(h)
 dn=next(x for x in J['hairs'] if x['id']=='dandy');h.update({k:dn[k] for k in('tex','fy','kc','ts','ro','col')});h.update(ec=1,id='layer',name='레이어드컷',bang=1)
 json.dump(h,open(os.environ.get('HOUT','/tmp/w/layer_h.json'),'w'))
 if OUT!='/dev/null':J['hairs']=[x for x in J['hairs'] if x['id']!='layer']+[h];json.dump(J,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
