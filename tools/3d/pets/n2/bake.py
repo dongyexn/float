@@ -227,7 +227,7 @@ def model(b):
     if b['_n']=='chi':
         e=b['eye'];a=np.radians(e['x']);p0=A([np.sin(a),e['y']*np.pi/180*hr[0]/hr[1],np.cos(a)]);EY=(A([9.,9,9]),np.eye(3));t=.30
         for _ in range(60):t-=float(dh((hc+p0*t)[None])[0])*.8
-        z=A([np.sin(a*.8),0,np.cos(a*.8)]);x=np.cross([0,1,0],z);EY=(p0*t-z*.024,np.stack([x,[0,1,0],z],1))
+        z=A([np.sin(a*.8),0,np.cos(a*.8)]);x=np.cross([0,1,0],z);EY=(p0*t-z*.013,np.stack([x,[0,1,0],z],1))
     PR.append(('head',dh,oh,.045))
     if b['_n']=='poodle':# 정수리 솜: 머리에 살짝 녹여 얹는다(따로 꽂으면 가발 같다)
         tc=hc+A([0,hr[1]*.54,-.030]);tr=A([hr[0]*1.05,hr[1]*.84,hr[2]*1.06])
