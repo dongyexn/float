@@ -51,3 +51,4 @@
 - `uinote/load/blockf.webp` — 화분 밑동을 가리는 앞쪽 잎. 위 블록 그림의 잎을 `blockf.py`(OpenCV)로 옮겨 심은 것(자체 제작, 2026-12-26)
 - `uinote/title/jua.woff2` — 주아(Jua) 글꼴, 한글 2350자로 줄인 것. © 2018 The Jua Project Authors, SIL OFL 1.1 (2026-12-30)
 - `uinote/title/*.webp` — 타이틀의 로고·구름·섬·해·달. 게임 재질과 게임 화면으로 직접 구운 것(자체 제작, `sian/title/`, 2026-12-29)
+| 펫 20품종(강아지 14·고양이 6) 모델·털·품종 그림(2026-12-30) | `pets/n2/pets2.json`·`pets2.pk.json`·`thumbs.webp` | 직접 제작 | `pets/n2/bake.py`(수식으로 만든 덩어리 → 메시), `pack.py`, `test/thumbs.py`. 바깥 모델·사진은 넣지 않음 |

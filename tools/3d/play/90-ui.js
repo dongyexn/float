@@ -145,7 +145,7 @@ const panelClose=(pn,quiet)=>{const P=$(pn),B=$(PANELS.find(x=>x[0]===pn)[1]);if
  if(quiet||!mvOK()){P.hidden=true;return;}
  if(isPh()){P._closing=1;sheetOut(P,()=>{P.hidden=true;P._closing=0;},P._dragY||0);P._dragY=0;return;}
  P._closing=1;P.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px) scale(.97)'}],{duration:140,easing:'cubic-bezier(.4,0,1,1)'}).onfinish=()=>{P.hidden=true;P._closing=0;};};
-const panelAny=()=>PANELS.some(([p])=>!$(p).hidden);
+const panelAny=()=>!!PST||PANELS.some(([p])=>!$(p).hidden);
 /* 폰 시트 끌어내리기 — 맨 위까지 올린 상태에서 아래로 끌면 따라오고, 80px 또는 빠르게 놓으면 닫힘 */
 setTimeout(()=>{for(const [pn] of PANELS){const P=$(pn);if(!P)continue;let d=null;
  P.addEventListener('pointerdown',e=>{if(!isPh()||e.target.closest('input,.row'))return;if(P.scrollTop>0)return;d={y:e.clientY,t:performance.now(),dy:0,v:0,id:e.pointerId};});

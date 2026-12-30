@@ -67,7 +67,9 @@ def petal(M,H,name,L,Rr,tip,off=0.,bulge=.012,edge=.018,tilt=0.,nr=18,nc=7,low=0
     S=np.stack(rows,1)
     uv=np.stack([np.broadcast_to(.5+(s-.5)[None]*uvw,d.shape[:2]),np.broadcast_to(T,d.shape[:2])],-1)
     if name.startswith('밑'):uv=uv*0+[.5,.86]
+    if el is not None and name[0]=='옆':uv[...,0]=.5+(uv[...,0]-.5)*(.10+.90*np.clip(ev*1.8,0,1))      # 가르마 가까이는 그림의 가장자리 그늘도 지워 결이 중간부터 나뉜다
     tt=tR;us=np.stack([np.stack([(.30+.40*sR) if cut is not None and name[0]=='앞' else .015+.97*sR,tt],-1)]*4,1)
+    if el is not None and name[0]=='옆':us[...,0]=.5+(us[...,0]-.5)*(.10+.90*np.clip(RG(np.broadcast_to(ev,d.shape[:2]))*1.8,0,1))[:,None]
     q_=el is None and not name.startswith('옆');n0=M.n;ao=np.ones(d.shape[:2]);sway=sw*ss(.45,1,T)**1.4*np.ones((1,nc));M.grid(P,uv,ao,name,sway,layer);sr=RG(sway);M.grid(S[:,::-1] if False else S,us,np.stack([np.ones(len(tt)),np.full(len(tt),.75 if q_ else .9),np.full(len(tt),.5 if q_ else .8),np.full(len(tt),.4 if q_ else .74)],1),name+'_턱',np.stack([sr]*4,1),layer)
     if cut is not None:      # 안쪽 면
         md2=np.repeat(d[:,[nc//2]],nc,1);md2[-1]=md_[-1];di=un(d*.94+md2*.06);sh_=np.sqrt(np.clip(1-np.abs(2*s-1)**2.6,0,1))[None]*np.sqrt(np.clip(1-np.clip((T-.88)/.12,0,1)**2.4,0,1));ri=np.maximum(r*.94+rm_*.06-wrap*(.24+.76*sh_)*(np.maximum(ss(0,.22,T),wr)*(1-tk*ss(.72,1,T))),R(di)+.004)      # 단면은 납작한 판이 아니라 타원;cs=np.arange(nc);M.grid((HO+di*ri[...,None])[:,cs],np.stack([np.broadcast_to(.5+(s-.5)[None]*.8,d.shape[:2]),np.broadcast_to(T,d.shape[:2])],-1)[:,cs],np.full((nr,len(cs)),.76),name+'속_턱',sway[:,cs],layer)
