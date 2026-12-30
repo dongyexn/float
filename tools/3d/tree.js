@@ -79,7 +79,7 @@ const GA=P(['#4a723f','#548043','#5f8e47','#6c9c4c','#7aaa51','#8cba59']),GB=P([
 const PK=P(['#ea86a8','#f095b3','#f5a2bd','#f8adc5','#fab7cc','#fbc2d3']).map(c=>{c.r*=1.30;c.g*=1.12;c.b*=1.06;return c;}),YL=P(['#cc7a22','#de9229','#f2b038','#f6bc3e','#f9c646','#fbcf52']),RD=P(['#b85a26','#c96c2e','#d97f37','#e39041','#eaa04c','#efae59']),WG=P(['#4c7560','#5a8469','#6b9474','#7ea581','#94b692','#aec8a8']);
 const FR=P(['#365f4a','#406e53','#4b7c5b','#568962','#629569','#70a171']),FS=P(['#28594b','#306652','#3a7558','#458260','#518d66','#5f986c']),FA=P(['#2f513e','#395f47','#456d50','#517a58','#5e8661','#6d926b']),FW=P(['#2f584b','#396654','#45735f','#518069','#5e8c73','#6e997f']);
 /* 포코피아식 식재 색(2026-12-30 사용자): 나무 한 그루가 위 노란 연두 → 아래 청록으로 색상이 돈다. 값·까닭은 프로젝트 문서 POKOPIA-COLOR.md. 꼭대기는 레퍼런스보다 진하게(사용자). 옛 색 비교: 열기 전에 window.__NOPKC=1 */
-const PKW=window.__NOPKC?0:1,PKT=P(['#2f6a62','#387659','#458a4f','#5aa850','#66ae42','#6eb43a']),PKF=P(['#1f5654','#2a6658','#387a5e','#4c8f63','#66a566','#84b96c']),PKB=P(['#0c6450','#127458','#1d8a64','#34a375','#58bb8a','#86d0a2']);
+const PKW=window.__NOPKC?0:1,PKT=P(['#2f6a62','#387659','#458a4f','#4f9c4a','#559b3e','#5ba038']),PKF=P(['#1f5654','#2a6658','#387a5e','#4c8f63','#66a566','#84b96c']),PKB=P(['#38852f','#449433','#54a338','#68b03d','#7dbd43','#93cb49']);
 const MG=P(['#4d6e3a','#58793f','#647f45','#70904a','#7d9a50','#8ba458']),MA=P(['#a05030','#ae5f35','#bc6e3c','#c87d45','#d38c51','#dd9b60']),MW=P(['#34604f','#3f6d5a','#4b7a64','#57866d','#649177','#729c82']);
 const PLG=P(['#1c5638','#2a7040','#3f8c45','#63aa4b','#93c656','#bcd968']);
 /* 가로수 가지: [축에서의 거리, 높이] 점을 잇는 매끈한 관. 줄기 속에서 시작하고, 갈라지기 전까지는 줄기의 법선을 빌려 이음매를 지운다 */
@@ -131,15 +131,15 @@ const leafMat=(name,wind,o={})=>{const S=window.__SEA,W_=windOf(name),p=T[name].
 #ifdef USE_INSTANCING
 if(uSunD.w>0.){vec3 pn=(position-uWc)/vec3(uWr.x,uWr.y,uWr.x);float dp=length(pn);vec3 sl=normalize(transpose(mat3(instanceMatrix))*uSunD.xyz);q_=dot(pn/max(dp,.001),sl)*smoothstep(.15,.95,dp)-.30*(1.-smoothstep(.45,1.,dp));q_=mix(q_,(floor(q_*2.+.5)+smoothstep(.30,.70,fract(q_*2.+.5))-.5)*.5,.55);cr=clamp(cr+q_*(q_>0.?.20:.26)*sw_,0.,1.);}
 #endif
-vec3 c0=mix(plt(0,cr),plt(1,cr),uBlos);float pk_=uPh.z*(1.-uPs*uBlos)*(1.-max(uAut,uSnow));
-if(pk_>0.){float t_=clamp(mix(cr,smoothstep(-.05,.92,clamp((position.y-uPh.x)/(uPh.y-uPh.x),0.,1.)),uPh.w),0.,1.)*5.,i_=min(4.,floor(t_));c0=mix(c0,mix(uPk[int(i_)],uPk[int(i_)+1],t_-i_),pk_);}
+vec3 c0=mix(plt(0,cr),plt(1,cr),uBlos);float pk_=uPh.z*(1.-uPs*uBlos)*(1.-max(uAut,uSnow)),ph_=clamp((position.y-uPh.x)/(uPh.y-uPh.x),0.,1.);
+if(pk_>0.){float t_=clamp(mix(cr,smoothstep(-.05,.92,ph_),uPh.w),0.,1.)*5.,i_=min(4.,floor(t_));c0=mix(c0,mix(uPk[int(i_)],uPk[int(i_)+1],t_-i_),pk_);}
 #ifdef USE_INSTANCING
 if(uAut>0.)c0=mix(c0,plt(fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5)<.22?3:2,cr),uAut);
 #else
 if(uAut>0.)c0=mix(c0,plt(2,cr),uAut);
 #endif
 if(uSnow>0.)c0=mix(c0,plt(4,cr),uSnow);
-c0*=mix(vec3(1.),q_>0.?vec3(1.14,1.05,.78):vec3(.66,.90,1.16),min(1.,abs(q_)*sw_)*(1.-.65*pk_));vColor=c0*mix(color.g,sqrt(color.g),.45*pk_);
+c0*=mix(vec3(1.),q_>0.?vec3(1.14,1.05,.78):vec3(.66,.90,1.16),min(1.,abs(q_)*sw_)*(1.-.65*pk_));vColor=c0*mix(color.g,1.,pk_*(.22+.55*ph_));/* 잎 사이 그늘은 위로 갈수록 옅게(2026-12-30 사용자) */
 #ifdef USE_INSTANCING_COLOR
 vColor*=instanceColor;
 #endif
@@ -200,5 +200,5 @@ const base=()=>memo('stbase',()=>{/* 가로수 보호판(2026-12-25 사용자: �
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}),
  baseMat=()=>memo('stbm',()=>new THREE.MeshStandardMaterial({map:baseTex(),roughness:.72,metalness:.12,envMapIntensity:.25}));
 /* 덤불·울타리·화분의 초록(2026-12-26): 활엽수 수관을 짓는 함수 그대로, 잎은 크고 적게. L=[[x,y,z,반지름,기울기]…], sy = 높이 눌림. 색은 구워서 낸다(철 색표를 쓰지 않는 재질용) */
-const bush=(k,L,{seed=1,N=7,sy=1,q=2,ct=0,a=PKW?'#0e7a5c':'#33804b',b=PKW?'#6fd0a0':'#93cd63'}={})=>memo('bu'+k,()=>{const l0=LO,m0=MQ;LO=0;MQ=q;try{const E=pressB(L,0,{seed,N,T2:[.86,1.80],nc:1})[0],g=E.geo().toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,A=C(a),B=C(b),K=C(0);for(let i=0;i<p.count;i++){p.setY(i,Math.max(-.02,p.getY(i)*sy));const v=V(n.getX(i),n.getY(i)/sy,n.getZ(i)).normalize();n.setXYZ(i,v.x,v.y,v.z);const t=cl(c.getX(i)*(1.25+ct*.5)-.05-ct*.16);K.copy(A).lerp(B,t).multiplyScalar((.30-ct*.14)+(.70+ct*.14)*c.getY(i))/* ct: 낮은 화분처럼 눌린 덩이는 잎 사이를 더 짙게 */;c.setXYZ(i,K.r,K.g,K.b);}g.deleteAttribute('uv');return g;}finally{LO=l0;MQ=m0;}});
+const bush=(k,L,{seed=1,N=7,sy=1,q=PKW?1:2,ct=0,a=PKW?'#3f9231':'#33804b',b=PKW?'#93cb49':'#93cd63',T2=PKW?[.60,1.10,1.80]:[.86,1.80],hk=PKW}={})=>memo('bu'+k,()=>{const l0=LO,m0=MQ;LO=0;MQ=q;try{const E=pressB(L,0,{seed,N,T2,nc:1})[0],g=E.geo().toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,A=C(a),B=C(b),K=C(0);let y1=0;for(let i=0;i<p.count;i++)y1=Math.max(y1,p.getY(i)*sy);for(let i=0;i<p.count;i++){p.setY(i,Math.max(-.02,p.getY(i)*sy));const v=V(n.getX(i),n.getY(i)/sy,n.getZ(i)).normalize();n.setXYZ(i,v.x,v.y,v.z);const t0=cl(c.getX(i)*(1.25+ct*.5)-.05-ct*.16),h=cl(p.getY(i)/y1),t=t0+(h-t0)*hk*.8,g0=(.30-ct*.14)+(.70+ct*.14)*c.getY(i);K.copy(A).lerp(B,t).multiplyScalar(g0+(1-g0)*hk*(.30+.45*h))/* hk: 색과 그늘을 잎이 아니라 덩이 전체 높이로 — 위로 갈수록 잎 사이 그늘이 옅다 *//* ct: 낮은 화분처럼 눌린 덩이는 잎 사이를 더 짙게 */;c.setXYZ(i,K.r,K.g,K.b);}g.deleteAttribute('uv');return g;}finally{LO=l0;MQ=m0;}});
 return {T,bush,base,baseMat,makeS,makeWS,leaf,wood,make,makeW,makeP,palmWood,palmNut,leafMat,barkMat,windOf,leafTex,barkTex,work,want,pre,CC};};
