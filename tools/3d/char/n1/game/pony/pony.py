@@ -29,19 +29,20 @@ aa=np.abs(A_);HS=Hl(RS+.027+.010*ss(60,130,aa)*ss(-10,25,E_)+.049*ss(18,80,E_)+.
 HS.T=HS.T*(1+(1.467-HO[1])/(top_-HO[1])-1)*ss(30,85,E_)+HS.T*(1-ss(30,85,E_))
 # 옆에서 본 두상: 시안 옆 그림의 겉선(꼬리는 빼고 손으로 딴 점)을 가운데 단면(x=0)에 그대로 맞춘다
 _o=np.array([(112,100),(145,80),(185,62),(240,45),(300,36),(360,32),(420,32),(480,38),(540,50),(590,70),(630,90),(675,130),(712,184),(730,222),(740,270),(744,320),(742,370),(736,410),(722,455),(700,500),(670,540),(630,575),(590,598)],float)
-_p=X3(450,_o[:,0],_o[:,1],'side')-HO;_th=np.degrees(np.arctan2(_p[:,1],_p[:,2]));_th=np.where(_th<-90,_th+360,_th);_rt=np.linalg.norm(_p,axis=1)-.018*ss(215,140,_o[:,0]);_tg=np.arange(_th.min(),_th.max(),3.);_rt=g1(PC(_th,_rt)(_tg),1.2,mode='nearest');_d=np.stack([0*_tg,np.sin(np.radians(_tg)),np.cos(np.radians(_tg))],1);_fk=_rt/HS(_d);print('옆 단면 맞춤',[(int(x),round(float(y),3)) for x,y in zip(_tg[::5],_fk[::5])])
+_p=X3(450,_o[:,0],_o[:,1],'side')-HO;_th=np.degrees(np.arctan2(_p[:,1],_p[:,2]));_th=np.where(_th<-90,_th+360,_th);_rt=np.linalg.norm(_p,axis=1);_tg=np.arange(_th.min(),_th.max(),3.);_rt=g1(PC(_th,_rt)(_tg),1.2,mode='nearest');_d=np.stack([0*_tg,np.sin(np.radians(_tg)),np.cos(np.radians(_tg))],1);_fk=_rt/HS(_d);print('옆 단면 맞춤',[(int(x),round(float(y),3)) for x,y in zip(_tg[::5],_fk[::5])])
 _t=np.degrees(np.arctan2(DD[...,1],DD[...,2]));_t=np.where(_t<-90,_t+360,_t);_w=np.exp(-(DD[...,0]/.62)**2)*ss(36,50,_t)*ss(224,204,_t);HS.T=HS.T*(1+(np.interp(_t,_tg,_fk)-1)*_w);HS=Hl(np.maximum(HS.T,RS+.015))
-# 앞에서 본 두상: 시안 앞·뒤 그림의 어깨선(반폭, 높이)에 맞춰 옆으로 둥글린다
-_o=np.array([(60,40),(110,53),(160,76),(203,108),(240,147),(266,190),(285,235),(297,280),(302,330)],float);_hc=PJ['front'](HO[None])[0,:2];_q=np.c_[_o[:,0],_hc[1]-_o[:,1]];_tr=np.degrees(np.arctan2(_q[:,1],_q[:,0]));_rr=np.linalg.norm(_q,axis=1)/PXU-np.interp(_o[:,1],[60,140],[.004,.016])
-_uv=PJ['front']((HO+DD*HS.T[...,None]).reshape(-1,3))[:,:2]-_hc;_ta=np.degrees(np.arctan2(-_uv[:,1],np.abs(_uv[:,0])));_ra=np.linalg.norm(_uv,axis=1)/PXU;_mr=np.array([_ra[np.abs(_ta-a)<1.2].max() for a in _tr]);_fk=_rr/_mr;print('어깨 맞춤',[(int(a),round(float(b),3)) for a,b in zip(_tr,_fk)])
-_e=np.degrees(np.arctan2(DD[...,1],np.abs(DD[...,0])));_o2=np.argsort(_tr);_w=ss(.10,.45,np.abs(DD[...,0]))*ss(-8,34,_e)*(1-.45*ss(38,66,_e));HS.T=HS.T*(1+(np.interp(_e,_tr[_o2],_fk[_o2])-1)*.62*_w);HS=Hl(np.maximum(HS.T,RS+.015));HS0=HS
+HS0=HS
 # 앞머리: 옆 그림의 이마 앞 윤곽 + 앞 그림의 폭
 _f=np.array([(46,222),(60,186),(80,146),(100,115),(120,96),(150,74),(200,51),(250,41),(300,38),(350,46),(400,62),(440,78),(520,100)],float);_p=X3(450,_f[:,1],_f[:,0],'side')      # (높이, 옆 가로)
 _w=np.array([(50,60),(60,110),(78,170),(100,212),(150,258),(200,284),(250,297),(300,303),(350,304),(400,300),(450,292),(520,280)],float);_q=X3(450+_w[:,1],380,_w[:,0])
 _y=np.linspace(_p[-1,1],_p[0,1]+.012,60);zf=PC(np.r_[_p[::-1,1],_p[0,1]+.03],np.r_[_p[::-1,2],_p[0,2]-.12])(_y);xw=PC(_q[::-1,1],_q[::-1,0],extrapolate=True)(_y)
 class HB(Hull):pass
 _h=Hull(_y,zf,np.full(60,.42),np.maximum(xw,.02),n=2.0);HF=Hl(np.maximum(np.where(aa<100,_h.T,RS+.05),RS+.022));HF.T=np.where((E_>62)|(aa>95),np.maximum(HF.T,HS.T-.004),HF.T);HF.T=G2(HF.T,(3,3),mode=('nearest','wrap'))
-_k=ss(34,54,E_);HF.T=HF.T*(1-_k)+HS.T*_k      # 정수리 쪽은 앞머리·옆머리·당긴 머리가 모두 같은 면에 있다(머리띠 같은 턱이 안 생기게)
+_a=np.radians(np.array([180,176,172,164,156,148,140,132,124,116,108,100,92.]));_l=np.array([360,364,368,371,371,368,356,344,332,320,309,303,300.])-2      # 시안 옆 그림에서 잰 이마·정수리 겉선(가운데 (400,330)). 앞머리 부피도 이 선을 그대로 따른다 — 낮으면 뿌리 앞이 눌려 꺼진다(2026-12-31 사용자)
+_p=X3(450,400+_l*np.cos(_a),330-_l*np.sin(_a),'side')-HO;_ft=np.degrees(np.arctan2(_p[:,1],_p[:,2]));_fr=np.linalg.norm(_p,axis=1);_tt=np.degrees(np.arctan2(DD[...,1],DD[...,2]));_wy=np.exp(-(DD[...,0]/.5)**2)*(np.abs(_tt)<95)
+for _T in(HF,HS):
+    for _ in range(3):_fa=np.arange(_ft.min(),88,2.5);_d=np.stack([0*_fa,np.sin(np.radians(_fa)),np.cos(np.radians(_fa))],1);_T.T=_T.T*(1+(np.interp(_tt,_fa,PC(_ft,_fr)(_fa)/_T(_d))-1)*_wy*(ss(_ft.min()-3,_ft.min()+9,_tt) if _T is HF else ss(24,40,_tt)*ss(92,82,_tt)))
+_k=ss(30,56,E_);HF.T=HF.T*(1-_k)+HS.T*_k      # 정수리 쪽은 앞머리·옆머리·당긴 머리가 모두 같은 면에 있다(머리띠 같은 턱이 안 생기게)
 M=Mesh();MIR=np.array([-1.,1,1])
 def both(P,uv,ao,name,sw,ly):
     for m,t in((1,'L'),(-1,'R')):M.grid(P*[m,1,1],uv,ao,name+t,sw,ly)
@@ -98,8 +99,8 @@ def slick(nr=25,nc0=11):
         if j==0:d[:,0,0]=0
         if j==len(CB)-2 and not HALF:d[:,-1,0]=0
         d=un(d);w=np.linalg.norm(np.diff(d,axis=1),axis=2).sum(1)*.41*(2 if (j==0 or (j==len(CB)-2 and not HALF)) else 1);a0=ss(.02,.45,T)*(1-hm)[None]+ss(-.1,.3,T)*hm[None];am=np.clip(w/.13,0,1)[:,None]*a0;a1=np.clip(ph/.75,.12,1)*a0
-        c=1-np.abs(x)[None]**2.2;r=HS(d)+am*(.015 if HALF else .0095-.003*hm[None])*c-(.009 if HALF else .006)*a1-.0016*am*sum(np.exp(-((x-k)/.12)**2) for k in(-.34,.34))[None]
-        if HALF:r=r+.016*ss(0,.45,l/LQ[-1])[None]*ss(1,.80,ta)*ss(.06,.30,T)      # 반묶음은 긴 뒷머리 위에 얹힌다
+        c=1-np.abs(x)[None]**2.2;cr=1-.85*ss(26,50,azel(d)[1])*ss(RHO*1.6,RHO*3,np.linalg.norm(d-TD,axis=2));r=HS(d)+cr*am*(.015 if HALF else .0095-.003*hm[None])*c-cr*(.009 if HALF else .006)*a1-.0016*am*sum(np.exp(-((x-k)/.12)**2) for k in(-.34,.34))[None]
+        if HALF:r=r+.016*(.35+.65*cr)*ss(0,.55,l/LQ[-1])[None]*ss(1,.80,ta)*ss(.06,.30,T)      # 반묶음은 긴 뒷머리 위에 얹힌다
         r=r-.016*(1-hm)[None]*ss(EPF-4,EPF-9,azel(d)[1])*ss(.45,.30,np.abs(d[...,0]))*(d[...,2]>0)      # 앞머리 뿌리 밑으로 들어간다
         nr_=np.linalg.norm(d-TD,axis=2);r=r+.005*np.exp(-((nr_-RHO*1.35)/.09)**2)-.026*ss(RHO*1.06,RHO*.82,nr_)
         sd=PJ['side'](HO+d*r[...,None]);bz_=np.interp(sd[...,1],HZ[:,2],HZ[:,1]);bz_=bz_ if HALF else np.maximum(bz_,np.interp(sd[...,1],HZ2[:,2],HZ2[:,1],left=0));r=r-(.022 if HALF else .022+.018*ss(330,400,sd[...,1]))*ss(6,-16,sd[...,0]-bz_)*ss(500,470,sd[...,1])*ss(50,38,azel(d)[1])      # 옆머리에 가려지는 자리는 낮춘다
@@ -128,7 +129,7 @@ def bang(name,A,B,off=0.,th=.050,nr=26,nc=15,e0=165,e1=290,cut=1.,gv=(),bg=.015,
     t=np.linspace(0,1,nr);t=np.where(t>.8,.8+.2*np.sin((t-.8)/.2*np.pi/2),t)
     a,b=[curve_t(edge(*L),t) for L in(A,B)];x_=a-b;x_[0]=x_[1];x_=un(x_);g=(.007*ss(1,.5,t)+.010*ss(.45,.05,t))[:,None]*ss(0,.06,t)[:,None];a,b=un(a+x_*g),un(b-x_*g)
     x=cols(nc,gv);s=(x+1)/2;d=un(a[:,None]*(1-s)[None,:,None]+b[:,None]*s[None,:,None]);w=np.linalg.norm(a-b,axis=1)*.45;T=t[:,None]
-    v=PJ['front'](HO+d*HF(d)[...,None])[...,1];rt=.006*ss(.07,0,T);ev=ss(e0,e1,v);fl=ss(.45,.95,T)*cut;q_=np.sqrt(np.clip(1-np.abs(x)[None]**7,0,1));c=1-np.abs(x)[None]**3.2
+    v=PJ['front'](HO+d*HF(d)[...,None])[...,1];rt=.003*ss(.06,0,T);ev=ss(e0,e1,v);fl=ss(.45,.95,T)*cut;q_=np.sqrt(np.clip(1-np.abs(x)[None]**7,0,1));c=1-np.abs(x)[None]**3.2
     tk=(th*np.clip(w/.040,.16,1)*(1-.45*ss(.60,1,t)))[:,None]*ss(.10,.55,T)*np.minimum(1,ev*1.6)+.0050;B_=bg*np.clip(w/.07,.25,1)[:,None]*ev*(1-.45*fl)
     sd=PJ['side'](HO+np.abs(d)*np.sign(d*[0,1,1]+[1,0,0])*HF(d)[...,None]);rt=rt+.024*ss(270,170,v)*ss(6,32,sd[...,0]-np.interp(sd[...,1],HA[:,2],HA[:,1]));ug=ss(95,190,v);r=HF(d)-rt+off*ev-B_*.75+.0032*ug*(c-1)*np.clip(w/.05,.3,1)[:,None]*(1-ev);ro=r+B_*c-.40*tk*(1-q_);ro=ro+.0085*ev*np.clip(w/.05,.1,1)[:,None]*saw(x,gv,up)[None];ro=np.maximum(ro,R(d)+.010);ri=np.maximum(ro-tk*q_*.98,R(d)+.004);ro=np.maximum(ro,ri+.0004*q_)
     uv=np.stack([.5+(s-.5)[None]*(.12+.88*np.maximum(ev,.5*ug)),np.broadcast_to(T,ro.shape)],-1);sw=ss(.45,1,T)**1.4*one(1,nc)*.8
@@ -151,14 +152,14 @@ def strand(nm,HA,HZ,seg,ts=1.,q0=.42,nr=36,nc=11,up=True,low=0.,op=.45,bu0=.016)
     A_,B_=[g1(c(f0),3,axis=0,mode='nearest') for c in(a,b)];A_[-1],B_[-1]=a(1.),b(1.)
     for n,(s0,s1,tp,L_) in enumerate(seg):
         t=np.linspace(0,1,nr);t=np.where(t>.75,.75+.25*(1-(1-(t-.75)/.25)**1.4),t);t=t*L_;A,B=[np.stack([np.interp(t,f0,c[:,i]) for i in range(3)],1) for c in(A_,B_)];da,db=A-HO,B-HO;ra,rb=np.linalg.norm(da,axis=1),np.linalg.norm(db,axis=1);vv=PJ['front']((A+B)/2)[:,1]
-        t0=ts if len(seg)>1 else .45;f=np.clip((t-t0)/(L_-t0),0,1);z=(1-np.cos(np.linspace(0,np.pi,nc)))/2;x=2*z-1;lo=s0+(tp-s0)*f**1.5;hi=s1+(tp-s1)*f**(1.5 if len(seg)>1 else 2.3);s=lo[:,None]*(1-z)+hi[:,None]*z
+        t0=ts if len(seg)>1 else .45;f=np.clip((t-t0)/(L_-t0),0,1);z=(1-np.cos(np.linspace(0,np.pi,nc)))/2;x=2*z-1;lo=s0+(tp-s0)*f**1.5;hi=s1+(tp-s1)*f**(1.5 if len(seg)>1 else 2.3);lo=lo-(.022*(1-f) if n>0 else 0);s=lo[:,None]*(1-z)+hi[:,None]*z      # 갈라지기 전에는 이웃 밑으로 살짝 겹친다(줄 수가 달라 실틈이 난다)
         d=un(un(da)[:,None]*(1-s)[...,None]+un(db)[:,None]*s[...,None]);r=ra[:,None]*(1-s)+rb[:,None]*s;T=(t/L_)[:,None];w=np.linalg.norm(np.diff(HO+d*r[...,None],axis=1),axis=2).sum(1)[:,None];gq=(ss(ts-q0,ts,t) if len(seg)>1 else 0*t)[:,None];c=1-np.abs(2*s-1)**2.4;cx=1-np.abs(x)[None]**2.2;e_=azel(d)[1]
         wa=np.linalg.norm(A-B,axis=1)[:,None];bu=bu0*(ss(.24,.58,T) if up else ss(.02,.25,T))*np.clip(wa/.12,.2,1);tw=(1-gq)+gq*np.clip(w/.06,0,1)
         if up:e2=ss(-14,22,e_);hh=HS0(d)+.0025+.028*ss(46,18,e_);hh=hh+(smax(HF(d)+.0015,hh,.004)-hh)*ss(.95,.25,s)-.012*np.exp(-(s/.12)**2)*ss(16,34,e_);r=np.maximum(r+.006*ss(-40,-5,e_),R(d)+.014);r=r*(1-e2)+hh*e2
         else:e2=0*r;r=np.maximum(r-low*ss(.30,.0,T),R(d)+.010)
         ro=r+tw*bu*(c*(1-gq)+cx*gq)-.010*np.abs(2*s-1)**6*(1-gq)*(1-e2*np.where(s>.5,1,.9*ss(0,40,e_)))-.010*tw*gq*np.abs(x)[None]**5
         if up:ro=ro-(np.maximum(ro-HS0(d)+.004,0)*(s>.5)*np.abs(2*s-1)**12)*e2*(1-gq);ro=ro-.004*e2*(s>.5)*np.abs(2*s-1)**6
-        th=(.028*ss(.05,.4,T)*(1-op*ss(.70,1,T))+.002)*np.clip(w/.07,.10,1);ri=ro-th*np.sqrt(np.clip(1-np.abs(x)[None]**2.6,0,1));ri=np.maximum(ri,R(d)+.004);ro=np.maximum(ro,ri+.0004);d=d.copy();d[...,0]=np.maximum(d[...,0]*(ss(-.001,.03,T) if up else 1),0);d=un(d)
+        th=(.028*ss(.05,.4,T)*(1-op*ss(.70,1,T))+.002)*np.clip(w/.07,.10,1);ro=ro-(.0012*(z<.12)[None]*(1-gq) if n>0 else 0);ri=ro-th*np.sqrt(np.clip(1-np.abs(x)[None]**2.6,0,1))-(.004*(1-gq) if len(seg)>1 else 0);ri=np.maximum(ri,R(d)+.004);ro=np.maximum(ro,ri+.0004);d=d.copy();d[...,0]=np.maximum(d[...,0]*(ss(-.001,.03,T) if up else 1),0);d=un(d)
         uv=np.stack([.5+((s-.5)*(1-gq)*.9+x[None]*.47*gq),np.broadcast_to(.10+.90*T,s.shape)],-1);sw=ss(.42,1,T)**1.4*one(1,nc);both(HO+d*ro[...,None],uv,one(*s.shape),nm+str(n),sw,4);i0=int(np.searchsorted(t,.16)) if up else 0;both((HO+d*ri[...,None])[i0:],np.stack([.5+(uv[...,0]-.5)*.8,uv[...,1]],-1)[i0:],np.full(s.shape,.85)[i0:],nm+str(n)+'_턱',sw[i0:],4)
 if HALF:
     strand('옆띠',HA,HZ,[(0.,.28,.0,.905),(.28,.74,.20,1.),(.74,1.,.80,.985)],ts=.82,q0=.22)
@@ -232,6 +233,33 @@ else:
     tail('꼬리안L',92,180,[(48,778,430),(74,768,500),(104,768,580),(116,774,640),(110,772,685),(98,758,715),(86,740,742)],34,42,.68,gv=(-.2,.4));tail('꼬리안R',-180,-92,[(-48,778,430),(-74,768,500),(-102,768,580),(-112,774,640),(-104,772,680),(-94,760,708),(-84,744,730)],34,42,.68,gv=(-.4,.2))
 # ---- 마무리: 면 방향·그늘·속면 덜기
 V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);SW=np.concatenate(M.SW);nm=np.array(M.names);isK=lambda f:np.array([bool(f(str(n))) for n in nm])[K]
+# 두상을 둥글게: 다 만든 머리의 겉선을 앞·옆에서 각도마다 재서 시안의 겉선(앞은 거의 정확한 원)에 맞춘다. 방향마다 부드러운 배율 하나를 모든 층에 똑같이 곱하므로 가닥 순서와 모양이 그대로다.
+# 두상 부피만 맞추면 그 위에 얹힌 옆머리가 어깨를 다시 세운다(2026-12-31 사용자: "머리 눌린 것", "시안은 두상이 동그랗다")
+_h=V[~isK(lambda n:n.startswith(('꼬리','고리','뒷')))];ST=Hl(np.ones_like(HS.T));RF=Hl(np.maximum(HS.T,np.where(np.abs(A_)<100,HF.T,0)))      # RF: 겉층의 기준
+def _sc(P):      # 살에서 잰 두께에 곱한다 — 속층이 살 밑으로 들어가지 않는다
+    v=P-HO;l=np.linalg.norm(v,axis=-1);d=v/l[...,None];sk=R(d);o=RF(d);k=np.clip((o*ST(d)-sk)/np.maximum(o-sk,.01),.22,2.5);t=l-sk;return HO+d*(sk+np.where(t>.004,.004+(t-.004)*k,t))[...,None]
+_so=np.array([(37,290),(40,245),(50,200),(74,150),(92,122),(112,100),(145,80),(185,62),(240,45),(300,36),(360,32),(420,32),(480,38),(540,50),(590,70),(630,90),(675,130),(712,184),(730,222),(740,270),(744,320)],float)-[400,330];_sa=np.degrees(np.arctan2(-_so[:,1],_so[:,0]))%360;_sl=np.linalg.norm(_so,axis=1);_k=_sa<58;_sa=np.r_[np.arange(180,59,-8.),_sa[_k]];_sl=np.r_[[361,368,371,371,368,356,344,332,320,309,303,300,301,303,308,315],_sl[_k]]      # 정수리·이마 쪽은 시안 옆 그림에서 각도마다 직접 잰 반지름
+_nb=~isK(lambda n:n.startswith('앞'))[~isK(lambda n:n.startswith(('꼬리','고리','뒷')))];YC=float(HO[1]+(PJ['front'](HO[None])[0,1]-330)/PXU)      # 원의 가운데 높이
+def flat(P,k):      # 앞뒤는 기울기 없는 한 겉선(앞과 뒤를 따로 맞추면 서로 부딪친다), 옆은 화면 그대로
+    if k=='x':return np.abs(P[:,0])*PXU,(P[:,1]-YC)*PXU
+    u=PJ['side'](P)[:,:2]-[400,330];return u[:,0],-u[:,1]
+def sil(k,TG,m):
+    x,y=flat(_sc(_h[m]),k);a=np.degrees(np.arctan2(y,x));l=np.hypot(x,y);return np.array([l[np.abs(a-t)<1.6].max() for t in TG])
+def fit(n,L):
+    for _ in range(n):
+        for k,TG,W,m,sg,fd in L:
+            f=1+(g1(W/sil(k,TG,m),sg,mode='nearest')-1)*fd(TG);x,y=flat((HO+DD*(RF.T*ST.T)[...,None]).reshape(-1,3),k);a=np.degrees(np.arctan2(y,x)).reshape(A_.shape)
+            w=ss(0,.36,np.abs(DD[...,0])) if k=='x' else np.exp(-(DD[...,0]/.42)**2)*((a>0)&(a<180))
+            _f=np.clip(f,.96,1.04);ST.T=G2(ST.T*(1+(np.interp(a,TG,_f)-1)*w),(3,3),mode=('nearest','wrap'))
+F1=np.arange(-28,91,2.);W1=300+9*np.cos(np.radians(F1))**2;F2=np.arange(6,128,2.)      # 앞머리가 아닌 층은 정수리 앞(128도)까지만 있다
+W2=0;F2=np.arange(6,128,2.);W2=PC(_sa[::-1],_sl[::-1])(F2)+1.;_al=np.ones(len(_nb),bool)
+fit(8,[('x',F1,W1,_al,2.2,lambda t:ss(-28,6,t)),('side',F2,W2,_nb,2.6,lambda t:ss(6,24,t))]);ST1=ST.T.copy()
+F3=np.arange(135,175,2.);W3=PC(_sa[::-1],_sl[::-1])(F3)+1.
+print('앞 겉선 차이',(sil('x',F1,_al)-W1)[::5].round(1).tolist(),'옆',(sil('side',F2,_nb)-W2)[::7].round(1).tolist(),'앞머리',(sil('side',F3,~_nb)-W3)[::3].round(1).tolist())
+fit(6,[('side',F3,W3,~_nb,1.6,lambda t:ss(178,168,t)*ss(133,143,t))]);print('앞머리(고친 뒤)',(sil('side',F3,~_nb)-W3)[::3].round(1).tolist());_vb=_sc(V);ST.T=ST1      # 앞머리만의 배율
+V=np.where(isK(lambda n:n.startswith(('꼬리','고리','뒷')))[:,None],V,np.where(isK(lambda n:n.startswith('앞'))[:,None],_vb,_sc(V)))
+if HALF:_b=isK(lambda n:n.startswith('뒷'));_y=PJ['front'](V)[:,1];_w=(ss(660,450,_y)*_b)[:,None];V=V*(1-_w)+_sc(V)*_w      # 긴 뒷머리는 두상에 붙은 윗부분만 함께
+V=np.round(V,5);_g=lambda T:np.linalg.norm(_sc(HO+DD*T[...,None])-HO,axis=-1);HS.T,HF.T=_g(HS.T),_g(HF.T)
 for k,n_ in enumerate(nm):
     I=np.nonzero(K[Q[:,0]]==k)[0];q=Q[I];n=np.cross(V[q[:,2]]-V[q[:,0]],V[q[:,3]]-V[q[:,1]]);c=V[q].mean(1)
     if '_관' in n_:      # 닫힌 관은 줄마다 제 가운데에서 바깥

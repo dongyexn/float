@@ -25,6 +25,8 @@ const HFT=(()=>{const NB=72,NH=84,H0=-.55,DH=.0125,GAP=.011,TAU=Math.PI*2,C=new 
   const lim=(b,h)=>{const e=E(b)*sh;if(h>=e){const l=L[b];for(let j=0;j+1<l.length;j++){const a=l[j],c=l[j+1];if(h<=c[0]*sh)return (a[1]+(c[1]-a[1])*(h-a[0]*sh)/Math.max(1e-5,(c[0]-a[0])*sh))*s;}return l[l.length-1][1]*s*.5;}
    let R=R0(b)*s,e2=e;if(K){const l=K[b];for(let j=0;j+1<l.length;j++){const a=l[j],c=l[j+1];if(h>=c[0]*sh)return (a[1]+(c[1]-a[1])*(a[0]*sh-h)/Math.max(1e-5,(a[0]-c[0])*sh))*s;}R=l[l.length-1][1]*s;e2=l[l.length-1][0]*sh;}const v=e2-h;return R+.22*v+1.5*v*v;};
   const Cc=new Float32Array(NB*NH).fill(1);for(let b=0;b<NB;b++)for(let h=0;h<NH;h++){const i=b*NH+h,y_=H0+h*DH,room=Math.max(.010,lim(b,y_)-GAP-S[i]);if(D[i]>room)Cc[i]=room/D[i];}
+  /* 뒤 가운데로 묶은 머리(포니테일·반묶음): 테두리에서만 눌리고 바로 밑에서 퍼지면 앞머리가 뜬 치마처럼 된다(2026-12-31 사용자) — 눌린 만큼을 밑으로 길게 풀어 겉선을 곧게 잇는다 */
+  if(tl){let q=9;for(let i=tl[0];i<tl[1];i++)q=Math.min(q,Math.abs(A[i*3]));if(q<.02)for(let b=0;b<NB;b++){const e=E(b)*sh;let m=1;for(let h=0;h<NH;h++){const y_=H0+h*DH;if(y_>e-.05&&y_<e+.01)m=Math.min(m,Cc[b*NH+h]);}for(let h=0;h<NH;h++){const v=e-(H0+h*DH);if(v>0)Cc[b*NH+h]=Math.min(Cc[b*NH+h],m+(1-m)*sm(.02,.46,v));}}}
   const Cs=wrap(Cc.map(v=>-v),0).map((v,i)=>Math.min(-v,1));
   const B=new Float32Array(A.length),O=F.O.map((v,k_)=>v+z[k_]*dz+x[k_]*dx),up=new Float32Array(n),
    /* 묶은 꼬리(트윈테일): 두께를 줄이면 꼬리가 납작하게 눌린다(2026-12-31 사용자). 모양은 그대로 두고, 가장 높은 곳이 모자 테두리(챙) 밑에 오도록 양쪽을 따로 두피를 따라 내려 단다 */
