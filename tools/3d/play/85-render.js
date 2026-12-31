@@ -173,8 +173,8 @@ const gUp=()=>{if(window.__NOGUP||MH.inside)return;const now=performance.now();i
  const up=m=>{const M=m.material,c=m.children,f=m.frustumCulled,v=m.visible,l=m.layers.mask;m.material=GUP.M;m.children=[];m.frustumCulled=false;m.visible=true;m.layers.mask=1;S.children=[m];try{r.render(S,GUP.C);}finally{m.material=M;m.children=c;m.frustumCulled=f;m.visible=v;m.layers.mask=l;}GUP.n++;};
  while(performance.now()-now<3){if(GUP.i<L.length){const [,m,T]=L[GUP.i];if(T.length){r.initTexture(T.pop());continue;}GUP.i++;if(m.parent)up(m);}else{if(!g)g=olPre();if(!g)break;GUP.D.geometry=g;up(GUP.D);g=null;}}
  S.children=[];r.setRenderTarget(null);r.autoClear=ac;r.shadowMap.autoUpdate=au;r.shadowMap.needsUpdate=nu;need=true;};
-/* 볕 드는 자리의 빛줄기(2026-12-31, 사용자: 시안 '은은하게'의 절반): 눈에서 물체까지 스물두 걸음 걸으며 해 그림자 지도로 볕·그늘을 가른다. 깊이는 TAA가 남긴 것을 읽어 장면을 다시 그리지 않는다 → 숄더뷰·PC만. 낮·맑은 날만, 화질 '낮음'에선 끔(taaOn). 세기 GRY.k, 비교 window.__NOGRY=1 */
-const GRY={k:.4,w:0,t:0,sc:null,A:null,B:null,e:new THREE.Vector3(),s:new THREE.Vector3()};
+/* 볕 드는 자리의 빛줄기(2026-12-31, 사용자: 시안 '은은하게'의 4분의 1): 눈에서 물체까지 스물두 걸음 걸으며 해 그림자 지도로 볕·그늘을 가른다. 깊이는 TAA가 남긴 것을 읽어 장면을 다시 그리지 않는다 → 숄더뷰·PC만. 낮·맑은 날만, 화질 '낮음'에선 끔(taaOn). 세기 GRY.k, 비교 window.__NOGRY=1 */
+const GRY={k:.2,w:0,t:0,sc:null,A:null,B:null,e:new THREE.Vector3(),s:new THREE.Vector3()};
 const gryInit=()=>{const V='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(un,f,o)=>new THREE.ShaderMaterial(Object.assign({uniforms:un,vertexShader:V,fragmentShader:'varying vec2 u;\n'+f,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending},o)),v=x=>({value:x});
  GRY.M=M({tD:v(null),tS:v(null),iV:v(TAA.iv),sM:v(new THREE.Matrix4()),eye:v(GRY.e),sd:v(GRY.s)},`#include <packing>
 uniform highp sampler2D tD,tS;uniform mat4 iV,sM;uniform vec3 eye,sd;
