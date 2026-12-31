@@ -68,32 +68,34 @@ def unp(ps,ph):ps,ph=np.asarray(ps,float)[...,None],np.asarray(ph,float)[...,Non
 # 당긴 머리의 둘레: 가르마(앞→정수리→목덜미) → 머리끝 선(목덜미→귀 뒤→귀 위) → 옆머리 띠 밑으로 올라가 닫힌다
 Bk=lambda *P:pick('back',P,HS);Sd=lambda *P:pick('side',P,HS)*MIR if False else np.abs(pick('side',P,HS))*[1,1,1]*np.where(np.arange(3)==0,1,np.sign(pick('side',P,HS)))
 PT=[dirv(np.array(0. if e<=90 else 180.),np.array(e if e<=90 else 180.-e)) for e in(48,56,64,72,80,88,96,104,112,120,128,138,148,158,168,178,188,198,208,218,228,238,246,252)]
-NP=[dirv(np.array(180.),np.array(-76.)),dirv(np.array(158.),np.array(-75.))]+[np.array([abs(d[0]),d[1],d[2]]) for d in pick('side',[(446,650),(424,630),(410,596),(404,550),(404,505)],HS)]      # 목덜미 → 귀 뒤. 묶음점에서 본 각도가 한 방향으로만 가야 한다(되돌아가면 면이 접힌다)
+EG=[(402,482),(404,508),(403,535),(399,558),(396,576),(394,590),(394,602),(398,607),(409,608.5),(410,620),(409,630),(413,634),(423,635.5),(424,643),(426,650),(431,654)]      # 귀 뒤 앞 가장자리: 시안 옆 그림에서 읽은 테두리 그대로 — 매끈하게 내려와 아래 모서리에서 작은 계단이 세 번(2026-12-31 사용자: "시안처럼")
+NP=[np.array([abs(d[0]),d[1],d[2]]) for d in pick('back',[(450,635),(442,637),(432,642),(420,644.5),(406,644),(394,643),(386,641.5),(382,645),(376,647)],lambda d:R(d)+.006)]+[np.array([abs(d[0]),d[1],d[2]]) for d in pick('side',EG[::-1],lambda d:R(d)+.006)]      # 목덜미(가운데 M자 홈, 작은 틈 하나) → 귀 뒤. 묶음점에서 본 각도가 한 방향으로만 가야 한다(되돌아가면 면이 접힌다)
+_a,_b=pol(np.array(NP));_a=np.unwrap(_a)
+for _i in range(len(_a)-2,-1,-1):_a[_i]=max(_a[_i],_a[_i+1]+.004)      # 되돌아가는 점을 편다(접히면 밝은 줄이 생긴다)
+NP=[q if i else NP[0] for i,q in enumerate(unp(_a,_b))]
 SE=[np.array([abs(d[0]),d[1],d[2]]) for d in pick('side',[(398,462),(372,443),(345,440),(318,446),(290,440),(268,380),(252,300),(243,220),(238,150),(236,100)],HS)]
 LP=np.array(PT+NP+SE);nPT,nNP=len(PT),len(NP);q=np.linalg.norm(np.diff(np.vstack([LP,LP[:1]]),axis=0),axis=1);LQ=np.r_[0,np.cumsum(q)];LL_=np.vstack([LP,LP[:1]])
 _ps=np.degrees(np.unwrap(pol(LP)[0]));print('둘레 각도 되돌이',[(i,round(float(b),1)) for i,b in enumerate(np.diff(_ps)) if b>0]);loop=lambda x:un(np.stack([PC(LQ,LL_[:,i])(x) for i in range(3)],-1))
 at=lambda i,f=0.:LQ[i]+(LQ[i+1]-LQ[i])*f
 # 다발 경계(둘레의 자리): 가르마에서 여섯, 목덜미·귀 뒤에서 넷, 앞(띠에 가려지는 쪽)에서 둘
-CB=[at(0),at(3,.3),at(6,.5),at(9,.4),at(12,.3),at(14,.8),at(17,.4),at(nPT-2),at(nPT+2,.3),at(nPT+5),at(nPT+nNP),at(nPT+nNP+3,.5),LQ[-1]]
+CB=[at(0),at(3,.3),at(6,.5),at(9,.4),at(12,.3),at(14,.8),at(17,.4),at(nPT-2),at(nPT+7),at(nPT+9+8),at(nPT+nNP),at(nPT+nNP+3,.5),LQ[-1]]
 HA=np.array([(450,193,70),(520,190,84),(588,189,118),(640,188,170),(676,190,230),(694,194,290),(700,200,350),(699,205,410),(694,209,470),(688,212,530),(680,212,590),(664,206,648),(634,194,704)],float)      # 앞 가장자리 (앞 그림 가로, 옆 그림 가로, 높이)
 HZ=np.array([(450,272,44),(560,285,62),(640,300,102),(700,311,160),(738,319,220),(759,325,290),(768,330,360),(769,334,430),(763,332,490),(751,322,550),(732,305,610),(707,281,655),(686,262,682)],float)      # 뒤 가장자리
 def slick(nr=23,nc0=9):
-    LN=(1.,.62,1.18,.80,1.08,.68,.95);cnt=0
     for j in range(len(CB)-1):
-        hj=CB[j+1]>LQ[nPT]-.02 and CB[j]<LQ[nPT+nNP];nk=max(1,int(round((CB[j+1]-CB[j])/.135)));nc=nk*7+1 if hj else nc0;t=np.linspace(0,1,nr)**1.35
+        hj=CB[j+1]>LQ[nPT]-.02 and CB[j]<LQ[nPT+nNP];nc=nc0;t=np.linspace(0,1,nr)**1.35
         s=(1-np.cos(np.linspace(0,np.pi,nc)))/2*.55+np.linspace(0,1,nc)*.45
-        if hj:tl_=np.r_[np.tile([0,.17,.36,.54,.69,.84,.97],nk),0];ln=np.repeat([LN[(cnt+q)%7] for q in range(nk)],7);cnt+=nk;tz=np.r_[np.tile([0,.30,.66,.93,1,.60,.08],nk)*ln,0];s=np.r_[(np.repeat(np.arange(nk),7)+tl_[:-1])/nk,1]      # 이 하나에 일곱 줄: 끝은 한쪽으로 비스듬히 뾰족하고 다음 이 위에 비늘처럼 겹친다
-        else:tl_=tz=0*s
+        if hj:      # 시안 테두리의 꺾이는 점마다 줄을 세운다
+            v_=LQ[:-1][(LQ[:-1]>CB[j]+1e-6)&(LQ[:-1]<CB[j+1]-1e-6)];v_=np.r_[CB[j],v_,CB[j+1]];s=np.concatenate([np.linspace(a,b,1+max(1,int(np.ceil((b-a)/.05))))[:-1] for a,b in zip(v_[:-1],v_[1:])]+[[v_[-1]]]);s=(s-CB[j])/(CB[j+1]-CB[j]);nc=len(s)
         x=2*s-1;l=CB[j]+(CB[j+1]-CB[j])*s;b=loop(l);b[l<=LQ[nPT]+1e-9,0]=0;b=un(b);ps,pb=pol(b);ps=np.unwrap(ps)
         hm=ss(LQ[nPT-1]+.02,LQ[nPT]+.06,l)*(1-ss(LQ[nPT+nNP+3],LQ[nPT+nNP+5],l))      # 머리끝 선 쪽이면 1
-        nq=ss(LQ[nPT]+.12,LQ[nPT]+.42,l)      # 목덜미 한가운데는 짧고 곧게, 귀 뒤로 갈수록 길고 휘게
-        pb=pb+hm*(.012*(1-np.abs(x)**2.2)+(.185*tz*(.55+.45*nq)-.045*nq*(s>0)*(s<1))*hj)      # 끝단은 다발마다 둥글게 나온다
-        ph=pb[None]+(RHO*.80-pb[None])*t[:,None];pp=ps[None]+.085*nq[None]*hj*hm[None]*tz[None]*ss(.22,0,t)[:,None]**1.3;d=unp(pp,ph);d[...,0]=np.maximum(d[...,0],0);d=un(d)
+        pb=pb+(0 if hj else 1)*hm*.012*(1-np.abs(x)**2.2)      # 끝단은 다발마다 둥글게 나온다
+        ph=pb[None]+(RHO*.80-pb[None])*t[:,None];pp=np.broadcast_to(ps[None],ph.shape);d=unp(pp,ph);d[...,0]=np.maximum(d[...,0],0);d=un(d)
         w=np.linalg.norm(np.diff(d,axis=1),axis=2).sum(1)*.41;T=t[:,None];a0=ss(.05,.60,T)*(1-hm)[None]+ss(-.1,.3,T)*hm[None];am=np.clip(w/.15,0,1)[:,None]*a0;a1=np.clip(ph/.75,.12,1)*a0
         c=1-np.abs(x)[None]**2.2;r=HS(d)+am*.013*c-.008*a1-.0018*am*sum(np.exp(-((s-k)/.06)**2) for k in(.34,.67))[None]
         nr_=np.linalg.norm(d-TD,axis=2);r=r+.005*np.exp(-((nr_-RHO*1.5)/.09)**2)-.022*ss(RHO*1.10,RHO*.80,nr_)      # 고리 앞에서 살짝 솟고 고리 속으로 들어간다
         sd=PJ['side'](HO+d*r[...,None]);r=r-.024*ss(-4,-26,sd[...,0]-np.interp(sd[...,1],HZ[:,2],HZ[:,1]))      # 옆머리 띠에 가려지는 자리는 낮춘다(띠를 뚫고 비친다)
-        e_=(ph[0][None]-ph);r=r+.013*hj*hm[None]*ss(.70,.10,T)*((tl_-.5)*(s>0)*(s<1))[None];k=hm[None]*(1-np.sqrt(np.clip(1-(1-np.clip(e_/(.060+.11*hj*tz[None]),0,1))**2,0,1)));r=r-(r-R(d)-.003-.004*hj*tz[None])*k      # 머리끝 선은 살로 둥글게 내려앉는다
+        e_=(ph[0][None]-ph);r=r-hj*hm[None]*np.maximum(r-R(d)-.015,0)*ss(.34,.04,e_);k=hm[None]*(1-np.sqrt(np.clip(1-(1-np.clip(e_/(.035 if hj else .060),0,1))**2,0,1)));r=r-(r-R(d)-.005)*k      # 머리끝 선은 살로 둥글게 내려앉는다
         P=HO+d*np.maximum(r,R(d)+.005)[...,None];v=.16+.70*(1-T)*0+.70*T
         uv=np.stack([.5+(s-.5)[None]*(.10+.80*np.minimum(1,am*1.3)),np.broadcast_to(.20+.55*T,ph.shape)],-1);both(P,uv,one(nr,nc),'당김%02d'%j,0*one(nr,nc),1)
 slick()
