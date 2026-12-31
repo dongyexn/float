@@ -566,24 +566,24 @@ def chef():
     P=np.array([(.0060,.6010),(.0300,.5860),(.0480,.5640),(.0530,.5300),(.0530,.4200),(.0530,.3140)]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];v=np.linspace(0,l[-1],56)
     X=np.array([TB.at(x,y)[0] for x,y in zip(PI(l,P[:,0])(v),PI(l,P[:,1])(v))])
     for n,g in(('앞섶',X[:,1]>.3740),('밑섶',X[:,1]<.3800)):O[n]=out(join([ribbon(TB,X[g],.0016,.0006,.0018)]),T)   # 밑섶은 앞치마를 두르면 그리지 않는다
-    O['단추']=out(join(studs(TB,[(s*.0330,y) for y in(.5180,.4800,.4420,.4040) for s in(1,-1)],r=.0068)),T)
+    O['단추']=out(join(studs(TB,[(s*.0330,y) for y in(.4980,.4660,.4340,.4020) for s in(1,-1)],r=.0068)),T)
     O['소매단']=out(S['cuffs'](T,dict(nt=44,w=.0210,out=.0046,tube=(.1690,.0412,.0420))),T);O['소매줄']=out(join(sleeve(TA,.1490,.1520,.0062)),T)
     # 스카프: 칼라 밑을 두른 둥근 띠, 매듭, 짧은 두 자락
     L=T.P[T.f[T.neck]];c=np.array([0,.105]);a=np.arctan2(L[:,0],L[:,2]-c[1]);r=np.hypot(L[:,0],L[:,2]-c[1]);o=np.argsort(a);a,r,y=a[o],r[o],L[o,1];th=np.arange(88)/88*2*np.pi-np.pi;I=lambda q:np.interp(th,np.r_[a[-1]-2*np.pi,a,a[0]+2*np.pi],np.r_[q[-1],q,q[0]]);r,y=I(r),I(y)
     for _ in range(14):r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
     f=np.exp(-(th/.55)**2);R=[]
-    for q,(dr,dy) in enumerate(((.0090,-.0060),(.0150,-.0085),(.0215,-.0050),(.0230,.0010),(.0205,.0062),(.0150,.0085),(.0090,.0055))):R.append(np.stack([np.sin(th)*(r+dr),y+dy+.0050-.0030*f,c[1]+np.cos(th)*(r+dr)],1))
+    for q,(dr,dy) in enumerate(((.0085,-.0090),(.0170,-.0135),(.0265,-.0085),(.0290,.0010),(.0255,.0090),(.0175,.0120),(.0085,.0080))):R.append(np.stack([np.sin(th)*(r+dr),y+dy+.0050-.0030*f,c[1]+np.cos(th)*(r+dr)],1))
     m=88;Pp=np.vstack(R);n=len(R);Q=[[i*m+j,i*m+(j+1)%m,((i+1)%n)*m+(j+1)%m,((i+1)%n)*m+j] for i in range(n) for j in range(m)];w=[T.wt(np.array([np.sin(t)*b,q,c[1]+np.cos(t)*b])) for t,b,q in zip(th,r,y)]
     nn=np.cross(Pp[Q[2*m+5][2]]-Pp[Q[2*m+5][0]],Pp[Q[2*m+5][3]]-Pp[Q[2*m+5][1]])
     if nn@(Pp[2*m+5]*[1,0,1]-[0,0,c[1]])<0:Q=[q[::-1] for q in Q]
-    K=[(Pp,Q,w*n,[1.]*len(Pp))];q0,nq=TB.at(0,.5920);nq=un(nq);kc=np.array([0,.5960,q0[2]+.0150]);kn=un(nq*[0,1,1]);ux=np.array([1.,0,0]);uy=np.cross(kn,ux)
+    K=[(Pp,Q,w*n,[1.]*len(Pp))];q0,nq=TB.at(0,.5920);nq=un(nq);kc=np.array([0,.5935,q0[2]+.0200]);kn=un(nq*[0,1,1]);ux=np.array([1.,0,0]);uy=np.cross(kn,ux)
     R=[]
-    for h,q in((-.0100,.70),(-.0050,.96),(.0010,1.),(.0055,.86),(.0085,.52)):R.append(np.array([kc+kn*h+ux*np.sign(np.cos(t))*abs(np.cos(t))**.8*.0125*q*(1-.12*np.sin(t))+uy*np.sign(np.sin(t))*abs(np.sin(t))**.8*.0105*q for t in np.arange(20)/20*2*np.pi]))
+    for h,q in((-.0150,.70),(-.0070,.96),(.0010,1.),(.0070,.86),(.0108,.52)):R.append(np.array([kc+kn*h+ux*np.sign(np.cos(t))*abs(np.cos(t))**.8*.0180*q*(1-.12*np.sin(t))+uy*np.sign(np.sin(t))*abs(np.sin(t))**.8*.0150*q for t in np.arange(20)/20*2*np.pi]))
     K.append(solid(T,R,[.7,.95,1,1,1],T.wt(q0)))
     for s in(1,-1):   # 자락: 매듭 밑에서 벌어지며 끝이 넓다
         ys=np.linspace(0,1,13);G=[];N=[]
         for k in ys:
-            y_=.5900-.0480*k;x_=s*(.0040+.0150*k);hw=.0052+.0070*k;row=[TB.at(x_+hw*u+0*s,y_-.0050*s*u*k) for u in(-1,-.88,-.4,0,.4,.88,1)];G.append([q+n*(.0048*(1-k)+.0012+.0010*(s>0)) for q,n in row]);N.append([n for _,n in row])
+            y_=.5870-.0700*k;x_=s*(.0065+.0235*k);hw=.0085+.0140*k;row=[TB.at(x_+hw*u+0*s,y_-.0050*s*u*k) for u in(-1,-.88,-.4,0,.4,.88,1)];G.append([q+n*(.0085*(1-k)+.0014+.0010*(s>0)) for q,n in row]);N.append([n for _,n in row])
         G,N=np.array(G),np.array(N)
         for _ in range(3):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
         N=un(N);K.append(sheet(G,N,[TB.wt(x) for x in G.reshape(-1,3)],.0030))
