@@ -157,4 +157,4 @@ const uvG=(key,u0,v0,u1,v1)=>gc('lp'+key,()=>{const g=new THREE.PlaneGeometry(1,
 /* 도톰한 글자: 같은 글자를 여섯 겹 쌓고 옆이 되는 겹은 짙게 */const puff=(b,k,g,M,w,h,th,col,sd)=>{const c=C3(col),d=sd?C3(sd):c.clone().multiplyScalar(.74),n=Math.max(6,Math.round(th/.005));for(let i=0;i<n;i++){const q=M4(0,0,th*i/(n-1),0,w,h,1);b.A.geo(k,g,M.clone().multiply(q),i===n-1?c:d,0);}};
 const text=(b,name,M,h,th,col,sy=1,sd,ex)=>{/* sd 옆면 색 · ex 'g' 후광 바탕 한 장, 'o' 윤곽판 */const e=LT[name];if(!e)return 0;const w=e.u*h*.93,G=uvG('s'+e.a+'_'+e.z,0,1-e.z,1,1-e.a);if(ex==='g')b.A.geo(e.k+'g',G,M.clone().multiply(M4(0,0,0,0,w,h*e.p*sy,1)),C3(col),0);else puff(b,e.k+(ex||''),G,M,w,h*e.p*sy,th,col,sd);return w;},
  glyph=(b,ch,M,h,th,col,sy=1)=>{const e=GL[ch];if(!e)return;const x=e.j%4,y=e.j>>2;puff(b,e.k,uvG('g'+e.j,x/4,1-(y+1)/4,(x+1)/4,1-y/4),M,h,h*sy,th,col);};
-window.__FRONT={DSP,kindOf:(sg,inn)=>DK[sg]||IK[inn]||'goods',addL,text,glyph,LT};}
+window.__FRONT={DSP,kindOf:(sg,inn)=>DK[sg]||IK[inn]||'goods',addL,text,glyph,LT,adv};}
