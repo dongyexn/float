@@ -141,41 +141,95 @@ def pouch(y,a,w,h,d,of=.0050,e=4.,top=1.):
     p,n=hipAt(y,a,of);t=np.arange(24)/24*2*np.pi;c,s=np.cos(t),np.sin(t);r=(np.abs(c)**e+np.abs(s)**e)**(-1/e);tx=np.array([n[2],0,-n[0]]);R=[]
     for k,q in((.94,-.004),(1.,0),(1.,.60),(.97,.86),(.86,1.),(.45,1.04)):R.append(np.array([p+tx*(c[i]*r[i]*w*k)+np.array([0,1.,0])*(s[i]*r[i]*h*k)+n*d*q for i in range(24)]))
     return R,[.6,.8,1,1,1,1]
+def badge(T):
+    """양 소매 위쪽의 구름 부대표: (바탕, 구름)"""
+    from body import AX
+    A=[];B=[]
+    for s in(1,-1):
+        c=AX.at(.055);q,n=T.near(np.array([s*(c[0]+.05),c[1]+.030,c[2]]));tz=np.array([0,0,1.]);up=un(np.cross(n,tz)*s*(1 if s>0 else 1));up=up if up[1]>0 else -up;R=[]
+        for kk_,h in((1.,-.001),(1.,.0012),(.88,.0022),(.3,.0024)):
+            g=[]
+            for a in np.arange(28)/28*2*np.pi:
+                cc,ss=np.cos(a),np.sin(a);r=(abs(cc)**3+abs(ss)**3)**(-1/3) if ss>0 else 1.;x,m=T.near(q+tz*cc*r*.0165*kk_+up*ss*r*.0185*kk_);g.append(x+m*h)
+            R.append(np.array(g))
+        A.append(solid(T,R,[.7,1,1,1]));Rb=[]
+        for kk_,h in((1.,.0018),(1.,.0032),(.6,.0038),(.2,.0040)):
+            g=[]
+            for a in np.arange(40)/40*2*np.pi:
+                d=np.array([np.cos(a),np.sin(a)]);r=0
+                for cx,cy,q_ in CLOUD:e=np.array([cx,cy]);b_=e@d;D=b_*b_-(e@e-q_*q_);r=max(r,b_+np.sqrt(D)) if D>0 else r
+                x,m=T.near(q+tz*d[0]*r*.85*kk_+up*(d[1]*r*.85*kk_+.001));g.append(x+m*h)
+            Rb.append(np.array(g))
+        B.append(solid(T,Rb,[.8,1,1,1]))
+
+    return A,B
 def police():
-    """경찰복: 하복(반팔)·동복(긴팔). 견장, 뚜껑 주머니 둘, 방패, 이름표, 장비띠(주머니 둘·손전등)"""
+    """경찰복: 반팔 근무복(겨울에는 경찰 점퍼를 덧입는다). 견장, 뚜껑 주머니 둘, 방패, 이름표, 장비띠(주머니 둘·손전등)"""
     O={}
-    for tag,k,cu in(('','반팔티',dict(nt=40,w=.0170,out=.0036,tube=(.0970,.0386,.0414))),('긴','긴팔티',dict(nt=40,w=.0210,out=.0036,tube=(.1790,.0386,.0374)))):
+    for tag,k,cu in(('','반팔티',dict(nt=40,w=.0170,out=.0036,tube=(.0970,.0386,.0414))),):
         T=mk(k);pl,bt=S['front'](T,dict(S['fr'],by=[.553,.500,.447],br=.0076,hw=.0120));O['깃'+tag]=out(S['collar'](T,S['col']),T);O['앞단'+tag]=out(pl,T);O['단추'+tag]=out(bt,T);O['소매단'+tag]=out(S['cuffs'](T,cu),T)
         O['주머니'+tag]=out(join([patch(T,s*.0640,.4830,.0420,.0400,rd=.26) for s in(1,-1)]),T);O['뚜껑'+tag]=out(join([patch(T,s*.0640,.4985,.0450,.0150,th=.0058,rd=.30) for s in(1,-1)]),T)
         E=[]
         for s in(1,-1):q,n=T.at(s*.0640,.4960);E.append(solid(T,disc(q+n*.0052,n,[(.0042,-.001),(.0044,.0006),(.0036,.0018),(.0016,.0022)],14),[.7,1,1,1]))
         for s in(1,-1):q,n=topAt(T,s*.0800,.0960);E.append(solid(T,disc(q+n*.0038,n,[(.0044,-.001),(.0046,.0006),(.0038,.0018),(.0016,.0022)],14),[.7,1,1,1]))
         O['장식'+tag]=out(join(E),T);O['견장'+tag]=out(join([strap(T,s) for s in(1,-1)]),T);O['방패'+tag]=out(join([shield(T,.0600,.5250,1.18)]),T);O['방패속'+tag]=out(join([emblem(T,.0600,.5250,.72,of=.0030)]),T);O['이름표'+tag]=out(join([patch(T,-.0620,.5190,.0360,.0120,th=.0030,rd=.2,rt=.2,nu=9,nv=9)]),T)
-        # 양 소매 위쪽의 구름 부대표
-        from body import AX
-        A=[];B=[]
-        for s in(1,-1):
-            c=AX.at(.055);q,n=T.near(np.array([s*(c[0]+.05),c[1]+.030,c[2]]));tz=np.array([0,0,1.]);up=un(np.cross(n,tz)*s*(1 if s>0 else 1));up=up if up[1]>0 else -up;R=[]
-            for kk_,h in((1.,-.001),(1.,.0012),(.88,.0022),(.3,.0024)):
-                g=[]
-                for a in np.arange(28)/28*2*np.pi:
-                    cc,ss=np.cos(a),np.sin(a);r=(abs(cc)**3+abs(ss)**3)**(-1/3) if ss>0 else 1.;x,m=T.near(q+tz*cc*r*.0165*kk_+up*ss*r*.0185*kk_);g.append(x+m*h)
-                R.append(np.array(g))
-            A.append(solid(T,R,[.7,1,1,1]));Rb=[]
-            for kk_,h in((1.,.0018),(1.,.0032),(.6,.0038),(.2,.0040)):
-                g=[]
-                for a in np.arange(40)/40*2*np.pi:
-                    d=np.array([np.cos(a),np.sin(a)]);r=0
-                    for cx,cy,q_ in CLOUD:e=np.array([cx,cy]);b_=e@d;D=b_*b_-(e@e-q_*q_);r=max(r,b_+np.sqrt(D)) if D>0 else r
-                    x,m=T.near(q+tz*d[0]*r*.85*kk_+up*(d[1]*r*.85*kk_+.001));g.append(x+m*h)
-                Rb.append(np.array(g))
-            B.append(solid(T,Rb,[.8,1,1,1]))
+        A,B=badge(T)
         O['부대표'+tag]=out(join(A),T);O['부대구름'+tag]=out(join(B),T)
     y0,y1=.3530,.3830;O['띠']=out(join([waist(T,y0,y1,of=.0062)]),T);R,k,w=buckle(y0,y1,w=.0135,of=.0085);O['버클']=out(join([solid(T,R,k,w)]),T);L=[];F_=[]
     for a,w,h,d in((.80,.0120,.0145,.0130),(-.78,.0135,.0150,.0125),(-1.75,.0150,.0170,.0135)):
         R,k=pouch(.3640,a,w,h,d);L.append(solid(T,R,k,PW));R,k=pouch(.3725,a,w*1.05,h*.46,d*1.10,of=.0056);F_.append(solid(T,R,k,PW))
     O['장비']=out(join(L),T);O['장비뚜껑']=out(join(F_),T);p,n=hipAt(.3600,1.72,.0125);X=np.array([p+[0,.0240,0],p+[0,.0150,0],p+[0,.0120,0],p-[0,.0120,0],p-[0,.0260,0]]);O['손전등']=out(join([solid(T,ends(pipe(X,[.0086,.0086,.0062,.0062,.0058],14),X,.004),[1,1,1,.9,.9,.9,.8],PW)]),T);return O
-MK={'간호사복':nurse,'환자복':patient,'경찰복':police}
+def cast(T,O_,D_):
+    """O_에서 D_ 쪽으로 쏘아 만나는 가장 바깥 겉면"""
+    A,B,C=(T.P[T.I[:,k]] for k in range(3));e1,e2=B-A,C-A;R=[]
+    for o,d in zip(np.asarray(O_,float),np.asarray(D_,float)):
+        h=np.cross(d,e2);a=(e1*h).sum(1);a=np.where(np.abs(a)<1e-12,1e-12,a);s=o-A;u=(s*h).sum(1)/a;q=np.cross(s,e1);v=(q@d)/a;t=(e2*q).sum(1)/a;k=np.nonzero((u>=-1e-4)&(v>=-1e-4)&(u+v<=1+1e-4)&(t>0))[0];R.append(o+d*t[k].max() if len(k) else np.full(3,np.nan))
+    return np.array(R)
+def sheet(G,N,W,th,wrap=0):
+    """점 격자(행×열)를 두께 있는 천으로: 가장자리는 얇게 접어 겉면에 닿게"""
+    G=np.array(G);n,m=G.shape[:2];E=np.minimum(np.minimum(np.arange(n),np.arange(n)[::-1])[:,None],np.full((1,m),9) if wrap else np.minimum(np.arange(m),np.arange(m)[::-1])[None]);h=np.where(E==0,-.0010,np.where(E==1,th*.75,th))[...,None];P=(G+N*h).reshape(-1,3);K=np.where(E==0,.66,np.where(E==1,.92,1.)).ravel()
+    Q=[[a*m+i,(a+1)*m+i,(a+1)*m+(i+1)%m,a*m+(i+1)%m] for a in range(n-1) for i in range(m if wrap else m-1)];q=Q[(n//2)*(m if wrap else m-1)+m//2];nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]])
+    if nn@N[n//2,m//2]<0:Q=[f[::-1] for f in Q]
+    return P,Q,list(W),list(K)
+def jumper():
+    """경찰 점퍼(겨울 근무복의 겉옷): 바시티 몸판·시보리에 얹는 조각. 견장, 방패, 이름표, 부대표, 은색 반사띠(몸통·소매), 지퍼, 빗겨 뚫린 주머니"""
+    from body import AX
+    q=J['outer']['바시티'];p=U(q['p'],'<i2').reshape(-1,3)/16384.;ja=U(q['ja'],'<i2').reshape(-1,4)/16384.;jb=U(q['jb'],'<i2').reshape(-1,4)/16384.;I=U(q['i'],'<u2').reshape(-1,3);I=I[jb[I][:,:,3].max(1)<.3]
+    def sub(m):
+        t=I[m];u,v=np.unique(t,return_inverse=True);g=lambda k,T_,w,s:(U(q[k],T_).reshape(-1,w)[u]/s);T=Tee(dict(p=p[u].ravel(),n=g('n','i1',3,127.).ravel(),i=v.reshape(-1),j=g('j','u1',4,1).astype(int).ravel(),w=g('w','<u2',4,65535.).ravel()));T.g=g('g','u1',1,255.).ravel();return T
+    arm=(ja[I][:,:,0].mean(1)>0)&(np.abs(p[I][:,:,0]).mean(1)>.10);T=sub(np.ones(len(I),bool));TB=sub(~arm);TA=sub(arm);O={};wt=lambda t,P:[t.wt(x) for x in P]
+    O['견장']=out(join([strap(T,s,x0=.1010,x1=.1560,w=.0175) for s in(1,-1)]),T)
+    E=[]
+    for s in(1,-1):c,n=topAt(T,s*.1100,.0960);E.append(solid(T,disc(c+n*.0038,n,[(.0046,-.001),(.0048,.0006),(.0040,.0018),(.0018,.0022)],14),[.7,1,1,1]))
+    O['장식']=out(join(E),T);X0=.0830;O['방패']=out(join([shield(TB,X0,.5080,1.30)]),T);O['방패속']=out(join([emblem(TB,X0,.5080,.80,of=.0030)]),T);O['이름표']=out(join([patch(TB,-X0,.5080,.0400,.0130,th=.0032,rd=.2,rt=.2,nu=9,nv=9)]),T);A,B=badge(T);O['부대표']=out(join(A),T);O['부대구름']=out(join(B),T)
+    # 몸통 반사띠: 앞섶에서 등을 돌아 반대 앞섶까지
+    L=[];ys=[.4300,.4306,.4350,.4400,.4450,.4494,.4500];xo=.0385;m=121;z0=ZC
+    f=cast(TB,[[xo,y,z0] for y in ys],[[0,0,1.]]*len(ys));a0=[np.arctan2(v[0],v[2]-z0) for v in f];G=[];N=[]
+    for y,a in zip(ys,a0):
+        th=np.linspace(a,2*np.pi-a,m);d=np.stack([np.sin(th),0*th,np.cos(th)],1);r=cast(TB,np.tile([0,y,z0],(m,1)),d);G.append(r);N.append(np.array([TB.near(v)[1] for v in r]))
+    G,N=np.array(G),np.array(N);assert not np.isnan(G).any();L.append(sheet(G,N,wt(TB,G.reshape(-1,3)),.0016))
+    # 소매 반사띠
+    for s in(1,-1):
+        u=np.arange(40)/40*2*np.pi;G=[];N=[]
+        for t in(.1000,.1006,.1050,.1100,.1144,.1150):
+            c=AX.at(t);r=AX.ring(np.full(40,t),u,np.full(40,.02))-c;r=un(r);x=cast(TA,np.tile(c*[s,1,1],(40,1)),r*[s,1,1]);G.append(x);N.append(r*[s,1,1])
+        G,N=np.array(G),np.array(N);assert not np.isnan(G).any();L.append(sheet(G,N,wt(TA,G.reshape(-1,3)),.0016,1))
+    O['반사띠']=out(join(L),T)
+    # 지퍼: 앞단을 따라 천 띠와 이
+    e=TB.P[(TB.P[:,2]>ZC)&(TB.P[:,0]>0)&(TB.P[:,1]>.34)&(TB.P[:,1]<.600)];yy=np.linspace(.3400,.5950,40);xe=np.array([e[np.abs(e[:,1]-y)<.012][:,0].min() for y in yy]);xe=np.convolve(np.pad(xe,3,mode='edge'),np.ones(7)/7,'valid');Z=[];TT=[]
+    for s in(1,-1):
+        G=[];N=[]
+        for y,x in zip(yy,xe):
+            r=[TB.at(s*(x+d),y) for d in(.0012,.0020,.0050,.0078,.0084)];G.append([a for a,_ in r]);N.append([b for _,b in r])
+        Z.append(sheet(np.array(G),np.array(N),wt(TB,np.array(G).reshape(-1,3)),.0014))
+        X=np.array([TB.at(s*(x+.0012),y)[0]+TB.at(s*(x+.0012),y)[1]*.0012 for y,x in zip(yy,xe)]);R=ends(pipe(X,.0017,8),X,.0017);P_,Q_,_,K_=solid(TB,R,[1]*len(R));TT.append((P_,Q_,wt(TB,P_),K_))
+    y=.3700;x=np.interp(y,yy,xe)+.0012;c,n=TB.at(x,y);X=np.array([c+n*.0040+[0,.006,0],c+n*.0046,c+n*.0040-[0,.016,0]]);TT.append(solid(TB,ends(pipe(X,[.0024,.0034,.0028],10),X,.002),[1]*5,TB.wt(c)))
+    O['지퍼천']=out(join(Z),T);O['지퍼']=out(join(TT),T)
+    W_=[]
+    for s in(1,-1):
+        X=np.array([TB.at(s*(.0790+.0110*k),.3880-.0200*k)[0] for k in np.linspace(-1,1,9)]);n=np.array([TB.at(*x[:2])[1] for x in X]);X=X+n*.0006;R=ends(pipe(X,.0036,10),X,.0036);P_,Q_,_,K_=solid(TB,R,[1]*len(R));W_.append((P_,Q_,wt(TB,P_),K_))
+    O['주머니']=out(join(W_),T);return O
+MK={'간호사복':nurse,'환자복':patient,'경찰복':police,'경찰점퍼':jumper}
 if __name__=='__main__':
     one=J.get('one',{})
     for k,f in MK.items():
