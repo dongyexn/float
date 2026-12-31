@@ -77,9 +77,32 @@ def make(o):
         w=w*.5+wE*.5;add(met,ends(pipe(Y,.0041,8),Y,.003),np.vstack([w[:1],w,w[-1:]]))
         a=Y[-1];g=un(Y[-1]-Y[-3]);q=np.array([a-g*.0028,a+g*.0008,a+g*.0046,a+g*.0076]);add(tub,ends(pipe(q,[.0052,.0078,.0078,.0052],10),q,.004),w[-1],.9)
     return tub,met
+def radio(o):
+    """어깨 무전기(2026-12-31 경찰): 왼쪽 가슴 위에 집은 송수화기와 허리 옆으로 내려가는 꼬인 줄. 몸·쇠 두 조각"""
+    S=surf(o);P,N,W=S;T=cKDTree(P)
+    def at(x,y,g=.010):
+        m=(np.hypot(P[:,0]-x,P[:,1]-y)<g)&(P[:,2]>ZC);d=np.hypot(P[m,0]-x,P[m,1]-y);w=1/(d+.002)**2;n=un((N[m]*w[:,None]).sum(0));return np.array([x,y,P[m,2].max()]),n
+    def wt(p,k=16):d,j=T.query(p,k);w=1/(d+.006)**2;w/=w.sum(-1)[...,None];return (W[j]*w[...,None]).sum(-2)
+    bk=[];mt=[];K=lambda R,k:np.repeat(np.array(k,float)[:,None],len(R[0]),1)
+    def add(L,R,w,k):
+        q,Q,kk,f=loft(R,K(R,k));R=np.array(R);c=R.mean(1);c[0]=c[1];c[-1]=c[-2];t_=cKDTree(q);c=np.repeat(c,R.shape[1],0);w=np.asarray(w);w=np.repeat(w,R.shape[1],0) if w.ndim==2 else np.repeat(w[None],len(q),0);L.append((q,Q,w,kk,lambda p:p-c[t_.query(p)[1]]))
+    x,y=.0990,.5480;p,n=at(x,y);w=wt(p+n*0,24);t=np.arange(28)/28*2*np.pi;c,s=np.cos(t),np.sin(t);r=(np.abs(c)**4+np.abs(s)**4)**-.25;ux=un(np.cross([0,1.,0],n));uy=np.cross(n,ux)
+    box=lambda c0,a,b,pr:[c0+n*h+np.outer(c*r*a*k,ux)+np.outer(s*r*b*k,uy) for k,h in pr]
+    add(bk,box(p,.0150,.0200,[(.92,-.004),(1.,0),(1.,.0088),(.95,.0116),(.82,.0128),(.5,.0130)]),w,[.7,.85,1,1,1,1])
+    for i in(-1,0,1):add(mt,box(p+uy*(.0055+i*.0042),.0088,.0011,[(1.,.0118),(1.,.0137),(.7,.0140)]),w,[.8,1,1])   # 소리 구멍 세 줄
+    a=p+ux*.0085+uy*.0190+n*.0050;q=np.array([a,a+uy*.0060,a+uy*.0150,a+uy*.0175]);add(bk,ends(pipe(q,[.0038,.0036,.0030,.0030],8),q,.003),w,[.9]*6)
+    # 꼬인 줄: 아래에서 나와 옆구리로 내려간다
+    A=np.array([(x,y-.0190),(x+.000,.505),(x+.004,.462),(x+.008,.420),(x+.010,.385)]);from scipy.interpolate import PchipInterpolator as PI
+    m=170;v=np.linspace(0,1,m);cx,cy=[PI(np.linspace(0,1,5),A[:,k])(v) for k in(0,1)];B=np.array([at(a_,b_,.012)[0] for a_,b_ in zip(cx[::6],cy[::6])]);cz=np.interp(v,v[::6],B[:,2])
+    for _ in range(60):cz[1:-1]=cz[1:-1]*.5+(cz[:-2]+cz[2:])*.25
+    C=np.stack([cx,cy,cz+.0058],1);tg=un(np.gradient(C,axis=0));nr=un(np.cross(tg,[1.,0,.3]));bi=np.cross(tg,nr);ph=v*2*np.pi*15;X=C+(nr*np.cos(ph)[:,None]+bi*np.sin(ph)[:,None])*.0034*np.minimum(1,np.minimum(v,1-v)*12)[:,None];w_=wt(C,20)
+    for _ in range(20):w_[1:-1]=w_[1:-1]*.5+(w_[:-2]+w_[2:])*.25
+    w_=w_*sm(0,.12,v)[:,None]+w*(1-sm(0,.12,v))[:,None];add(bk,ends(pipe(X,.0019,6),X,.0018),np.vstack([w_[:1],w_,w_[-1:]]),[.92]*(m+2));return bk,mt
 if __name__=='__main__':
     J=json.load(open(GJ));T=J['tie']
     for o in('','가운','바시티','데님','블레이저','숏패딩'):
         t,m=make(o);k='청진기'+('|'+o if o else '')
         for n_,L in(('줄',t),('쇠',m)):T[k+'/'+n_],n,q=join(L);print(k,n_,'점',n,'사각형',q)
+        b,m=radio(o);k='무전기'+('|'+o if o else '')
+        for n_,L in(('줄',b),('쇠',m)):T[k+'/'+n_],n,q=join(L);print(k,n_,'점',n,'사각형',q)
     json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
