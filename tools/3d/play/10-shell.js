@@ -106,7 +106,8 @@ const cldSync=on=>{const C=window.__CLOUD;if(!C)return;const n=UT.value;CLP.o+=M
  const d=_t3o.copy(S.position).sub(S.target.position).normalize(),sy=Math.max(.3,d.y),ax=-d.x/sy,az=-d.z/sy,M=P3.matrixWorld.elements,q=Math.PI/CLP.s,h=Math.SQRT1_2,
  F=(V,x,z,w)=>{const y=x*ax+z*az;/* 세계 (x,y,z)·점 → 카메라 좌표 */V.x=M[0]*x+M[1]*y+M[2]*z;V.y=M[4]*x+M[5]*y+M[6]*z;V.z=M[8]*x+M[9]*y+M[10]*z;V.w=M[12]*x+M[13]*y+M[14]*z+w;};
  F(C.A,h*q*.78,-h*q*.78,-CLP.o*q*.78);F(C.B,h*q*1.12,h*q*1.12,0);/* 바람 쪽으로 조금 길쭉하게 */C.x=.62-1.0*CLP.c;C.y=CLP.k*C.d;};
-const fgSync=on=>{cldSync(on);FGA.uFgM.value.y=T3.on&&!T3.zm&&(UIP.q||'auto')!=='lo'&&!window.__NORLF?.5:0;/* 보도 요철(사용자 채택 50%) */FGA.uFgM.value.z=window.__NOSSS?0:1;if(!on||window.__NOATM||window.__NOFG){FGA.uFgS.value.w=FGA.uFgC.value.w=0;return;}
+/* 쇠·돌 재질(vil.js MTU). 비교용 window.__NOMT=1, 세기 __MTP=[쇠,돌] */const MTP=window.__MTP||(window.__MTP=[1,1]);const mtSync=on=>{const U=window.__MTU;if(!U)return;const k=on&&!window.__NOMT&&(UIP.q||'auto')!=='lo'?1:0,e=Math.sin((ENV.t-6)/12*Math.PI);U.value.set(k*MTP[0],k*MTP[1],1-ss(-.36,.04,e),ENV.wx==='clear'?1:.2);};
+const fgSync=on=>{cldSync(on);mtSync(on);FGA.uFgM.value.y=T3.on&&!T3.zm&&(UIP.q||'auto')!=='lo'&&!window.__NORLF?.5:0;/* 보도 요철(사용자 채택 50%) */FGA.uFgM.value.z=window.__NOSSS?0:1;if(!on||window.__NOATM||window.__NOFG){FGA.uFgS.value.w=FGA.uFgC.value.w=0;return;}
  const t=ENV.t,e=Math.sin((t-6)/12*Math.PI),nt=1-ss(-.36,.04,e),gd=Math.exp(-(((e-.04)/.24)**2))*(1-nt),clr=ENV.wx==='clear'?1:.25,am=ss(4.2,5.6,t)*(1-ss(7.2,9.6,t)),V4=FGA.uFgU.value,M=P3.matrixWorldInverse.elements;
  V4.set(M[4],M[5],M[6],P3.position.y);
  const d=_t3o.copy(SKYD.material.uniforms.sD.value).transformDirection(P3.matrixWorldInverse),c=SKH('#fff0c8').lerp(SKH('#ffb469'),gd);FGA.uFgS.value.set(d.x,d.y,d.z,(.50+.45*gd)*(1-nt)*clr);
