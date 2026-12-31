@@ -7,7 +7,7 @@ def R(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:80]);s=s.replace(a,b)
 for k,v in(('maps','{}'),('pool','{}'),('pets','{"dog":"","cat":""}'),('sfx','{}')):
     s,n=re.subn(r'(<script type="application/json" id="%s">).*?(</script>)'%k,lambda m:m[1]+v+m[2],s,count=1,flags=re.S);assert n==1,k
-R("setTimeout(async()=>{const nr0=window.__NOREND;","setTimeout(async()=>{if(window.__CV==='act')return;const nr0=window.__NOREND;")
+R("setTimeout(async()=>{/* 타이틀에서","setTimeout(async()=>{if(window.__CV==='act')return;/* 타이틀에서")
 R("if(window.__CV){cvRoot();","if(window.__CV&&window.__CV!=='act'){cvRoot();")
 s,n=re.subn(r'<script>if\(!window\.__OUT\)\{/\*!\n \* float-cursor\.js.*?</script>\n','',s,count=1,flags=re.S);assert n==1  # 게임 커서는 안 쓴다
 a=s.rindex('</script>');s=s[:a]+open(H+'/act.js',encoding='utf-8').read()+s[a:]

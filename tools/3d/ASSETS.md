@@ -52,3 +52,4 @@
 - `uinote/title/jua.woff2` — 주아(Jua) 글꼴, 한글 2350자로 줄인 것. © 2018 The Jua Project Authors, SIL OFL 1.1 (2026-12-30)
 - `uinote/title/*.webp` — 타이틀의 로고·구름·섬·해·달. 게임 재질과 게임 화면으로 직접 구운 것(자체 제작, `sian/title/`, 2026-12-29)
 | 펫 20품종(강아지 14·고양이 6) 모델·털·품종 그림(2026-12-30) | `pets/n2/pets2.json`·`pets2.pk.json`·`thumbs.webp` | 직접 제작 | `pets/n2/bake.py`(수식으로 만든 덩어리 → 메시), `pack.py`, `test/thumbs.py`. 바깥 모델·사진은 넣지 않음 |
+| 간판 서체 윤곽(2026-12-31) | `signfont.js` | 배민 을지로체(우아한형제들) · KCC간판체(한국저작권위원회) · 카페24 클래식타입·단정해·아네모(ohsquare)·써라운드·빛나는별(카페24) · 마루부리(네이버) · LINE Seed KR(LY) · Jost · Josefin Sans · Cinzel(브랜드 간판, 2027-01-01) · Dela Gothic One에서 간판에 쓰는 글자의 윤곽만 뽑음 | `signfont.py` | 각 글꼴 저작권자, SIL OFL 1.1 |
