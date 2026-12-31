@@ -588,10 +588,20 @@ def chef():
         for _ in range(3):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
         N=un(N);K.append(sheet(G,N,[TB.wt(x) for x in G.reshape(-1,3)],.0030))
     O['스카프']=out(join(K),T);return O
+RF={'반팔티':[('간호사복','소매단'),('환자복','소매단반'),('경찰복','소매단'),('경찰복','견장'),('경찰복','부대표'),('경찰복','부대구름'),('역무원복','소매단여'),('역무원복','견장여'),('셔츠/반팔셔츠','소매단')],'긴팔티':[('환자복','소매단')],'오버긴':[('방화복','소매끝'),('역무원복','견장'),('역무원복','금줄'),('요리사복','소매단'),('요리사복','소매줄')]}   # 오버반 소매단은 build.py가 rigid로 맞춘다
+def refit(J_):
+    """소매단·견장의 무게를 바로 밑 천에서 그대로 받는다(2027-01-01): 여러 점을 섞어 받던 무게는 팔을 들면 소매가 단 밖으로 밀려 나와 살처럼 보였고(사용자), 견장이 어깨에 묻혔다"""
+    for k,L in RF.items():
+        T=exact(mk(k));TA=armsplit(T,k)[1]
+        for o,n in L:
+            q=(J_['shirt2'][o[3:]] if o.startswith('셔츠/') else J_['one'].get(o,{})).get(n)
+            if not q:continue
+            P=U(q['p'],'<i2').reshape(-1,3)/16384.;S_=T if '견장' in n else TA;W=np.array([S_.wt(p) for p in P]);j=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,j,1);w/=w.sum(1)[:,None];w=np.round(w*255).astype(int);w[:,0]+=255-w.sum(1);q['j']=b64(j.ravel(),'u1');q['w']=b64(w.ravel(),'u1')
+            if 'g' in q:q['g']=b64(np.round(np.array([S_.ga(p) for p in P])*255),'u1')
 MK={'요리사복':chef,'역무원복':station,'승복':monk,'방화복':fire,'간호사복':nurse,'환자복':patient,'경찰복':police,'경찰점퍼':jumper}
 if __name__=='__main__':
     one=J.get('one',{})
     for k,f in MK.items():
         if NM and k not in NM:continue
         one[k]=f();print(k,{a:len(U(b['i'],'<u2'))//6 for a,b in one[k].items()})
-    J=json.load(open(GJ));J['one']=one;json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
+    J=json.load(open(GJ));J['one']=one;refit(J);json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
