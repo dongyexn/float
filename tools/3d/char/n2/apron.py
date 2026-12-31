@@ -1,5 +1,5 @@
 """앞치마(2026-12-31): 상의·바지 위에 걸치는 천. 상의 두께마다(티·셔츠/오버/니트) 그 겉면에 맞춰 짓고, 치마 위의 아랫자락·주머니는 char.js가 치마 천 격자에서 만든다(apSk).
-   조각: 가슴판, 아랫판(바지용), 목끈, 허리끈, 리본, 주머니. 결과: n1game.json의 tie['앞치마|종류/조각']. 실행: python3 apron.py (onep.py 뒤). 모두 사각형"""
+   조각: 가슴판, 목끈, 허리끈, 리본. 아랫자락·주머니는 바지든 치마든 char.js가 치마 천 격자(apSk)에서 만든다. 결과: n1game.json의 tie['앞치마|종류/조각']. 실행: python3 apron.py (onep.py 뒤). 모두 사각형"""
 import numpy as np,json,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import onep as O,beads as B
@@ -9,7 +9,8 @@ WY=.3720;HEM=.1750
 # 게임이 실제로 그리는 옷(체형 보정·넣어 입기까지 거친 자리): 원본 티로 재면 가슴에서 1~2cm 뜬다. 보기 페이지에서 떠 둔 것(apron_tops.npz: 종류/조각/값)
 Z_=np.load(os.path.dirname(os.path.abspath(__file__))+'/apron_tops.npz')
 def worn(k,c='티'):
-    q={x:Z_['%s/%s/%s'%(k,c,x)] for x in 'pnijwg' if '%s/%s/%s'%(k,c,x) in Z_};T=Tee({x:q[x].astype(float if x in 'pnw' else int).tolist() for x in 'pnijw'});T.g=q.get('g',np.zeros(len(T.P))).astype(float);return full(T)
+    q={x:Z_['%s/%s/%s'%(k,c,x)] for x in 'pnijwg' if '%s/%s/%s'%(k,c,x) in Z_};q['j']=np.where((q['j']>18)&(q['j']<23),0,q['j'])   # 셔츠 자락 뼈는 허리로(char.js apCut과 같게)
+    T=Tee({x:q[x].astype(float if x in 'pnw' else int).tolist() for x in 'pnijw'});T.g=q.get('g',np.zeros(len(T.P))).astype(float);return full(T)
 def cover(k):T=worn(k);return T,body(T)
 def body(T):   # 소매 표가 없는 옷: 팔 뼈 몫으로 가른다
     aw=np.zeros(len(T.P));np.add.at(aw,np.arange(len(T.P)).repeat(4),(T.W*np.isin(T.J,[5,6,7,8,9,10,11,12,23,24,25,26])).ravel());I=T.I[~((aw[T.I].mean(1)>.4)&(np.abs(T.P[T.I][:,:,0]).mean(1)>.10))];u,v=np.unique(I,return_inverse=True);S_=Tee(dict(p=T.P[u].ravel(),n=T.N[u].ravel(),i=v.reshape(-1),j=T.J[u].ravel(),w=T.W[u].ravel()));S_.g=T.g[u];return full(S_)
@@ -46,26 +47,6 @@ def make(k):
     N=np.array([[TB.near(x)[1] for x in r] for r in G])
     for _ in range(5):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4;N[:,1:-1]=(N[:,:-2]+2*N[:,1:-1]+N[:,2:])/4
     N=un(N);wt=lambda P:[wf(x) for x in P.reshape(-1,3)];R['가슴판']=out(join([sheet(G+N*(.0022+OV(G[...,1]))[...,None],N,wt(G),.0026)]),TB)
-    # 아랫판: 허리에서 곧게 늘어지며 조금 퍼진다. 밑 모서리는 둥글다
-    RT,RB_,_,_=O.robeT();RB_=stitch(RB_);vs=np.linspace(0,1,24);L=[];W=[];th=np.linspace(-1,1,45)
-    top=np.array([cs(t*1.62,WY) for t in th])
-    for _ in range(4):top[1:-1]=(top[:-2]+2*top[1:-1]+top[2:])/4
-    rt=np.hypot(top[:,0],top[:,2]-ZC);hem=np.array([cs(t*1.62,lo_+.006) for t in th]);rh=np.hypot(hem[:,0],hem[:,2]-ZC)
-    for _ in range(4):rh[1:-1]=(rh[:-2]+2*rh[1:-1]+rh[2:])/4
-    for v in vs:
-        y=WY+.004-(WY+.004-HEM)*v;r=[]
-        for i,t in enumerate(th):
-            yy=y+(.022*max(0,(abs(t)-.80)/.20)**2.2)*v;a=t*(1.62-.10*v);p=legs(a,min(yy,.36));l=np.hypot(p[0],p[2]-ZC);e_=sm(.86,1.,abs(t));b=rt[i]+(max(rt[i],rh[i])-rt[i])*min(1,max(0,(WY-yy)/(WY-lo_-.006)))*e_ if yy>.30 else 0;q=max(l+.0060+.0150*v**.65,b+.0024);r.append([np.sin(a)*q,yy,ZC+np.cos(a)*q])
-        L.append(r)
-    G=np.array(L)
-    for _ in range(5):G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4;G[:,1:-1]=(G[:,:-2]+2*G[:,1:-1]+G[:,2:])/4
-    N=n2(G);w=[]
-    for x in G.reshape(-1,3):
-        s=sm(WY-.034,WY+.006,x[1]);w.append(wf(x)*s+RB_.wt(x)*(1-s))
-    R['아랫판']=out(join([sheet(G,N,w,.0030)]),TB)
-    # 주머니: 아랫판 겉면에 붙인 넓은 한 장
-    S_=S['pack'];P=G.reshape(-1,3);m=G.shape[1];I=np.array([[a*m+i,(a+1)*m+i,(a+1)*m+i+1,a*m+i,(a+1)*m+i+1,a*m+i+1] for a in range(len(G)-1) for i in range(m-1)]);wj=np.array(w);jj=np.argsort(-wj,1)[:,:4];TP=Tee(dict(p=P.ravel(),n=N.ravel(),i=I.ravel(),j=jj.ravel(),w=np.take_along_axis(wj,jj,1).ravel()));TP.g=np.zeros(len(P));TP=full(TP)
-    R['주머니']=out(join([patch(TP,0,.2780,.1360,.0660,th=.0066,rd=.16,band=.0110,nu=25),patch(TP,0,.2730,.0030,.0540,th=.0076,rd=0,nu=7)]),TP)
     # 목끈: 가슴판 위 모서리에서 깃 바깥을 돌아 목 뒤로
     LN=[((.0500,.5440,.19),(.02,.05,1)),((.0620,.5720,.18),(.06,.22,.97)),((.0760,.5930,.155),(.15,.60,.80)),((.0860,.6040,.125),(.22,.92,.32)),((.0870,.6070,.095),(.24,.97,-.05)),((.0790,.6070,.058),(.2,.80,-.55)),((.0580,.6050,.028),(.13,.55,-.82)),((.0300,.6020,.012),(.05,.40,-.92)),((0,.6010,.007),(0,.36,-.93))]
     L=[(T.P,T.N)]+([(lambda q:(q.P,q.N))(worn(k,'셔츠_깃'))] if k+'/셔츠_깃/p' in Z_ else []);C=[np.vstack([l[i] for l in L]) for i in(0,1)];m_=(C[1]*un((C[0]-[0,0,ZC])*[1,0,1]+[0,.02,0])).sum(1)>.05;C=[c[m_] for c in C];old=B.LN;rb=B.RB;B.LN=LN;B.RB=.0035;X=B.line(C[0],150);B.LN=old;B.RB=rb
@@ -86,6 +67,8 @@ def make(k):
     return R
 if __name__=='__main__':
     A={}
-    for k in('','넣','오버','니트'):
-        for n,b in make(k).items():A['앞치마'+('|'+k if k else '')+'/'+n]=b;print(k or '티·셔츠',n,len(U(b['i'],'<u2'))//6)
-    J_=json.load(open(GJ));J_['tie'].update(A);json.dump(J_,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
+    for k in('','넣','오버','니트','한벌'):
+        for n,b in make(k).items():
+            if k=='한벌' and n in('가슴판','목끈'):continue   # 요리사복은 허리 앞치마만
+            A['앞치마'+('|'+k if k else '')+'/'+n]=b;print(k or '티·셔츠',n,len(U(b['i'],'<u2'))//6)
+    J_=json.load(open(GJ));[J_['tie'].pop(k) for k in list(J_['tie']) if k.startswith('앞치마')];J_['tie'].update(A);json.dump(J_,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
