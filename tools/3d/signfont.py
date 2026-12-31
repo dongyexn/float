@@ -1,6 +1,6 @@
 """간판 서체 굽기: 간판에 쓰는 글자의 윤곽만 뽑아 signfont.js로(글꼴 파일을 불러오지 않으므로 늦게 뜨거나 깨지지 않는다)
    python3 signfont.py <node_modules 폴더>      kmod.js의 이름·부제(SN·NMS·SHW)나 서체 배정(FNO)을 바꾸면 다시 돌린다
-   받는 곳: npm i @kfonts/{bm-euljiro,maruburi,line-seed-sans-kr} @noonnu/{cafe24-classic-type-regular,cafe24-danjunghae,cafe24-ohsquare,cafe24-ssurround,cafe24-shiningstar} @fontsource/{jost,dela-gothic-one,josefin-sans,cinzel},
+   받는 곳: npm i @kfonts/{bm-euljiro,maruburi,line-seed-sans-kr} @noonnu/{cafe24-classic-type-regular,cafe24-danjunghae,cafe24-ohsquare,cafe24-ssurround,cafe24-shiningstar} @fontsource/{jost,dela-gothic-one,josefin-sans,cinzel,dm-serif-display,bebas-neue,yuji-boku},
      KCC간판체 = raw.githubusercontent.com/projectnoonnu/noonfonts_2302/main/KCC-Ganpan.woff2 → kcc/ 에. 모두 SIL OFL 1.1(ASSETS.md)
    필요: pip install fonttools brotli opencv-python-headless.  좌표: 한 칸 = 1000, x는 왼쪽부터, y는 가운데가 0(아래로 +)"""
 import sys,os,re,glob,json,subprocess
@@ -12,10 +12,10 @@ from fontTools.pens.boundsPen import BoundsPen
 D=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 # 서체: (파일 — 폴더 아래 경로 또는 @fontsource의 (이름, 굵기), 크기 배율, 획 덧살(칸의 1/1000), 자간)
 F={'miso':(D+'/uinote/MisoB.woff2',1,0,0),'eul':('@kfonts/bm-euljiro/BMEULJIROTTF.woff2',1.06,0,0),'kcc':('kcc/KCC-Ganpan.woff2',1.0,0,0),'clas':('@noonnu/cafe24-classic-type-regular/fonts/*.woff2',1.0,6,0),'danj':('@noonnu/cafe24-danjunghae/fonts/*.woff',1.02,8,10),'maru':('@kfonts/maruburi/MaruBuri-Bold.woff2',1.0,14,0),
-   'seed':('@kfonts/line-seed-sans-kr/LINESeedKR-Bd.woff2',1.0,0,-10),'ohsq':('@noonnu/cafe24-ohsquare/fonts/*.woff',1.02,0,-10),'ssur':('@noonnu/cafe24-ssurround/fonts/*.woff',1.0,0,-20),'shin':('@noonnu/cafe24-shiningstar/fonts/*.woff',1.12,34,-10),'jost':(('jost',600),1.0,6,0),'dela':(('dela-gothic-one',400),1.0,0,0),'jose':(('josefin-sans',600),1.0,0,0),'cinz':(('cinzel',600),1.0,0,0)}
+   'seed':('@kfonts/line-seed-sans-kr/LINESeedKR-Bd.woff2',1.0,0,-10),'ohsq':('@noonnu/cafe24-ohsquare/fonts/*.woff',1.02,0,-10),'ssur':('@noonnu/cafe24-ssurround/fonts/*.woff',1.0,0,-20),'shin':('@noonnu/cafe24-shiningstar/fonts/*.woff',1.12,34,-10),'jost':(('jost',600),1.0,6,0),'dela':(('dela-gothic-one',400),1.0,0,0),'jose':(('josefin-sans',600),1.0,0,0),'cinz':(('cinzel',600),1.0,0,0),'dmse':(('dm-serif-display',400),1.04,6,12),'bebs':(('bebas-neue',400),1.18,4,14),'yuji':(('yuji-boku',400),1.06,46,0)}
 KR=re.compile('[가-힣]');JP=re.compile('[ぁ-んァ-ン]')
 def subf(f,u):  # front.js sfOf와 같다
-    return 'dela' if JP.search(u) else (f if f in('eul','kcc','ssur') else 'seed') if KR.search(u) else 'maru' if f in('clas','danj','maru','shin') else 'jost'
+    return 'dela' if JP.search(u) else (f if f in('eul','kcc','ssur') else 'seed') if KR.search(u) else 'maru' if f in('clas','danj','maru','shin','dmse') else 'jost'
 use=json.loads(subprocess.run(['node','-e','''const s=require("fs").readFileSync(process.argv[1],"utf8"),cut=(a,b)=>{const i=s.indexOf(a)+a.length;return s.slice(i,s.indexOf(b,i));};
 const U=[];const SN=eval("("+cut("const SN=",";{const PL")+")"),NMS=eval("("+cut("const NMS=",",\\n NK=")+")"),SHW=eval("("+cut("SHW=",",\\n")+")"),FNO=eval(cut("FNO=",",/*FNO*/"));const O={};const add=(f,t)=>{O[f]=(O[f]||"")+t;};
 for(const k in SN)if(!NMS[k])add(FNO(k),SN[k][0]);for(const k in NMS)for(const n of NMS[k]){const [t,f,u,m,st,sl]=n.split("|");add(f||FNO(k),t);if(u)U.push([f||FNO(k),u]);if(sl)add("dela",sl);}for(const k in SHW)add(FNO(k),SHW[k]);const BRN=eval("("+cut("const BRN=",";/*BRN*/")+")");for(const f in BRN)add(f,BRN[f]);console.log(JSON.stringify([O,U]))''',D+'/kmod.js'],capture_output=True,text=True,check=True).stdout)
@@ -57,9 +57,9 @@ def path(gs,n,M):
             d=f'{a-x} {b-y}'.replace(' -','-');s+=('m' if i==0 else 'l' if i==1 else '' if d[0]=='-' else ' ')+d;x,y=a,b
         s+='z';x,y=q[0]
     return s
-PR='구름빵집책방꽃치킨커피';H0=.86;out={};miss=[]
+LA=('jost','jose','cinz','dmse','bebs');PR='구름빵집책방꽃치킨커피';H0=.86;out={};miss=[]
 for k,txt in use.items():
-    T=faces(k);h,mid=meas(T,'HEOLN' if k in('jost','jose','cinz') else PR if k!='dela' else 'らめん雲');S=F[k][1]*(.70 if k in('jost','jose','cinz') else H0)/h;o={}
+    T=faces(k);h,mid=meas(T,'HEOLN' if k in LA else 'らめん雲' if k in('dela','yuji') else PR);S=F[k][1]*(.70 if k in LA else H0)/h;o={}
     for c in sorted(set(txt)-{' '}):
         r=find(T,c)
         if not r:miss.append((k,c));continue
