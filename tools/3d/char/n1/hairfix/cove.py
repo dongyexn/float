@@ -29,13 +29,22 @@ def clip(P,T,F):   # F>0인 쪽만 남기고 경계 삼각형을 F=0에서 매�
         else:out+=[(x,b,d),(x,d,y)]
     return np.array(out),V
 UM=[.5,.5]
+def lum(m):
+    im=cv2.cvtColor(cv2.imdecode(np.frombuffer(base64.b64decode(m['h']['tex'].split(',')[1]),np.uint8),1),cv2.COLOR_BGR2GRAY).astype(float);H_,W_=im.shape;fy=m['h'].get('fy');return lambda uv:im[((1-uv[:,1] if fy else uv[:,1])*(H_-1)).astype(int).clip(0,H_-1),(uv[:,0]*(W_-1)).astype(int).clip(0,W_-1)]
 # 안쪽 면은 맞은편에서 보인다. 바깥 면 방향의 좌우를 뒤집으면 맞은편 바깥머리와 똑같이 빛을 받는다
-def skinof(m,up,dd,ne,na,kd):
+def skinof(m,up,dd,ne,na,kd,sm=1):
     t=trimesh.Trimesh(m['P'],m['I'][np.isin(m['K'][m['I'][:,0]],up)],process=False);loc,ir,it=t.ray.intersects_location(np.repeat(C[None],len(dd),0),dd,multiple_hits=True);r=np.linalg.norm(loc-C,axis=1);o=np.lexsort((r,ir));last=np.r_[ir[o][1:]!=ir[o][:-1],True];o=o[last]
     F=t.faces[it[o]];w=trimesh.triangles.points_to_barycentric(m['P'][F],loc[o]).clip(0,1);w/=w.sum(1,keepdims=True);mix=lambda X:(X[F]*(w[...,None] if X.ndim>1 else w)).sum(1)
-    im=cv2.cvtColor(cv2.imdecode(np.frombuffer(base64.b64decode(m['h']['tex'].split(',')[1]),np.uint8),1),cv2.COLOR_BGR2GRAY).astype(float);H_,W_=im.shape;fy=m['h'].get('fy');lu=lambda uv:im[((1-uv[:,1] if fy else uv[:,1])*(H_-1)).astype(int).clip(0,H_-1),(uv[:,0]*(W_-1)).astype(int).clip(0,W_-1)]
+    lu=lum(m)
     base=lu(np.array([UM]))[0];N=np.full((len(dd),3),np.nan);A_=np.full(len(dd),np.nan);N[ir[o]]=un(mix(m['N']));A_[ir[o]]=mix(m['A'])*(lu(mix(m['U']))/base)
-    G_=lambda x:gaussian_filter(fill(x.reshape(ne,na)),.9,mode='nearest').ravel();N=un(np.stack([G_(N[:,k]) for k in range(3)],-1));N=un(N*.85+dd*.15);N[:,0]*=1-2*(ss(18,58,np.abs(azel(dd)[0])) if kd else 1);N=un(N);return N,(G_(A_)*.94).clip(0,255)
+    G_=(lambda x:gaussian_filter(fill(x.reshape(ne,na)),.9,mode='nearest').ravel()) if sm else (lambda x:x);N=un(np.stack([G_(N[:,k]) for k in range(3)],-1));N=un(N*.85+dd*.15);N[:,0]*=1-2*(ss(18,58,np.abs(azel(dd)[0])) if kd else 1);N=un(N);return N,(G_(A_)*.94).clip(0,255)
+def same(m,up,kd):      # 가닥에 원래 있던 안쪽 면도 바깥과 같은 빛·밝기로(채운 면이 끝나는 자리에서 색이 끊기지 않게)
+    I=m['I'][np.isin(m['K'][m['I'][:,0]],up)];f=fn(m['P'],I);g=np.zeros_like(m['P'])
+    for k in range(3):np.add.at(g,I[:,k],f)
+    v=np.unique(I);d=un(m['P'][v]-C);a,e=azel(d);w=ss(-.10,-.55,(un(g[v]+1e-12)*d).sum(1))*ss(-52,-30,e)*ss(112,90,np.abs(a));      # 목 뒤로 넘어간 뒷머리 안쪽은 그늘이 자연스러워 그대로 둔다
+    v,d,w=v[w>.01],d[w>.01],w[w>.01][:,None]
+    N_,A_=skinof(m,up,d,1,len(d),kd,0);ok=~np.isnan(A_);v,w,N_,A_=v[ok],w[ok],N_[ok],A_[ok];lu=lum(m);b=lu(np.array([UM]))[0]/np.maximum(lu(m['U'][v]),60)
+    N=m['N'].copy();A=m['A'].copy();N[v]=un(N[v]*(1-w)+N_*w);A[v]=A[v]*(1-w[:,0])+(A_*b).clip(0,250)*w[:,0];print('안쪽 면 맞춘 점',len(v));return dict(m,N=N,A=A)
 def flat(m,k,az=8,hi=.010):      # 헤어라인 안감이 앞머리 밑까지 솟던 것을 두피에 붙인다(캡 노릇만 한다)
     v=np.nonzero(m['K']==k)[0];P=m['P'].copy();q=P[v]-C;r=np.linalg.norm(q,axis=1);d=q/r[:,None];S=skin(d);h=r-S;g=ss(az+8,az,azel(d)[0]);P[v]=C+d*(S+h-np.maximum(h-hi,0)*g)[:,None];N=m['N'].copy();A_=m['A'].copy();t=(np.maximum(h-hi,0)*g>.002)[:,None];N[v]=np.where(t,un(d+[0,.2,.2]),N[v]);A_[v]=np.where(t[:,0],np.maximum(A_[v],215),A_[v]);return dict(m,P=P,N=N,A=A_)
 def solid(m,up,lo,az,HL,ed,mg,dn,hf,kd,up_,el=(-34,66),st=.7):
@@ -66,7 +75,7 @@ if __name__=='__main__':
     for k in('sideb','wave'):
         m=load(k);n0=len(m['I'])
         if k=='sideb':m=flat(m,46);m=add(m,cap(m,(-74,-10)),vis=False)
-        m=add(m,solid(m,**SL[k]),q=8)
+        L=solid(m,**SL[k]);m=add(same(m,SL[k]['up'],SL[k]['kd']),L,q=8)
         h=next(h for h in D['hairs'] if h['id']==k)
         h.update(p=b(np.round(m['P']*16384).clip(-32767,32767).astype('<i2')),n=b(np.round(un(m['N'])*127).astype('i1')),i=b(m['I'].astype('<u2')),uv=b(np.round(m['U'].clip(0,1)*65535).astype('<u2')),sw=b(np.round(m['S']).astype('u1')),k=b(m['K'].astype('u1')),ao=b(np.round(m['A']).clip(0,255).astype('u1')))
         if h.get('inn'):h['inn']=b(np.round(m['Q']).clip(0,255).astype('u1'))
