@@ -20,6 +20,6 @@ R('ty=T3.y+(p.hl?.24:p.snk?.2:.3)','ty=T3.y+(CZ&&CZ.zk<.8?(.8-CZ.zk)*.05:0)+(p.h
 R('want=T3.zm?.02:Math.min((zc?1.15*(CZ.zk||1)','want=T3.zm?.02:Math.min((zc?1.15*Math.max(.5,CZ.zk||1)')
 R('ff=T3.zm?(T3.zf||13):(M?M.f:58)+(34-(M?M.f:58))*cz_','ff=T3.zm?(T3.zf||13):(M?M.f:58)+(34*Math.min(1,(CZ&&CZ.zk||1)/.5*(CZ&&CZ.zk<=.5?1:9))-(M?M.f:58))*cz_')
 s=s.replace('_v.x<1.12&&_v.y>-1.2&&','_v.x<1.12&&_v.y>-9&&')      # 얼굴만 크게 보면 발이 화면 밖이라 숨던 것
-R('dr:czDress})','dr:czDress}),face:()=>czFace(CTL)')
+R('dr:czDress})','dr:czDress}),face:()=>czFace(CTL),get env_(){return ENV}')
 R('not(#dvn)','not(#dvn):not(#rf)')
 open(O+'/index.html','w',encoding='utf-8').write(s)
