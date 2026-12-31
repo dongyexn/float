@@ -119,7 +119,7 @@ const jobInit=(p,i)=>{const d=p.dly;if(!d||!d.on||d.job)return;const R=pRnd((typ
  if(j);else if(d.work){const nm=bigNm(jbAt(d.work[2],d.work[3]));j=JOBB[nm]||(GS.kind[d.work[3]*N+d.work[2]]===K.IND?pk(['공장 직원','정비공','공장 직원']):pk(['점원','점원','편의점 직원','요리사','바리스타','미용사','꽃집 주인','빵집 주인','세탁소 주인','약사']));}
  else if(R()<.6){/* 일터 없는 주민: 집에서 20칸 안 공공시설 가운데 가까운 곳 */const [hx,hz]=d.home;let best=null,bd=21;for(const b of (ED.big||[])){const nm=bigNm(b);if(!JOBP.has(nm))continue;const v=Math.hypot(b[1]+b[3]/2-hx,b[2]+b[4]/2-hz);if(v<bd){bd=v;best=b;}}if(best){const e=bigDoor(best,hx,hz);if(e){d.work=e;d.lunch=11.7+R()*.7;d.off=17.2+R()*1.6;j=JOBB[bigNm(best)];}}}
  if(!j&&!d.work&&R()<.55){/* 작은 생업: 자리(물가·광장·공원·좋아하는 곳)가 있는 것만 */const o=R()*JOBF.length|0;for(let k=0;k<JOBF.length&&!j;k++){const c=JOBF[(o+k)%JOBF.length];d.jm=c[1];d.work=[d.home[0],d.home[1],d.home[0],d.home[1]];postFind(p);if(d.post){d.lunch=11.7+R()*.7;d.off=16+R()*2;j=c;}else{d.work=null;d.post=undefined;}}d.jm=undefined;}
- if(!j)j=pk(JOBH);if(typeof j==='string')j=[j,'in'];d.job=j[0];d.jm=j[1];};
+ if(!j)j=pk(JOBH);if(typeof j==='string')j=[j,'in'];/* 병원·보건소 근무자 다섯에 둘은 의사(2026-12-31 사용자) */if(j[0]==='간호사'&&R()<.4)j=['의사',j[1]];d.job=j[0];d.jm=j[1];};
 const POSTU=new Map(),postTk=(p,x,z)=>{const o=POSTU.get(z*N+x);return !!(o&&o!==p&&PPL&&PPL.P.includes(o)&&o.dly&&o.dly.post&&o.dly.post[0]===x&&o.dly.post[1]===z);};/* 한 자리에 한 명 */
 const postOk=(p,x,z)=>x>0&&z>0&&x<N-1&&z<N-1&&pWalk(x,z)&&!W.RD.isRL(x,z)&&!CWM.has(z*N+x)&&!postTk(p,x,z)&&clrAt(x+.5,z+.5)>=.3;/* 설 수 있는 칸: 걷는 칸이고 선로·건널목이 아니며 나무·소품·건물에서 떨어진 빈자리 */
 const postFind=(p)=>{d0:{/* 서 있을 자리(처음 필요할 때 한 번): [x,z, 바라볼 x,z]. 남이 쓰는 칸은 피한다 */const d=p.dly,m=d.jm,[wx,wz]=d.work||d.home,hx=d.home[0],hz=d.home[1];d.post=null;
