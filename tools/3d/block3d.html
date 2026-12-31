@@ -2965,7 +2965,7 @@ const wind=(m,amp,y0)=>{const pr=amp>=.3;m.onBeforeCompile=sh=>{sh.uniforms.uT=U
 const idx=(x,y)=>y*N+x,In=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
 const land=(x,y)=>In(x,y)&&!ocean[idx(x,y)],riv=(x,y)=>land(x,y)&&terr[idx(x,y)]===TWA,isR=(x,y)=>In(x,y)&&kind[idx(x,y)]===K.ROAD,sand=(x,y)=>land(x,y)&&terr[idx(x,y)]===2;const dirt=(x,y)=>land(x,y)&&terr[idx(x,y)]===5,stone=(x,y)=>land(x,y)&&terr[idx(x,y)]===9,farm=(x,y)=>land(x,y)&&(terr[idx(x,y)]===10||terr[idx(x,y)]===12),paddy=(x,y)=>land(x,y)&&terr[idx(x,y)]===12;
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(VW,VH);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.08;r.outputColorSpace=THREE.SRGBColorSpace;
-const sc=new THREE.Scene();sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const sc=new THREE.Scene();sc.matrixAutoUpdate=false;/* 장면은 움직이지 않는다. 켜 두면 차 자리를 구하는 updateWorldMatrix(true)가 장면에 '다시 계산' 표시를 남겨 매 장 섬 전체(4천여 개)를 다시 계산했다(2026-12-31) */sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
 const C=h=>new THREE.Color(h),M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:0,envMapIntensity:.12},o));
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 /* ICON MATERIALS (identical to app icon scene) */
