@@ -704,7 +704,6 @@ def('brn',{n:'브랜드 간판',tab:'wall',hide:1,wall:1,w:6,h:2,over:1,draw:(b,
 /* 층층이 보이는 큰 유리(상점 층과 하늘빛) */
 def('glsT',{n:'높은 유리벽',tab:'open',wall:1,w:4,h:9,draw:(b,P,W,H)=>{const nx=P.nx||4,ny=P.ny||3,c=P.c||'frB',f=b.F(0,0,.02,.02),w=W-.04,h=H-.04;b.geo(c,ring(w,h,.020,.040,false),X(f.M,M4(0,0,-.006)));for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)b.raw((i*2+j*3)%5===0?'in_goods':'gpl',pane(w/nx-.004,h/ny-.004,false),M4(0,0,0).multiply(X(f.M,M4(w*i/nx+.002,h*j/ny+.002,.006))));for(let i=1;i<nx;i++)f.b(c,w*i/nx-.006,w*i/nx+.006,.01,h-.01,0,.026,.002);for(let j=1;j<ny;j++)f.b('cope',0,w,h*j/ny-.022,h*j/ny+.022,0,.034,.004);}});
 /* 벽 밖으로 나온 유리 진열실 */
-def('glsB',{n:'유리 진열실',tab:'wall',wall:1,w:4,h:3,over:1,draw:(b,P,W,H)=>{const d=.27,nx=3,c='frB';b.box('cope',-.02,W+.02,-.03,.03,-.02,d+.02,.010);b.box('cope',-.02,W+.02,H-.03,H+.03,-.02,d+.02,.010);for(let i=0;i<nx;i++)b.raw(i===1?'in_books':'in_goods',pane(W/nx-.006,H-.06,false),M4(W*i/nx+.003,.03,d));for(let i=0;i<=nx;i++)b.box(c,W*i/nx-.010,W*i/nx+.010,.03,H-.03,d-.016,d+.012,.003);for(const x of [0,W])b.raw('gpl',pane(d,H-.06,false),x?M4(W,.03,d,PI/2):M4(0,.03,0,-PI/2));}});
 /* 객실 창 격자: 세로 기둥과 가는 층 띠 */
 def('grdV',{n:'객실 격자',tab:'wall',wall:1,w:8,h:9,over:1,draw:(b,P,W,H)=>{const n=P.n||6,f=P.f||3,q=(x0,x1,y0,y1,d)=>b.geo('plt',gc('gdv'+[x1-x0,y1-y0,d].map(v=>v.toFixed(3)),()=>new THREE.BoxGeometry(x1-x0,y1-y0,d)),M4((x0+x1)/2,(y0+y1)/2,d/2-.01),C3('#efe6d4'),0);for(let i=0;i<=n;i++)q(W*i/n-.043,W*i/n+.043,-.02,H,.088);for(let j=0;j<=f;j++)q(-.043,W+.043,H*j/f-.036,H*j/f+.030,.070);}});
 /* 차 대는 현관 지붕: 둥근 기둥 넷, 나무 천장과 등, 앞 띠에 이름 */
@@ -734,8 +733,8 @@ B2('dept',[4,4],()=>{const b=big(4,4,'#e9e5dc',13),l=b.wall(1,14,0,3,1,8,'stu'),
  b.p('plbx',.45,.45,{w:9.95,d:10,y0:4,h2:9,c:'#fbf8f1',c2:'#efeae0',glow:1});b.p('plbx',10.55,1.4,{w:5.05,d:10.1,y0:4,h2:11.2,c:'#cfa877',c2:'#a98254',p:.085,a:.040,wv:[1.3,1.7],glow:1});
  /* 유리 1층 */l.on(0,.15,0,'shopM',{w:8.7,h:3.75,in:'in_goods',c:'frB'});l.on(0,9,0,'shopM',{w:4.8,h:3.75,in:'in_hall',du:1.7,c:'frB',dc:'frB'});l.on(3,.3,0,'shopM',{w:7.2,h:3.75,in:'in_books',c:'frB'});l.on(1,.3,0,'shopM',{w:7.2,h:3.75,in:'in_goods',c:'frB'});
  for(const [x,z] of [[11.1,10.7],[15.0,10.7]])b.p('colD',x-.5,z-.5,{h2:.97});
- /* 큰 화면 · 이름 · 튀어나온 유리 진열실 */k.on(0,.05,6.0,'mdsc',{w:3.9,h:7.9,oz:.17});k.on(0,-.3,4.35,'brn',{w:4.6,h:1.4,g:'jose',t:'THE CIRRUS',lh:.092,c:'#fffaf0',s:'#4a3a2a',ls:.16,th:.022,oz:.155});
- a.on(0,.2,10.35,'brn',{w:9,h:2.2,g:'jose',t:'THE CIRRUS',lh:.195,c:'#8a6238',s:'#4a3320',ls:.17,oz:.175});a.on(0,1,5.3,'glsB',{w:4.4,h:3.3});
+ /* 큰 화면 · 이름 · 패션 광고 */k.on(0,.05,6.0,'mdsc',{w:3.9,h:7.9,oz:.17});k.on(0,-.3,4.35,'brn',{w:4.6,h:1.4,g:'jose',t:'THE CIRRUS',lh:.092,c:'#fffaf0',s:'#4a3a2a',ls:.16,th:.022,oz:.155});
+ a.on(0,.2,10.35,'brn',{w:9,h:2.2,g:'jose',t:'THE CIRRUS',lh:.195,c:'#8a6238',s:'#4a3320',ls:.17,oz:.175});a.on(0,1.15,4.95,'adBx',{w:6.9,h:4.6,oz:.16});
  l.on(2,2,0,'gate',{w:4,h:3,c:'zW'});l.on(2,8.6,0,'doorM',{w:2,h:3,c:'wdD'});l.on(2,11.2,.8,'winM',{w:2,h:1.8,nx:1,nb:1,c:'frB'});
  b.p('skyl',2.4,2.6,{w:6,d:5.4,y0:13*U+.15});
  b.path(10.5,12,4,4);b.bed(0,13.6,6,2);b.s('benM',3,11.8);b.s('benM',6.6,11.8);b.s('plnt',9.4,11.9,0,{w2:.36});b.s('bolL',9.6,14.6);b.s('bolL',15.2,14.6);return b;});
@@ -747,6 +746,11 @@ B2('hotel',[5,3],()=>{const b=big(5,3,'#efe2ca',12),R='lbT',l=b.wall(0,19,0,3,0,
  for(let f=0;f<3;f++)for(let i=0;i<7;i++)wm(q,2,.9+i*2.36,4.35+f*3.15+.42,1.42,2.2,{nx:1,nb:1});wr(l,2,.8,6,1.8,1.8);
  /* 꼭대기 띠와 이름 */c.on(0,0,14.0,'bnd',{w:18,m:'cope',t:.06,dp:.07});c.on(0,3,14.1,'brn',{w:12,h:1.8,g:'cinz',t:'MISTRAL',lh:.245,c:'#805833',s:'#3d2b1d',ls:.20});
  b.path(7,7,6,5);b.s('lugC',7.0,8.0,.25);b.s('plnt',4.4,7.9,0,{w2:.36});b.s('plnt',15.6,7.9,0,{w2:.36});for(const [i,k] of ['#e0785e','#4f82b8','#5f9a68'].entries())b.s('flgP',1.2+i*1.1,9.6,0,{c:k});b.bed(0,10,5,2);b.bed(15,10,5,2);b.s('bolL',5.8,11.5);b.s('bolL',14.2,11.5);return b;});
+/* ===== 백화점 패션 광고(2027-01-01 사용자: 여기엔 패션광고, 모델은 게임 주민) — 그림은 adfig.js(adtrace.py가 굽는다). 왼쪽·오른쪽 반씩 무늬 두 장 ===== */
+const adC=(()=>{let c=null;return()=>{if(c)return c;c=document.createElement('canvas');c.width=1000;c.height=600;const g=c.getContext('2d');g.lineJoin='round';for(const w of [5,1])for(const [k,p,z] of window.__ADF||[]){if(z&&w>1)continue;g.save();if(z)g.scale(z,z);const q=new Path2D(p);g.fillStyle=g.strokeStyle=k;g.lineWidth=z?.1:w;g.stroke(q);g.fill(q,'evenodd');g.restore();}return c;};})();
+for(const i of [0,1]){VL.XT.push(['adF'+i,()=>cv(256,(g,n)=>{g.imageSmoothingQuality='high';g.drawImage(adC(),i*500,0,500,600,0,0,n,n);})]);XD('adF'+i,'adF'+i,'#ffffff',{r:.5,n:2});}
+def('adBx',{n:'광고 상자',tab:'wall',wall:1,w:5,h:4,over:1,draw:(b,P,W,H)=>{const d=(P.oz||.03)+.07;b.box('frB',-.022,W+.022,-.022,H+.022,d-.10,d,.012);for(const i of [0,1])b.raw('adF'+i,pane(W/2,H,false),M4(W/2*i,0,d+.002));
+ /* 위에서 비추는 가는 조명 셋 */for(const u of [.18,.5,.82]){b.box('frB',W*u-.006,W*u+.006,H+.03,H+.052,d-.06,d+.13,0);b.box('frB',W*u-.035,W*u+.035,H+.012,H+.040,d+.10,d+.135,.006);b.box('lamp',W*u-.028,W*u+.028,H+.008,H+.013,d+.104,d+.131,0);}}});
 
 fact('factory',4,3,{m:'zincB',rc:'zS',r:'saw',ns:2,s:'fact',gc:'orn',os:5});
 B2('terminal',[6,4],()=>{const b=big(6,4,'#e9e5db',9),a=b.wall(0,17,0,4,0,5,'lbB');b.wall(18,20,0,9,1,4,'expo').on(0,.5,1,'winM',{w:2,h:8,nx:1});a.on(0,.4,0,'shopM',{w:17.2,h:3.4,in:'in_hall',du:8,dc:'zB'});a.on(0,-.3,3.4,'cano',{w:18.6,dp:.6});sg(a,0,6,3.7,'bus',6);for(const d of [2,3])wr(a,d,1,d===2?5:2,2.2,2);rfk(b,1,17,0,6,yT(a,b),0);b.p('strp',0,9,{w:24,d:7});b.s('vbus',5,12.4,0);b.s('vbus',14,12.4,0);b.s('benM',3,7.6);b.s('benM',14,7.6);b.s('notc',21.6,7,0,{sz:.9});return b;});
