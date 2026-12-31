@@ -69,7 +69,7 @@ def same(m,up,kd,sp=0):      # 가닥에 원래 있던 안쪽 면도 바깥과 �
 def join(m,L,Ks,a0=11,bake=1):
     # 헤어라인 다발이 위로 가며 속머리로 녹아든다(2026-12-31 사용자: 헤어라인과 내부 머리를 자연스럽게): 속머리와 만나는 선에 가까울수록 다발의 색·결·면 방향을 속머리에 맞춘다
     v=np.nonzero(np.isin(m['K'],Ks))[0];k=cKDTree(L['P']);ds,j=k.query(m['P'][v]);d=un(m['P'][v]-C);r=np.linalg.norm(m['P'][v]-C,axis=1);t=trimesh.Trimesh(L['P'],L['I'],process=False)
-    loc,ir,_=t.ray.intersects_location(np.repeat(C[None],len(v),0),d,multiple_hits=True);rs=np.full(len(v),9.);np.minimum.at(rs,ir,np.linalg.norm(loc-C,axis=1));w=np.where(rs<r,1.,ss(.075,.012,ds))*ss(a0,a0+9,np.abs(azel(d)[0]));_,q=cKDTree(m['P'][v]).query(m['P'][v],k=60);w=w[q].mean(1);NL=un(L['N'][j][q].mean(1));AL=L['A'][j][q].mean(1)
+    loc,ir,_=t.ray.intersects_location(np.repeat(C[None],len(v),0),d,multiple_hits=True);rs=np.full(len(v),9.);np.minimum.at(rs,ir,np.linalg.norm(loc-C,axis=1));w=np.where(rs<r,1.,ss(.075,.012,ds))*ss(a0,a0+9,np.abs(azel(d)[0]) if bake else -azel(d)[0]);_,q=cKDTree(m['P'][v]).query(m['P'][v],k=60);w=w[q].mean(1);NL=un(L['N'][j][q].mean(1));AL=L['A'][j][q].mean(1)
     # 그림의 결은 점 밝기로 옮겨 적고 그림은 민무늬로 — 그림 결과 녹이는 비율이 어긋나 톱니 얼룩이 졌다
     lu=lum(m);A0=m['A'][v]*lu(m['U'][v])/lu(np.array([UM]))[0];_,q=cKDTree(m['P'][v]).query(m['P'][v],k=16);A0=A0*(1-w)+A0[q].mean(1)*w;N=m['N'].copy();A=m['A'].copy();U=m['U'].copy()
     if bake:U[v]=UM
