@@ -2,7 +2,7 @@
    결과: n1game.json의 tie['염주|겉옷/알'|'/술']. 실행: python3 beads.py (jacket.py 뒤). 모두 사각형"""
 import steth as S,numpy as np,json
 from steth import *
-RB=.0092
+RB=.0092;NB=53   # 알 수도 옷과 상관없이 같다
 S.HALF=[(.0001,.4060,0),(.0230,.4180,0),(.0420,.4480,0),(.0560,.4850,0),(.0670,.5250,0),(.0735,.5560,.10),(.0750,.5760,.35),(.0730,.5900,.75),(.0700,.5915,1.15),(2.10,.5980,2),(2.45,.5930,2),(2.78,.5890,2),(np.pi,.5880,2)];S.r0=RB
 def ball(c,r,ax,n=8,k=6):
     ax=un(ax);u=un(np.cross(ax,[.3,.2,1.]));v=np.cross(ax,u);t=np.arange(n)/n*2*np.pi;return [c+ax*r*np.cos(a)+(np.cos(t)[:,None]*u+np.sin(t)[:,None]*v)*r*np.sin(a) for a in np.linspace(.30,np.pi-.30,k)]
@@ -12,24 +12,25 @@ def cov(o):
     tp=lambda k:cloth(J['n2']['tops'][k])[:3]
     L={'':lambda:[tp('긴팔티'),pc(J['shirt2']['셔츠']['깃'])],'오버':lambda:[tp('오버긴'),pc(J['shirt2']['셔츠|o']['깃'])]+one('승복',['깃평']),'니트':lambda:[tp('맨투맨'),tp('니트')],'장삼':lambda:[outer('장삼')]+one('승복',['장삼깃']),'가사':lambda:[outer('장삼')]+one('승복',['가사깃','가사','가사단'])}.get(o,lambda:[outer(o)])()
     P,N,W=[np.vstack([l[i] for l in L]) for i in range(3)];m=(N*un((P-[0,0,ZC])*[1,0,1]+[0,.02,0])).sum(1)>.05;return P[m],N[m],W[m]
-def snug(P,N,X):
-    """당겨 놓은 줄을 겉면에 붙인다: 들린 데는 내려앉히고 묻힌 데는 밀어낸다. 알 반지름의 3/4 높이라 알이 천에 살짝 눌린다"""
-    T=cKDTree(P);X=X.copy()
-    for it in range(260):
-        X[1:-1]=X[1:-1]*.6+(X[:-2]+X[2:])*.2
-        d,j=T.query(X,14);w=1/(d+.003)**2;w/=w.sum(1)[:,None];n=un((N[j]*w[...,None]).sum(1));e=(((X[:,None]-P[j])*n[:,None]).sum(2)*w).sum(1);X+=n*np.clip(RB*.75-e,-.004,.004)[:,None]*.7;X=(X+X[::-1]*[-1,1,1])/2
-    # 앞자락: 옆으로는 정한 곡선 그대로 늘어지고 높이만 겉면을 따른다(깃·가사 턱에 옆으로 밀려 줄이 휘었다)
+# 줄의 자리는 하나다(2026-12-31 사용자: 옷에 따라 바뀌지 않게, 깃 위가 아니라 깃 옆으로). 앞 가운데 → 왼어깨 → 목 뒤 가운데까지 (자리, 겉면을 재는 방향). 옷마다 달라지는 것은 그 방향의 높이뿐
+LN=[((0,.4060,.21),(0,0,1)),((.0250,.4190,.21),(0,0,1)),((.0450,.4500,.21),(0,0,1)),((.0600,.4880,.21),(0,0,1)),((.0720,.5280,.20),(.02,.05,1)),((.0820,.5620,.19),(.06,.18,.98)),((.0920,.5880,.165),(.15,.50,.85)),((.0995,.6010,.135),(.25,.85,.45)),((.1010,.6040,.100),(.28,.96,0)),((.0930,.6050,.062),(.25,.85,-.45)),((.0690,.6030,.028),(.16,.55,-.82)),((.0360,.5990,.010),(.06,.38,-.92)),((0,.5970,.004),(0,.34,-.94))]
+def line(P,n=260):
     from scipy.interpolate import PchipInterpolator as PI
-    H=np.array([h[:2] for h in S.HALF if h[2]<1]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(H,axis=0).T))];v=np.linspace(0,l[-1],400);D=np.stack([PI(l,H[:,0])(v),PI(l,H[:,1])(v)],1);D=np.vstack([D[::-1]*[-1,1],D]);F=P[P[:,2]>ZC];FT=cKDTree(F[:,:2])
-    k=sm(.592,.566,X[:,1])*(X[:,2]>ZC);d,j=cKDTree(D).query(X[:,:2]);X[:,:2]+=(D[j]-X[:,:2])*k[:,None];z=np.array([F[q,2].max() if len(q) else np.nan for q in FT.query_ball_point(X[:,:2],.0075)]);z=np.where(np.isnan(z),X[:,2],z+RB*.62);z0=z.copy()
-    for _ in range(30):z[1:-1]=np.maximum((z[:-2]+2*z[1:-1]+z[2:])/4,z0[1:-1]-.0012)
-    X[:,2]+=(z-X[:,2])*k
+    A=np.array([a for a,_ in LN],float);D=un(np.array([d for _,d in LN],float));A=A-D*.045;A=np.vstack([A,(A[:-1]*[-1,1,1])[::-1]]);D=np.vstack([D,(D[:-1]*[-1,1,1])[::-1]]);p=A+D*.045;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];v=np.linspace(0,l[-1],n);C=np.stack([PI(l,A[:,k])(v) for k in range(3)],1);D=un(np.stack([PI(l,D[:,k])(v) for k in range(3)],1))
+    for _ in range(20):
+        for q in(C,D):q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4
+    D=un(D);h=np.zeros(n)
+    for i in range(n):
+        w=P-C[i];t=w@D[i];m=(np.linalg.norm(w-t[:,None]*D[i],axis=1)<.0078)&(t>-.03)&(t<.12);h[i]=t[m].max() if m.any() else np.nan
+    k=np.isnan(h);h[k]=np.interp(v[k],v[~k],h[~k]);h+=RB*.62;h0=h.copy()
+    for _ in range(40):h[1:-1]=np.maximum((h[:-2]+2*h[1:-1]+h[2:])/4,h0[1:-1]-.0012)
+    X=C+D*h[:,None];X=(X+X[::-1]*[-1,1,1])/2
     for _ in range(3):X[1:-1]=(X[:-2]+2*X[1:-1]+X[2:])/4
-    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];return np.stack([np.interp(np.linspace(0,s[-1],len(X)),s,X[:,k]) for k in range(3)],1)
+    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];return np.stack([np.interp(np.linspace(0,s[-1],n),s,X[:,k]) for k in range(3)],1)
 def beads(o):
-    P,N,W=cov(o);T=cKDTree(P);X=snug(P,N,path((P,N,W),260));d=T.query(X)[0];print(o or '셔츠·티','줄과 천 사이',(d.min()*1e3).round(1),(d.max()*1e3).round(1),'mm')
+    P,N,W=cov(o);T=cKDTree(P);X=line(P);d=T.query(X)[0];print('길이',np.linalg.norm(np.diff(X,axis=0),axis=1).sum().round(3),o or '셔츠·티','줄과 천 사이',(d.min()*1e3).round(1),(d.max()*1e3).round(1),'mm')
     def wt(p,k=8):d,j=T.query(p,k);w=1/(d+.006)**2;w/=w.sum(-1)[...,None];return (W[j]*w[...,None]).sum(-2)
-    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];n=int(round(s[-1]/(RB*1.90)));q=np.linspace(0,s[-1],n+1);C=np.stack([np.interp(q,s,X[:,k]) for k in range(3)],1);t=un(np.gradient(C,axis=0));w=wt(C)
+    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];n=NB;q=np.linspace(0,s[-1],n+1);C=np.stack([np.interp(q,s,X[:,k]) for k in range(3)],1);t=un(np.gradient(C,axis=0));w=wt(C)
     for _ in range(6):w[1:-1]=w[1:-1]*.5+(w[:-2]+w[2:])*.25
     al=[];ts=[]
     def add(L,R,w,k=None):

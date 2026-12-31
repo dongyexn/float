@@ -343,7 +343,9 @@ def fillring(r):
 def monk():
     """승복. 평상 = 여미는 깃의 동방(오버핏 몸판)과 고름, 바지. 장삼 = 넓은 소매의 긴 옷(긴팔 몸판 + 긴 치마)에 가사와 허리 끈"""
     O={};T=exact(mk('오버긴'));TB,TA=armsplit(T)
-    O['깃평']=out(join([lapel(T,-1,[(.0300,.4900)],of=.0008),lapel(T,1,[(-.0560,.4500),(-.0760,.3900),(-.0800,.3000)],of=.0030)]),T)
+    # 깃은 장삼처럼 목 뒤를 도는 한 줄(양쪽을 뒷목에서 맞대면 뭉친다)
+    L=T.P[T.f[T.neck]];a=np.degrees(np.abs(np.arctan2(L[:,0],L[:,2]-.105)));o=np.argsort(a);I=lambda t,x:float(np.interp(t,a[o],x[o]));r=np.hypot(L[:,0],L[:,2]-.105);TF=full(mk('오버긴'))
+    G,N,W=band(TF,nk=[(t,I(t,r)+.0010,I(t,L[:,1])+.0020) for t in(46,66,90,120,150,180)],v=[(.0340,.5970),(.0205,.5710),(.0075,.5470)],lo=[(-.0060,.5230),(-.0210,.4860),(-.0400,.4350),(-.0540,.3800),(-.0600,.3300),(-.0610,.3080)]);O['깃평']=out(join([sheet(G,N,W,.0030)]),TF)
     def inner(T):
         ys=np.linspace(.5980,.5400,12);G=[];N=[]
         for y in ys:
@@ -425,14 +427,14 @@ def kasa(T,TB,TA,AX,h=.0066,yb=.1240,ta=.148):
     for a,b in rim.items():qs.append([b,a,ix[a],ix[b]])
     ga=[(TA if va[i] else TB).ga(P[i]) for i in range(len(P))];ga+=[ga[r] for r in R]
     return np.array(V),qs,W,K,yt,type('G',(),dict(P=T.P,g=T.g,it=iter(ga),ga=lambda s,x:next(s.it)))()
-def band(T,wd=.0330):
+def band(T,wd=.0330,nk=None,v=None,lo=None):
     """큰 옷의 깃: 오른쪽 앞에서 목 뒤를 돌아 왼쪽 앞, 오른쪽 허리까지 이음새 없는 한 줄. 안쪽 가장자리가 앞 트임과 목둘레 끝을 덮는다"""
     from scipy.interpolate import PchipInterpolator as PI
     R=lambda th,r,y:(np.sin(np.deg2rad(th))*r,y,.105+np.cos(np.deg2rad(th))*r)
-    nk=[(46,.0700,.6240),(66,.0745,.6355),(90,.0795,.6440),(120,.0825,.6450),(150,.0795,.6400),(180,.0760,.6385)]
+    nk=nk or [(46,.0700,.6240),(66,.0745,.6355),(90,.0795,.6440),(120,.0825,.6450),(150,.0795,.6400),(180,.0760,.6385)]
     fr=lambda sd,pts:[T.at(x*sd,y)[0]+[0,0,.002] for x,y in pts]
-    v=[(.0325,.6060),(.0190,.5790),(.0060,.5520)]
-    A=fr(-1,[(-.0190,.5060),(-.0070,.5250)]+v[::-1])+[np.array(R(-t,r,y)) for t,r,y in nk]+[np.array(R(t,r,y)) for t,r,y in nk[-2::-1]]+fr(1,v+[(-.0060,.5250),(-.0210,.4900),(-.0370,.4450),(-.0500,.3900),(-.0560,.3400),(-.0575,.2950)])
+    v=v or [(.0325,.6060),(.0190,.5790),(.0060,.5520)];lo=lo or [(-.0060,.5250),(-.0210,.4900),(-.0370,.4450),(-.0500,.3900),(-.0560,.3400),(-.0575,.2950)]
+    A=fr(-1,[(-.0190,.5060),(-.0070,.5250)]+v[::-1])+[np.array(R(-t,r,y)) for t,r,y in nk]+[np.array(R(t,r,y)) for t,r,y in nk[-2::-1]]+fr(1,v+lo)
     A=np.array(A);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];m=150;X=np.stack([PI(s,A[:,k])(np.linspace(0,s[-1],m)) for k in range(3)],1)
     for _ in range(14):X[1:-1]=(X[:-2]+2*X[1:-1]+X[2:])/4
     t=un(np.gradient(X,axis=0));u=np.linspace(0,1,m)
@@ -485,10 +487,18 @@ def robe():
             L.append(ribbon(TB,[ring(a,y) for a in np.linspace(a0,a1,14)],.0021,h,.0014))
     b_=np.linspace(0,2*np.pi,90);L.append(ribbon(TB,[ring(a,yb+.020) for a in b_],.0021,h,.0014))
     a=np.deg2rad(27);M.append(ribbon(TB,[ring(a,v) for v in np.linspace(top(a)-.006,yb+.0015,34)],.0100,h,.0030))
-    for s_ in(1,-1):   # 위 단: 앞과 뒤
-        xs=np.linspace(-.1375,.0560,54);X=[]
-        for x in xs:q,_=TB.at(x,float(yt(x))-.0085,s_<0);q[0]=x;X.append(q)
-        M.append(ribbon(TB,X,.0078,h,.0024))
+    X=[]   # 위 단: 왼쪽 깃 밑에서 앞을 지나 오른쪽 겨드랑이 밑을 돌아 뒤까지 끊김 없이
+    for s_ in(1,-1):
+        for x in np.linspace(.0560,-.1150,46)[::s_]:q,_=TB.at(x,float(yt(x))-.0085,s_<0);q[0]=x;X.append(q)
+        if s_>0:
+            a0=np.arctan2(X[-1][0],X[-1][2]-ZC)
+            for a in np.linspace(a0,-np.pi-a0,26)[1:-1]:
+                y=.41
+                for _ in range(12):q=ring(a,y);y+=.6*(float(yt(q[0]))-.0085-y)
+                X.append(ring(a,y))
+    X=np.array(X);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];X=np.stack([np.interp(np.linspace(0,s[-1],130),s,X[:,k]) for k in range(3)],1)
+    for _ in range(4):X[1:-1]=(X[:-2]+2*X[1:-1]+X[2:])/4
+    M.append(ribbon(TB,X,.0078,h,.0024))
     O['가사줄']=out(join(L),TB);O['가사단']=out(join(M),TB)
     q,n=TB.at(.0560,.5180);n=un(n);r_=[(.0150,.004),(.0168,.0062),(.0150,.0090),(.0112,.0090),(.0096,.0066),(.0112,.0046)];t=np.arange(26)/26*2*np.pi;ux=un(np.cross([0,1.,0],n));uy=np.cross(n,ux);k=len(r_);P=np.vstack([q+n*(h_+.0050)+np.outer(np.cos(t)*r,ux)+np.outer(np.sin(t)*r,uy) for r,h_ in r_]);Q=[[i*26+b,i*26+(b+1)%26,((i+1)%k)*26+(b+1)%26,((i+1)%k)*26+b] for i in range(k) for b in range(26)];g=Q[2*26];nn=np.cross(P[g[2]]-P[g[0]],P[g[3]]-P[g[1]])
     if nn@n<0:Q=[g[::-1] for g in Q]
