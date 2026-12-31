@@ -71,7 +71,43 @@ def nurse():
     for d,l in((np.array([0,1.,0]),.0085),(np.array([.8,-.35,0]),.0062)):X=np.array([q+n*.0054-d*.0008,q+n*.0054+d*l*.5,q+n*.0054+d*l]);H_.append(solid(T,ends(pipe(X,.0011,6),X,.0011),[1]*5,w))
     O['시계침']=out(join(H_),T)
     y0,y1=.3570,.3840;O['띠']=out(join([waist(T,y0,y1,of=.0050)]),T);R,k,w=buckle(y0,y1,of=.0070);O['버클']=out(join([solid(T,R,k,w)]),T);return O
-MK={'간호사복':nurse}
+CLOUD=[(-.0085,-.0010,.0062),(-.0018,.0030,.0082),(.0072,.0012,.0068),(.0000,-.0025,.0066)]   # 구름 표지: 원 넷을 합친 윤곽
+def emblem(T,x,y,s=1.,th=.0022,of=.0030,back=0,n=56):
+    """둥근 원들을 합친 납작한 구름. 옷 겉면을 따라 붙는다"""
+    t=np.arange(n)/n*2*np.pi;c0=np.array([-.0002,-.0002]);B=[]
+    for a in t:
+        d=np.array([np.cos(a),np.sin(a)]);r=0
+        for cx,cy,q in CLOUD:e=np.array([cx,cy])-c0;b=e@d;D=b*b-(e@e-q*q);r=max(r,b+np.sqrt(D)) if D>0 else r
+        B.append(c0+d*r)
+    B=np.array(B);B[:,1]=np.maximum(B[:,1],-.0078);R=[]
+    for k,h in((1.,-.0006),(1.,.0007),(.90,.0016),(.6,.0020),(.25,.0021)):
+        g=[]
+        for bx,by in B*k*s:q,m=T.at(x+bx,y+by,back);g.append(q+m*(of+h*th/.0020))
+        R.append(np.array(g))
+    return solid(T,R,[.75,.9,1,1,1])
+def ring(T,t0,t1,r,side=1,n=32,th=.0022):
+    """팔에 두른 띠(팔찌·완장). 팔 축을 따라 t0~t1"""
+    from body import AX
+    m=np.array([side,1,1]);u=np.arange(n)/n*2*np.pi;R=[]
+    for t,d in((t0+.0008,-.003),(t0,th*.5),(t0+.0012,th),(t1-.0012,th),(t1,th*.5),(t1-.0008,-.003)):R.append(AX.ring(np.full(n,t),u,np.full(n,r+d))*m)
+    P=np.vstack(R);k=len(R);Q=[[a*n+i,a*n+(i+1)%n,(a+1)*n+(i+1)%n,(a+1)*n+i] for a in range(k-1) for i in range(n)];q=Q[n*2];c=AX.at((t0+t1)/2)*m;nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]])
+    if nn@(P[q[0]]-c)<0:Q=[f[::-1] for f in Q]
+    return P,Q,[1]*len(P)
+def bodyw():
+    q=J['n2']['body'];P=U(q['p'],'<i2').reshape(-1,3)/16384.;W=np.zeros((len(P),27));np.add.at(W,(np.arange(len(P))[:,None],U(q['j'],'u1').reshape(-1,4)),U(q['w'],'u1').reshape(-1,4)/255.);return cKDTree(P),W/W.sum(1)[:,None],U(q['g'],'u1')/255.
+def outb(P,Q,K):   # 맨살에 붙는 조각: 무게와 팔 몫을 살에서 받는다
+    t,W,g=bodyw();d,j=t.query(P,6);w=1/(d+.003)**2;w/=w.sum(1)[:,None];b=S['pack'](P,Q,(W[j]*w[...,None]).sum(1),np.array(K,float));gg=(g[j]*w).sum(1);P=np.array(b['p'])
+    return dict(p=b64(np.round(P*16384),'<i2'),n=b64(np.round(np.array(b['n'])*127),'i1'),j=b64(b['j'],'u1'),w=b64(np.round(np.array(b['w'])*255),'u1'),i=b64(b['i'],'<u2'),k=b64(np.round(np.clip(b['k'],0,1)*255),'u1'),g=b64(np.round(gg*255),'u1'))
+SOFT={k:v for k,v in S['col'].items() if k not in('tip','ta','tr','arc','pw','under')}
+def patient():
+    """환자복: 세로 줄무늬 천에 단색 작은 깃과 앞단. 가슴 주머니에 구름 표지, 반팔은 손목에 이름 팔찌"""
+    O={}
+    for tag,k,cu in(('','긴팔티',dict(nt=40,w=.0150,out=.0036,tube=(.1790,.0386,.0374))),('반','반팔티',dict(nt=40,w=.0135,out=.0040,tube=(.0970,.0386,.0414)))):
+        T=mk(k);col=dict(SOFT,t0=.070,smooth=3,wb=.022,ws=.025,wt=.040,hf=.0020,hs=.0042,hb=.0064,lift=.0056,gap=.0036,roll=.0026,tipx=.95);fr=dict(hw=.0125,th=.0026,ny=44,by=[.540,.480,.420],br=.0082,slit=(0,1,0));pl,bt=S['front'](T,fr)
+        O['깃'+tag]=out(S['collar'](T,col),T);O['앞단'+tag]=out(pl,T);O['단추'+tag]=out(bt,T);O['소매단'+tag]=out(S['cuffs'](T,cu),T);O['주머니'+tag]=out(join([patch(T,.0660,.4860,.0440,.0440,rd=.28,band=.0090)]),T);O['표지'+tag]=out(join([emblem(T,.0660,.4800,1.0,of=.0034)]),T)
+    from body import AR0,AR1
+    P,Q,K=ring(None,.1290,.1420,max(AR0,AR1)+.0002);O['팔찌반']=outb(P,Q,K);return O
+MK={'간호사복':nurse,'환자복':patient}
 if __name__=='__main__':
     one=J.get('one',{})
     for k,f in MK.items():
