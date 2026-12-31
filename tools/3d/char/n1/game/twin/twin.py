@@ -101,40 +101,39 @@ PF=pick('front',[(450,72)],HF)[0]
 fr=lambda *P:list(pick('front',P,HF))
 def edge(shared,rest=()):      # 이웃이 함께 쓰는 위쪽(shared)은 한 번만 고르고, 갈라진 뒤(rest)만 따로 잇는다
     a=bez([PF]+fr(*shared),5,16);b=a+fr(*rest) if rest else a;return np.asarray(b)
-def bang(name,A,B,off=0.,th=.050,nr=26,nc=15,e0=165,e1=290,cut=0.,tip=(450,410),gv=(),bg=.013,up=1):
+def bang(name,A,B,off=0.,th=.050,nr=26,nc=15,e0=165,e1=290,cut=1.,gv=(),bg=.015,up=1):
     """A·B: 왼·오른 가장자리(앞 그림 화소, 위→끝)"""
     t=np.linspace(0,1,nr);t=np.where(t>.8,.8+.2*np.sin((t-.8)/.2*np.pi/2),t)
-    a,b=[curve_t(edge(L[0],list(L[1])+[(tip[0]+k_,tip[1]-1)]),t) for L,k_ in((A,-2.5*np.sign(B[0][-1][0]-A[0][-1][0])),(B,2.5*np.sign(B[0][-1][0]-A[0][-1][0])))];x_=a-b;x_[0]=x_[1];x_=un(x_);g=(.007*ss(1,.5,t)+.010*ss(.45,.05,t))[:,None]*ss(0,.06,t)[:,None];a,b=un(a+x_*g),un(b-x_*g)
+    a,b=[curve_t(edge(*L),t) for L in(A,B)];x_=a-b;x_[0]=x_[1];x_=un(x_);g=(.007*ss(1,.5,t)+.010*ss(.45,.05,t))[:,None]*ss(0,.06,t)[:,None];a,b=un(a+x_*g),un(b-x_*g)
     x=cols(nc,gv);s=(x+1)/2;d=un(a[:,None]*(1-s)[None,:,None]+b[:,None]*s[None,:,None]);w=np.linalg.norm(a-b,axis=1)*.45;T=t[:,None]
     v=PJ['front'](HO+d*HF(d)[...,None])[...,1];rt=.014*ss(.16,0,T);ev=ss(e0,e1,v);fl=ss(.45,.95,T)*cut;q_=np.sqrt(np.clip(1-np.abs(x)[None]**7,0,1));c=1-np.abs(x)[None]**3.2
     tk=(th*np.clip(w/.040,.16,1)*(1-.45*ss(.60,1,t)))[:,None]*ss(.10,.55,T)*np.minimum(1,ev*1.6)+.0050;B_=bg*np.clip(w/.07,.25,1)[:,None]*ev*(1-.45*fl)
-    sd=PJ['side'](HO+np.abs(d)*np.sign(d*[0,1,1]+[1,0,0])*HF(d)[...,None]);rt=rt+.024*ss(270,170,v)*ss(6,32,sd[...,0]-np.interp(sd[...,1],HA[:,2],HA[:,1]));ug=ss(95,190,v);r=HF(d)-rt+off*ev-B_*.75+.0055*ug*(c-1)*np.clip(w/.05,.3,1)[:,None]*(1-ev);ro=r+B_*c-.40*tk*(1-q_);ro=ro+.0125*ev*np.clip(w/.05,.1,1)[:,None]*saw(x,gv,up)[None];ro=np.maximum(ro,R(d)+.010);ri=np.maximum(ro-tk*q_*.98,R(d)+.004);ro=np.maximum(ro,ri+.0004*q_)
+    sd=PJ['side'](HO+np.abs(d)*np.sign(d*[0,1,1]+[1,0,0])*HF(d)[...,None]);rt=rt+.024*ss(270,170,v)*ss(6,32,sd[...,0]-np.interp(sd[...,1],HA[:,2],HA[:,1]));ug=ss(95,190,v);r=HF(d)-rt+off*ev-B_*.75+.0055*ug*(c-1)*np.clip(w/.05,.3,1)[:,None]*(1-ev);ro=r+B_*c-.40*tk*(1-q_);ro=ro+.0085*ev*np.clip(w/.05,.1,1)[:,None]*saw(x,gv,up)[None];ro=np.maximum(ro,R(d)+.010);ri=np.maximum(ro-tk*q_*.98,R(d)+.004);ro=np.maximum(ro,ri+.0004*q_)
     uv=np.stack([.5+(s-.5)[None]*(.12+.88*np.maximum(ev,.5*ug)),np.broadcast_to(T,ro.shape)],-1);sw=ss(.45,1,T)**1.4*one(1,nc)*.8
     M.grid(HO+d*ro[...,None],uv,one(*ro.shape),name,sw,3);M.grid(HO+d*ri[...,None],np.stack([.5+(uv[...,0]-.5)*.8,uv[...,1]],-1),np.full(ro.shape,.85),name+'_턱',sw,3)
     o,i=(HO+d[-1]*z_[-1][:,None] for z_ in(ro,ri));M.grid(np.stack([o,o*.5+i*.5,i]),np.stack([np.tile(.5+(s-.5)*.6,(3,1)),one(3,nc)],-1),one(3,nc),name+'끝_턱',one(3,nc)*.8,3)
 def curve_t(P,t):l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];f=np.linspace(0,1,240);q=un(PC(l/l[-1],P,axis=0)(f));q=np.concatenate([q[:1],g1(q,4,axis=0,mode='nearest')[1:-1],q[-1:]]);return un(np.stack([np.interp(t,f,q[:,i]) for i in range(3)],1))
 C1=[(405,130),(391,215),(388,290),(392,345)];C2=[(372,130),(352,200),(343,262)];C3=[(322,130),(290,200),(272,270),(266,328)];O1=[(252,130),(212,205),(184,290),(178,370)]
 D1=[(480,130),(492,215),(496,290),(496,345)];D2=[(520,130),(540,205),(548,272)];D3=[(572,130),(606,205),(622,275),(628,328)];O2=[(648,130),(688,205),(716,290),(722,370)]
-E1=[(446,130),(443,215),(440,290),(438,335)]      # 가운데는 끝에서만 둘로 갈라진다
-D3o,C3o=[(572,130),(598,205),(608,262),(616,312)],[(322,130),(296,200),(284,262),(276,312)]      # 바깥 가닥은 이웃 밑으로 들어간다 — 옆에서 살이 비치지 않게
-bang('앞바깥L',(D3o,[(633,360),(655,402)]),(O2,[(723,414)]),-.011,th=.020,tip=(708,456),gv=(-.10,.45));bang('앞바깥R',(O1,[(177,414)]),(C3o,[(260,358),(240,400)]),-.011,th=.020,tip=(193,452),gv=(-.45,.10),up=-1)
-bang('앞둘L',(D2,[(556,322),(573,370),(600,404)]),(D3,[(630,362),(632,395)]),-.003,th=.022,tip=(628,421),gv=(-.20,.42));bang('앞둘R',(C3,[(264,362),(262,390)]),(C2,[(334,320),(320,364),(294,398)]),-.003,th=.022,tip=(267,414),gv=(-.42,.22),up=-1)
-bang('앞셋L',(D1,[(499,350),(512,384),(530,403)]),(D2,[(548,325),(552,372),(551,396)]),.001,th=.022,tip=(547,415),gv=(.05,));bang('앞셋R',(C2,[(346,322),(342,366),(343,388)]),(C1,[(392,350),(381,380),(363,398)]),.001,th=.022,tip=(347,408),gv=(-.05,),up=-1)
-bang('앞가운데L',(C1,[(394,370),(396,392)]),(E1,[(434,368),(420,394)]),-.001,th=.022,tip=(402,409),gv=(.05,),up=-1);bang('앞가운데R',(E1,[(446,372),(464,402)]),(D1,[(496,362),(494,398)]),.004,th=.022,tip=(487,418),gv=(-.05,))
+D3o,C3o=[(572,130),(598,205),(608,262),(620,318)],[(322,130),(296,200),(284,262),(274,318)]      # 바깥 가닥은 이웃 밑으로 들어간다 — 옆에서 살이 비치지 않게
+bang('앞바깥L',(D3o,[(645,372),(668,406),(688,432)]),(O2,[(721,410),(712,446)]),-.011,th=.020,cut=.4,gv=(.15,));bang('앞바깥R',(O1,[(179,410),(188,446)]),(C3o,[(252,366),(230,402),(210,432)]),-.011,th=.020,cut=.4,gv=(-.15,),up=-1)
+bang('앞둘L',(D2,[(560,318),(576,362),(588,400)]),(D3,[(628,365),(624,400)]),-.003,th=.022,gv=(.12,));bang('앞둘R',(C3,[(267,365),(271,400)]),(C2,[(328,315),(315,362),(306,400)]),-.003,th=.022,gv=(-.12,),up=-1)
+bang('앞셋L',(D1,[(499,375),(501,400)]),(D2,[(545,325),(537,370),(523,400)]),.0,th=.022);bang('앞셋R',(C2,[(348,322),(360,370),(377,400)]),(C1,[(394,375),(393,401)]),.0,th=.022)
+bang('앞가운데',(C1,[(401,378),(407,402)]),(D1,[(493,378),(488,402)]),.004,th=.022,gv=(.30,))
 # ---- 옆머리 띠: 가르마에서 귀 앞으로 떨어지는 넓은 한 가닥. 끝에서만 둘로 갈라진다
 def hime(nr=36,nc=11):
     cu=lambda L:(lambda P:PC(np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]/np.linalg.norm(np.diff(P,axis=0),axis=1).sum(),P,axis=0))(X3(*L.T));a,b=cu(HA),cu(HZ);t=np.linspace(0,1,nr)
-    A,B=[g1(c(np.linspace(0,1,200)),4,axis=0,mode='nearest')[np.round(t*199).astype(int)] for c in(a,b)];SP=.64
+    A,B=[g1(c(np.linspace(0,1,200)),4,axis=0,mode='nearest')[np.round(t*199).astype(int)] for c in(a,b)];SP=.68
     def mid(s):      # 두 가장자리 사이의 겉: 방향과 거리를 함께 잇는다
         da,db=A-HO,B-HO;ra,rb=np.linalg.norm(da,axis=1),np.linalg.norm(db,axis=1);d=un(un(da)[:,None]*(1-s)[...,None]+un(db)[:,None]*s[...,None]);return d,ra[:,None]*(1-s)+rb[:,None]*s
-    ts=.83
+    vv=PJ['front']((A+B)/2)[:,1];ts=float(np.interp(618,vv,t));gq=ss(505,625,vv)[:,None]      # 시안: 높이 625에서 갈라지고 결은 500 아래에서야 생긴다
     for nm,s0,s1,tip in(('앞',0.,SP,.0),('뒤',SP,1.,1.)):
         f=np.clip((t-ts)/(1-ts),0,1);z=(1-np.cos(np.linspace(0,np.pi,nc)))/2;x=2*z-1
         lo,hi=s0+0*t,s1+0*t
-        if nm=='앞':hi=s1+(0.-s1)*f**2.1
-        else:lo=s0+(1.-s0)*f**1.7
+        if nm=='앞':hi=s1+(0.-s1)*f**1.45
+        else:lo=s0+(1.-s0)*f**1.25
         s=lo[:,None]*(1-z)+hi[:,None]*z;d,r=mid(s);T=t[:,None];w=np.linalg.norm(np.diff(HO+d*r[...,None],axis=1),axis=2).sum(1)[:,None]
-        S=(s-0)/1.;c=1-np.abs(2*S-1)**2.4;gv=ss(.45,.80,T);cx=1-np.abs(x)[None]**2.2;e_=azel(d)[1];up=ss(-6,14,e_)
+        S=(s-0)/1.;c=1-np.abs(2*S-1)**2.4;gv=gq;cx=1-np.abs(x)[None]**2.2;e_=azel(d)[1];up=ss(-6,14,e_)
         e2=ss(-14,22,e_);hh=HS0(d)+.008+.018*ss(62,34,e_);hh=hh+(smax(HF(d)+.004,hh,.006)-hh)*ss(.95,.25,S);r=np.maximum(r+.010*ss(-40,-5,e_),R(d)+.014);r=r*(1-e2)+hh*e2;wa=np.linalg.norm(A-B,axis=1)[:,None];bu=.016*ss(.02,.25,T)*np.clip(wa/.12,.2,1);tw=(1-gv)+gv*np.clip(w/.06,0,1)
         ro=r+tw*bu*(c*(1-gv)+cx*gv)-.010*np.abs(2*S-1)**6*(1-gv)*(1-e2*(S>.5))-.010*tw*gv*np.abs(x)[None]**5
         ro=ro-(np.maximum(ro-HS0(d)+.004,0)*(S>.5)*np.abs(2*S-1)**12)*e2*(1-gv);ro=ro-.008*(1-ss(0,.05,T))      # 뒤 가장자리는 도톰한 턱으로 당긴 머리에 얹힌다      # 가르마에서는 골 속으로
@@ -147,8 +146,8 @@ hime()
 m_=lambda L:[(900-u if u<450 else u,s,v) for u,s,v in L]
 def line(L,n=300):
     P=X3(*np.array(m_(L),float).T);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];c=PC(l/l[-1],P,axis=0)(np.linspace(0,1,n));return np.concatenate([c[:1],g1(c,8,axis=0,mode='nearest')[1:-1],c[-1:]])
-UPP=[(690,498,231),(738,505,240),(771,518,262),(797,535,302),(812,553,350)]      # 넷이 함께 가는 길. 링에서 솟지 않고 바로 비스듬히 떨어진다(2026-12-31 사용자: ㄱ자로 꺾지 말고 바로 떨어뜨리기. 모자 밑에서도 낮다)
-BC=line(UPP+[(80,570,400),(86,580,500),(80,580,600),(60,576,690),(54,572,760),(76,558,825),(125,532,877)])
+UPP=[(690,498,230),(738,504,239),(763,507,257),(779,511,286),(787,516,326),(789,520,366)]      # 넷이 함께 가는 길. 링에서 솟거나 벌어지지 않고 머리 옆면을 따라 곧장 떨어진다(2026-12-31 사용자가 그려 준 선)
+BC=line(UPP+[(113,520,400),(128,528,500),(142,528,600),(129,524,690),(125,522,760),(140,511,825),(174,492,877)])
 NK=lambda t:.50+.50*ss(.05,.27,t)      # 묶음 자리의 굵기(1 = 다 내려온 굵기)
 def ring_():      # 묶음 링: 가는 머리카락 띠가 꼬리 목을 한 바퀴 감는다. 두피 바로 위
     k=int(np.nonzero(np.linalg.norm(BC-HO,axis=1)>HS(un(BC-HO))+.007)[0][0]);tg=un(BC[k+4]-BC[k-4]);bz=np.array([0,0,-1.]);b=un(bz-tg*(tg@bz));n=np.cross(b,tg);u=np.linspace(0,2*np.pi,31);v=np.linspace(0,2*np.pi,11);q=float(NK(k/299))/PXU;ra,rx_=.0060,.0115
@@ -169,10 +168,10 @@ def tail(name,a0,a1,L,rx,rz,tp,nr=40,no=15,ni=4,R0=(55,62),sp=(.40,.62),gv=()):
     both(P,np.stack([np.broadcast_to(uu[None],T.shape),.12+.88*T],-1),one(*T.shape),name+'_관',ss(.20,1,T)**1.25,6)
     rd_=un(b[:,None]*np.cos(ph)[None,:,None]/R0[1]+n[:,None]*np.sin(ph)[None,:,None]/R0[0]);rd_=np.concatenate([rd_,rd_[:,:1]],1);wk=np.concatenate([(1-w)*ou[None]*1.,np.zeros((nr,1))],1);RD.append((rd_,wk))      # 위쪽 겉면의 빛은 한 다발처럼
 NT=15+4+1
-tail('꼬리앞',78,212,[(78,570,400),(83,572,500),(80,579,600),(58,574,690),(53,570,760),(76,558,825),(125,532,877)],49,56,.72,gv=(-.42,.06,.52))
-tail('꼬리안',212,302,[(100,574,400),(108,574,500),(110,574,600),(118,576,680),(126,573,740),(139,562,790),(157,544,833)],35,43,.68,gv=(-.25,.38))
-tail('꼬리뒤',302,378,[(84,600,400),(88,602,500),(78,606,600),(62,614,690),(52,616,755),(56,608,815),(80,590,864)],41,45,.70,gv=(-.36,.28))
-tail('꼬리밖',18,78,[(64,604,400),(66,606,500),(56,618,590),(28,640,665),(4,656,730),(-3,656,785),(17,642,840)],29,33,.68,gv=(-.05,))
+tail('꼬리앞',78,212,[(112,520,400),(126,522,500),(142,527,600),(128,523,690),(124,520,760),(140,511,825),(174,492,877)],49,56,.72,gv=(-.42,.06,.52))
+tail('꼬리안',212,302,[(127,523,400),(144,523,500),(163,523,600),(170,524,680),(175,522,740),(184,514,790),(197,500,833)],35,43,.68,gv=(-.25,.38))
+tail('꼬리뒤',302,378,[(116,542,400),(130,544,500),(141,547,600),(130,553,690),(123,554,755),(126,548,815),(143,535,864)],41,45,.70,gv=(-.36,.28))
+tail('꼬리밖',18,78,[(102,546,400),(114,547,500),(124,556,590),(107,572,665),(90,584,730),(85,584,785),(99,574,840)],29,33,.68,gv=(-.05,))
 # ---- 마무리: 면 방향·그늘·속면 덜기
 V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);SW=np.concatenate(M.SW);nm=np.array(M.names);isK=lambda f:np.array([bool(f(str(n))) for n in nm])[K]
 for k,n_ in enumerate(nm):
@@ -200,7 +199,10 @@ for q_,(rd_,wk) in enumerate(RD):
     for t in'LR':I=np.nonzero(K==list(nm).index(('꼬리앞','꼬리안','꼬리뒤','꼬리밖')[q_]+'_관'+t))[0];o_=wk.ravel()>.5;AO[I[o_]]=np.minimum(AO[I[o_]],.62)      # 골이 까만 금이 되지 않게
 I=isK(lambda n:n.startswith(('꼬리','고리')));t_=np.where(isK(lambda n:n.startswith('고리')),0,(UV[:,1]-.12)/.88);c_=.46+.54*ss(.10,.34,t_);AO[I]=np.minimum(AO[I],c_[I]);w_=(.8*(1-ss(.06,.26,t_))*I)[:,None];N1=un(np.where(w_*(N1[:,1:2]<0)>0,np.stack([N1[:,0],N1[:,1]*(1-w_[:,0]),N1[:,2]],1),N1))      # 묶음 자리 아래쪽에 그늘이 고여 구멍처럼 보이지 않게
 z=dict(V=V,Q=Q,F=T_,N=N1,N0=N,UV=UV,AO=AO,A=np.concatenate(M.A),SW=SW,K=K,names=nm,layer=np.array(M.LY))
-kq=K[Q[:,0]];must=np.array([str(n).startswith('밑머리') for n in nm])[kq]&((V[Q][:,:,1].min(1)>1.30)|(np.abs(V[Q][:,:,0]).max(1)<.09));must|=np.array([str(n).startswith(('옆띠','꼬리')) for n in nm])[kq]&(UV[Q][:,:,1].max(1)>.955);z=opt.cull(z,must=must)
+kq=K[Q[:,0]];must=np.array([str(n).startswith('밑머리') for n in nm])[kq]&((V[Q][:,:,1].min(1)>1.30)|(np.abs(V[Q][:,:,0]).max(1)<.09));must|=np.array([str(n).startswith(('옆띠','꼬리')) for n in nm])[kq]&(UV[Q][:,:,1].max(1)>.955);
+tq=np.array([str(n).startswith(('꼬리','고리')) for n in nm])[kq]      # 모자를 쓰면 꼬리만 따로 내려간다: 머리와 꼬리를 서로 없는 것으로 보고 따로 덜어 낸다(함께 덜면 옮긴 뒤 구멍이 난다)
+for g_ in(tq,~tq):must[g_]|=opt.cull({**z,'Q':Q[g_]},must=must[g_])['kept']
+z=opt.cull(z,must=must);z.pop('kept')
 tk=np.array(['_턱' in str(n) for n in nm])[z['K']];et=np.array([str(n).endswith('끝_턱') for n in nm])[z['K']];z['N'][et]=un(z['N'][et]*.45+un(z['V'][et]-HO)*.85)
 o=1-.42*np.clip((z['AO']-.30)/.6,0,1);o=np.where(tk&~et,o*.80,o);o=np.where(np.array(['고리' in str(n) for n in nm])[z['K']],o*.92,o);o=np.where(np.array([str(n).startswith('밑머리') for n in nm])[z['K']],o*.85,o)
 P=warp.inv(z['V']);print('되돌림 오차',np.abs(warp.fwd(P)-z['V']).max());print('게임 자리',z['V'].min(0).round(3),z['V'].max(0).round(3),'삼각형',len(z['F']),'점',len(P))
