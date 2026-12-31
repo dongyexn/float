@@ -18,7 +18,7 @@ def subf(f,u):  # front.js sfOf와 같다
     return 'dela' if JP.search(u) else (f if f in('eul','kcc','ssur') else 'seed') if KR.search(u) else 'maru' if f in('clas','danj','maru','shin') else 'jost'
 use=json.loads(subprocess.run(['node','-e','''const s=require("fs").readFileSync(process.argv[1],"utf8"),cut=(a,b)=>{const i=s.indexOf(a)+a.length;return s.slice(i,s.indexOf(b,i));};
 const U=[];const SN=eval("("+cut("const SN=",";{const PL")+")"),NMS=eval("("+cut("const NMS=",",\\n NK=")+")"),SHW=eval("("+cut("SHW=",",\\n")+")"),FNO=eval(cut("FNO=",",/*FNO*/"));const O={};const add=(f,t)=>{O[f]=(O[f]||"")+t;};
-for(const k in SN)if(!NMS[k])add(FNO(k),SN[k][0]);for(const k in NMS)for(const n of NMS[k]){const [t,f,u]=n.split("|");add(f||FNO(k),t);if(u)U.push([f||FNO(k),u]);}for(const k in SHW)add(FNO(k),SHW[k]);console.log(JSON.stringify([O,U]))''',D+'/kmod.js'],capture_output=True,text=True,check=True).stdout)
+for(const k in SN)if(!NMS[k])add(FNO(k),SN[k][0]);for(const k in NMS)for(const n of NMS[k]){const [t,f,u,m,st,sl]=n.split("|");add(f||FNO(k),t);if(u)U.push([f||FNO(k),u]);if(sl)add("dela",sl);}for(const k in SHW)add(FNO(k),SHW[k]);console.log(JSON.stringify([O,U]))''',D+'/kmod.js'],capture_output=True,text=True,check=True).stdout)
 use,U=use
 for f,u in U:use[subf(f,u)]=use.get(subf(f,u),'')+u
 def faces(k):
