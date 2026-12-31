@@ -249,11 +249,13 @@ def fit(n,L):
     for _ in range(n):
         for k,TG,W,m,sg,fd in L:
             f=1+(g1(W/sil(k,TG,m),sg,mode='nearest')-1)*fd(TG);x,y=flat((HO+DD*(RF.T*ST.T)[...,None]).reshape(-1,3),k);a=np.degrees(np.arctan2(y,x)).reshape(A_.shape)
-            w=ss(0,.36,np.abs(DD[...,0])) if k=='x' else np.exp(-(DD[...,0]/.42)**2)*((a>0)&(a<180))
+            w=ss(0,.36,np.abs(DD[...,0])) if k=='x' else np.exp(-(DD[...,0]/.42)**2)*((a>(0 if HALF else -66))&(a<180))
             _f=np.clip(f,.96,1.04);ST.T=G2(ST.T*(1+(np.interp(a,TG,_f)-1)*w),(3,3),mode=('nearest','wrap'))
 F1=np.arange(-28,91,2.);W1=300+9*np.cos(np.radians(F1))**2;F2=np.arange(6,128,2.)      # 앞머리가 아닌 층은 정수리 앞(128도)까지만 있다
 W2=0;F2=np.arange(6,128,2.);W2=PC(_sa[::-1],_sl[::-1])(F2)+1.;_al=np.ones(len(_nb),bool)
-fit(8,[('x',F1,W1,_al,2.2,lambda t:ss(-28,6,t)),('side',F2,W2,_nb,2.6,lambda t:ss(6,24,t))]);ST1=ST.T.copy()
+if not HALF:      # 포니테일은 뒤통수가 목덜미까지 드러난다: 시안처럼 고르게 줄어드는 선 — 귀 높이 밑에서 급히 들어가면 모서리가 진다(2026-12-31 사용자)
+    F2=np.arange(-58,128,2.);_ba=np.array([-60,-54,-48,-42,-36,-30,-24,-18,-12,-6,0,6,12,18,24,34,46]);_bl=np.array([320.5,322,325,329,333.5,338,341.5,344,345.5,346,346,346,345.5,345,343.5]);W2=np.where(F2>40,PC(_sa[::-1],_sl[::-1])(np.maximum(F2,3))+1,0);_m=_sa[::-1]>40;W2=PC(np.r_[_ba[:15],_sa[::-1][_m]],np.r_[_bl,_sl[::-1][_m]+1])(F2)
+fit(8,[('x',F1,W1,_al,2.2,lambda t:ss(-28,6,t)),('side',F2,W2,_nb,2.6,lambda t:ss(6,24,t) if HALF else ss(-62,-46,t))]);ST1=ST.T.copy()
 F3=np.arange(135,175,2.);W3=PC(_sa[::-1],_sl[::-1])(F3)+1.
 print('앞 겉선 차이',(sil('x',F1,_al)-W1)[::5].round(1).tolist(),'옆',(sil('side',F2,_nb)-W2)[::7].round(1).tolist(),'앞머리',(sil('side',F3,~_nb)-W3)[::3].round(1).tolist())
 fit(6,[('side',F3,W3,~_nb,1.6,lambda t:ss(178,168,t)*ss(133,143,t))]);print('앞머리(고친 뒤)',(sil('side',F3,~_nb)-W3)[::3].round(1).tolist());_vb=_sc(V);ST.T=ST1      # 앞머리만의 배율
