@@ -1,4 +1,5 @@
-"""펫숍 품종 그림 한 장(thumbs.webp): 20칸 × 1줄, 한 칸 128×112. /tmp/w의 시험 서버(serve.py)로 굽는다"""
+"""지금 그림은 게임 안 petShot(37-pets.js)으로 굽는다(192×168 × 20칸, 2026-12-30). 아래는 옛 방법.
+펫숍 품종 그림 한 장(thumbs.webp): 20칸 × 1줄, 한 칸 128×112. /tmp/w의 시험 서버(serve.py)로 굽는다"""
 import asyncio,sys,base64,io;sys.path.insert(0,'/tmp/w')
 from serve import *
 from PIL import Image
