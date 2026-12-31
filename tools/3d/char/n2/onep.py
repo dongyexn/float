@@ -20,7 +20,7 @@ def topAt(T,x,z):
     """위에서 내려다본 겉면(어깨): 그 자리를 덮는 삼각형 가운데 가장 높은 점"""
     A,B,C=(T.P[T.I[:,k]] for k in range(3));d=(B[:,0]-A[:,0])*(C[:,2]-A[:,2])-(C[:,0]-A[:,0])*(B[:,2]-A[:,2]);d=np.where(np.abs(d)<1e-12,1e-12,d);v=((x-A[:,0])*(C[:,2]-A[:,2])-(C[:,0]-A[:,0])*(z-A[:,2]))/d;w=((B[:,0]-A[:,0])*(z-A[:,2])-(x-A[:,0])*(B[:,2]-A[:,2]))/d;k=np.nonzero((v>=-1e-6)&(w>=-1e-6)&(v+w<=1+1e-6))[0];y=A[k,1]*(1-v[k]-w[k])+B[k,1]*v[k]+C[k,1]*w[k];i=k[y.argmax()];n=T.N[T.I[i,0]]*(1-v[i]-w[i])+T.N[T.I[i,1]]*v[i]+T.N[T.I[i,2]]*w[i];n=n*np.sign(n[1]+1e-9);return np.array([x,y.max(),z]),un(n)
 def out(b,T):   # build.py의 pack 결과(목록) → 게임 자료
-    P=np.array(b['p']).reshape(-1,3);d,j=cKDTree(T.P).query(P,4);w=1/(d+.004)**2;g=(T.g[j]*w).sum(1)/w.sum(1)
+    P=np.array(b['p']).reshape(-1,3);d,j=cKDTree(T.P).query(P,4);w=1/(d+.004)**2;g=np.array([T.ga(x) for x in P]) if hasattr(T,'ga') else (T.g[j]*w).sum(1)/w.sum(1)
     return dict(p=b64(np.round(P.ravel()*16384),'<i2'),n=b64(np.round(np.array(b['n'])*127),'i1'),j=b64(b['j'],'u1'),w=b64(np.round(np.array(b['w'])*255),'u1'),i=b64(b['i'],'<u2'),k=b64(np.round(np.clip(b['k'],0,1)*255),'u1'),g=b64(np.round(np.clip(g,0,1)*255),'u1'))
 def mk(k):T=Tee(D[k]);T.g=np.array(D[k]['g']);return T
 def join(L):
@@ -191,23 +191,29 @@ def sheet(G,N,W,th,wrap=0):
     Q=[[a*m+i,(a+1)*m+i,(a+1)*m+(i+1)%m,a*m+(i+1)%m] for a in range(n-1) for i in range(m if wrap else m-1)];q=Q[(n//2)*(m if wrap else m-1)+m//2];nn=np.cross(P[q[2]]-P[q[0]],P[q[3]]-P[q[1]])
     if nn@N[n//2,m//2]<0:Q=[f[::-1] for f in Q]
     return P,Q,list(W),list(K)
+def exact(T):
+    """무게와 팔 몫을 가장 가까운 삼각형 안에서 그대로 물려받는다. 이웃 점들을 섞으면 옆구리처럼 무게가 급히 바뀌는 자리에서 천과 따로 움직여 묻힌다"""
+    A,B,C=(T.P[T.I[:,k]] for k in range(3));tc=cKDTree((A+B+C)/3);W=np.zeros((len(T.P),27));np.add.at(W,(np.arange(len(T.P))[:,None],T.J),T.W);W/=W.sum(1)[:,None]
+    def f(p):
+        k=tc.query(p,48)[1];a,b,c=A[k],B[k],C[k];ab,ac,ap=b-a,c-a,p-a;d=lambda x,y:(x*y).sum(1);d1,d2,d3=d(ab,ab),d(ab,ac),d(ac,ac);d4,d5=d(ap,ab),d(ap,ac);e=d1*d3-d2*d2+1e-18;v=(d3*d4-d2*d5)/e;w=(d1*d5-d2*d4)/e;u=1-v-w;q=np.clip(np.stack([u,v,w],1),0,None);q/=q.sum(1)[:,None];x=(q[:,:,None]*np.stack([a,b,c],1)).sum(1);i=np.linalg.norm(x-p,axis=1).argmin();t=T.I[k[i]];return q[i]@W[t],q[i]@T.g[t]
+    T.wt=lambda p:f(p)[0];T.ga=lambda p:f(p)[1];return T
 def jumper():
     """경찰 점퍼(겨울 근무복의 겉옷): 바시티 몸판·시보리에 얹는 조각. 견장, 방패, 이름표, 부대표, 은색 반사띠(몸통·소매), 지퍼, 빗겨 뚫린 주머니"""
     from body import AX
     q=J['outer']['바시티'];p=U(q['p'],'<i2').reshape(-1,3)/16384.;ja=U(q['ja'],'<i2').reshape(-1,4)/16384.;jb=U(q['jb'],'<i2').reshape(-1,4)/16384.;I=U(q['i'],'<u2').reshape(-1,3);I=I[jb[I][:,:,3].max(1)<.3]
     def sub(m):
-        t=I[m];u,v=np.unique(t,return_inverse=True);g=lambda k,T_,w,s:(U(q[k],T_).reshape(-1,w)[u]/s);T=Tee(dict(p=p[u].ravel(),n=g('n','i1',3,127.).ravel(),i=v.reshape(-1),j=g('j','u1',4,1).astype(int).ravel(),w=g('w','<u2',4,65535.).ravel()));T.g=g('g','u1',1,255.).ravel();return T
+        t=I[m];u,v=np.unique(t,return_inverse=True);g=lambda k,T_,w,s:(U(q[k],T_).reshape(-1,w)[u]/s);T=Tee(dict(p=p[u].ravel(),n=g('n','i1',3,127.).ravel(),i=v.reshape(-1),j=g('j','u1',4,1).astype(int).ravel(),w=g('w','<u2',4,65535.).ravel()));T.g=g('g','u1',1,255.).ravel();return exact(T)
     arm=(ja[I][:,:,0].mean(1)>0)&(np.abs(p[I][:,:,0]).mean(1)>.10);T=sub(np.ones(len(I),bool));TB=sub(~arm);TA=sub(arm);O={};wt=lambda t,P:[t.wt(x) for x in P]
-    O['견장']=out(join([strap(T,s,x0=.1010,x1=.1560,w=.0175) for s in(1,-1)]),T)
+    O['견장']=out(join([strap(T,s,x0=.1060,x1=.1570,w=.0175) for s in(1,-1)]),T)
     E=[]
-    for s in(1,-1):c,n=topAt(T,s*.1100,.0960);E.append(solid(T,disc(c+n*.0038,n,[(.0046,-.001),(.0048,.0006),(.0040,.0018),(.0018,.0022)],14),[.7,1,1,1]))
+    for s in(1,-1):c,n=topAt(T,s*.1190,.0960);E.append(solid(T,disc(c+n*.0038,n,[(.0046,-.001),(.0048,.0006),(.0040,.0018),(.0018,.0022)],14),[.7,1,1,1]))
     O['장식']=out(join(E),T);X0=.0830;O['방패']=out(join([shield(TB,X0,.5080,1.30)]),T);O['방패속']=out(join([emblem(TB,X0,.5080,.80,of=.0030)]),T);O['이름표']=out(join([patch(TB,-X0,.5080,.0400,.0130,th=.0032,rd=.2,rt=.2,nu=9,nv=9)]),T);A,B=badge(T);O['부대표']=out(join(A),T);O['부대구름']=out(join(B),T)
     # 몸통 반사띠: 앞섶에서 등을 돌아 반대 앞섶까지
     L=[];ys=[.4300,.4306,.4350,.4400,.4450,.4494,.4500];xo=.0385;m=121;z0=ZC
     f=cast(TB,[[xo,y,z0] for y in ys],[[0,0,1.]]*len(ys));a0=[np.arctan2(v[0],v[2]-z0) for v in f];G=[];N=[]
     for y,a in zip(ys,a0):
         th=np.linspace(a,2*np.pi-a,m);d=np.stack([np.sin(th),0*th,np.cos(th)],1);r=cast(TB,np.tile([0,y,z0],(m,1)),d);G.append(r);N.append(np.array([TB.near(v)[1] for v in r]))
-    G,N=np.array(G),np.array(N);assert not np.isnan(G).any();L.append(sheet(G,N,wt(TB,G.reshape(-1,3)),.0016))
+    G,N=np.array(G),np.array(N);assert not np.isnan(G).any();L.append(sheet(G,N,wt(TB,G.reshape(-1,3)),.0022+.0026*np.clip((np.abs(np.sin(np.linspace(a0[3],2*np.pi-a0[3],m)))-.75)/.2,0,1)[None]))   # 옆구리는 팔을 들 때 천이 접혀 조금 더 띄운다
     # 소매 반사띠
     for s in(1,-1):
         u=np.arange(40)/40*2*np.pi;G=[];N=[]
