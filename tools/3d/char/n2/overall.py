@@ -9,12 +9,6 @@ from scipy.ndimage import gaussian_filter1d as gf
 Y0=.3440;TH=.0034
 # 윗선: (앞 0 → 등 π, 높이). 가슴받이 모서리 → 옆구리 → 높은 등판
 TOP=np.array([(0,.5080),(.30,.5080),(.545,.5070),(.600,.4940),(.640,.4640),(.760,.4300),(1.00,.4140),(1.40,.4050),(1.80,.4060),(2.16,.4200),(2.42,.4460),(2.60,.4740),(2.70,.4830),(2.85,.4850),(np.pi,.4850)])
-def pantw():
-    """스트레이트진의 무게(반쪽 자료라 좌우를 뒤집어 읽는다): 허리 아래는 바지와 한 몸으로 움직여야 숙일 때 벌어지지 않는다"""
-    q=J['n2']['pants']['jeans'];p=U(q['p'],'<i2').reshape(-1,3)/65536.;w=U(q['w'],'u1').reshape(-1,4)/255.;j=U(q['j'],'u1').reshape(-1,4);W=np.zeros((len(p),27));np.add.at(W,(np.arange(len(p))[:,None],j),w);W/=W.sum(1)[:,None];K=cKDTree(p);mr=np.arange(27);mr[[13,14,15,16,17,18]]=[16,17,18,13,14,15]
-    def f(x):
-        s=x[0]<0;d,i=K.query([abs(x[0]),x[1],x[2]],8);k=1/(d+.004)**2;r=(W[i]*k[:,None]).sum(0)/k.sum();return r[mr] if s else r
-    return f
 def make():
     T,TB=cover('넣');T=exact(T);TB=exact(TB);R={};pw=pantw()
     def cs(th,y):
