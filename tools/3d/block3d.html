@@ -98,11 +98,11 @@ window.__ICA=window.__ICA||(()=>{const cv=document.createElement('canvas');cv.wi
  const mat=em=>{const k=Math.round((em||0)*100);let m=mats.get(k);if(!m){m=new THREE.MeshStandardMaterial({map:t,vertexColors:true,alphaTest:.5,roughness:.5,envMapIntensity:.15});if(k){m.emissive=new THREE.Color('#ffffff');m.emissiveMap=t;m.emissiveIntensity=k/100;}mats.set(k,m);}return m;};
  const quad=(k,sw,sh,fg,em)=>{const i=at(k),u0=((i%8)*128+6)/1024,v0=1-(((i/8)|0)*128+122)/1024,du=116/1024,geo=new THREE.PlaneGeometry(sw,sh),uv=geo.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,u0+uv.getX(j)*du,v0+uv.getY(j)*du);const c=new THREE.Color(fg),a=[];for(let j=0;j<uv.count;j++)a.push(c.r,c.g,c.b);geo.setAttribute('color',new THREE.Float32BufferAttribute(a,3));return new THREE.Mesh(geo,mat(em));};
  return {t,at,mat,quad};})();
-/* 구름 그림자: 모든 빛 받는 재질의 '해(직접광)'만 세계 좌표 구름 무늬로 군데군데 흐리게 — 하늘빛·환경광은 그대로라 그늘이 검지 않고 은은하다. 시각·세기(uCloud.x/.y)는 재질마다 복사되지 않는 공유 객체 하나로 넘긴다(일반 객체 값은 three가 복제하지 않음) */
-{const CL=window.__CLOUD||(window.__CLOUD={x:0,y:0}),SC=THREE.ShaderChunk;if(!SC.lights_fragment_end.includes('uCloud')){
- SC.lights_pars_begin+='\nuniform vec2 uCloud;float clH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float clN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(clH(i),clH(i+vec2(1,0)),f.x),mix(clH(i+vec2(0,1)),clH(i+vec2(1,1)),f.x),f.y);}\n';
- SC.lights_fragment_end+='\nif(uCloud.y>0.){vec3 cw=transpose(mat3(viewMatrix))*(-vViewPosition-viewMatrix[3].xyz);vec2 cp=cw.xz*.085+vec2(uCloud.x*.011,uCloud.x*.007);float cn=clN(cp)*.7+clN(cp*2.1+3.7)*.3;float cs=1.-uCloud.y*.5*smoothstep(.4,.82,cn);reflectedLight.directDiffuse*=cs;reflectedLight.directSpecular*=cs;}\n';
- for(const k of ['standard','physical','toon','lambert','phong'])if(THREE.ShaderLib[k])THREE.ShaderLib[k].uniforms.uCloud={value:CL};}}
+/* 구름 그림자(2026-12-31 다시, 시안): 빛 받는 재질의 '해(직접광)'만 구름 자리에서 줄인다 — 하늘빛은 그대로라 검지 않고, 이미 그늘인 곳은 더 어두워지지 않는다. 자리 계산(카메라→세계→해 방향으로 구름 높이까지)은 CPU가 한 장에 한 번 벡터 둘로 접어 넘기고(cldSync), 픽셀은 내적 둘과 sin 세 번뿐 — 텍스처·그리기 추가 없음. 값은 재질마다 복사되지 않는 일반 객체로 함께 쓴다. d = 낮·날씨(applyEnv), y = 이번 장 세기(숄더뷰에서만, 0이면 건너뜀), x = 구름 양 */
+{const CL=window.__CLOUD||(window.__CLOUD={x:0,y:0,d:0,A:{x:0,y:0,z:0,w:0},B:{x:0,y:0,z:0,w:0}}),SC=THREE.ShaderChunk;if(!SC.lights_fragment_end.includes('uCloud')){
+ SC.lights_pars_begin+='\nuniform vec2 uCloud;uniform vec4 uClA,uClB;\n';
+ SC.lights_fragment_end+='\nif(uCloud.y>0.){vec4 cv=vec4(-vViewPosition,1.);vec2 cq=vec2(dot(uClA,cv),dot(uClB,cv));cq+=.75*sin(cq.yx*vec2(.63,.71)+vec2(.4,2.1));vec4 cn=sin(vec4(cq,cq*2.3+1.7));float cs=1.-uCloud.y*smoothstep(uCloud.x-.13,uCloud.x+.13,cn.x*cn.y+.26*cn.z*cn.w);reflectedLight.directDiffuse*=cs;reflectedLight.directSpecular*=cs;}\n';
+ for(const k of ['standard','physical','toon','lambert','phong'])if(THREE.ShaderLib[k])Object.assign(THREE.ShaderLib[k].uniforms,{uCloud:{value:CL},uClA:{value:CL.A},uClB:{value:CL.B}});}}
 /* 둥근 상자는 만드는 데 품이 든다(꼭짓점마다 uv 계산): 같은 치수는 한 번만 만들고 베껴 쓴다 — 편집할 때마다 장면을 다시 짓는 시간을 줄인다 */const __RBC=window.__RBC||(window.__RBC=new Map()),RBX=(w=1,h=1,d=1,sg=2,rr=.1)=>{const k=w+','+h+','+d+','+sg+','+rr;let g=__RBC.get(k);if(!g){g=new RoundedBoxGeometry(w,h,d,sg,rr);if(__RBC.size>=6000)return g;__RBC.set(k,g);}return g.clone();};
 
 /* 신규 큰 건물 목록(분류별, '함수 이름 가로 세로'). BIG 번호 = 기존 6개 뒤로 이 순서 */
