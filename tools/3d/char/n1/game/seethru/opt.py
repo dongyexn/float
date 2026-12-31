@@ -27,5 +27,5 @@ def cull(z,nd=420,ring=1,extra=None,keep=None,fine=False,must=None):
     if keep:k|=(z['K'][Q[:,0]]==list(z['names']).index(keep[0]))&(V[Q][:,:,1].min(1)>keep[1])      # 골 사이로 실낱같이 비치는 받침 면은 남긴다
     if must is not None:k|=must
     Q2=Q[k];u=np.unique(Q2);mp=np.full(len(V),-1);mp[u]=np.arange(len(u));Q2=mp[Q2]
-    o={a:(z[a][u] if hasattr(z[a],'shape') and z[a].shape[:1]==(len(V),) else z[a]) for a in z};o['Q']=Q2;o['F']=np.concatenate([Q2[:,[0,1,2]],Q2[:,[0,2,3]]])
+    o={a:(z[a][u] if hasattr(z[a],'shape') and z[a].shape[:1]==(len(V),) else z[a]) for a in z};o['Q']=Q2;o['F']=np.concatenate([Q2[:,[0,1,2]],Q2[:,[0,2,3]]]);o['kept']=k
     print('보이는 면',int(vis.sum()),'남긴 면',len(Q2),'/',len(Q),' 점',len(u),'/',len(V));return o
