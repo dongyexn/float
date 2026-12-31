@@ -1,6 +1,7 @@
 """간판 서체 굽기: 간판에 쓰는 글자의 윤곽만 뽑아 signfont.js로(글꼴 파일을 불러오지 않으므로 늦게 뜨거나 깨지지 않는다)
-   python3 signfont.py <@fontsource 폴더>      kmod.js의 이름(SN·NMS·SHW)이나 서체 배정(FNO)을 바꾸면 다시 돌린다
-   받는 곳: npm i @fontsource/{jua,black-han-sans,do-hyeon,nanum-myeongjo,gowun-batang,yeon-sung,gaegu,sunflower,bagel-fat-one} (모두 SIL OFL 1.1), 미소는 uinote/MisoB.woff2
+   python3 signfont.py <node_modules 폴더>      kmod.js의 이름·부제(SN·NMS·SHW)나 서체 배정(FNO)을 바꾸면 다시 돌린다
+   받는 곳: npm i @kfonts/{bm-euljiro,maruburi,line-seed-sans-kr} @noonnu/{cafe24-classic-type-regular,cafe24-danjunghae,cafe24-ohsquare,cafe24-ssurround,cafe24-shiningstar} @fontsource/{jost,dela-gothic-one},
+     KCC간판체 = raw.githubusercontent.com/projectnoonnu/noonfonts_2302/main/KCC-Ganpan.woff2 → kcc/ 에. 모두 SIL OFL 1.1(ASSETS.md)
    필요: pip install fonttools brotli opencv-python-headless.  좌표: 한 칸 = 1000, x는 왼쪽부터, y는 가운데가 0(아래로 +)"""
 import sys,os,re,glob,json,subprocess
 from fontTools.ttLib import TTFont
@@ -9,14 +10,20 @@ import numpy as np,cv2
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 D=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
-# 서체: (폴더, 굵기, 크기 배율, 획 덧살(칸의 1/1000), 자간)
-F={'miso':(None,0,1,0,0),'jua':('jua',400,1.0,0,0),'black':('black-han-sans',400,.98,0,10),'dohy':('do-hyeon',400,1.02,10,10),'myeo':('nanum-myeongjo',800,1.0,34,10),'gowu':('gowun-batang',700,1.0,40,10),'yeon':('yeon-sung',400,1.05,34,0),'gaeg':('gaegu',700,1.06,42,-60),'sunf':('sunflower',700,1.0,8,0),'bagel':('bagel-fat-one',400,1.0,0,0)}
+# 서체: (파일 — 폴더 아래 경로 또는 @fontsource의 (이름, 굵기), 크기 배율, 획 덧살(칸의 1/1000), 자간)
+F={'miso':(D+'/uinote/MisoB.woff2',1,0,0),'eul':('@kfonts/bm-euljiro/BMEULJIROTTF.woff2',1.06,0,0),'kcc':('kcc/KCC-Ganpan.woff2',1.0,0,0),'clas':('@noonnu/cafe24-classic-type-regular/fonts/*.woff2',1.0,6,0),'danj':('@noonnu/cafe24-danjunghae/fonts/*.woff',1.02,8,10),'maru':('@kfonts/maruburi/MaruBuri-Bold.woff2',1.0,14,0),
+   'seed':('@kfonts/line-seed-sans-kr/LINESeedKR-Bd.woff2',1.0,0,-10),'ohsq':('@noonnu/cafe24-ohsquare/fonts/*.woff',1.02,0,-10),'ssur':('@noonnu/cafe24-ssurround/fonts/*.woff',1.0,0,-20),'shin':('@noonnu/cafe24-shiningstar/fonts/*.woff',1.12,34,-10),'jost':(('jost',600),1.0,6,0),'dela':(('dela-gothic-one',400),1.0,0,0)}
+KR=re.compile('[가-힣]');JP=re.compile('[ぁ-んァ-ン]')
+def subf(f,u):  # front.js sfOf와 같다
+    return 'dela' if JP.search(u) else (f if f in('eul','kcc','ssur') else 'seed') if KR.search(u) else 'maru' if f in('clas','danj','maru','shin') else 'jost'
 use=json.loads(subprocess.run(['node','-e','''const s=require("fs").readFileSync(process.argv[1],"utf8"),cut=(a,b)=>{const i=s.indexOf(a)+a.length;return s.slice(i,s.indexOf(b,i));};
-const SN=eval("("+cut("const SN=",";{const PL")+")"),NMS=eval("("+cut("const NMS=",",\\n NK=")+")"),SHW=eval("("+cut("SHW=",",\\n")+")"),FNO=eval(cut("FNO=",",/*FNO*/"));const O={};const add=(f,t)=>{O[f]=(O[f]||"")+t;};
-for(const k in SN)if(!NMS[k])add(FNO(k),SN[k][0]);for(const k in NMS)for(const n of NMS[k]){const [t,f]=n.split("|");add(f||FNO(k),t);}for(const k in SHW)add(FNO(k),SHW[k]);console.log(JSON.stringify(O))''',D+'/kmod.js'],capture_output=True,text=True,check=True).stdout)
+const U=[];const SN=eval("("+cut("const SN=",";{const PL")+")"),NMS=eval("("+cut("const NMS=",",\\n NK=")+")"),SHW=eval("("+cut("SHW=",",\\n")+")"),FNO=eval(cut("FNO=",",/*FNO*/"));const O={};const add=(f,t)=>{O[f]=(O[f]||"")+t;};
+for(const k in SN)if(!NMS[k])add(FNO(k),SN[k][0]);for(const k in NMS)for(const n of NMS[k]){const [t,f,u]=n.split("|");add(f||FNO(k),t);if(u)U.push([f||FNO(k),u]);}for(const k in SHW)add(FNO(k),SHW[k]);console.log(JSON.stringify([O,U]))''',D+'/kmod.js'],capture_output=True,text=True,check=True).stdout)
+use,U=use
+for f,u in U:use[subf(f,u)]=use.get(subf(f,u),'')+u
 def faces(k):
-    d,w=F[k][:2]
-    return [TTFont(D+'/uinote/MisoB.woff2')] if d is None else [TTFont(p) for p in glob.glob(f'{SRC}/{d}/files/*-{w}-normal*.woff2')]
+    d=F[k][0]
+    return [TTFont(p) for p in (glob.glob(f'{SRC}/@fontsource/{d[0]}/files/*-{d[1]}-normal*.woff2') if isinstance(d,tuple) else [d] if d[0]=='/' else glob.glob(f'{SRC}/{d}'))]
 def find(T,c):
     for t in T:
         n=t.getBestCmap().get(ord(c))
@@ -52,11 +59,11 @@ def path(gs,n,M):
     return s
 PR='구름빵집책방꽃치킨커피';H0=.86;out={};miss=[]
 for k,txt in use.items():
-    T=faces(k);h,mid=meas(T,PR);S=F[k][2]*H0/h;o={}
+    T=faces(k);h,mid=meas(T,'HEOLN' if k=='jost' else PR if k!='dela' else 'らめん雲');S=F[k][1]*(.70 if k=='jost' else H0)/h;o={}
     for c in sorted(set(txt)-{' '}):
         r=find(T,c)
         if not r:miss.append((k,c));continue
-        t,n=r;gs=t.getGlyphSet();q=S*1000/t['head'].unitsPerEm;o[c]=[round(gs[n].width*q)+F[k][4],path(gs,n,(q,0,0,-q,0,mid*S*1000))]
-    out[k]={'e':F[k][3],'g':o};print(k,len(o),'자')
+        t,n=r;gs=t.getGlyphSet();q=S*1000/t['head'].unitsPerEm;o[c]=[round(gs[n].width*q)+F[k][3],path(gs,n,(q,0,0,-q,0,mid*S*1000))]
+    out[k]={'e':F[k][2],'g':o};print(k,len(o),'자')
 print('빠진 글자',miss);js='/* signfont.py가 만든다 — 손으로 고치지 않는다. 간판 서체 윤곽(출처·라이선스: ASSETS.md) */window.__SGF='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(D+'/signfont.js','w').write(js);print(len(js)//1024,'KB')

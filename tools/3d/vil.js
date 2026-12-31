@@ -348,7 +348,7 @@ const JSTORE=(o={})=>{const IC=o.ic||"s_ramen",NR=o.nor||"norR",KW=o.k||"kiwaJ";
  for(const x of [.36,.56])b.geo('wd',cyl(.055,.05,.12,10),M4(x,.06,.76));nobori(b,-.7,.76,'#c8402f',IC);return b.done();};
 
 /* ================= 무늬 묶음(배열 텍스처 256×256) ================= */
-const NL=136,PX=256;let AT=null;const SLOT={},XT=[],XM=[];/* 덧붙임: XT=[이름,캔버스 함수] XM=[이름,무늬,색,꾸밈] *//* 이름 → [층,u0,v0,가로,세로] */
+const NL=144,PX=256;let AT=null;const SLOT={},XT=[],XM=[];/* 덧붙임: XT=[이름,캔버스 함수] XM=[이름,무늬,색,꾸밈] *//* 이름 → [층,u0,v0,가로,세로] */
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c;};
 const txt=(w,h,bg,f)=>({image:cvs(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);f(g,w,h);})});
 /* 간판 문양: 색칠한 판에 단색 문양(본편 간판 문양 __ICON) — [바탕, 문양 열쇠] */
@@ -391,19 +391,23 @@ if(vWx>.5&&vNy>.9&&vL.y>.9&&vN<.5){/* 평지붕: 물이 고였다 마른 얼룩 
 if(vRm.x>.5){/* 창 속 공간(2026-12-31, KMOD.md '창 속'): 유리 한 장 뒤에 바닥·천장·옆벽·뒷벽과 가운데 물건 겹이 제 깊이에 있는 것처럼 — 걸으면 안이 따로 움직인다. 삼각형은 늘지 않는다 */
  vec3 rN=normalize(vNo),rT=vec3(rN.z,0.,-rN.x),wv=transpose(mat3(viewMatrix))*(isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition));float ca=cos(vRm.w),sa=sin(vRm.w);vec3 lv=vec3(ca*wv.x-sa*wv.z,wv.y,sa*wv.x+ca*wv.z);
  float fc=dot(lv,rN),vz=max(fc,.14),md=vRm.x,ly=floor(vQ.x+.5);vec2 rd=-vec2(dot(lv,rT),lv.y)/vz,sz=max(vRm.yz,vec2(.05)),p=vUa*sz;
- float y0=.125+.60*floor((vL.y-.125)/.60+.03),yt=y0+.575,D=md>2.5?.50:md>1.5?.42:.32,hw=vh2(vec2(vQ.z*.37,4.3)+vB*vec2(3.17,5.91)),x0=-.12*sz.x-.02,xw=1.24*sz.x+.04;vec2 q=vec2(md<1.5?p.x:dot(vL,rT)+vB.x*.37+vB.y*.61,vL.y);if(md<1.5&&sz.y>.62){y0=vL.y-p.y-.06;yt=y0+sz.y+.12;}
+ float y0=.125+.60*floor((vL.y-.125)/.60+.03),yt=y0+.575,D=md>3.5?.72:md>2.5?.50:md>1.5?.42:.32,hw=vh2(vec2(vQ.z*.37,4.3)+vB*vec2(3.17,5.91)),x0=-.12*sz.x-.02,xw=1.24*sz.x+.04;vec2 q=vec2(md<1.5?p.x:dot(vL,rT)+vB.x*.37+vB.y*.61,vL.y);if(md<1.5&&sz.y>.62){y0=vL.y-p.y-.06;yt=y0+sz.y+.12;}
  float ty=rd.y>0.?(yt-q.y)/max(rd.y,1e-4):(y0-q.y)/min(rd.y,-1e-4),tx=md<1.5?(rd.x>0.?(x0+xw-q.x)/max(rd.x,1e-4):(x0-q.x)/min(rd.x,-1e-4)):99.,t=min(D,min(tx,ty)),wb=md<1.5?xw:.78;vec2 h=q+rd*t;float uy=clamp((h.y-y0)/(yt-y0),.01,.99),ld=max(0.,vLd-.3)+(md>1.5?.6:0.);vec3 rc;
- if(t>=D-1e-5)rc=textureLod(tA,vec3(md<1.5?clamp((h.x-x0)/wb,.005,.995):fract(h.x/wb),uy,ly),ld).rgb*mix(.80,1.,smoothstep(0.,.10,h.y-y0));
+ if(md>3.5){/* 4 편의점(실제 매장 사진 참고): 뒷벽 두 장을 번갈아 · 천장 형광등 줄 · 반들거리는 타일 바닥 */ld=max(0.,vLd+log2(max(.02,min(sz.x,sz.y))/.62)-.5);
+  if(t>=D-1e-5){float w=h.x/.62;rc=textureLod(tA,vec3(clamp(fract(w),.003,.997),uy,ly+mod(floor(w),2.)),ld).rgb;}
+  else if(rd.y>0.){float lx=abs(fract(h.x/.27)-.5)*.27;rc=vec3(.90,.92,.92)+.20*exp(-lx*lx*900.);rc=mix(rc,vec3(1.25),1.-smoothstep(.010,.015,lx));rc*=mix(1.,.93,step(.96,fract(t/.20)));}
+  else{vec2 g_=abs(fract(vec2(h.x,t)/.105)-.5);float lx=abs(fract(h.x/.27)-.5)*.27;rc=vec3(.86,.85,.82)*mix(1.,.90,smoothstep(.462,.485,max(g_.x,g_.y)))+.14*exp(-lx*lx*500.)*smoothstep(.1,.5,t);rc*=mix(1.,.80,smoothstep(D*.75,D,t));}}
+ else if(t>=D-1e-5)rc=textureLod(tA,vec3(md<1.5?clamp((h.x-x0)/wb,.005,.995):fract(h.x/wb),uy,ly),ld).rgb*mix(.80,1.,smoothstep(0.,.10,h.y-y0));
  else if(ty<=tx){if(rd.y<0.){float pl=fract(t*11.);rc=(md>2.5?vec3(.60,.47,.33):vec3(.56,.38,.22))*(.90+.10*smoothstep(0.,.10,pl)*(.8+.4*vh2(vec2(floor(t*11.),floor(h.x*3.)))));}else rc=vec3(.80,.75,.66);}
  else rc=textureLod(tA,vec3(rd.x>0.?.985:.015,uy,ly),ld+1.).rgb*.80;
- float tm=D*.46;if(tm<t){vec2 m=q+rd*tm;float my=(m.y-y0)/(yt-y0),mx=md<1.5?(m.x-x0)/xw:fract(m.x/.92+.31);if(my>.01&&my<.99&&mx>.004&&mx<.996){vec4 c=textureLod(tA,vec3(mx,my,ly+1.),ld);if(c.a>.5){rc=c.rgb;t=tm;}}}
- rc*=mix(1.08,.70,t/D);rc=max(vec3(0.),mix(vec3(dot(rc,vec3(.3,.59,.11))),rc,1.32));
+ float tm=D*.46;if(md>3.5){/* 진열대 두 줄 */for(int i=0;i<2;i++){tm=i<1?.20:.45;if(tm>=t)break;vec2 m=q+rd*tm;float k_=i<1?.80:.92,my=(m.y-y0)/(yt-y0)/k_,w=m.x/(.62*k_)+(i<1?.18:.67);if(my>.005&&my<.99){vec4 c=textureLod(tA,vec3(clamp(fract(w),.003,.997),my,ly+2.+mod(floor(w)+float(i),2.)),ld);if(c.a>.5){rc=c.rgb*(i<1?1.:.93);t=tm;break;}}}}else if(tm<t){vec2 m=q+rd*tm;float my=(m.y-y0)/(yt-y0),mx=md<1.5?(m.x-x0)/xw:fract(m.x/.92+.31);if(my>.01&&my<.99&&mx>.004&&mx<.996){vec4 c=textureLod(tA,vec3(mx,my,ly+1.),ld);if(c.a>.5){rc=c.rgb;t=tm;}}}
+ rc*=md>3.5?mix(1.04,.90,t/D):mix(1.08,.70,t/D);rc=max(vec3(0.),mix(vec3(dot(rc,vec3(.3,.59,.11))),rc,1.32));
  if(md<2.5){/* 커튼·블라인드: 유리 바로 뒤 */vec2 u=(p+rd*.018)/sz;float hc=fract(hw*17.3);vec3 cc=hc<.34?vec3(.93,.88,.76):hc<.52?vec3(.55,.70,.60):hc<.70?vec3(.88,.62,.48):hc<.86?vec3(.58,.74,.84):vec3(.86,.78,.60);float e=min(u.x,1.-u.x)*sz.x,cw=(.055+.05*fract(hw*7.1))*min(1.,sz.x*2.4)*(1.-.30*smoothstep(.45,.75,1.-u.y)*smoothstep(1.,.7,1.-u.y));
   if(md<1.5){if(hw<.46){if(e<cw)rc=cc*(.84+.16*sin(u.x*sz.x*170.));else if(e<cw+.008)rc*=.72;}else if(hw<.58){float b=.38+.3*fract(hw*31.);if(1.-u.y<b)rc=cc*(.90+.06*step(.5,fract(u.y*sz.y*26.)));}else if(hw<.68&&u.y<.40)rc=cc*(.88+.12*sin(u.x*sz.x*150.));}
   else if(hw<.30){float b=.20+.35*fract(hw*31.);if(1.-u.y<b)rc=vec3(.86,.85,.80)*(.78+.22*smoothstep(.0,.35,fract(u.y*sz.y*42.)));}}
  /* 유리: 비스듬할수록 하늘이 비치고, 빛줄기는 보는 쪽에 따라 미끄러진다. 위쪽은 창틀 그늘 */rc*=mix(.62,1.,smoothstep(0.,.07,sz.y-p.y))*mix(.80,1.,smoothstep(0.,.03,min(p.x,sz.x-p.x)));
  float fr=.02+.60*pow(1.-clamp(fc,0.,1.),3.),bd=fract((p.x+p.y*.55)*1.5+hw+rd.x*.10);bd=smoothstep(.06,.09,bd)*smoothstep(.24,.21,bd)+.7*smoothstep(.29,.31,bd)*smoothstep(.36,.34,bd);vec3 gs=mix(vec3(.74,.88,.96),vec3(.36,.64,.86),vUa.y);float day=1.-winK;rc=mix(rc,gs,min(.85,fr+.10*bd)*mix(.12,1.,day));
- float on=vN>1.5||vQ.z>254.5?1.:step(vh2(vec2(vQ.z*.37,1.7)+vB*vec2(7.13,3.71)),winF*1.6)*step(.001,winF);diffuseColor.rgb=rc*mix(1.,mix(.34,.20,on),winK)*.55;vE=rc*.42*day+rc*vec3(1.34,.86,.46)*on*winK*(md>2.5?1.0:.92);vN=-1.;}
+ float on=vN>1.5||vQ.z>254.5?1.:step(vh2(vec2(vQ.z*.37,1.7)+vB*vec2(7.13,3.71)),winF*1.6)*step(.001,winF);diffuseColor.rgb=rc*mix(1.,mix(.34,.20,on),winK)*.55;vE=md>3.5?rc*.56*day+rc*vec3(1.02,.93,.80)*winK:rc*.42*day+rc*vec3(1.34,.86,.46)*on*winK*(md>2.5?1.0:.92);vN=-1.;}
 if(vN>21.5)/* 22 진열한 물건: 밤엔 진열등을 받는다 */vE=vColor.rgb*vec3(1.05,.70,.40)*.62*winK;else if(vN>20.5)/* 간판 글자: 밤엔 제 색으로 켜진다 */vE=(vColor.rgb*.75+.10)*vec3(1.15,.90,.62)*winK*.95+vColor.rgb*.22*(1.-winK);
 if(vN>1.5&&vN<2.5)vE=vT.rgb*mix(vec3(.12),vec3(.92,.72,.5)*.75,winK);
 if(vN>9.5&&vN<10.5)/* 떠 있는 구름 옆면: 하늘빛이 밑에서 비친다 */vE=vColor.rgb*vec3(.13,.18,.27)*(1.-.75*winK);else if(vN>13.5&&vN<14.5)diffuseColor.rgb*=uGtV*mix(vec3(1.),vec3(.42,.55,.62),winK);/* 풀: 땅과 같은 철 색 */else if(vN>16.5&&vN<17.5)/* 수정 둘레 금 고리 */vE=vColor.rgb*vColor.rgb*vec3(1.,.8,.5)*.75*winK;else if(vN>12.5&&vN<13.5)/* 대리석 벽: 그늘에서도 우윳빛 */vE=vColor.rgb*vec3(.17,.165,.18)*(1.-.75*winK);
