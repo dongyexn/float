@@ -10,7 +10,7 @@ def one(ks,v):return [pc(J['one'][ks][k]) for k in v]
 def cov(o):
     """알이 얹히는 겉면: 옷 종류마다 실제로 입는 천만 센다(여러 옷을 겹쳐 재면 얇은 옷에서 줄이 뜬다)"""
     tp=lambda k:cloth(J['n2']['tops'][k])[:3]
-    L={'':lambda:[tp('긴팔티'),pc(J['shirt2']['셔츠']['깃'])],'오버':lambda:[tp('오버긴'),pc(J['shirt2']['셔츠|o']['깃'])]+one('승복',['깃평']),'니트':lambda:[tp('맨투맨'),tp('니트')],'장삼':lambda:[outer('장삼')]+one('승복',['장삼깃']),'가사':lambda:[outer('장삼')]+one('승복',['장삼깃','가사','가사단'])}.get(o,lambda:[outer(o)])()
+    L={'':lambda:[tp('긴팔티'),pc(J['shirt2']['셔츠']['깃'])],'오버':lambda:[tp('오버긴'),pc(J['shirt2']['셔츠|o']['깃'])]+one('승복',['깃평']),'니트':lambda:[tp('맨투맨'),tp('니트')],'장삼':lambda:[outer('장삼')]+one('승복',['장삼깃']),'가사':lambda:[outer('장삼')]+one('승복',['가사깃','가사','가사단'])}.get(o,lambda:[outer(o)])()
     P,N,W=[np.vstack([l[i] for l in L]) for i in range(3)];m=(N*un((P-[0,0,ZC])*[1,0,1]+[0,.02,0])).sum(1)>.05;return P[m],N[m],W[m]
 def snug(P,N,X):
     """당겨 놓은 줄을 겉면에 붙인다: 들린 데는 내려앉히고 묻힌 데는 밀어낸다. 알 반지름의 3/4 높이라 알이 천에 살짝 눌린다"""
@@ -18,6 +18,13 @@ def snug(P,N,X):
     for it in range(260):
         X[1:-1]=X[1:-1]*.6+(X[:-2]+X[2:])*.2
         d,j=T.query(X,14);w=1/(d+.003)**2;w/=w.sum(1)[:,None];n=un((N[j]*w[...,None]).sum(1));e=(((X[:,None]-P[j])*n[:,None]).sum(2)*w).sum(1);X+=n*np.clip(RB*.75-e,-.004,.004)[:,None]*.7;X=(X+X[::-1]*[-1,1,1])/2
+    # 앞자락: 옆으로는 정한 곡선 그대로 늘어지고 높이만 겉면을 따른다(깃·가사 턱에 옆으로 밀려 줄이 휘었다)
+    from scipy.interpolate import PchipInterpolator as PI
+    H=np.array([h[:2] for h in S.HALF if h[2]<1]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(H,axis=0).T))];v=np.linspace(0,l[-1],400);D=np.stack([PI(l,H[:,0])(v),PI(l,H[:,1])(v)],1);D=np.vstack([D[::-1]*[-1,1],D]);F=P[P[:,2]>ZC];FT=cKDTree(F[:,:2])
+    k=sm(.592,.566,X[:,1])*(X[:,2]>ZC);d,j=cKDTree(D).query(X[:,:2]);X[:,:2]+=(D[j]-X[:,:2])*k[:,None];z=np.array([F[q,2].max() if len(q) else np.nan for q in FT.query_ball_point(X[:,:2],.0075)]);z=np.where(np.isnan(z),X[:,2],z+RB*.62);z0=z.copy()
+    for _ in range(30):z[1:-1]=np.maximum((z[:-2]+2*z[1:-1]+z[2:])/4,z0[1:-1]-.0012)
+    X[:,2]+=(z-X[:,2])*k
+    for _ in range(3):X[1:-1]=(X[:-2]+2*X[1:-1]+X[2:])/4
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];return np.stack([np.interp(np.linspace(0,s[-1],len(X)),s,X[:,k]) for k in range(3)],1)
 def beads(o):
     P,N,W=cov(o);T=cKDTree(P);X=snug(P,N,path((P,N,W),260));d=T.query(X)[0];print(o or '셔츠·티','줄과 천 사이',(d.min()*1e3).round(1),(d.max()*1e3).round(1),'mm')

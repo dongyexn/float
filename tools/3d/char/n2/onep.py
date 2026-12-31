@@ -365,10 +365,10 @@ def full(T):
 def robeT():
     """장삼(jacket.py 장삼) 겉면: 전체, 몸통"""
     from body import AX
-    q=J['outer']['장삼'];p=U(q['p'],'<i2').reshape(-1,3)/16384.;ja=U(q['ja'],'<i2').reshape(-1,4)/16384.;jb=U(q['jb'],'<i2').reshape(-1,4)/16384.;I=U(q['i'],'<u2').reshape(-1,3);I=I[jb[I][:,:,3].max(1)<.3]
+    q=J['outer']['장삼'];p=U(q['p'],'<i2').reshape(-1,3)/16384.;ja=U(q['ja'],'<i2').reshape(-1,4)/16384.;jb=U(q['jb'],'<i2').reshape(-1,4)/16384.;I=U(q['i'],'<u2').reshape(-1,6);I=I[jb[I][:,:,3].max(1)<.3].reshape(-1,3)
     def sub(m):
         t=I[m];u,v=np.unique(t,return_inverse=True);g=lambda k,T_,w,s_:(U(q[k],T_).reshape(-1,w)[u]/s_);T=Tee(dict(p=p[u].ravel(),n=g('n','i1',3,127.).ravel(),i=v.reshape(-1),j=g('j','u1',4,1).astype(int).ravel(),w=g('w','<u2',4,65535.).ravel()));T.g=g('g','u1',1,255.).ravel();return full(T)
-    wj=U(q['w'],'<u2').reshape(-1,4)/65535.;aw=(wj*np.isin(U(q['j'],'u1').reshape(-1,4),[5,6,7,8,9,10,11,12,23,24,25,26])).sum(1);arm=(aw[I].mean(1)>.40)&(np.abs(p[I][:,:,0]).mean(1)>.10);return sub(np.ones(len(I),bool)),sub(~arm),sub(arm),AX
+    wj=U(q['w'],'<u2').reshape(-1,4)/65535.;aw=(wj*np.isin(U(q['j'],'u1').reshape(-1,4),[5,6,7,8,9,10,11,12,23,24,25,26])).sum(1);I6=I.reshape(-1,6);arm=((aw[I6].mean(1)>.40)&(np.abs(p[I6][:,:,0]).mean(1)>.10)).repeat(2);return sub(np.ones(len(I),bool)),sub(~arm),sub(arm),AX
 def loop(T,c,d,of=0,m=150):
     """c에서 d 방향들로 쏘아 만난 고리(펴서 고르게)"""
     G=fillring(cast(T,np.tile(c,(len(d),1)),d))
@@ -387,10 +387,10 @@ def kasa(T,TB,TA,AX,h=.0066,yb=.1240,ta=.148):
     """가사: 왼 어깨를 덮고 오른쪽 겨드랑이 밑을 지나 정강이까지 몸을 한 바퀴 감싼 큰 천. 장삼 겉면의 면을 그대로 떼어 띄우므로 장삼과 똑같이 움직인다"""
     # 비스듬한 위 가장자리(앞뒤로 같은 선): 깃 바깥을 따라 내려와 오른쪽 겨드랑이 밑으로
     from scipy.interpolate import PchipInterpolator as PI
-    yt=PI([-.30,-.14,-.06,0,.020,.055,.078,.090,.4],[.410,.418,.455,.487,.503,.550,.606,.665,1.5])
+    yt=PI([-.30,-.14,-.06,0,.020,.040,.054,.064,.4],[.410,.418,.455,.487,.505,.548,.610,.720,1.8])
     aw=np.zeros(len(T.P));np.add.at(aw,np.arange(len(T.P)).repeat(4),(T.W*np.isin(T.J,[5,6,7,8,9,10,11,12,23,24,25,26])).ravel())
     def F(p,arm=None):   # 소매 면은 팔을 따라 ta까지, 몸통 면은 비스듬한 선 밑에서 밑단까지
-        f=(yt(p[:,0])-p[:,1])*.72;a_=arm;return np.where(a_,np.minimum(f,ta-AX.q(np.abs(p))[0]),np.minimum(f,p[:,1]-yb))
+        f=(yt(p[:,0])-p[:,1])*.72;a_=arm;g_=np.where(p[:,1]>.585,np.hypot(p[:,0],p[:,2]-.105)-.0890,1.);return np.where(a_,np.minimum(f,ta-AX.q(np.abs(p))[0]),np.minimum(np.minimum(f,g_),p[:,1]-yb))
     PP=T.P;_,k0,k1=np.unique(np.round(PP*6000).astype(int),axis=0,return_index=True,return_inverse=True);I=k0[k1.ravel()][T.I].reshape(-1,6);cm=PP[I].mean(1);am=(aw[T.I].reshape(-1,6).mean(1)>.40)&(np.abs(cm[:,0])>.10);k_=(F(cm,am)>0)&~(am&(cm[:,0]<0));I=I[k_];us,iv=np.unique(I,return_inverse=True);P=PP[us].copy();va=np.zeros(len(PP),bool);va[I[am[k_]].ravel()]=1;va[I[~am[k_]].ravel()]=0;va=va[us];nr=lambda i,x:(TA if va[i] else TB).near(x)
     F_=F;F=lambda p,a=None:F_(p,va[R] if a is None else a);Q=iv.reshape(-1,6);qs=[]
     # 두 세모 → 네모
@@ -420,29 +420,52 @@ def kasa(T,TB,TA,AX,h=.0066,yb=.1240,ta=.148):
         for i,v in q.items():P[i]=v
     N=np.array([nr(i,x)[1] for i,x in enumerate(P)]);W=[(TA if va[i] else TB).wt(x) for i,x in enumerate(P)]
     for _ in range(3):N=un(np.array([N[i]+sum(N[j] for j in ad[i])/len(ad[i]) for i in range(len(N))]))
-    V=list(P+N*(h+HF(P[:,1],P[:,2]))[:,None]);K=[.92 if i in rs else 1. for i in range(len(P))];o=len(V);ix={r:o+i for i,r in enumerate(R)}
+    V=list(P+N*(.0010+(h+HF(P[:,1],P[:,2])-.0010)*low(P))[:,None]);K=[.92 if i in rs else 1. for i in range(len(P))];o=len(V);ix={r:o+i for i,r in enumerate(R)}
     for r in R:V.append(P[r]+N[r]*.0004);W.append(W[r]);K.append(.62)
     for a,b in rim.items():qs.append([b,a,ix[a],ix[b]])
     ga=[(TA if va[i] else TB).ga(P[i]) for i in range(len(P))];ga+=[ga[r] for r in R]
     return np.array(V),qs,W,K,yt,type('G',(),dict(P=T.P,g=T.g,it=iter(ga),ga=lambda s,x:next(s.it)))()
+def band(T,wd=.0330):
+    """큰 옷의 깃: 오른쪽 앞에서 목 뒤를 돌아 왼쪽 앞, 오른쪽 허리까지 이음새 없는 한 줄. 안쪽 가장자리가 앞 트임과 목둘레 끝을 덮는다"""
+    from scipy.interpolate import PchipInterpolator as PI
+    R=lambda th,r,y:(np.sin(np.deg2rad(th))*r,y,.105+np.cos(np.deg2rad(th))*r)
+    nk=[(46,.0700,.6240),(66,.0745,.6355),(90,.0795,.6440),(120,.0825,.6450),(150,.0795,.6400),(180,.0760,.6385)]
+    fr=lambda sd,pts:[T.at(x*sd,y)[0]+[0,0,.002] for x,y in pts]
+    v=[(.0325,.6060),(.0190,.5790),(.0060,.5520)]
+    A=fr(-1,[(-.0190,.5060),(-.0070,.5250)]+v[::-1])+[np.array(R(-t,r,y)) for t,r,y in nk]+[np.array(R(t,r,y)) for t,r,y in nk[-2::-1]]+fr(1,v+[(-.0060,.5250),(-.0210,.4900),(-.0370,.4450),(-.0500,.3900),(-.0560,.3400),(-.0575,.2950)])
+    A=np.array(A);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];m=150;X=np.stack([PI(s,A[:,k])(np.linspace(0,s[-1],m)) for k in range(3)],1)
+    for _ in range(14):X[1:-1]=(X[:-2]+2*X[1:-1]+X[2:])/4
+    t=un(np.gradient(X,axis=0));u=np.linspace(0,1,m)
+    out_=un(np.stack([X[:,0],0*u,X[:,2]-.105],1));bk=sm(.150,.105,X[:,2])[:,None];n=un(np.array([0,.25,1.])*(1-bk)+(out_*.62+np.array([0,.78,0]))*bk)   # 겉면 방향의 큰 흐름
+    for _ in range(12):n[1:-1]=(n[:-2]+2*n[1:-1]+n[2:])/4
+    b=un(np.cross(n,t));b*=np.sign((b*np.where(X[:,2:]>.15,[1.,-.4,0],out_*.6-[0,.8,0])).sum(1)*np.where(X[:,2]>.15,np.where(u>.5,1,-1),1))[:,None]
+    for _ in range(12):b[1:-1]=un(b[:-2]+2*b[1:-1]+b[2:])
+    of=.0006+.0030*sm(.30,.55,u);ks=[0,.03,.14,.34,.56,.78,.97,1.];G=np.array([X+b*wd*k for k in ks]);M=np.zeros_like(G)
+    def hug(g):
+        for a,k in enumerate(ks):
+            for i in range(m):
+                q,nn=T.near(g[a,i]);nn=nn*np.sign(nn@n[i]+1e-9);h=(g[a,i]-q)@nn;M[a,i]=nn;w=sm(.10,.40,k);g[a,i]+=n[i]*np.clip((of[i]-h)*w+max(0,of[i]*.5-h)*(1-w),-.02,.02)
+        return g
+    for it in range(6):
+        G=hug(G)
+        for _ in range(5):G[:,1:-1]=(G[:,:-2]+2*G[:,1:-1]+G[:,2:])/4
+        G[2:-2]=(G[1:-3]+2*G[2:-2]+G[3:-1])/4
+    N=np.cross(np.gradient(G,axis=0),np.gradient(G,axis=1));N=un(N);N*=np.sign((N*n[None]).sum(2))[...,None]
+    return G,N,[T.wt(x) for x in G.reshape(-1,3)]
+BN={}
+def low(P):   # 1 = 제 높이, 0 = 깃 밑
+    P=np.atleast_2d(P);d=BN['t'].query(P)[0];return 1-(1-sm(.006,.026,d))*sm(.512,.540,P[:,1])*sm(-.005,.012,P[:,0])
 def robe():
     """장삼(큰 옷)에 얹는 조각: 넓은 동정 깃, 앞섶, 가사"""
     O={};T0=exact(mk('긴팔티'));T,TB,TA,AX=robeT()
-    def lap(sd,end,wd,of):
-        L=T0.P[T0.f[T0.neck]];c=np.array([0,.105]);a=np.arctan2(L[:,0],L[:,2]-c[1]);r=np.hypot(L[:,0],L[:,2]-c[1]);o=np.argsort(a);a,r,y=a[o],r[o],L[o,1];I=lambda th,v:np.interp(th,np.r_[a[-1]-2*np.pi,a,a[0]+2*np.pi],np.r_[v[-1],v,v[0]])
-        X=[np.array([sd*np.sin(th)*(I(th,r)+.0190),I(th,y)-.0060,c[1]+np.cos(th)*(I(th,r)+.0190)]) for th in np.linspace(np.pi,1.15,12)]
-        from scipy.interpolate import PchipInterpolator as PI
-        p=X[-1];P=np.array([(p[0],p[1]),(sd*.0400,.5830),(0,.5250),*end]);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];v=np.linspace(0,s[-1],34)[1:]
-        for x,y_ in zip(PI(s,P[:,0])(v),PI(s,P[:,1])(v)):X.append(T.at(x,y_)[0])
-        X=np.array(X);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];X=np.stack([np.interp(np.linspace(0,s[-1],64),s,X[:,k]) for k in range(3)],1)
-        for _ in range(8):X[1:-1]=(X[:-2]+2*X[1:-1]+X[2:])/4
-        return ribbon(T,X,wd,of,.0028)
-    O['장삼깃']=out(join([lap(-1,[(.0010,.5180)],.0190,.0004),lap(1,[(-.0420,.4500),(-.0720,.3700),(-.0780,.2900)],.0190,.0022)]),T)
+    G,N,W=band(T);O['장삼깃']=out(join([sheet(G,N,W,.0030)]),T);e=int(np.nonzero(G[3,:,1]>.460)[0].max())+1;W_=np.array(W).reshape(G.shape[0],G.shape[1],-1)[:,:e].reshape(-1,27);O['가사깃']=out(join([sheet(G[:,:e],N[:,:e],W_,.0030)]),T)   # 가사 밑으로 들어간 끝은 자른다
+    # 가사는 깃 밑으로 들어간다: 왼쪽 깃에 가까운 윗자리에서는 낮게 깔린다
+    c=np.array(G)[2:6].reshape(-1,3);c=c[(c[:,0]>.012)&(c[:,1]>.520)];BN['t']=cKDTree(c)
     TB,T=stitch(TB),stitch(T)
     X=np.array([TB.at(-.0060,y)[0] for y in np.linspace(.5000,.0905,46)]);X[:,0]=-.0055;O['장삼섶']=out(join([ribbon(T,X,.0085,.0004,.0016)]),T)
     V,Q,W,K,yt,TG=kasa(T,TB,TA,AX);O['가사']=out(join([(V,Q,W,K)]),TG)
     # 조각보: 세로 조각선 여덟, 칸마다 어긋난 가로선, 두른 단(위·아래), 왼쪽 앞에서 겹치는 끝단
-    h=lambda q:.0060+HF(q[1],q[2]);L=[];M=[];yb=.1240
+    h=lambda q:.0006+(.0054+HF(q[1],q[2]))*low(q)[0];L=[];M=[];yb=.1240
     def ring(a,y):
         for d in(0,.02,-.02,.05,-.05,.1,-.1):
             q=cast(TB,np.array([[0,y,ZC]]),np.array([[np.sin(a+d),0,np.cos(a+d)]]))[0]
@@ -463,11 +486,11 @@ def robe():
     b_=np.linspace(0,2*np.pi,90);L.append(ribbon(TB,[ring(a,yb+.020) for a in b_],.0021,h,.0014))
     a=np.deg2rad(27);M.append(ribbon(TB,[ring(a,v) for v in np.linspace(top(a)-.006,yb+.0015,34)],.0100,h,.0030))
     for s_ in(1,-1):   # 위 단: 앞과 뒤
-        xs=np.linspace(-.1375,.0790,54);X=[]
+        xs=np.linspace(-.1375,.0560,54);X=[]
         for x in xs:q,_=TB.at(x,float(yt(x))-.0085,s_<0);q[0]=x;X.append(q)
         M.append(ribbon(TB,X,.0078,h,.0024))
     O['가사줄']=out(join(L),TB);O['가사단']=out(join(M),TB)
-    q,n=TB.at(.052,float(yt(.052))-.026);n=un(n);r_=[(.0150,.004),(.0168,.0062),(.0150,.0090),(.0112,.0090),(.0096,.0066),(.0112,.0046)];t=np.arange(26)/26*2*np.pi;ux=un(np.cross([0,1.,0],n));uy=np.cross(n,ux);k=len(r_);P=np.vstack([q+n*(h_+.0050)+np.outer(np.cos(t)*r,ux)+np.outer(np.sin(t)*r,uy) for r,h_ in r_]);Q=[[i*26+b,i*26+(b+1)%26,((i+1)%k)*26+(b+1)%26,((i+1)%k)*26+b] for i in range(k) for b in range(26)];g=Q[2*26];nn=np.cross(P[g[2]]-P[g[0]],P[g[3]]-P[g[1]])
+    q,n=TB.at(.0560,.5180);n=un(n);r_=[(.0150,.004),(.0168,.0062),(.0150,.0090),(.0112,.0090),(.0096,.0066),(.0112,.0046)];t=np.arange(26)/26*2*np.pi;ux=un(np.cross([0,1.,0],n));uy=np.cross(n,ux);k=len(r_);P=np.vstack([q+n*(h_+.0050)+np.outer(np.cos(t)*r,ux)+np.outer(np.sin(t)*r,uy) for r,h_ in r_]);Q=[[i*26+b,i*26+(b+1)%26,((i+1)%k)*26+(b+1)%26,((i+1)%k)*26+b] for i in range(k) for b in range(26)];g=Q[2*26];nn=np.cross(P[g[2]]-P[g[0]],P[g[3]]-P[g[1]])
     if nn@n<0:Q=[g[::-1] for g in Q]
     O['가사고리']=out(join([(P,Q,[TB.wt(q)]*len(P),[1]*len(P))]),TB)
     return O
