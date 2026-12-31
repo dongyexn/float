@@ -41,7 +41,8 @@ def skinof(m,up,dd,ne,na,kd,sm=1,flip=1):
 def same(m,up,kd):      # 가닥에 원래 있던 안쪽 면도 바깥과 같은 빛·밝기로(채운 면이 끝나는 자리에서 색이 끊기지 않게)
     I=m['I'][np.isin(m['K'][m['I'][:,0]],up)];f=fn(m['P'],I);g=np.zeros_like(m['P'])
     for k in range(3):np.add.at(g,I[:,k],f)
-    v=np.unique(I);d=un(m['P'][v]-C);a,e=azel(d);dt=(un(g[v]+1e-12)*d).sum(1);w=(ss(.30,-.15,dt)*np.where(np.isin(m['K'][v],[22,23]),1,ss(-52,-30,e)) if kd else ss(-.10,-.55,dt)*ss(-52,-30,e))*ss(112,90,np.abs(a))
+    v=np.unique(I);d=un(m['P'][v]-C);a,e=azel(d);dt=(un(g[v]+1e-12)*d).sum(1);w=(ss(.30,-.15,dt)*np.where(np.isin(m['K'][v],[22,23]),1,ss(-52,-30,e)) if kd else ss(-.10,-.55,dt)*ss(-52,-30,e)*ss(38,28,e))      # 모자에 눌려 비치는 높은 곳은 원래 빛 그대로
+    w=w*ss(112,90,np.abs(a))
     if kd:w=np.where((m['K'][v]%2==1)&(m['K'][v]<26),np.maximum(w,ss(-30,-12,e)*ss(112,90,np.abs(a))),w)      # 사이드뱅은 가닥마다 안쪽 판이 따로라 옆벽까지 통째로 맞춘다(뿌리의 검은 점선)
           # 목 뒤로 넘어간 뒷머리 안쪽은 그늘이 자연스러워 그대로 둔다
     v,d,w=v[w>.01],d[w>.01],w[w>.01][:,None]
