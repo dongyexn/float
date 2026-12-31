@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>FLOAT 펫 옷과 액세서리 시안</title>
-<meta name="claude:search" content="FLOAT 게임의 펫 액세서리와 옷 시안. 강아지·고양이 스무 품종에 목걸이, 스카프, 리본, 털목도리, 꽃목걸이, 밀짚모자, 리드줄과 옷 다섯 벌(우비, 눈꽃 스웨터, 세일러, 소풍, 한복)을 입혀 걷고 앉는 모습을 3D로 돌려 본다.">
+<meta name="claude:search" content="FLOAT 게임의 펫 액세서리와 옷 시안. 강아지·고양이 스무 품종에 목걸이, 스카프, 리본, 털목도리, 꽃목걸이, 밀짚모자, 리드줄과 옷 열한 벌(우비, 눈꽃 스웨터, 세일러, 소풍, 한복, 꿀벌, 공룡, 딸기, 상어, 마법사, 우체부)을 입혀 걷고 앉는 모습을 3D로 돌려 본다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--ink:#4a3b31;--paper:#fffaf0;--line:#e9dcc6;--sky:#58aede;--deep:#2b7fb0}
@@ -49,7 +49,7 @@ const gg=new THREE.PlaneGeometry(12,12,150,150).rotateX(-Math.PI/2),grd=new THRE
 const ground=(x,z)=>{const q=.5,ox=Math.round(x/q)*q,oz=Math.round(z/q)*q;if(grd.userData.k===ox+','+oz+','+hill)return;grd.userData.k=ox+','+oz+','+hill;grd.position.set(ox,0,oz);const p=gg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,gy(p.getX(i)+ox,p.getZ(i)+oz));p.needsUpdate=true;gg.computeVertexNormals();};
 /* 발자국 */const PRN=240,prG=new THREE.CircleGeometry(.0105,14).rotateX(-Math.PI/2),pr=new THREE.InstancedMesh(prG,new THREE.MeshBasicMaterial({color:'#4f7a2c',transparent:true,opacity:.5,depthWrite:false}),PRN),M=new THREE.Matrix4();pr.frustumCulled=false;pr.count=0;let prI=0;sc.add(pr);
 const stamp=(x,z,s)=>{M.makeScale(s,1,s*1.15).setPosition(x,gy(x,z)+.0022,z);pr.setMatrixAt(prI++%PRN,M);pr.count=Math.min(prI,PRN);pr.instanceMatrix.needsUpdate=true;};
-/* 상태: tb 고르는 갈래, w 지금 차림(옷 한 벌이면 목·머리는 쉰다) */const S={n:'corgi',c:0,a:'stand',m:'one',v:.15,foot:true,tb:'st',w:{nk:null,hd:null,st:[0,0],ld:null}};const TB=[['nk','목'],['hd','머리'],['st','옷 한 벌'],['ld','리드줄']],put=()=>{for(const o of P)if(o.p)PW.wear(o.p,S.w);};
+/* 상태: tb 고르는 갈래, w 지금 차림(옷 한 벌이면 목·머리는 쉰다) */const S={n:'corgi',c:0,a:'stand',m:'one',v:.15,foot:true,tb:'st',w:{nk:null,hd:null,st:[7,0],ld:null}};const TB=[['nk','목'],['hd','머리'],['st','옷 한 벌'],['ld','리드줄']],put=()=>{for(const o of P)if(o.p)PW.wear(o.p,S.w);};
 const ACT=[['walk','걷기'],['stand','서기'],['sit','앉기'],['lie','엎드리기'],['sleep','잠자기'],['stretch','기지개'],['happy','반기기'],['paw','손·세수'],['held','들어 올리기']];
 let P=[],OLD=null;const drop=()=>{for(const o of P){sc.remove(o.p?o.p.g:o.g);if(o.p)o.p.mat.dispose();}P=[];pr.count=prI=0;};
 const add=(n,c,x,z,k={})=>{const p=K.make(D,n,c);sc.add(p.g);PW.wear(p,k.w||S.w);const o={p,n,x,z,hd:0,x0:x,...k};P.push(o);return o;};
