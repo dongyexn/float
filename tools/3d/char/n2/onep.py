@@ -5,7 +5,7 @@ from scipy.spatial import cKDTree
 H=os.path.dirname(os.path.abspath(__file__));GJ=H+'/../n1game.json';NM=sys.argv[1:];sys.path.insert(0,H)
 J=json.load(open(GJ));U=lambda s,t:np.frombuffer(base64.b64decode(s),t)
 def tee(k):q=J['n2']['tops'][k];return dict(p=(U(q['p'],'<i2')/16384.).tolist(),n=(U(q['n'],'i1')/127.).tolist(),j=U(q['j'],'u1').tolist(),w=(U(q['w'],'u1')/255.).tolist(),i=U(q['i'],'<u2').tolist(),g=(U(q['g'],'u1')/255.).tolist())
-D={k:tee(k) for k in('반팔티','긴팔티')};json.dump(D,open('/tmp/onetees.json','w'))
+D={k:tee(k) for k in('반팔티','긴팔티','오버긴')};json.dump(D,open('/tmp/onetees.json','w'))
 _s=open(H+'/../n1/shirt2/build.py').read();_a=sys.argv;sys.argv=['x','/tmp/onetees.json'];S={'__file__':H+'/../n1/shirt2/build.py'};exec(compile(_s[:_s.index("OUT={};CW=[]")]+'CW=[];FOLD=[]\n','build','exec'),S);sys.argv=_a
 from pants import FIT
 from steth import pipe,ends,disc,un
@@ -235,7 +235,57 @@ def jumper():
     for s in(1,-1):
         X=np.array([TB.at(s*(.0790+.0110*k),.3880-.0200*k)[0] for k in np.linspace(-1,1,9)]);n=np.array([TB.at(*x[:2])[1] for x in X]);X=X+n*.0006;R=ends(pipe(X,.0036,10),X,.0036);P_,Q_,_,K_=solid(TB,R,[1]*len(R));W_.append((P_,Q_,wt(TB,P_),K_))
     O['주머니']=out(join(W_),T);return O
-MK={'간호사복':nurse,'환자복':patient,'경찰복':police,'경찰점퍼':jumper}
+def armsplit(T,k0='오버긴'):
+    """소매와 몸통을 따로 재는 겉면"""
+    v=U(J['n2']['tops'][k0]['arms'],'<i2')/8192.;a=(v[T.I].min(1)>2.0)&(np.abs(T.P[T.I][:,:,0]).min(1)>.126)
+    def sub(k):
+        u,v=np.unique(T.I[k],return_inverse=True);S_=Tee(dict(p=T.P[u].ravel(),n=T.N[u].ravel(),i=v.reshape(-1),j=T.J[u].ravel(),w=T.W[u].ravel()));S_.g=T.g[u];return exact(S_)
+    return sub(~a),sub(a)
+def belt(TB,y0,y1,th=.0020,m=128,side=.0026,zc=ZC,hem=0):
+    """몸통을 한 바퀴 도는 띠. hem이면 높이를 밑단에서 잰다(옆이 올라간 자락을 따라간다)"""
+    ys=[y0,y0+.0006,*np.linspace(y0,y1,5)[1:-1],y1-.0006,y1];a=np.arange(m)/m*2*np.pi;d=np.stack([np.sin(a),0*a,np.cos(a)],1);e=np.zeros(m)
+    if hem:
+        b=np.arctan2(TB.P[:,0],TB.P[:,2]-zc)%(2*np.pi);e=np.array([TB.P[np.abs((b-q+np.pi)%(2*np.pi)-np.pi)<.09][:,1].min() for q in a])
+        for _ in range(12):e=(np.roll(e,1)+2*e+np.roll(e,-1))/4
+    G=np.array([cast(TB,np.stack([0*a,y+e,0*a+zc],1),d) for y in ys]);assert not np.isnan(G).any();N=np.array([[TB.near(v)[1] for v in r] for r in G]);return sheet(G,N,[TB.wt(x) for x in G.reshape(-1,3)],th+side*np.clip((np.abs(np.sin(a))-.75)/.2,0,1)[None],1)
+def sleeve(TA,t0,t1,th=.0020,m=40):
+    from body import AX
+    L=[]
+    for s in(1,-1):
+        u=np.arange(m)/m*2*np.pi;G=[];N=[]
+        for t in(t0,t0+.0006,(t0+t1)/2,t1-.0006,t1):
+            c=AX.at(t);r=un(AX.ring(np.full(m,t),u,np.full(m,.02))-c);G.append(cast(TA,np.tile(c*[s,1,1],(m,1)),r*[s,1,1]));N.append(r*[s,1,1])
+        G,N=np.array(G),np.array(N);assert not np.isnan(G).any();L.append(sheet(G,N,[TA.wt(x) for x in G.reshape(-1,3)],th,1))
+    return L
+def cord(T,pts,r,of,back=0,n=None):
+    """겉면 위에 얹은 굵은 줄(글자·걸쇠)"""
+    X=[]
+    for x,y in pts:q,m=T.at(x,y,back);X.append(q+m*of)
+    X=np.array(X);R=ends(pipe(X,r,8),X,r);P,Q,_,K=solid(T,R,[1]*len(R));return P,Q,[T.wt(x) for x in P],K
+def stand(T,h=.021,m=80):
+    """스탠드칼라: 목둘레 고리를 따라 두른 도톰한 단"""
+    L=T.P[T.f[T.neck]];c=np.array([0,.105]);a=np.arctan2(L[:,0],L[:,2]-c[1]);r=np.hypot(L[:,0],L[:,2]-c[1]);o=np.argsort(a);a,r,y=a[o],r[o],L[o,1];th=np.arange(m)/m*2*np.pi-np.pi;I=lambda v:np.interp(th,np.r_[a[-1]-2*np.pi,a,a[0]+2*np.pi],np.r_[v[-1],v,v[0]]);r,y=I(r),I(y)
+    for _ in range(6):r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
+    R=[]
+    for dy,d in((-.0060,.0050),(-.0030,.0092),(.0040,.0100),(h*.60,.0098),(h*.93,.0088),(h,.0066),(h*.93,.0044),(h*.5,.0034),(.0010,.0030)):R.append(np.stack([np.sin(th)*(r+d),y+dy,c[1]+np.cos(th)*(r+d)],1))
+    P=np.vstack(R);n=len(R);Q=[[i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j] for i in range(n-1) for j in range(m)];w=[T.wt(np.array([np.sin(t)*b,q,c[1]+np.cos(t)*b])) for t,b,q in zip(th,r,y)];return P,Q,w*n,np.repeat([.62,.85,1,1,1,1,.9,.7,.6],m).tolist()
+def fire():
+    """방화복: 오버핏 몸판 위에 스탠드칼라, 넓은 덮개 앞단과 걸쇠 셋, 큰 주머니, 삼색 반사띠(형광·은·형광), 등에 119. 바지 반사띠는 셰이더(char.js VSG)"""
+    T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};O['칼라']=out(join([stand(T)]),T)
+    O['덮개단']=out(join([patch(TB,0,(.2860+.6000)/2,.0380,.3140,th=.0042,rd=.10,nu=13,nv=45)]),T);O['소매끝']=out(S['cuffs'](T,dict(nt=44,w=.0190,out=.0044,tube=(.1700,.0412,.0420))),T)
+    Y=((.4150,.4400,0),(.0130,.0390,1));L=[];M=[]
+    for a,b,hm in Y:
+        L.append(belt(TB,a,b,hem=hm));M.append(belt(TB,a+.0080,b-.0080,.0030,hem=hm));a+=hm*.2840;b+=hm*.2840;L.append(patch(TB,0,(a+b)/2,.0400,b-a,th=.0062,rd=.03,nu=11,nv=11));M.append(patch(TB,0,(a+b)/2,.0402,b-a-.016,th=.0072,rd=.02,nu=11,nv=9))
+    L+=sleeve(TA,.1240,.1480,.0030);M+=sleeve(TA,.1315,.1405,.0042);O['형광띠']=out(join(L),T);O['은띠']=out(join(M),T)
+    O['주머니']=out(join([patch(TB,s*.0800,.3700,.0580,.0600,th=.0050,rd=.18) for s in(1,-1)]),T);O['뚜껑']=out(join([patch(TB,s*.0800,.3940,.0620,.0220,th=.0086,rd=.22) for s in(1,-1)]),T)
+    C=[]
+    for y in(.5450,.4920,.3750):C.append(cord(TB,[(x,y) for x in np.linspace(-.0140,.0140,7)],.0030,.0072));C+=[solid(TB,disc(q+n*.0052,n,[(.0062,-.002),(.0066,.0010),(.0054,.0030),(.0024,.0036)],14),[.7,1,1,1],TB.wt(q)) for q,n in(TB.at(s*.0150,y) for s in(1,-1))]
+    O['걸쇠']=out(join(C),T)
+    B=[];yc,h=.5280,.0560   # 등의 119
+    for x in(.0430,.0070):B.append(cord(TB,[(x,y) for y in np.linspace(yc-h/2,yc+h/2,9)],.0050,.0022,1));B.append(cord(TB,[(x+.0110,yc+h/2-.0110),(x+.0055,yc+h/2-.0040),(x,yc+h/2)],.0046,.0022,1))
+    a=np.linspace(0,2*np.pi,21);x0,r=-.0340,.0150;B.append(cord(TB,[(x0+r*np.cos(t),yc+h/2-r+r*np.sin(t)) for t in a],.0050,.0022,1));B.append(cord(TB,[(x0-r,yc+h/2-r),(x0-r,yc),(x0-r*.8,yc-h*.28),(x0-r*.1,yc-h/2+.001),(x0+r*.8,yc-h/2)],.0050,.0022,1))
+    O['등번호']=out(join(B),T);O['이름표']=out(join([patch(TB,-.0660,.5050,.0420,.0150,th=.0034,rd=.2,rt=.2,nu=9,nv=9)]),T);O['표지']=out(join([emblem(TB,.0660,.5050,1.5,of=.0014)]),T);return O
+MK={'방화복':fire,'간호사복':nurse,'환자복':patient,'경찰복':police,'경찰점퍼':jumper}
 if __name__=='__main__':
     one=J.get('one',{})
     for k,f in MK.items():
