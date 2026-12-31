@@ -504,7 +504,56 @@ def robe():
     if nn@n<0:Q=[g[::-1] for g in Q]
     O['가사고리']=out(join([(P,Q,[TB.wt(q)]*len(P),[1]*len(P))]),TB)
     return O
-MK={'승복':monk,'방화복':fire,'간호사복':nurse,'환자복':patient,'경찰복':police,'경찰점퍼':jumper}
+from scipy.ndimage import gaussian_filter1d
+def ourtie(T,V,VB):
+    """코디 창의 넥타이(바짝 맨 것)를 그대로 가져와 상의의 V 안에서만 보이게 한다: 뒷면이 닿던 자리를 상의 속셔츠 겉으로 옮기고, V 밖은 버리고, 가장자리는 검깃 밑으로 눕힌다"""
+    q=J['tie']['넥타이'];P=U(q['p'],'<i2').reshape(-1,3)/16384.;P=P.copy();I=U(q['i'],'<u2').reshape(-1,6);yy=np.linspace(P[:,1].min(),P[:,1].max(),40);b=np.array([P[abs(P[:,1]-y)<.009,2].min() for y in yy]);b=gaussian_filter1d(b,1.5);Vv=lambda y:V(y) if y<.585 else .09
+    c=P[I].mean(1);I=I[(np.abs(c[:,0])<np.array([Vv(y)+.0075 for y in c[:,1]]))&(c[:,1]>VB-.004)]
+    for i in np.unique(I):
+        x,y,z=P[i];h=max(0,z-np.interp(y,yy,b));s_=np.array([x,y,np.mean([T.at(x*f,y+d)[0][2] for f in(-1,1) for d in(-.006,0,.006)])]);k=1-sm(-.0050,.0010,abs(x)-Vv(y));k=min(k,sm(VB-.002,VB+.016,y));P[i]=s_+np.array([0,0,1])*(.0022*(1-k)+(.0046-.0016*sm(.565,.580,y)+min(h,.016))*k)
+    u,m=np.unique(I,return_inverse=True);m=m.reshape(-1,6);p=P[u];N=np.zeros_like(p);t=m.reshape(-1,3);fn=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]])
+    for k in range(3):np.add.at(N,t[:,k],fn)
+    g=lambda k,ty,w:U(q[k],ty).reshape(-1,w)[u];return dict(p=b64(np.round(p.ravel()*16384),'<i2'),n=b64(np.round(un(N)*127).ravel(),'i1'),j=b64(g('j','u1',4).ravel(),'u1'),w=b64(g('w','u1',4).ravel(),'u1'),i=b64(m.ravel(),'<u2'),k=b64(g('k','u1',1).ravel(),'u1'),g=b64(g('g','u1',1).ravel(),'u1'))
+def studs(T,pts,r=.0064,of=.0030):
+    L=[]
+    for x,y in pts:q,n=T.at(x,y);L.append(solid(T,disc(q+n*of,n,[(r*.94,-.0016),(r,.0004),(r*.86,.0021),(r*.40,.0029)],16),[.7,1,1,1],T.wt(q)))
+    return L
+def wheel(T,x,y,r=.0125,of=.0022):
+    """철도 표지: 바퀴 테와 살 여섯, 가운데 축"""
+    c,n=T.at(x,y);n=un(n);ux=un(np.cross([0,1.,0],n));uy=np.cross(n,ux);w=T.wt(c);t=np.arange(30)/30*2*np.pi;L=[];pr=[(-.0016,-.0012),(-.0018,.0010),(-.0006,.0024),(.0010,.0024),(.0018,.0008),(.0016,-.0012)]
+    P=np.vstack([c+n*(of+h)+np.outer(np.cos(t)*(r+d),ux)+np.outer(np.sin(t)*(r+d),uy) for d,h in pr]);k=len(pr);Q=[[i*30+b,i*30+(b+1)%30,((i+1)%k)*30+(b+1)%30,((i+1)%k)*30+b] for i in range(k) for b in range(30)];g=Q[2*30];nn=np.cross(P[g[2]]-P[g[0]],P[g[3]]-P[g[1]])
+    if nn@n<0:Q=[g[::-1] for g in Q]
+    L.append((P,Q,[w]*len(P),[1]*len(P)))
+    for i in range(6):
+        a=i*np.pi/3+np.pi/6;d=np.cos(a)*ux+np.sin(a)*uy;X=np.array([c+n*(of+.0006)+d*q for q in(.0020,r*.5,r-.0006)]);L.append(solid(T,ends(pipe(X,.0010,6),X,.001),[1]*5,w))
+    L.append(solid(T,disc(c+n*of,n,[(.0034,-.001),(.0036,.0010),(.0028,.0024),(.0012,.0028)],14),[.7,1,1,1],w));return L
+def station():
+    """역무원 제복(2027-01-01). 정복 = 오버핏 몸판의 두 줄 단추 상의(흰 셔츠와 넥타이, 검깃, 견장, 소매 금줄, 바퀴 표지). 여름 = 반팔 흰 셔츠와 넥타이, 견장"""
+    T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};VB=.4960;V=lambda y:max(.0008,.0385*max(0,(y-VB)/(.598-VB))**.92)
+    G=[];N=[]
+    for y in np.linspace(.6100,VB-.002,18):r=[T.at(x*(V(y)+.0060+.0100*sm(.580,.600,y)),y) for x in np.linspace(-1,1,11)];G.append([q for q,_ in r]);N.append([n for _,n in r])
+    G,N=np.array(G),np.array(N);O['흰속']=out(join([sheet(G,N,[T.wt(x) for x in G.reshape(-1,3)],.0010)]),T);O['깃흰']=out(S['collar'](T,S['col']),T);O['타이']=ourtie(T,V,VB)
+    yo,xo=[VB-.002,.5180,.5400,.5530,.5600,.5680,.5840,.5990],[.0040,.0330,.0590,.0790,.0745,.0665,.0600,.0530];L=[]
+    for s,of in((-1,.0004),(1,.0014)):
+        G=[];N=[]
+        for y in np.r_[np.linspace(.5990,.5700,8),.5640,.5600,.5565,.5530,np.linspace(.5480,VB-.002,14)]:
+            a,b=V(y),max(V(y)+.0030,np.interp(y,yo,xo));r=[TB.at(s*(a+(b-a)*k),y) for k in(0,.04,.2,.4,.6,.8,.96,1)];G.append([q for q,_ in r]);N.append([n for _,n in r])
+        G,N=np.array(G),np.array(N)
+        for _ in range(3):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
+        N=un(N);of=of-.0050*sm(.572,.584,G[...,1:2]);L.append(sheet(G+N*of,N,[TB.wt(x) for x in G.reshape(-1,3)],.0050))
+    O['검깃']=out(join(L),T)
+    P=np.array([(.0020,VB),(.0200,.4870),(.0400,.4700),(.0480,.4460),(.0490,.4000),(.0490,.3140)]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
+    from scipy.interpolate import PchipInterpolator as PI
+    v=np.linspace(0,l[-1],40);O['여밈']=out(join([ribbon(TB,[TB.at(x,y)[0] for x,y in zip(PI(l,P[:,0])(v),PI(l,P[:,1])(v))],.0011,.0002,.0012)]),T)
+    O['금단추']=out(join(studs(TB,[(s*.0270,y) for y in(.4560,.4110,.3660) for s in(1,-1)])),T);O['견장']=out(join([strap(T,s,x0=.0900,x1=.1340) for s in(1,-1)]),T);E=[]
+    for s in(1,-1):q,n=topAt(T,s*.1000,.0960);E.append(solid(T,disc(q+n*.0054,n,[(.0044,-.001),(.0046,.0006),(.0038,.0018),(.0016,.0022)],14),[.7,1,1,1]))
+    O['장식']=out(join(E+wheel(TB,.0870,.5180)),T);O['뚜껑']=out(join([patch(TB,s*.0820,.3560,.0500,.0170,th=.0044,rd=.24) for s in(1,-1)]),T);O['이름표']=out(join([patch(TB,-.0870,.5130,.0360,.0115,th=.0030,rd=.2,rt=.2,nu=9,nv=9)]),T)
+    O['금줄']=out(join(sleeve(TA,.1450,.1495,.0022)+sleeve(TA,.1545,.1590,.0022)),T)
+    T=mk('반팔티');pl,bt=S['front'](T,dict(S['fr'],by=[.553,.500,.447],br=.0076,hw=.0120));O['깃여']=out(S['collar'](T,S['col']),T);O['앞단여']=out(pl,T);O['소매단여']=out(S['cuffs'](T,dict(nt=40,w=.0170,out=.0036,tube=(.0970,.0386,.0414))),T);T=exact(T);
+    O['견장여']=out(join([strap(T,s,x0=.0900,x1=.1340) for s in(1,-1)]),T);E=[]
+    for s in(1,-1):q,n=topAt(T,s*.1000,.0960);E.append(solid(T,disc(q+n*.0054,n,[(.0044,-.001),(.0046,.0006),(.0038,.0018),(.0016,.0022)],14),[.7,1,1,1]))
+    O['장식여']=out(join(E+wheel(T,.0640,.5150,.0110)),T);O['주머니여']=out(join([patch(T,.0640,.4760,.0400,.0400,rd=.28,band=.0085)]),T);O['이름표여']=out(join([patch(T,-.0620,.5100,.0360,.0120,th=.0030,rd=.2,rt=.2,nu=9,nv=9)]),T);return O
+MK={'역무원복':station,'승복':monk,'방화복':fire,'간호사복':nurse,'환자복':patient,'경찰복':police,'경찰점퍼':jumper}
 if __name__=='__main__':
     one=J.get('one',{})
     for k,f in MK.items():
