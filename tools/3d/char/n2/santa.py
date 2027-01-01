@@ -40,6 +40,16 @@ def cufffur(T,TA,t,r,wd,of=.0020,m=40):
         c=AX.at(t);u=np.arange(m)/m*2*np.pi;d=flat(AX,t,AX.ring(np.full(m,t),u,np.full(m,.02))-c);X=cast(TA,np.tile(c*[s,1,1],(m,1)),d*[s,1,1]);g=np.linalg.norm(X-c*[s,1,1],axis=1);g=np.where(np.isnan(g),np.nanmedian(g),g);F=np.fft.rfft(g);F[3:]=0;g=np.fft.irfft(F,m)
         X=c*[s,1,1]+d*[s,1,1]*(g+of)[:,None];w=np.mean([TA.wt(x) for x in X],0);L.append(fur(T,X,r,lambda x:w,1,seed=7,N0=d*[s,1,1],wd=wd))
     return L
+def hemfur(T,TA,C,r,wd,of=.0015,m=44):
+    """소매 끝의 실제 둘레를 따라 감싸는 털단: C = 소매단 조각의 점들(소매단을 통째로 덮는다)"""
+    from body import AX
+    P=np.asarray(C);L=[]
+    for s in(1,-1):
+        Q=P[P[:,0]*s>0];ax=un(AX.at(.172)-AX.at(.150))*[s,1,1];c=(Q.min(0)+Q.max(0))/2;u=un(np.cross(ax,[0,0,1.]));w=np.cross(ax,u);an=np.arctan2((Q-c)@w,(Q-c)@u);rr=np.hypot((Q-c)@w,(Q-c)@u);h=(Q-c)@ax;th=np.arange(m)/m*2*np.pi-np.pi;R=[];H=[]
+        for t in th:k=np.abs((an-t+np.pi)%(2*np.pi)-np.pi)<.16;R.append(rr[k].max());H.append((h[k].max()+h[k].min())/2)
+        for _ in range(8):R,H=[(np.roll(y,1)+2*np.array(y)+np.roll(y,-1))/4 for y in(R,H)]
+        d=np.cos(th)[:,None]*u+np.sin(th)[:,None]*w;X=c+d*(R-r*.35+of)[:,None]+ax*H[:,None];L.append(fur(T,X,r,TA.wt,1,seed=7,N0=d,wd=wd))
+    return L
 def coat():
     T=exact(mk('오버긴'));TB,TA=armsplit(T);O={}
     # 밑단: 옆이 올라간 자락을 따라간다

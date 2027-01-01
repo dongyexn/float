@@ -150,9 +150,9 @@ def turtle():
     z0=back(B,.3000)[0][2];X,r=tail(B,[(0,.2960,z0+.016),(0,.2860,z0-.0200),(0,.2700,z0-.0480),(0,.2640,z0-.0620)],[.0340,.0300,.0180,.0040]);Rr=tube_(X,r,.85);O['꼬리']=out(join([solid(B,Rr,[1]*len(Rr),HIP)]),B);return O
 def lion():
     """사자: 크림색 배, 갈기 색 털 소매단, 끝에 술이 달린 꼬리"""
-    from santa import cufffur
+    from santa import hemfur
     from skirt import lump
-    T,TA,B,O=base();O['배']=out(join([belly(B,.2820,.5660,.1900,.46,.44)]),B);O['단추']=out(knobs(B,(.5200,.4560,.3920)),B);O['털단']=out(join(cufffur(T,TA,.1690,.0140,1.45)),T)
+    T,TA,B,O=base();O['배']=out(join([belly(B,.2820,.5660,.1900,.46,.44)]),B);O['단추']=out(knobs(B,(.5200,.4560,.3920)),B);O['털단']=out(join(hemfur(T,TA,U(O['소매단']['p'],'<i2').reshape(-1,3)/16384.,.0165,1.30)),T)
     z0=back(B,.3200)[0][2];X,r=tail(B,[(0,.3160,z0+.010),(0,.3080,z0-.0300),(0,.2700,z0-.0900),(0,.2560,z0-.1400),(0,.2950,z0-.1750),(0,.3350,z0-.1780)],[.0190,.0165,.0150,.0145,.0140,.0120]);Rr=tube_(X,r);O['꼬리']=out(join([solid(B,Rr,[1]*len(Rr),HIP)]),B)
     e=X[-1];d=un(np.array([0,1.,-.12]));y=un(np.cross(d,[1.,0,0]));R=[];K=[];m=40
     for t in np.linspace(.01,.995,22):

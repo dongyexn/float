@@ -5,7 +5,7 @@ from onep import *
 from scipy.interpolate import PchipInterpolator as PI
 CR=.3860   # 여자 저고리 길이(char.js ONE.crop과 같이 고친다)
 FR=[0,.03,.09,.17,.27,.40,.55,.72,.88,.98,1.]
-def collar(T,W=.0300,eR=(.0060,.5340),eL=(-.0345,.5030)):
+def collar(T,W=.0300,eR=(.0060,.5340),eL=(-.0345,.5030),tail=None):   # tail: 겉깃이 밑단까지 이어질 때 지나는 점들(도복)
     """깃 한 줄: 오른쪽 앞(속) → 목 뒤 → 왼쪽 앞에서 오른 가슴까지. 안쪽 가장자리는 몸판의 목단을 덮고 그 위로 선다"""
     L=T.P[T.f[T.neck]];la=np.arctan2(L[:,0],L[:,2]-ZC);o=np.argsort(la);la,L=la[o],L[o]
     def lq(h):q=np.array([np.interp(h,np.r_[la[-1]-2*np.pi,la,la[0]+2*np.pi],np.r_[L[-1,c],L[:,c],L[0,c]]) for c in range(3)]);return q,un(np.array([q[0],0,q[2]-ZC]))
@@ -15,7 +15,12 @@ def collar(T,W=.0300,eR=(.0060,.5340),eL=(-.0345,.5030)):
         for k in np.linspace(0,1,n):
             c=a+(b-a)*k;r.append([T.at(*(c+p*W*f)) for f in FR])
         return r
-    R=line([-P0[0],P0[1]],eR,20,-1)[::-1];LF=line(P0,eL,36,1)
+    R=line([-P0[0],P0[1]],eR,20,-1)[::-1];nL=36
+    if tail is None:LF=line(P0,eL,36,1)
+    else:
+        from scipy.interpolate import CubicSpline
+        q=np.array([P0,P0+(np.array(eL)-P0)*.5,eL,*tail]);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];nL=72;s_=np.linspace(0,l[-1],nL);cs=CubicSpline(l,q);cc=cs(s_);dd=un(cs(s_,1));pp=np.stack([-dd[:,1],dd[:,0]],1);pp=pp*np.sign(pp[:,:1]);TT=armsplit(T)[0]
+        LF=[[(T if c[1]>.47 else TT).at(*(c+p*W*f)) for f in FR] for c,p in zip(cc,pp)]
     for h in np.linspace(-H,-2*np.pi+H,64)[1:-1]:
         q,o=lq((h+np.pi)%(2*np.pi)-np.pi);r=[]
         for f in FR:
@@ -26,7 +31,7 @@ def collar(T,W=.0300,eR=(.0060,.5340),eL=(-.0345,.5030)):
     A=R+C+LF;G=np.array([[x for x,_ in r] for r in A]).transpose(1,0,2);N=un(np.array([[n for _,n in r] for r in A]).transpose(1,0,2));m=G.shape[1]
     for _ in range(10):N[:,1:-1]=un(N[:,:-2]+2*N[:,1:-1]+N[:,2:])
     # 목과 앞이 만나는 모서리를 둥글리고, 목단보다 낮은 자리는 들어 올린다
-    i_=np.arange(m);w=np.maximum(np.exp(-((i_-20)/7.)**2),np.exp(-((i_-(m-36))/7.)**2))[None,:,None];tp=cKDTree(T.P)
+    i_=np.arange(m);w=np.maximum(np.exp(-((i_-20)/7.)**2),np.exp(-((i_-(m-nL))/7.)**2))[None,:,None];tp=cKDTree(T.P)
     from scipy.ndimage import gaussian_filter as GF
     for it in range(7):
         for _ in range(7):q=G.copy();q[:,1:-1]=(G[:,:-2]+2*G[:,1:-1]+G[:,2:])/4;G=G+(q-G)*np.maximum(w,.15)
@@ -35,7 +40,7 @@ def collar(T,W=.0300,eR=(.0060,.5340),eL=(-.0345,.5030)):
             c=tp.query_ball_point(G[a],.0080)
             if c:D_[a]=max(0,((T.P[c]-G[a])@N[a]).max()-.0010)
         G=G+N*np.maximum(D_*.8,GF(D_,(1,2.)))[...,None];q=G.copy();q[1:-1]=(G[:-2]+4*G[1:-1]+G[2:])/6;G=q
-    lf=sm(m-34,m-22,i_)[None,:,None];G=G+N*(.0008+.0040*lf);return G,N,lf   # 왼쪽 깃이 오른쪽 깃 위로
+    lf=(sm(m-nL+2,m-nL+14,i_)*(1 if tail is None else 1-sm(-.455,-.428,-G[5,:,1])))[None,:,None];G=G+N*(.0008+.0040*lf);return G,N,lf   # 왼쪽 깃이 오른쪽 깃 위로
 def jeogori():
     T=exact(mk('오버긴'));TB,TA=armsplit(T);TF=full(mk('오버긴'));O={}
     G,N,lf=collar(T);m=G.shape[1];wt=lambda G:[T.wt(x) for x in G.reshape(-1,3)];O['깃']=out(join([sheet(G,N,wt(G),.0030)]),T)
