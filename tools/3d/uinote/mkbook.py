@@ -73,7 +73,45 @@ def paint(src,n,w=262,h=334,sd=3,cy=.5,beach=0):
     g=g*(1+.02*nz(hh,ww,22,22,sd+2)+.030*nz(hh,ww,1.1,1.1,sd+3))[...,None];g=1-(1-g)*.80;g=g*.86+hx('#FBF3DF')*.14  # 물을 탄 만큼 종이가 비친다
     x,y=xx/S,yy/S;nn=3.6*nz(hh,ww,15*S,15*S,sd+4)+1.7*nz(hh,ww,4.5*S,4.5*S,sd+5)+.7*nz(hh,ww,1.4*S,1.4*S,sd+6);d=rr(x,y,11,10,w-11,h-10,20)+nn;a=sm(1.6,-2.6,d);pool=np.exp(-((d+3.2)/2.2)**2)*.16;g=g*(1-pool)[...,None]
     save(n,g,a,80)
+# 지도 이름표 둘(2027-01-01 사용자가 준 옛 게임 지도 사진의 짜임): 작은 것 = 왼쪽이 말리고 오른쪽 끝이 접혀 내려간 물결 띠, 큰 것 = 위아래가 봉에 감긴 두루마리. 색·무늬는 우리 것
+Q=6;OUT=3
+def done(n,c,a,sh=.42):
+    """먹선은 이미 그렸고, 그림자를 깔고 줄여 저장"""
+    k=N.gaussian_filter(np.roll(a,(int(1.9*Q),int(1.1*Q)),(0,1)),1.5*Q)*sh*(1-a);A=a+k;c=np.where(A[...,None]>0,(c*a[...,None]+hx('#2E2110')*k[...,None])/np.maximum(A,1e-4)[...,None],c)
+    P=np.dstack([c*A[...,None],A]);r=OUT/Q;P=cv2.resize(P,None,fx=r,fy=r,interpolation=cv2.INTER_AREA);A=P[...,3];save(n,np.where(A[...,None]>0,P[...,:3]/np.maximum(A,1e-4)[...,None],0),A,90)
+def parch(h,w,sd):
+    c=hx('#F0DEB0')*np.ones((h,w,1));t=nz(h,w,5*Q,7*Q,sd);c=mix(c,np.clip(t-.2,0,1.6)*.20,hx('#C9AC78'));return c*(1+.012*nz(h,w,Q*.35,Q*.35,sd+1))[...,None]
+INK=hx('#4A3022')
+def tag(n,w,h=29,tr='#2B72AE',sd=5):
+    P=6;W_,H_=(w+2*P)*Q,(h+2*P+4)*Q;y,x=np.mgrid[:H_,:W_].astype(float);x=x/Q-P;y=y/Q-P;hh=9.3;u=np.clip((x-5)/(w-5),0,1);c=parch(H_,W_,sd);a=np.zeros((H_,W_));b=hx(tr)
+    wv=lambda u:-2.5*np.sin(np.pi*np.clip(u*1.12,0,1.12))+5.4*np.clip((u-.70)/.30,0,1)**2.1;mid=h/2+1.2+wv(u);du=(wv(u+.01)-wv(u-.01))/.02
+    # 접혀 내려간 오른쪽 꼬리(띠 뒤)
+    def put(d,col,line=.95):
+        nonlocal c,a
+        k=sm(.12,-.12,d);e=sm(line+.15,line-.15,-d)*k;c=c*(1-k[...,None])+col*k[...,None];c=mix(c,e*.92,INK);a=np.maximum(a,k)
+    q=np.hypot((x-(w-3.6))/3.6,(y-(mid+hh+1.2))/3.1);put((q-1)*3,b*(.62+.3*np.clip(1-q,0,1))[...,None]*np.ones(3))
+    d=np.maximum(np.abs(y-mid)-hh,np.maximum(3-x,x-w));e=hh-np.abs(y-mid);sl=np.clip(1.02-du*.021,.66,1.10)*(1-.14*sm(.78,1,u))*(1-.30*np.exp(-np.clip(x-8,0,None)/3.2));col=c*sl[...,None]
+    t=sm(2.9,2.3,e);col=mix(col,t,b*(1.0+.35*np.exp(-((e-1.9)/.6)**2))[...,None]*sl[...,None]);col=mix(col,np.exp(-((e-2.9)/.35)**2)*.5,INK);put(d,col)
+    # 왼쪽 말림: 세운 두루마리
+    m0=h/2+1.2+wv(0.)-.6;r=4.1;X0=4.4;q=(x-X0)/r;n_=np.sqrt(np.clip(1-q*q,0,1));L=.52+.56*np.clip(n_*.75-q*.48,0,1.1);d=np.maximum((np.abs(q)-1)*r,np.abs(y-m0)-hh-2.3);e=hh+2.3-np.abs(y-m0);cc=parch(H_,W_,sd+3)*L[...,None]*1.04;cc=mix(cc,sm(2.9,2.3,e),b*(L*1.15)[...,None]);cc=mix(cc,np.exp(-((e-2.9)/.35)**2)*.45,INK);put(d,cc)
+    o=np.hypot((x-X0)/r,(y-(m0-hh-2.2))/1.9);put((o-1)*1.9,b*(.55+.35*(np.abs(o-.55)<.16))[...,None]*np.ones(3),.55);done(n,c,a)
+def scroll(n,w=134,h=86,tr='#D2614A',sd=21):
+    P=6;W_,H_=(w+2*P)*Q,(h+2*P)*Q;y,x=np.mgrid[:H_,:W_].astype(float);x=x/Q-P;y=y/Q-P;c=parch(H_,W_,sd);a=np.zeros((H_,W_));b=hx(tr);R=7.6
+    def put(d,col,line=.95):
+        nonlocal c,a
+        k=sm(.12,-.12,d);e=sm(line+.15,line-.15,-d)*k;c=c*(1-k[...,None])+col*k[...,None];c=mix(c,e*.92,INK);a=np.maximum(a,k)
+    # 몸: 옆선은 붉은 단, 군데군데 해진 자리, 안쪽에 가는 점선
+    rag=.35*nz(H_,W_,2.2*Q,40*Q,sd+5);nick=sum(1.7*np.exp(-((y-yy)/.9)**2) for yy in(h*.33,h*.70));sd_=np.minimum(x-8,w-8-x)+rag-nick*np.where(x<w/2,1,.7);d=np.maximum(-sd_,np.maximum(R-y,y-(h-R)));e=np.clip(sd_,0,None)
+    s=1-.34*np.exp(-np.clip(y-2*R,0,None)/3.6)-.10*np.exp(-np.clip(h-2*R-y,0,None)/3)-.07*np.exp(-e/9);col=c*s[...,None];col=mix(col,sm(4.1,3.6,e),b*(s*(1+.05*nz(H_,W_,Q,Q,sd+6)))[...,None]);col=mix(col,np.exp(-((e-4.1)/.35)**2)*.7,INK);col=mix(col,np.exp(-((e-6.3)/.28)**2)*((y%3.2)<2.1)*.5,INK);put(d,col)
+    for cy in(R+.3,h-R-.3):
+        q=(y-cy)/R;n_=np.sqrt(np.clip(1-q*q,0,1));L=.50+.58*np.clip(n_*.74-q*.52,0,1.1)
+        for sx in(-1,1):   # 나무 봉 머리: 둥근 마디 둘
+            for ex,rx,ry,k in((2.9,3.0,R*.98,1.),(1.2,2.0,R*.62,1.12)):
+                cx=ex if sx<0 else w-ex;o=np.hypot((x-cx)/rx,(y-cy)/ry);put((o-1)*rx,hx('#A8713A')*k*(.55+.62*np.clip(1-o*.55-q*.42,0,1))[...,None]*np.ones(3),.7)
+        d=np.maximum((np.abs(q)-1)*R,np.maximum(4.2-x,x-(w-4.2)));e=np.minimum(x-4.2,w-4.2-x);cc=parch(H_,W_,sd+int(cy))*L[...,None]*1.05;cc=mix(cc,sm(4.0,3.5,e),b*(L*1.1)[...,None]);cc=mix(cc,np.exp(-((e-4)/.35)**2)*.7,INK);cc=mix(cc,np.exp(-((e-6.1)/.28)**2)*((y%3)<2)*.45,INK);put(d,cc)
+    done(n,c,a)
 if __name__=='__main__':
+    scroll('sc');tag('t1',56);tag('t2',74,sd=9);tag('t3',102,sd=13)
     book();[ribbon(n,c,i*7+3) for i,(n,c) in enumerate((('r1','#D9745B'),('r2','#DDA73F'),('r3','#7FA86C'),('r4','#6FA3C0'),('r5','#C48397')))]
     for i,f in enumerate(sys.argv[1:5]):
         n,_,cy=f.partition('@');paint(n,'p%d'%(i+1),sd=10*i+3,cy=float(cy or .5),beach=i==2)
