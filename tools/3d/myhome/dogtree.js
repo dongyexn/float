@@ -1,7 +1,7 @@
 /* 강아지 나무 다섯(2026-12-31 사용자 승인): 0 앉은 · 1 화분 · 2 선 · 3 엎드린 · 4 상자. 섬 조경(plaza.js)과 펫 하우스 마당(myhome/pethouse.js, 0번)이 같은 것을 쓴다.
    몸은 구슬을 부드럽게 이은 한 덩이(goorm.js cldG)라 턱·귀에 빈틈이 없고, 겉면에 큰 잎을 겹쳐 돋을새김한다. 얼굴 둘레는 잎을 빼고 매끈하게. 눈·코는 겉면을 앞에서 재서 얹는다. 앞 = +z
    put(재질, 지오메트리, 자리, 색): leaf 제 색 · m 매끈 · st 돌 · wd 나무 */
-const DOGT=(()=>{const M_=new Map(),MEMO=(k,f)=>{if(!M_.has(k))M_.set(k,f());return M_.get(k);};return (v,put,lo=0)=>{const {gc,C3,M4,cyl,sph,rbox:rb}=window.__VIL.T,PI=Math.PI,I4=M4(0,0,0),G=[];
+const DOGT=(()=>{const M_=new Map(),MEMO=(k,f)=>{if(!M_.has(k)){const g=window.__BAKE&&__BAKE('dog',k)||f();if(window.__BKREC)__BKREC('dog',k,g);M_.set(k,g);}return M_.get(k);};return (v,put,lo=0)=>{const {gc,C3,M4,cyl,sph,rbox:rb}=window.__VIL.T,PI=Math.PI,I4=M4(0,0,0),G=[];
  const zf=(x,y)=>{let z=-9;for(const [g,M] of G){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));m.matrixWorld.copy(M);const h=new THREE.Raycaster(new THREE.Vector3(x,y,2),new THREE.Vector3(0,0,-1)).intersectObject(m,false)[0];if(h)z=Math.max(z,h.point.z);}return z>-9?z:.1;};
  const S=(c,r,x,y,sx=1,sy=1,sz=1,dz=.002)=>put('m',sph(1,14,10),M4(x,y,zf(x,y)+dz,0,r*sx,r*sy,r*sz),C3(c));
  const face=(y,ex,er,ny,nr)=>{for(const e of [-1,1]){S('#33291f',er,e*ex,y,1,1.18,.6);}S('#33291f',nr,0,ny,1.25,.88,.75);};
