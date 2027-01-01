@@ -198,7 +198,7 @@ def comb(m,V,L,W,up,Bs=(23,24),c0=5.,c1=17.,o0=18.,o1=43.,q0=32.,q1=41.,lip=.010
     rl=lip*(1-.75*ss(o0,32,aa))[None]*np.sqrt(np.clip(xx/2.2,0,1)*(2-np.clip(xx/2.2,0,1)))-.003*(x<=.3);H=np.sqrt(H**2+np.maximum(rl,0)**2)+np.minimum(rl,0)
     sl=aa[None]-kv*np.minimum(xx,16)**2;ar=arc(np.broadcast_to(A[None],H.shape),np.maximum(sl,0));fine=np.cos(2*np.pi*sl/2.9)*.5+np.cos(2*np.pi*sl/1.7+1)*.3;fd=ss(0,1.5,xx)*ss(20,8,xx)*m2_[None]*ss(o1,o0,aa)[None]
     H=H+(-dep*(1-ar)**2+.0011*fine)*fd
-    hc=fill(np.where(np.isfinite(hr),hr,np.nan)) if np.isfinite(hr).any() else H;hs=np.maximum(gaussian_filter(hc,(1.2/st,3.5/st),mode='nearest'),gaussian_filter(hc,1.,mode='nearest')*(1-ss(5,8,aa))[None]);hs=np.where(x<2.5,np.minimum(hs,H+.004),hs);H=hs*(1-mix[None])+H*mix[None]+.002*(1-mix[None]);H=gaussian_filter(H,.8);H=np.where(np.isfinite(c),np.minimum(H,np.nan_to_num(c)-np.where(W['inn']<1.3,-.0012,.0012)),H);side=ss(q0-3,q1,aa)[None]
+    hc=fill(np.where(np.isfinite(hr),hr,np.nan)) if np.isfinite(hr).any() else H;hs=np.maximum(gaussian_filter(hc,(1.2/st,3.5/st),mode='nearest'),gaussian_filter(hc,1.,mode='nearest')*(1-ss(5,8,aa))[None]);hs=np.where(x<2.5,np.minimum(hs,H+.004),hs);H=hs*(1-mix[None])+H*mix[None]+.002*(1-mix[None]);H=gaussian_filter(H,.8);cn=minimum_filter(np.where(np.isfinite(c),c,9.),5,mode='nearest');H=np.where(np.isfinite(c),np.minimum(H,np.where(W['inn']<1.3,np.nan_to_num(c)+.0012,cn-.002)),H);side=ss(q0-3,q1,aa)[None]
     old=add(add(m,L,q=8),V,q=8);kb=[int(k) for k in np.unique(old['K']) if k in Bs or k>m['K'].max()];H=H*(1-side)+(W['H']+.002)*side      # 옆으로 가며 이미 매끈한 기존 면의 높이로 바뀐다
     P=C+W['d']*(W['sk']+H).ravel()[:,None];T,N=grid(P,ne,na,np.ones((ne,na),bool),1)
     F=np.minimum(x*.01,(o1-aa)[None]*.004);F=np.minimum(np.minimum(F,(W['di'][0]-2-W['inn'])*.01),(102-aa)[None]*.004).ravel();T,Vv=clip(P,T,F)
@@ -223,6 +223,24 @@ def comb(m,V,L,W,up,Bs=(23,24),c0=5.,c1=17.,o0=18.,o1=43.,q0=32.,q1=41.,lip=.010
     L2,V0=cutm(L,16.),cutm(V,o1-2.)      # 앞쪽은 이 면 하나로 — 겹치면 조각이 비친다
     V1=dict(P=Pv[g],N=un(Nv[g]),I=mp[T],U=np.tile(UM,(len(g),1)),S=np.zeros(len(g)),A=Av[g]);n1=len(g)
     return dict(m,P=P2),L2,{k:np.concatenate([V1[k],V0[k]+(n1 if k=='I' else 0)]) for k in('P','N','I','U','S','A')}
+def soften(m,up,kd,Bs=(24,25)):      # 앞머리 안쪽 벽: 새까만 틈도 밝은 조각도 아니게, 바로 옆 헤어라인 다발의 빛을 그대로 이어받는다
+    o=same(m,up,kd,1,26);p=np.nonzero((np.abs(o['U']-UM).max(1)<1e-6)&np.isin(o['K'],up))[0];g=np.nonzero(np.isin(m['K'],Bs))[0];d=un(m['P'][g]-C);g=g[((m['N'][g]*d).sum(1)>.1)&(np.abs(azel(d)[0])>18)]
+    ds,q=cKDTree(m['P'][g]).query(o['P'][p],k=60);k=1/(ds+.03)**2;k/=k.sum(1,keepdims=True);q=g[q];lu=lum(m);A0=((m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0])*k).sum(1);N=m['N'];A=m['A'];n0=len(N);N2=o['N'].copy();A2=o['A'].copy()
+    ky=lambda M:np.c_[M['P'],M['U']*.5,M['K']*9.];nn=cKDTree(ky(m)).query(ky(o),k=4)[1];db=np.linalg.norm(ky(m)[nn]-ky(o)[:,None],axis=2)*1e4+np.linalg.norm(m['N'][nn]-o['N'][:,None],axis=2);b_=nn[np.arange(len(nn)),db.argmin(1)];N2[:]=N[b_];A2[:]=A[b_]      # 겉은 원본 그대로(점 순서가 바뀌므로 자리로 짝짓는다)
+    N2[p]=un((m['N'][q]*k[...,None]).sum(1)+.25*un(o['P'][p]-C));A2[p]=(A0*(.95-.3*ss(.03,.16,ds[:,0]))).clip(0,250);return dict(o,N=N2,A=A2)
+def line(m,Ks=(12,18),Bs=(24,25),a0=20,off=.003):      # 한 겹뿐인 앞머리의 밑면: 뒷면이 겉처럼 밝게 보이니 바로 밑에 그늘진 안감을 붙인다(모양은 그대로)
+    I=m['I'][np.isin(m['K'][m['I'][:,0]],Ks)];I=I[(np.abs(azel(un(m['P'][I].mean(1)-C))[0])>a0)];g=np.unique(I);mp=np.full(len(m['P']),-1);mp[g]=np.arange(len(g));P=m['P'][g]-un(m['N'][g])*off*.6-un(m['P'][g]-C)*off*.6
+    b=np.nonzero(np.isin(m['K'],Bs))[0];d=un(m['P'][b]-C);b=b[((m['N'][b]*d).sum(1)>.1)&(np.abs(azel(d)[0])>18)];ds,q=cKDTree(m['P'][b]).query(P,k=60);k=1/(ds+.03)**2;k/=k.sum(1,keepdims=True);q=b[q];lu=lum(m);A0=((m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0])*k).sum(1)*(.9-.3*ss(.03,.16,ds[:,0]))
+    return dict(P=P,N=un((m['N'][q]*k[...,None]).sum(1)+.25*un(P-C)),I=mp[I][:,::-1],U=np.tile(UM,(len(g),1)),S=m['S'][g],A=A0.clip(0,250))
+def back(m,W,up,Bs=(24,25),a0=34.,lo=-.003,gap=.005):
+    # 가일컷: 원래 정면을 그대로 두고(2027-01-01 사용자: 정면은 수정 전이 낫다, 왼쪽 안쪽에 덧댄 것은 빼고 오른쪽처럼) 헤어라인 다발이 끝나 비는 곳만 뒤에서 잇는다
+    # 다발이 있는 곳에서는 그 밑에 숨고, 없는 곳에서는 다발 끝의 높이·빛을 이어받아 옆머리 속으로 들어간다
+    A,B,st=W['A'],W['B'],W['st'];ne,na=W['H'].shape;E=B[:,None];aa=np.abs(A);c,_,_=(x.reshape(ne,na) for x in hits(m,up,W['d']));_,hr,_=(x.reshape(ne,na) for x in hits(m,list(Bs),W['d']));ok=np.isfinite(hr)
+    ds,j=distance_transform_edt(~ok,return_indices=True);h0=gaussian_filter(hr[tuple(j)],1.);h1=W['H'];t=ss(0,14,ds*st);H=np.where(ok,hr-gap*ss(0,2.,distance_transform_edt(ok)*st),h0*(1-t)+np.maximum(h1,.006)*t);H=gaussian_filter(H,1.);H=np.where(ok,np.minimum(H,hr-.0015),H)
+    cn=minimum_filter(np.where(np.isfinite(c),c,9.),3,mode='nearest');H=np.where(np.isfinite(c),np.minimum(H,cn-.002),H)
+    b=PC(HLg[:,0],HLg[:,1])(aa)[None];dok=distance_transform_edt(ok)*st;F=np.minimum(np.minimum(np.minimum((E-b-1.5)*.01,(3.5-dok)*.004),(aa[None]-a0)*.004),(76-aa)[None]*.004);P=C+W['d']*(W['sk']+H).ravel()[:,None];T,N=grid(P,ne,na,np.ones((ne,na),bool),1);T,V=clip(P,T,F.ravel());i0,i1,x=(np.array(v) for v in zip(*V));P=np.concatenate([P,P[i0]*(1-x[:,None])+P[i1]*x[:,None]])
+    g=np.nonzero(np.isin(m['K'],Bs))[0];ou=((m['N'][g]*un(m['P'][g]-C)).sum(1)>.1)&(np.abs(azel(un(m['P'][g]-C))[0])>a0);g=g[ou];dk,q=cKDTree(m['P'][g]).query(P,k=14);k=1/(dk+.004)**2;k/=k.sum(1,keepdims=True);q=g[q];lu=lum(m);Ao=((m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0])*k).sum(1)*(1-.45*ss(.01,.09,dk[:,0]));Nv=un((m['N'][q]*k[...,None]).sum(1))
+    g=np.unique(T);mp=np.full(len(P),-1);mp[g]=np.arange(len(g));print('뒤받침',len(T));return dict(P=P[g],N=Nv[g],I=mp[T],U=np.tile(UM,(len(g),1)),S=np.zeros(len(g)),A=Ao[g].clip(0,250))
 def vault(m,W,A0=212,lo=None,hi=54,wd=13):
     if lo is not None:W=dict(W,H=W['H']*ss(lo,lo+wd,np.abs(W['A']))[None]*ss(hi,hi-10,np.abs(W['A']))[None])      # 원래 다발이 좋은 가운데에서는 그 밑에서 서서히 솟아 나온다
     # 헤어라인 안감이 성긴 머리(사이드뱅)는 같은 높이의 면을 새로 댄다
@@ -279,15 +297,20 @@ if __name__=='__main__':
         if k=='sideb':m=bury(flat(m,46,az=170),[26,46]);m=add(m,cap(m,(-74,-10)),vis=False)
         if k=='wave':m=tip(m)
         W=sweep(m,SL[k]['up'],SL[k]['HL'],(18,24.5,3.2) if k=='sideb' else None,di=(999,998),az=(-104,75 if k=='sideb' else 104),el=(-34,46),fa=(40,55) if k=='sideb' else None,dq=.004 if k=='wave' else .005)
-        L=solid(m,**SL[k]);V=vault(m,W,lo=25 if k=='guile' else 11 if k=='wave' else None,hi=68 if k=='guile' else 102,wd=6 if k=='wave' else 13)
-        ds,j=cKDTree(V['P']).query(L['P'],k=6);w=ss(.075,.008,ds[:,0]);L['N']=un(L['N']*(1-w[:,None])+un(V['N'][j].mean(1))*w[:,None]);L['A']=L['A']*(1-w)+V['A'][j].mean(1)*w      # 헤어라인에서 맞닿는 두 면의 빛을 잇는다
-        if k!='sideb':L=melt(L,m,SL[k]['HL'])
-        m=same(m,SL[k]['up'],SL[k]['kd'],1,18 if k=='guile' else 9)
-        if k=='guile':m=hush(m,[13,19,20,36],[24,25])
-        if k=='wave':m=lift(m,W,[23,24],1)
-        if k!='sideb':m=sink(m,V,[23,24] if k=='wave' else [24,25],SL[k]['HL'],(lambda a:ss(5,14,a)) if k=='wave' else lambda a:ss(30,41,a),0. if k=='wave' else .97,None if k=='wave' else lambda a:ss(24,35,a))      # 색은 면보다 먼저 녹인다 — 만나는 선이 물결로 보였다
-        if k=='wave':m=root(calm(m,L,SL[k]['up']));m,L,V=comb(m,V,L,W,SL[k]['up']);m=under(m,V,[10,12],[0,1,5,6,7,8,9,11])
-        m=add(add(m,L,q=8),V,q=8)
+        if k=='guile':m=add(add(soften(m,SL[k]['up'],SL[k]['kd']),line(m),q=8),back(m,W,SL[k]['up']),q=8)
+        else:
+            L=solid(m,**SL[k]);V=vault(m,W,lo=25 if k=='guile' else 11 if k=='wave' else None,hi=68 if k=='guile' else 102,wd=6 if k=='wave' else 13)
+            ds,j=cKDTree(V['P']).query(L['P'],k=6);w=ss(.075,.008,ds[:,0]);L['N']=un(L['N']*(1-w[:,None])+un(V['N'][j].mean(1))*w[:,None]);L['A']=L['A']*(1-w)+V['A'][j].mean(1)*w      # 헤어라인에서 맞닿는 두 면의 빛을 잇는다
+            if k!='sideb':L=melt(L,m,SL[k]['HL'])
+            if k=='sideb':      # 오른쪽은 안감(26·46)이 이미 이어져 있다 — 채움면 끝이 톱니로 삐져나왔다
+                V=feather(V,m,[24,25,26,27,46],95)
+                T_=L['I'][(azel(un(L['P']-C))[0][L['I']]<20).all(1)];g_=np.unique(T_);mp_=np.full(len(L['P']),-1);mp_[g_]=np.arange(len(g_));L={q:mp_[T_] if q=='I' else L[q][g_] for q in L}
+            m=same(m,SL[k]['up'],SL[k]['kd'],1,18 if k=='guile' else 9)
+            if k=='guile':m=hush(m,[13,19,20,36],[24,25])
+            if k=='wave':m=lift(m,W,[23,24],1)
+            if k!='sideb':m=sink(m,V,[23,24] if k=='wave' else [24,25],SL[k]['HL'],(lambda a:ss(5,14,a)) if k=='wave' else lambda a:ss(30,41,a),0. if k=='wave' else .97,None if k=='wave' else lambda a:ss(24,35,a))      # 색은 면보다 먼저 녹인다 — 만나는 선이 물결로 보였다
+            if k=='wave':m=root(calm(m,L,SL[k]['up']));m,L,V=comb(m,V,L,W,SL[k]['up']);m=under(m,V,[10,12],[0,1,5,6,7,8,9,11])
+            m=add(add(m,L,q=8),V,q=8)
         h=next(h for h in D['hairs'] if h['id']==k)
         h.update(p=b(np.round(m['P']*16384).clip(-32767,32767).astype('<i2')),n=b(np.round(un(m['N'])*127).astype('i1')),i=b(m['I'].astype('<u2')),uv=b(np.round(m['U'].clip(0,1)*65535).astype('<u2')),sw=b(np.round(m['S']).astype('u1')),k=b(m['K'].astype('u1')),ao=b(np.round(m['A']).clip(0,255).astype('u1')))
         h['bb']=1      # 뒷면도 겉과 같은 빛(play/35 hairBk)
