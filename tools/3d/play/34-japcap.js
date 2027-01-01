@@ -1,6 +1,14 @@
 /* ---- 일식 조리모(2027-01-01 사용자 사진): 천을 접어 만든 모자. 앞뒤로 뾰족하게 솟은 윗판을 두 장의 옆판이 감싸고, 옆판은 앞에서 겹쳐 밑에서부터 뒤 꼭대기로 비스듬히 올라간다. 옆판 가장자리에는 색 줄.
    좌표는 모자 틀(35-body.js HB: 테두리 타원 rx·rz, 위가 y). 윗판 줄(cr)은 34-hatfit.js가 머리에 맞출 때 쓰는 격자를 겸한다 ---- */
-const JCAP=(rx,rz)=>{const NA=96,NR=15,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},P2=Math.PI,
+/* 수면 모자(2027-01-01, 파자마와 짝): 단을 접은 긴 고깔이 한쪽으로 넘어가 끝에 방울이 달린다. 돌려주는 것은 JCAP과 같다(pip = 접은 단과 방울, 배색) */const NCAP2=(rx,rz)=>{const NA=72,P2=Math.PI,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},
+  /* 가운데 선: 위로 솟다가 입은 사람 왼쪽 뒤로 넘어져 늘어진다 */K=[[0,0,0],[0,.16,0],[.004,.31,-.008],[.065,.435,-.034],[.200,.480,-.075],[.345,.415,-.115],[.452,.290,-.145],[.502,.165,-.158]].map(p=>new THREE.Vector3(...p)),C=new THREE.CatmullRomCurve3(K),NR=34,F=[];let u=new THREE.Vector3(1,0,0);
+  for(let j=0;j<NR;j++){const t=j/(NR-1),c=C.getPointAt(t),d=C.getTangentAt(t),v=u.clone().sub(d.clone().multiplyScalar(u.dot(d))).normalize();u=v;const w=v.clone().cross(d);/* 처음엔 앞뒤 z */const k=1-.92*Math.pow(ss(.13,1.02,t),.98),r=[];for(let i=0;i<NA;i++){const a=i/NA*2*P2,q=c.clone().addScaledVector(v,Math.sin(a)*rx*k).addScaledVector(w,Math.cos(a)*rz*k);r.push([q.x,q.y,q.z,1-.10*Math.exp(-(((t-.47)/.05)**2))*.6]);}F.push(r);}
+  const grid=(G,wrap)=>{const nu=G.length,nv=G[0].length,o={p:[],c:[],f:[]};for(const r of G)for(const q of r){o.p.push(q[0],q[1],q[2]);const c=q[3]??1;o.c.push(c,c,c);}for(let i=0;i+1<nu;i++)for(let j=0;j<(wrap?nv:nv-1);j++){const a=i*nv+j,b=i*nv+(j+1)%nv,c=a+nv,d=b+nv;o.f.push(a,b,d,a,d,c);}return o;};
+  /* 접은 단: 둥근 단면 */const B=[[.985,-.012],[1.045,-.014],[1.078,.006],[1.088,.045],[1.078,.086],[1.045,.108],[.985,.104]].map(([s,y])=>Array.from({length:NA},(_,i)=>{const a=i/NA*2*P2;return[Math.sin(a)*rx*s,y,Math.cos(a)*rz*s];})),e=C.getPointAt(1),S=[];for(let j=0;j<=14;j++){const h=.06+(P2-.12)*j/14;S.push(Array.from({length:24},(_,i)=>{const a=i/24*2*P2,r=.078*(1+.035*Math.cos(a*6)*Math.sin(h*3)),s=Math.sin(h)*r;return[e.x+.018+Math.sin(a)*s,e.y-.045-Math.cos(h)*r,e.z+Math.cos(a)*s];}));}
+  const pp={p:[],f:[]};for(const[G]of[[B],[S]]){const g=grid(G,true),b=pp.p.length/3;pp.p.push(...g.p);for(const q of g.f)pp.f.push(q+b);}
+  /* 머리에 맞출 때 쓰는 격자: 넘어가기 전까지의 낮은 돔 */const cr=[],NC=12;for(let j=0;j<NC;j++){const t=j/(NC-1),h=.34*t,k=Math.sqrt(Math.max(0,1-Math.pow(t,2.6)*.86));for(let i=0;i<NA;i++){const a=i/NA*2*P2;cr.push(Math.sin(a)*rx*k,h,Math.cos(a)*rz*k);}}
+  return{parts:[grid(F,true)],cr:{p:cr,NR:NC,NA},top:.34,pip:pp};},
+ JCAP=(rx,rz)=>{const NA=96,NR=15,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},P2=Math.PI,
   /* 꼭대기 선: 앞이 뾰족하고 가운데가 조금 꺼지고 뒤가 가장 높다. n = 앞(1)~뒤(-1) */top=n=>.372+.050*ss(.25,1,n)+.150*ss(.20,-1,n),
   pt=(a,y,o=0,k=1)=>{const n=Math.cos(a),c=k<1?.52/* 옆판은 윗판 골과 상관없이 고르게 선다 */:top(n),t=Math.min(1,Math.max(0,y/c)),w=1-k*Math.pow(t,3.9);return[(rx+o)*Math.sin(a)*w,y,(rz+o)*n*(1-(n>0?.10:.03)*t)];},
   /* 옆판 윗선: a = 겹친 쪽 끝(-.46)에서 앞(0)을 지나 뒤(π)로 */eh=a=>.412*(1-Math.pow(1-Math.min(1,Math.max(0,(a+.46)/(P2+.46))),1.7));
