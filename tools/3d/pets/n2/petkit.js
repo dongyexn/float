@@ -209,5 +209,5 @@ vec3 petCol(out float gl){gl=0.;float st=0.;vec4 F=vF*.25,G=vG;if(G.x>.5&&G.x<.9
    /* 눈: 깜빡임·감기 */const U=this.mat.userData.u;let bl=0;if((this.bk-=dt)<0){this.bk=2+Math.random()*4;this.bt=0;}if(this.bt>=0){this.bt+=dt/.16;bl=Math.sin(PI*cl(0,1,this.bt));if(this.bt>=1)this.bt=-1;}this.cle=(this.cle||0)+((pose.slp?1:this.cur==='stretch'?.0:0)-(this.cle||0))*Math.min(1,dt*5);U.uFc.value.x=Math.max(bl,this.cle);U.uFc.value.y=joy||this.cur==='stretch'||this.cur==='paw'&&cat?1:0;const op=!cat&&(joy||run>.3&&mv)?1:this.n==='golden'&&!pose.slp?1:0;this.op=(this.op||0)+(op-(this.op||0))*Math.min(1,dt*9);U.uNo.value.x=this.op;{/* 혀: 입이 열린 만큼 나오고 숨 쉬듯 까딱인다 */const b=B[24],k=Math.max(.002,this.op);b.position.copy(J.tng).sub(J.head).applyQuaternion(bh.quaternion).add(bh.position);qE(q1,-.05-.07*Math.sin(T*(joy||mv?11:5))*this.op,0,.03*Math.sin(T*1.3)*this.op);b.quaternion.copy(bh.quaternion).multiply(q1);b.scale.set(k,k,k);}
    g.updateMatrixWorld(true);}
  }
- return {Pet,rig,make:(D,n,c)=>{haunch(D,n);fur(D,n);return new Pet(D,n,c);}};
+ return {furTex,Pet,rig,make:(D,n,c)=>{haunch(D,n);fur(D,n);return new Pet(D,n,c);}};
 }
