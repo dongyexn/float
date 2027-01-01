@@ -129,12 +129,12 @@ const RIDE={seesaw:{piv:[0,.152,0],max:.21,rest:-.21,seat:[.355,.022],grip:[.043
 /* 그네 좌석 하나(축이 원점, 아래로 매달림): 가운데가 처진 고무 좌판. 줄은 좌판에서 좁게 나와 손 높이를 지나 머리·모자 챙 밖(.16)으로 벌어진다 */
 const swingSeat=(b,c)=>{const mt='#9aa5ad',Y0=RIDE.swing.piv[1],N=8,w=.088,sag=u=>.125+.016*u*u-Y0;for(let k=0;k<N;k++){const u0=-1+k*2/N,u1=u0+2/N,ya=sag(u0),yb=sag(u1),x0=u0*w,x1=u1*w,L=Math.hypot(x1-x0,yb-ya)+.006;b.box((x0+x1)/2-L/2,(x0+x1)/2+L/2,(ya+yb)/2,(ya+yb)/2+.016,-.048,.048,c,.007,{rz:Math.atan2(yb-ya,x1-x0),t:0});}
  for(const s of [-1,1]){const X=s*.160,Y=.275-Y0;b.box(s*.090-.007,s*.090+.007,.139-Y0,.153-Y0,-.030,.030,mt,.004,{t:0});b.rod([s*.090,.150-Y0,0],[X,Y,0],.0062,mt,8);{const a=[s*.0965,.163-Y0,0],e=[s*.128,.220-Y0,0];b.rod(a,e,.0105,c,10,{t:0});}/* 손잡이 싸개 = 손 닿는 자리 */b.ball(.0095,X,Y,0,mt);b.rod([X,Y,0],[X,0,0],.0055,mt,6);b.cyl(.013,.013,-.017,.005,X,0,mt,8);}};
-const swingBase=b=>{const fr='#4a86d0',mt='#9aa5ad';/* 머리(.25)가 줄에 걸리지 않게 두 자리 사이 .42 */
- b.box(-.47,.47,-.03,.046,-.25,.25,'#dcc096',.018,{t:.02});/* 잔디 굴곡(±.03)에 묻히지 않는 두께 */b.box(-.40,.40,.040,.049,-.13,.13,'#cfae7f',.006,{t:0});
+const swingBase=(b,v)=>{const fr='#4a86d0',mt='#9aa5ad';/* 머리(.25)가 줄에 걸리지 않게 두 자리 사이 .42 */
+ /* v 2: 놀이터처럼 바닥이 따로 있으면 밑판 없이 다리만 */if(v!==2)b.box(-.47,.47,-.03,.046,-.25,.25,'#dcc096',.018,{t:.02});/* 잔디 굴곡(±.03)에 묻히지 않는 두께 */if(v!==2)b.box(-.40,.40,.040,.049,-.13,.13,'#cfae7f',.006,{t:0});
  for(const s of [-1,1]){for(const z of [-1,1]){b.rod([s*.445,-.01,z*.185],[s*.425,.665,0],.0165,fr,10);b.cyl(.026,.022,.04,.066,s*.442,z*.172,'#f2ede0',10);}b.rod([s*.4385,.21,-.128],[s*.4385,.21,.128],.011,fr,8);b.ball(.026,s*.43,.67,0,'#f0b93e');}
  b.rod([-.43,.67,0],[.43,.67,0],.0185,fr,12);
 };
-const swing=b=>{swingBase(b);const R_=RIDE.swing;R_.seats.forEach((x,k)=>b.dy.push(['swing',n=>swingSeat(n,['#f0b93e','#e2574c'][k]),[x,R_.piv[1],0]]));};
+const swing=(b,v)=>{swingBase(b,v);const R_=RIDE.swing;R_.seats.forEach((x,k)=>b.dy.push(['swing',n=>swingSeat(n,['#f0b93e','#e2574c'][k]),[x,R_.piv[1],0]]));};
 /* U자 미끄럼판: 단면을 곡선 따라 밀어 만든다 */
 const chute=(P,w,h,th)=>{const cv=new THREE.CatmullRomCurve3(P.map(q=>V3(...q))),S=[],n=8;const arc=(R,y0)=>{const L=[];for(let k=0;k<=n;k++){const a=PI*k/n,c=Math.cos(a),s=Math.sin(a),e=.42;L.push([-Math.sign(c)*Math.pow(Math.abs(c),e)*(w/2+R),h-Math.pow(s,e)*(h+R)+y0]);}return L;};const I=arc(0,0),O=arc(th,0).reverse();S.push(...I,...O);const M=S.length,N=22,pos=[],ix=[];
  for(let i=0;i<=N;i++){const p=cv.getPoint(i/N),t=cv.getTangent(i/N),nx=-t.y,ny=t.x;for(const [a,y] of S)pos.push(p.x+nx*y,p.y+ny*y,p.z+a);}
@@ -150,8 +150,8 @@ const slide=b=>{const bl='#4a86d0',ye='#f0b93e',rd='#e2574c',cr='#f2ede0',D=.265
  b.p(chute([[-.10,D+.004,0],[-.055,D-.010,0],[.10,.165,0],[.27,.092,0],[.37,.074,0],[.455,.072,0]],.20,.050,.012),rd,null,{t:0});
  for(const s of [-1,1])b.rod([.20,-.01,s*.07],[.20,.10,s*.07],.0125,bl,8);for(const s of [-1,1])b.cyl(.0125,.0125,-.01,.066,.40,s*.07,bl,8);};
 /* 시소: 주민은 다리(.09)·팔(.08)이 짧다 → 다리 사이는 폭 .034의 가는 들보, 엉덩이 밑만 넓은 안장, 손잡이는 앉은 자리 바로 앞 .06 */
-const sawBase=b=>{const bl='#4a86d0',cr='#f2ede0',dk='#5f6a74',Y=RIDE.seesaw.piv[1];
- b.box(-.485,.485,-.03,.046,-.185,.185,'#dcc096',.018,{t:.02});for(const s of [-1,1]){b.cyl(.078,.074,.03,.051,s*.375,0,dk,22,{t:0});b.cyl(.050,.050,.05,.0525,s*.375,0,'#74808a',20,{t:0});}/* 엉덩방아 고무판 */
+const sawBase=(b,v)=>{const bl='#4a86d0',cr='#f2ede0',dk='#5f6a74',Y=RIDE.seesaw.piv[1];
+ if(v!==2)b.box(-.485,.485,-.03,.046,-.185,.185,'#dcc096',.018,{t:.02});for(const s of [-1,1]){b.cyl(.078,.074,.03,.051,s*.375,0,dk,22,{t:0});b.cyl(.050,.050,.05,.0525,s*.375,0,'#74808a',20,{t:0});}/* 엉덩방아 고무판 */
  b.box(-.105,.105,.03,.060,-.082,.082,cr,.010);
  /* 옆판: 위가 둥근 사다리꼴 두 장, 겉에 구름 */const S=new THREE.Shape();S.moveTo(-.078,.055);S.lineTo(.078,.055);S.lineTo(.036,Y+.006);S.absarc(0,Y,.036,.16,PI-.16,false);S.lineTo(-.078,.055);
  for(const s of [-1,1]){const g=new THREE.ExtrudeGeometry(S,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:14});b.p(g,bl,new THREE.Matrix4().makeTranslation(0,0,s*.046-.006),{t:0});
@@ -165,7 +165,7 @@ const sawArm=b=>{const ye='#f0b93e',cr='#f2ede0';b.box(-.335,.335,-.016,.008,-.0
   b.box(X-s*.030-.030,X-s*.030+.030,-.014,.008,-.024,.024,cd,.006,{t:0});
   b.p(new RBG(.014,.046,.104,3,.007),c,new THREE.Matrix4().makeRotationZ(s*-.22).setPosition(X+s*.068,.036,0),{t:0});
   /* 손잡이: 들보에서 솟은 기둥 + 양쪽으로 벌어진 고리 손잡이 */const G=RIDE.seesaw.grip,hx=X-s*G[2],hy=RIDE.seesaw.seat[1]+G[1];b.cyl(.0135,.0115,.004,.020,hx,0,cd,12,{t:0});b.cyl(.0085,.0080,.012,hy-.004,hx,0,cr,10,{t:0});b.rod([hx,hy,-.030],[hx,hy,.030],.0085,cr,10,{t:0});for(const z of [-1,1]){b.rod([hx,hy,z*.024],[hx,hy,z*.056],.0105,c,12,{t:0});b.ball(.0125,hx,hy,z*.057,cd,1,1,1,{t:0});}}};
-const seesaw=b=>{sawBase(b);const R_=RIDE.seesaw;b.dy.push(['seesaw',sawArm,R_.piv,-R_.rest]);};
+const seesaw=(b,v)=>{sawBase(b,v);const R_=RIDE.seesaw;b.dy.push(['seesaw',sawArm,R_.piv,-R_.rest]);};
 /* 파라솔 자리(2026-12-29): 앉은 주민의 모자(.50)보다 처마(.555)가 높고, 두 의자는 머리 폭보다 멀리(±.295), 탁자는 무릎 앞 */
 const parasol=b=>{const gr='#3f9c86',wh='#f6f1e4',wd=C.wdL,H=.555,RR=.43;b.cyl(.075,.068,-.02,.035,0,0,C.stD,18);b.cyl(.0135,.0125,.02,H+.17,0,0,wh,10,{t:0});
  for(let k=0;k<8;k++){const c=k%2?wh:gr,g=new THREE.SphereGeometry(RR,5,6,k*PI/4,PI/4,0,PI/2);g.scale(1,.40,1);b.p(g,c,new THREE.Matrix4().makeTranslation(0,H,0),{t:0,k:'pxC'});
