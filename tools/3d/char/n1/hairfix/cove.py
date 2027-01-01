@@ -140,19 +140,38 @@ def under(m,V,Ks,Es,r0=.02,r1=.045):      # 이어진 면과 앞머리 테두리
 def feather(V,m,Ks,az=50,r0=.007,r1=.03):      # 이어진 면이 다발에서 솟아 나오는 가장자리는 다발의 빛·결을 그대로 받는다(밝은 조각이 톱니로 비쳤다)
     g=np.nonzero(np.isin(m['K'],Ks))[0];ds,q=cKDTree(m['P'][g]).query(V['P'],k=10);a,_=azel(un(V['P']-C));w=ss(r1,r0,ds[:,:3].mean(1))*ss(az,az-12,np.abs(a));k=1/(ds+.003)**2;k/=k.sum(1,keepdims=True);q=g[q];lu=lum(m);A0=(m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0]*k).sum(1)
     return dict(V,N=un(V['N']*(1-w[:,None])+un((m['N'][q]*k[...,None]).sum(1))*w[:,None]),A=(V['A']*(1-w)+A0*w).clip(0,250))
-def root(m,Ts=(9,11),Bs=(23,24),e0=11.,e1=17.,sg=4.6):
-    # 가르마 시작점: 헤어라인 다발이 가운데에서 솟아 가르마 끝을 감싸 받는다(2027-01-01 사용자: 가르마 시작점이 헤어라인과 이어지게). 떠 있던 끝은 그 속에 묻힌다
-    es=np.arange(6,24,.5);cs=np.array([[np.nanmin(hits(m,list(Ts),dirv(np.array([-1.,-.5,.4,1.]),np.full(4,x)))[0]),np.nanmean(hits(m,list(Ts),dirv(np.array([-1.,-.5,.4,1.]),np.full(4,x)))[1])] if np.isfinite(hits(m,list(Ts),dirv(np.array([-1.,-.5,.4,1.]),np.full(4,x)))[0]).any() else [np.nan]*2 for x in es]);g=np.isfinite(cs[:,0]);lo=np.interp(es,es[g],cs[g,0]);hi=np.interp(es,es[g],cs[g,1])
+def root(m,Ts=(9,11),Bs=(23,24),sg=4.6,wide=1.7,top=17.):
+    # 가르마는 헤어라인 끝선에서 바로 시작한다(2027-01-01 사용자: 가르마 시작점을 헤어라인 시작점으로). 두 가닥의 뿌리를 넓혀 끝선에 내려앉히고, 헤어라인 다발은 그 밑을 받쳐 양옆 아치로 이어진다
     P=m['P'].copy();N=m['N'].copy();A=m['A'].copy();I=m['I'];key=np.unique(np.round(m['P']*2e4).astype(int),axis=0,return_inverse=True)[1].ravel()
     def gn(P):
         f=fn(P,I);n=np.zeros((key.max()+1,3))
         for k in range(3):np.add.at(n,key[I[:,k]],f)
         return un(n[key]+1e-12)
-    v=np.nonzero(np.isin(m['K'],Bs))[0];q=P[v]-C;r=np.linalg.norm(q,axis=1);d=q/r[:,None];a,e=azel(d);h=r-skin(d);t=ss(e0,e1,e);T=(np.interp(e,es,hi)+.009)*(1-t)+(np.interp(e,es,lo)+.003)*t;w=np.exp(-(a/(sg*(1+.5*ss(12,5,e))))**2)*ss(4.5,9.5,e)*ss(24,17,e)
-    outer=h>.004;P[v]=C+d*(skin(d)+h+np.maximum(T-h,0)*w*outer)[:,None];n0,n1=gn(m['P']),gn(P);N[v]=un(N[v]+(n1[v]-n0[v])*.45*ss(.0,.3,w)[:,None])
-    c=v[(np.abs(a)<1.2)&(w>.02)];kk=np.unique(key[c],return_inverse=True)[1];Z=np.zeros((kk.max()+1,3));np.add.at(Z,kk,N[c]);N[c]=un(Z[kk]);ac=np.bincount(kk,A[c])/np.bincount(kk);A[c]=ac[kk]      # 좌우 다발이 맞닿는 가운데 줄을 잇는다
-    u=np.nonzero(np.isin(m['K'],Ts))[0];du=un(P[u]-C);au,eu=azel(du);wu=ss(20,11,eu)*ss(10,6,np.abs(au));u,wu=u[wu>.01],wu[wu>.01];_,j=cKDTree(P[v]).query(P[u],k=16);j=v[j];lu=lum(m);A1=(A[j]*lu(m['U'][j].reshape(-1,2)).reshape(j.shape)).mean(1)/np.maximum(lu(m['U'][u]),60)
-    N[u]=un(N[u]*(1-wu[:,None])+un(N[j].mean(1))*wu[:,None]);A[u]=(A[u]*(1-wu)+A1*wu).clip(0,250);print('가르마 뿌리',(w>.05).sum(),len(u));return dict(m,P=P,N=N,A=A)
+    def pol(v):
+        q=P[v]-C;r=np.linalg.norm(q,axis=1);d=q/r[:,None];return (d,)+azel(d)+(r-skin(d),)
+    def prof(Ks,es,k):
+        y=np.array([np.nanmean(x) if np.isfinite(x).any() else np.nan for x in(hits(m,list(Ks),dirv(np.array([-.8,-.4,.4,.8]),np.full(4,e)))[k] for e in es)]);g=np.isfinite(y);return np.interp(es,es[g],y[g])
+    v=np.nonzero(np.isin(m['K'],Bs))[0];d,a,e,h=pol(v);edge=e[(np.abs(a)<2)&(h>.006)].min();es=np.arange(edge,24,.4);lo=prof(Ts,es,0);hb=prof(Bs,es,1)
+    u=np.nonzero(np.isin(m['K'],Ts))[0];du,au,eu,hu=pol(u);g=(np.abs(au)<15)&(eu<24);u,du,au,eu,hu=(x[g] for x in(u,du,au,eu,hu));e1=eu.min();eu2=eu+(edge+.5-e1)*ss(edge+9,e1,eu)      # 끝은 끝선 바로 위
+    low=ss(edge+9,edge+.5,eu2);l0=np.interp(eu,es,lo);drop=(lo-hb-.001)*ss(edge+9,edge+.5,es);h2=l0-np.interp(eu2,es,drop)+(hu-l0)*(1-.45*low)
+    a2=au*(1+wide*ss(top,edge+3,eu2)*ss(14,5,np.abs(au)));dn=dirv(a2,eu2);P[u]=C+dn*(skin(dn)+h2)[:,None]
+    # 가닥 옆벽은 다발이 바깥 테두리 높이까지 차올라 묻는다. 가운데 골은 그대로 드러난다
+    m2=dict(m,P=P.copy());eg=np.arange(edge,22,.5);ag=np.arange(0,16.1,.25);b_=np.abs(a);sd=np.where(a<0,-1,1);WD={};wg=np.exp(-(a/(sg*(1+.6*ss(edge+8,edge,e))))**2)*ss(edge,edge+2.5,e)*ss(24,17,e);h1=h+np.maximum(np.interp(e,es,lo-drop)-.002-h,0)*wg;w=wg*.5;low_=ss(edge+7,edge+4,e)
+    for sg_ in(-1,1):      # 좌우 가닥의 테두리가 달라 따로 잰다
+        cc,oo,_=(x.reshape(len(eg),len(ag)) for x in hits(m2,list(Ts),dirv(np.broadcast_to((ag+.02)*sg_,(len(eg),len(ag))),eg[:,None]*np.ones((1,len(ag)))).reshape(-1,3)));ok=np.isfinite(oo)
+        Wd=np.array([ag[np.nonzero(r)[0][0]:][:np.argmin(np.r_[r[np.nonzero(r)[0][0]:],False])].max() if r.any() else 0. for r in ok]);Wd=gaussian_filter(np.maximum.accumulate(Wd),1.2,mode='nearest');WD[sg_]=Wd
+        for X in(cc,oo):
+            for r in X:
+                g=np.isfinite(r);r[:]=np.interp(ag,ag[g],r[g]) if g.any() else .012
+        cc,oo=gaussian_filter(cc,1.),gaussian_filter(oo,1.);q=(sd==sg_);W_=np.interp(e,eg,Wd);at=lambda X,a:map_coordinates(X,np.stack([(e-edge)/.5,a/.25]),order=1,mode='nearest')
+        T=at(cc,np.minimum(b_,np.maximum(W_-.3,0)))-.007;To=at(oo,np.maximum(W_-.5,0))+.001;t=ss(W_-1.2,W_,b_)*ss(1.5,3.,b_);w_=np.exp(-(np.maximum(b_-W_-.2,0)/(2.2+2.2*ss(edge+2,edge+9,e)))**2)*ss(edge+10.5,edge+5.5,e)*ss(edge,edge+1.5,e);tt=t;T=T*(1-t)+np.maximum(To,T)*t
+        hn=h1+np.maximum(T-h1,0)*w_*tt-np.maximum(h1-T,0)*(1-tt)*ss(edge+8,edge+4,e)*w_;q&=(h>.004);P[v[q]]=C+d[q]*(skin(d[q])+hn[q])[:,None];w[q]=np.maximum(w[q],w_[q])
+    n0,n1=gn(m['P']),gn(P);N[v]=un(N[v]+(n1[v]-n0[v])*.45*ss(0,.3,w)[:,None]);N[u]=un(N[u]+(n1[u]-n0[u])*.35)
+    Wu=np.where(a2<0,np.interp(eu2,eg,WD[-1]),np.interp(eu2,eg,WD[1]));print('뿌리 폭',np.round(WD[-1][::5],1),np.round(WD[1][::5],1));co=(np.abs(a2)<np.maximum(Wu-1.6,.6))&((m['N'][u]*du).sum(1)>.35)&(eu2>edge+5.5)&(np.abs(a2)>1.2);src=u[co];tr=cKDTree(P[src]);lu=lum(m)
+    def take(x,wx):
+        k_=tr.query(P[x],k=10)[1];k_=src[k_];A1=(A[k_]*lu(m['U'][k_].reshape(-1,2)).reshape(k_.shape)).mean(1)/np.maximum(lu(m['U'][x]),60);N[x]=un(N[x]*(1-wx[:,None])+un(N[k_].mean(1))*wx[:,None]);A[x]=(A[x]*(1-wx)+A1*wx).clip(0,250)
+    fu=ss(edge+14,edge+7,eu2);N0,A0=N.copy(),A.copy();lu2=ss(edge+7.5,edge+5,eu2);take(u,np.maximum(ss(Wu-1.8,Wu-.5,np.abs(a2))*fu,lu2));A[u]*=1-.3*np.exp(-(a2/.9)**2)*lu2;NA=(N[u].copy(),A[u].copy());N,A=N0,A0;take(v,w**1.5*.9*ss(edge+.5,edge+3,e));A[v]*=1-.3*np.exp(-(a/.9)**2)*low_;N[u],A[u]=NA
+    print('가르마 뿌리 끝선 %.1f도'%edge,np.round(np.c_[es,lo,hb,drop][::5],3).tolist());return dict(m,P=P,N=N,A=A)
 def vault(m,W,A0=212,lo=None,hi=54,wd=13):
     if lo is not None:W=dict(W,H=W['H']*ss(lo,lo+wd,np.abs(W['A']))[None]*ss(hi,hi-10,np.abs(W['A']))[None])      # 원래 다발이 좋은 가운데에서는 그 밑에서 서서히 솟아 나온다
     # 헤어라인 안감이 성긴 머리(사이드뱅)는 같은 높이의 면을 새로 댄다
