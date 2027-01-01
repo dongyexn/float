@@ -430,7 +430,7 @@ M.yangokB=()=>{const b=N(2,2,'#e6dcc6');b.niv=1;b.pad(0,0,8,7,'jang');const a=b.
  wm(a,1,1,.8,2,1.6,{nx:2,c:'wd'});wr(a,2,.9,3,1.5,1.6);wm(a,3,.8,.8,2,1.6,{nx:1,c:'wd'});wm(w,3,.3,.9,1.3,1.4,{nx:1,c:'wd'});b.p('chim',6,0,{y0:3*U+.20,hh:.62});b.s('jarz',6.9,5.4,0,{sz:1});b.s('pyng',4.5,6.1,0,{sz:.72});b.hedge(0,7,3);b.bed(6,6,2,1);return b;};
 /* 슬레이트농가: 낮고 긴 세 칸 집, 골 슬레이트, 앞 처마 밑 툇마루, 옆 헛간 */
 M.slateH=()=>{const b=N(2,2,'#ded6c4');b.niv=1;b.nq=1;b.pad(0,0,8,7,'jang');const a=b.wall(0,5,0,2,0,2,'stuS'),s=b.wall(6,7,0,2,0,2,'expo');zr(b,{x0:0,x1:5,z0:0,z1:3,top:3},'zL',{rise:.40,rs:.07,wm:'w:stuS',ov:.07,vk:1,rk:'m'});nocap(b,a);zr(b,s,'zT',{kind:'s',rise:.16,wm:'w:expo',vk:1,rk:'m'});
- wm(a,0,.3,.3,1.5,2.4,{nx:2,c:'wd',as:1});wm(a,0,2.15,.3,1.6,2.4,{nx:2,c:'wd',as:1});a.on(0,4.05,0,'doorM',{w:1.6,h:3,cn:0,c:'wd'});b.p('deck',0,3,{w:4,d:1});for(const x of [-.40,1.48,5.1])b.p('colW',x,3.3,{H:3*U-.02,m:'wd'});
+ wm(a,0,.3,.3,1.5,2.4,{nx:2,c:'wd',as:1});wm(a,0,2.15,.3,1.6,2.4,{nx:2,c:'wd',as:1});a.on(0,4.05,0,'doorM',{w:1.6,h:3,cn:0,c:'wd'});b.p('deck',0,3,{w:4,d:1});for(const x of [-.22,1.48,5.1])b.p('colW',x,3.3,{H:3*U-.02,m:'wd'});
  s.on(0,.15,0,'doorM',{w:1.7,h:2.9,cn:0,c:'zB'});wr(a,2,.9,2,1.5,1.5);wm(a,3,.8,.9,1.5,1.5,{nx:1,c:'wd'});wm(s,1,.8,1,1.4,1.3,{nx:1,c:'wd'});
  b.s('jarz',.9,5.2,0,{sz:.95});b.s('crat',5.6,5.1,.2,{q:2,sz:.9});b.s('line',6.5,6.4,0,{sz:.9});b.s('pyng',3.1,5.6,0,{sz:.72});b.hedge(0,7,3);return b;};
 /* 발코니 맨션: 층마다 길게 튀어나온 흰 발코니와 계단실 세로 줄 */
