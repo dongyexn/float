@@ -35,7 +35,7 @@ def cape(o):
     P,N,W=[np.vstack(l) for l in zip(*[cov(q) for q in SET[o]])];T=cKDTree(P);R={};kp=lambda *L:O.out(O.join(list(L)),FT(P))
     PJ,NJ,WJ=outer('장삼');b=(WJ[:,ARM].sum(1)<.25)&(PJ[:,2]<ZC);PJ,WJ=PJ[b],WJ[b].copy();WJ[:,ARM]=0;WJ/=WJ.sum(1)[:,None];TJ=cKDTree(PJ[:,:2])
     def wj(p):d,j=TJ.query([p[0]*.72,max(p[1],.10)],12);w=1/(d+.008)**2;return (WJ[j]*w[:,None]).sum(0)/w.sum()
-    def ws(p,k=14):d,j=T.query(p,k);w=1/(d+.008)**2;x=(W[j]*w[:,None]).sum(0)/w.sum();x[ARM]*=.25;return x/x.sum()
+    def ws(p,k=14):d,j=T.query(p,k);w=1/(d+.008)**2;x=(W[j]*w[:,None]).sum(0)/w.sum();x[ARM]*=.95;return x/x.sum()
     B.LN=[((0,.5830,.19),(0,.25,.97)),((.0240,.5880,.18),(.02,.30,.95)),((.0440,.5970,.160),(.10,.60,.79)),((.0560,.6070,.130),(.14,.90,.40)),((.0610,.6120,.100),(.16,.98,0)),((.0560,.6130,.066),(.14,.90,-.40)),((.0380,.6120,.040),(.10,.70,-.70)),((.0180,.6100,.028),(.04,.6,-.8)),((0,.6090,.026),(0,.56,-.83))];B.RB=.0060
     Q=B.line(P,401)[:-1];a_=np.arctan2(Q[:,0],-(Q[:,2]-.095));k=np.argsort(a_);a_,Q=a_[k],Q[k]      # 뒤 가운데 0, 앞 ±π
     nu=65;us=np.linspace(-1,1,nu);au=np.abs(us);sg=np.sign(us);ring=np.stack([np.interp(us*2.72,a_,Q[:,q]) for q in range(3)],1)
@@ -58,11 +58,11 @@ def cape(o):
     # 윗부분은 겉면 밖으로
     for it in range(3):
         for i in range(1,nv1):
-            d,j=T.query(X[i],12);q=un((N[j]*(1/(d+.005)**2)[...,None]).sum(1));h=((P[j]-X[i][:,None])*q[:,None]).sum(2).max(1)+.0052;h=GF(np.maximum(h,0),2,mode='nearest');X[i]+=q*h[:,None]
+            d,j=T.query(X[i],12);q=un((N[j]*(1/(d+.005)**2)[...,None]).sum(1));h=((P[j]-X[i][:,None])*q[:,None]).sum(2).max(1)+.0066;h=GF(np.maximum(h,0),2,mode='nearest');X[i]+=q*h[:,None]
         Y=X.copy();X[1:-1]=(Y[:-2]+2*Y[1:-1]+Y[2:])/4;X[:,1:-1]=(X[:,:-2]+2*X[:,1:-1]+X[:,2:])/4
     nx=lambda X:(lambda n:n*np.sign(-(n[nv//2:,:,2]).mean()))(un(np.cross(np.gradient(X,axis=1),np.gradient(X,axis=0))));n=nx(X)
     vs=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X[:,nu//2],axis=0),axis=1))];vs/=vs[-1];am=(.0016+.0105*vs**1.15)[:,None];wv=np.cos(us*np.pi*8);X+=n*(am*(.5+.5*wv))[...,None]   # 목에서 밑단까지 이어지는 같은 주름
-    n=nx(X);wt=np.array([wj(p) for p in X.reshape(-1,3)]).reshape(nv,nu,-1);tw=np.array([ws(p) for p in X[:nv1+6].reshape(-1,3)]).reshape(nv1+6,nu,-1);a=sm(nv1-5,nv1+5,np.arange(nv1+6))[:,None,None];wt[:nv1+6]=wt[:nv1+6]*a+tw*(1-a);wt=GF(wt,(3.2,2.5,0),mode='nearest');wt/=wt.sum(2)[...,None];F=wt.reshape(nv*nu,-1)
+    n=nx(X);wt=np.array([wj(p) for p in X.reshape(-1,3)]).reshape(nv,nu,-1);tw=np.array([ws(p) for p in X[:nv1+6].reshape(-1,3)]).reshape(nv1+6,nu,-1);a=sm(nv1-4,nv1+4,np.arange(nv1+6))[:,None,None];wt[:nv1+6]=wt[:nv1+6]*a+tw*(1-a);wt=GF(wt,(3.2,2.5,0),mode='nearest');wt/=wt.sum(2)[...,None];F=wt.reshape(nv*nu,-1)
     K=1-.17*np.clip(vs*1.6,.25,1)[:,None]*(.5-.5*wv)[None];R['자락']=kp(shell(X,X-n*.0040,F,K))
     R['단']=kp(tube(np.vstack([X[2:,0]-n[2:,0]*.002,X[-1,1:-1]-n[-1,1:-1]*.002,(X[2:]-n[2:]*.002)[::-1,-1]]),.0040,np.vstack([wt[2:,0],wt[-1,1:-1],wt[2:][::-1,-1]])))
     # 접은 깃: 목 둘레에서 서서 밖으로 접혀 어깨 위로 눕는다. 앞 끝은 뾰족하다
