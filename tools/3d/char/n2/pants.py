@@ -45,6 +45,7 @@ def proj(f,X,n=3,lock=None):
         m=(g*g).sum(1)[:,None]+1e-9;X=X-np.clip(f(X)[:,None]*g/m,-.008,.008)
     return X
 FIT['pj']=dict(x=[.1200,.1445,0],f=[.1870,.1745,.0006],b=[.0072,.0110,-.0004],g=[.0030,.0045],n=2.35)   # 파자마: 밑단까지 곧게 넓은 통
+FIT['board']=dict(x=[.1194,.1475,.0006],f=[.1856,.1640,.0010],b=[.0080,.0200,-.0005],g=[.0030,.0046],n=2.40)   # 래시가드와 입는 수영 반바지: 통이 넉넉하다
 KO,KI=30,12   # 바깥 칸(앞 가운데→뒤 가운데), 가랑이 안쪽 칸
 def build(kind,hem,cuff=None,boot=None,puff=False,top=.392):
     if boot:cuff=boot;hem=boot[0]   # 부츠·장화: 다리통은 그대로 내려와 입구 바로 위에서 말려 들어간다(좁히면 다리 모양이 무너졌다)
@@ -146,6 +147,7 @@ def main():
     O['pj']=build('pj',.0763)
     for b in BOOT:O['pj|'+b]=build('pj',0,boot=BOOT[b])
     O['shorts']=build('shorts',.2100)
+    O['board']=build('board',.1900)
     for c in CUFF:O['jogger|'+c]=build('jogger',CUFF[c][0],cuff=CUFF[c],puff=True)
     for b in BOOT:O['jogger|'+b]=build('jogger',0,boot=BOOT[b])
     for c in CUFF:O['onesie|'+c]=build('onesie',CUFF[c][0],cuff=CUFF[c],top=.312)

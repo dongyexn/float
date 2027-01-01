@@ -31,13 +31,13 @@ def tail(T,pts,rr,m=20):
     P=np.array(pts);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];v=np.linspace(0,l[-1],15);X=np.stack([PI(l,P[:,k])(v) for k in range(3)],1);r=PI(l,rr)(v);return X,r
 HIP=np.zeros(27);HIP[0]=1.
 Y0,Y1=.2640,.4200
-def whole():
+def whole(tt=None,key='onesie|sl',kind='onesie'):
     """허리 이음매 없는 한 장(완성 자리): 윗옷 허리(.41)에서 바지 골반(.264)까지. 위아래 끝은 천 속으로 스며 단이 보이지 않는다. 돌려주는 것: 조각, 윗옷과 이은 겉면"""
-    import apron as A;T,TB=A.cover('잠옷');T,TB=exact(T),exact(TB);q=J['n2']['pants']['onesie|sl'];p=U(q['p'],'<i2').reshape(-1,3)/65536.;n=U(q['n'],'i1').reshape(-1,3)/127.;I=U(q['i'],'<u2').reshape(-1,3).astype(int);o=len(p)
-    L=Tee(dict(p=np.vstack([p,p*[-1,1,1]]).ravel(),n=np.vstack([n,n*[-1,1,1]]).ravel(),i=np.vstack([I,I[:,::-1]+o]).ravel(),j=np.zeros((2*o,4),int).ravel(),w=np.tile([1.,0,0,0],(2*o,1)).ravel()));L.g=np.zeros(2*o);L=full(L);pw=pantw('onesie|sl');m=128;th=np.arange(m)/m*2*np.pi;D_=np.stack([np.sin(th),0*th,np.cos(th)],1)
+    import apron as A;T,TB=tt or A.cover('잠옷');T,TB=exact(T),exact(TB);q=J['n2']['pants'][key];p=U(q['p'],'<i2').reshape(-1,3)/65536.;n=U(q['n'],'i1').reshape(-1,3)/127.;I=U(q['i'],'<u2').reshape(-1,3).astype(int);o=len(p)
+    L=Tee(dict(p=np.vstack([p,p*[-1,1,1]]).ravel(),n=np.vstack([n,n*[-1,1,1]]).ravel(),i=np.vstack([I,I[:,::-1]+o]).ravel(),j=np.zeros((2*o,4),int).ravel(),w=np.tile([1.,0,0,0],(2*o,1)).ravel()));L.g=np.zeros(2*o);L=full(L);pw=pantw(key);m=128;th=np.arange(m)/m*2*np.pi;D_=np.stack([np.sin(th),0*th,np.cos(th)],1)
     import pants as PT_
     def sup(y):   # 바지 식 그대로(가랑이 위는 타원 하나)
-        *_,hx,F_,B_=PT_.sec(PT_.FIT['onesie'],np.array(y));zc,b=(F_+B_)/2,(F_-B_)/2;p=np.stack([hx*np.sign(np.sin(th))*np.abs(np.sin(th))**(2/2.55),zc+b*np.sign(np.cos(th))*np.abs(np.cos(th))**(2/2.55)],1);a=np.arctan2(p[:,0],p[:,1]-ZC)%(2*np.pi);o_=np.argsort(a);return np.interp(th,a[o_],np.hypot(p[:,0],p[:,1]-ZC)[o_],period=2*np.pi)
+        *_,hx,F_,B_=PT_.sec(PT_.FIT[kind],np.array(y));zc,b=(F_+B_)/2,(F_-B_)/2;p=np.stack([hx*np.sign(np.sin(th))*np.abs(np.sin(th))**(2/2.55),zc+b*np.sign(np.cos(th))*np.abs(np.cos(th))**(2/2.55)],1);a=np.arctan2(p[:,0],p[:,1]-ZC)%(2*np.pi);o_=np.argsort(a);return np.interp(th,a[o_],np.hypot(p[:,0],p[:,1]-ZC)[o_],period=2*np.pi)
     def ring(S_,y):
         if S_ is L and y>.300:return sup(y)
         g=fillring(cast(S_,np.tile([0,y,ZC],(m,1)),D_));return np.hypot(g[:,0],g[:,2]-ZC)
