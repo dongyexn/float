@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """백화점 패션 광고 굽기: 주민 사진 두 장(투명 바탕) → 광고 한 장 → 색면 윤곽(OpenCV) → adfig.js
-쓰기: python3 adtrace.py 여자.png 남자.png JosefinSans.ttf   (사진은 시험 페이지 __dbg.chShot 으로 찍는다. 옷·자세는 KMOD.md '백화점 광고')
+쓰기: python3 adtrace.py 여자.png 남자.png Jost-ExtraBold.ttf   (사진은 시험 페이지 __dbg.chShot 으로 찍는다. 옷·자세는 KMOD.md '백화점 광고')
 게임은 사진 파일을 받지 않고 이 윤곽을 칠한다. 끝에 원본과의 색 차이를 잰다."""
 import sys,json,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-W,H=1000,600;S=2;INK='#7d2f34';CX=492
-def comp(a,b,font,txt=1):
-    c=Image.new('RGB',(W*S,H*S),'#e6c7a4');d=ImageDraw.Draw(c)
-    d.rectangle([W*S//2,0,W*S,H*S],fill='#a9bfcc')
-    d.ellipse([S*(W//2-225),S*65,S*(W//2+225),S*515],fill='#f6ead6')
-    for p,cx,top,k in ((a,212,14,1.30),(b,790,48,1.24)):
-        im=Image.open(p).convert('RGBA');bb=im.getbbox();im=im.crop(bb);h=int(H*S*k*.86);w=int(im.width*h/im.height);im=im.resize((w,h),Image.LANCZOS);c.paste(im,(cx*S-w//2,top*S),im)
-    def tx(t,y,sz,sp,col):
-        f=ImageFont.truetype(font,sz*S);w=sum(f.getlength(q)+sp*S for q in t)-sp*S;x=CX*S-w/2
+W,H=1000,600;S=2;INK='#8c2530';BG='#e8d3b0'
+def comp(a,b,font,txt=1,lay='A'):
+    """실제 백화점 대형 광고 짜임(2027-01-01 사진 조사): 바탕은 한 색, 모델 둘이 붙어 서고, 굵은 글자는 모델 사이에 끼우지 않는다.
+    A 맨 위를 가로지르는 한 줄(머리가 글자를 살짝 가린다) · B 왼쪽 두 줄 덩어리 + 오른쪽 모델"""
+    c=Image.new('RGB',(W*S,H*S),BG);d=ImageDraw.Draw(c)
+    def w_(t,f,sp):return sum(f.getlength(q)+sp*S for q in t)-sp*S
+    def tx(t,x,y,sz,sp,col,al='c',fw=0):
+        f=ImageFont.truetype(font,int(sz*S))
+        if fw:# 폭에 맞춤
+            sz=sz*fw*S/w_(t,f,sp);f=ImageFont.truetype(font,int(sz*S))
+        w=w_(t,f,sp);x=x*S-(w/2 if al=='c' else w if al=='r' else 0)
         for q in t:d.text((x,y*S),q,font=f,fill=col,anchor='ls');x+=f.getlength(q)+sp*S
-    if txt:tx('NEW',262,74,8,INK);tx('SEASON',314,43,4,INK);tx('THE CIRRUS',356,21,2,INK)
+    if txt and lay=='A':tx('NEW SEASON',W/2,136,100,0,INK,'c',928)
+    if txt and lay=='B':tx('NEW',44,250,100,0,INK,'l',300);tx('SEASON',44,388,100,0,INK,'l',440);tx('THE CIRRUS',48,452,34,5,INK,'l')
+    P=((b,662,160,1.06),(a,392,143,1.10)) if lay=='A' else ((b,842,96,1.10),(a,628,60,1.16))
+    for p,cx,top,k in P:
+        im=Image.open(p).convert('RGBA');bb=im.getbbox();im=im.crop(bb);h=int(H*S*k*.86);w=int(im.width*h/im.height);im=im.resize((w,h),Image.LANCZOS);c.paste(im,(cx*S-w//2,top*S),im)
+    if txt and lay=='A':tx('THE',34,522,37,2,INK,'l');tx('CIRRUS',34,564,37,2,INK,'l');tx('2027',W-36,522,37,2,INK,'r');tx('S/S',W-36,564,37,2,INK,'r')
     return c.resize((W,H),Image.LANCZOS)
 def trace(im,K=26,eps=.7,mn=14):
     A=cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR);F=cv2.pyrMeanShiftFiltering(A,5,14);L=cv2.cvtColor(F,cv2.COLOR_BGR2LAB).reshape(-1,3).astype(np.float32)
@@ -42,7 +49,7 @@ if __name__=='__main__':
     nl,lb,st,_=cv2.connectedComponentsWithStats(m)
     for i in range(1,nl):
         x,y,w,h,ar=st[i]
-        if w<90 or w<h*2.4 or y<330*4 or y+h>385*4:continue
+        if w<90 or w<h*2.4 or y<380*4 or y+h>450*4:continue
         for q in cv2.findContours((lb==i).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]:
             v=cv2.approxPolyDP(q,1.2,True)[:,0];mo+='M%d %dl'%tuple(v[0])+' '.join('%d %d'%tuple(e) for e in np.diff(v,axis=0)).replace(' -','-')+'z'
         print('입',x//4,y//4,w//4,h//4)
