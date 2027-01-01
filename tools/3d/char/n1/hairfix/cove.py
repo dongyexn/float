@@ -132,6 +132,27 @@ def lift(m,W,Ks,flat_=0):      # 원래 있던 헤어라인 다발을 그 높이
         return un(n[key]+1e-12)
     a_,b_=gn(m['P']),gn(P);N=m['N'].copy();t=ss(.001,.012,H)[:,None];A_=m['A'].copy();N[v]=un(N[v]+(b_[v]-a_[v])*.22*t);sh=map_coordinates(ss(3.5,0,W['rho'])*ss(0,4,W['be']),x,order=1,mode='nearest');A_[v]=A_[v]*(1-.22*sh*t[:,0])      # 면이 아래를 향해도 빛은 원래 결대로 받고 테두리 쪽만 은은히 그늘진다
     print('쓸어 올린 점',(H>.004).sum(),'최대 %.3f'%H.max());return dict(m,P=P,N=N,A=A_)
+def under(m,V,Ks,Es,r0=.02,r1=.045):      # 이어진 면과 앞머리 테두리 사이 실틈으로 뒤 가닥이 밝은 선으로 비친다 — 면 가까이의 안쪽은 면과 같은 빛으로
+    v=np.nonzero(np.isin(m['K'],list(Ks)+list(Es)))[0];I=m['I'];f=fn(m['P'],I);g=np.zeros_like(m['P'])
+    for k in range(3):np.add.at(g,I[:,k],f)
+    d=un(m['P'][v]-C);ds,q=cKDTree(V['P']).query(m['P'][v],k=8);w=ss(r1,r0,ds[:,0])*np.where(np.isin(m['K'][v],Ks),ss(.66,.42,(un(g[v]+1e-12)*d).sum(1)),ss(.5,.1,(un(g[v]+1e-12)*d).sum(1)));lu=lum(m);b=np.minimum(lu(np.array([UM]))[0]/np.maximum(lu(m['U'][v]),60),1.7);N=m['N'].copy();A=m['A'].copy()
+    N[v]=un(N[v]*(1-w[:,None])+un(V['N'][q].mean(1))*w[:,None]);A[v]=(A[v]*(1-w)+V['A'][q].mean(1)*b*w).clip(0,250);return dict(m,N=N,A=A)
+def feather(V,m,Ks,az=50,r0=.007,r1=.03):      # 이어진 면이 다발에서 솟아 나오는 가장자리는 다발의 빛·결을 그대로 받는다(밝은 조각이 톱니로 비쳤다)
+    g=np.nonzero(np.isin(m['K'],Ks))[0];ds,q=cKDTree(m['P'][g]).query(V['P'],k=10);a,_=azel(un(V['P']-C));w=ss(r1,r0,ds[:,:3].mean(1))*ss(az,az-12,np.abs(a));k=1/(ds+.003)**2;k/=k.sum(1,keepdims=True);q=g[q];lu=lum(m);A0=(m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0]*k).sum(1)
+    return dict(V,N=un(V['N']*(1-w[:,None])+un((m['N'][q]*k[...,None]).sum(1))*w[:,None]),A=(V['A']*(1-w)+A0*w).clip(0,250))
+def root(m,Ts=(9,11),Bs=(23,24),e0=11.,e1=17.,sg=4.6):
+    # 가르마 시작점: 헤어라인 다발이 가운데에서 솟아 가르마 끝을 감싸 받는다(2027-01-01 사용자: 가르마 시작점이 헤어라인과 이어지게). 떠 있던 끝은 그 속에 묻힌다
+    es=np.arange(6,24,.5);cs=np.array([[np.nanmin(hits(m,list(Ts),dirv(np.array([-1.,-.5,.4,1.]),np.full(4,x)))[0]),np.nanmean(hits(m,list(Ts),dirv(np.array([-1.,-.5,.4,1.]),np.full(4,x)))[1])] if np.isfinite(hits(m,list(Ts),dirv(np.array([-1.,-.5,.4,1.]),np.full(4,x)))[0]).any() else [np.nan]*2 for x in es]);g=np.isfinite(cs[:,0]);lo=np.interp(es,es[g],cs[g,0]);hi=np.interp(es,es[g],cs[g,1])
+    P=m['P'].copy();N=m['N'].copy();A=m['A'].copy();I=m['I'];key=np.unique(np.round(m['P']*2e4).astype(int),axis=0,return_inverse=True)[1].ravel()
+    def gn(P):
+        f=fn(P,I);n=np.zeros((key.max()+1,3))
+        for k in range(3):np.add.at(n,key[I[:,k]],f)
+        return un(n[key]+1e-12)
+    v=np.nonzero(np.isin(m['K'],Bs))[0];q=P[v]-C;r=np.linalg.norm(q,axis=1);d=q/r[:,None];a,e=azel(d);h=r-skin(d);t=ss(e0,e1,e);T=(np.interp(e,es,hi)+.009)*(1-t)+(np.interp(e,es,lo)+.003)*t;w=np.exp(-(a/(sg*(1+.5*ss(12,5,e))))**2)*ss(4.5,9.5,e)*ss(24,17,e)
+    outer=h>.004;P[v]=C+d*(skin(d)+h+np.maximum(T-h,0)*w*outer)[:,None];n0,n1=gn(m['P']),gn(P);N[v]=un(N[v]+(n1[v]-n0[v])*.45*ss(.0,.3,w)[:,None])
+    c=v[(np.abs(a)<1.2)&(w>.02)];kk=np.unique(key[c],return_inverse=True)[1];Z=np.zeros((kk.max()+1,3));np.add.at(Z,kk,N[c]);N[c]=un(Z[kk]);ac=np.bincount(kk,A[c])/np.bincount(kk);A[c]=ac[kk]      # 좌우 다발이 맞닿는 가운데 줄을 잇는다
+    u=np.nonzero(np.isin(m['K'],Ts))[0];du=un(P[u]-C);au,eu=azel(du);wu=ss(20,11,eu)*ss(10,6,np.abs(au));u,wu=u[wu>.01],wu[wu>.01];_,j=cKDTree(P[v]).query(P[u],k=16);j=v[j];lu=lum(m);A1=(A[j]*lu(m['U'][j].reshape(-1,2)).reshape(j.shape)).mean(1)/np.maximum(lu(m['U'][u]),60)
+    N[u]=un(N[u]*(1-wu[:,None])+un(N[j].mean(1))*wu[:,None]);A[u]=(A[u]*(1-wu)+A1*wu).clip(0,250);print('가르마 뿌리',(w>.05).sum(),len(u));return dict(m,P=P,N=N,A=A)
 def vault(m,W,A0=212,lo=None,hi=54,wd=13):
     if lo is not None:W=dict(W,H=W['H']*ss(lo,lo+wd,np.abs(W['A']))[None]*ss(hi,hi-10,np.abs(W['A']))[None])      # 원래 다발이 좋은 가운데에서는 그 밑에서 서서히 솟아 나온다
     # 헤어라인 안감이 성긴 머리(사이드뱅)는 같은 높이의 면을 새로 댄다
@@ -195,7 +216,7 @@ if __name__=='__main__':
         if k=='guile':m=hush(m,[13,19,20,36],[24,25])
         if k=='wave':m=lift(m,W,[23,24],1)
         if k!='sideb':m=sink(m,V,[23,24] if k=='wave' else [24,25],SL[k]['HL'],(lambda a:ss(5,14,a)) if k=='wave' else lambda a:ss(30,41,a),0. if k=='wave' else .97,None if k=='wave' else lambda a:ss(24,35,a))      # 색은 면보다 먼저 녹인다 — 만나는 선이 물결로 보였다
-        if k=='wave':m=calm(m,L,SL[k]['up'])
+        if k=='wave':m=root(calm(m,L,SL[k]['up']));V=feather(V,m,[23,24]);m=under(m,V,[10,12],[0,1,5,6,7,8,9,11])
         m=add(add(m,L,q=8),V,q=8)
         h=next(h for h in D['hairs'] if h['id']==k)
         h.update(p=b(np.round(m['P']*16384).clip(-32767,32767).astype('<i2')),n=b(np.round(un(m['N'])*127).astype('i1')),i=b(m['I'].astype('<u2')),uv=b(np.round(m['U'].clip(0,1)*65535).astype('<u2')),sw=b(np.round(m['S']).astype('u1')),k=b(m['K'].astype('u1')),ao=b(np.round(m['A']).clip(0,255).astype('u1')))
