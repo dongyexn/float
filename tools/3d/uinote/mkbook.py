@@ -32,17 +32,32 @@ def paper(sd):
         for t in range(int(6+R.random()*18)):f[int(y)%H,int(x)%W]+=w;x+=np.cos(a);y+=np.sin(a);a+=k
     f=N.gaussian_filter(f,.7);h=nz(H,W,1.2,1.2,sd+1)*.5+nz(H,W,3.2,3.2,sd+2)*.5;c=hx('#FBF3DF')*np.ones((H,W,1));c=c*(1+.012*nz(H,W,90,90,sd+3)+(light(h,.05)-1)*.5)[...,None];return c-f[...,None]*np.array([.07,.095,.14])
 def book():
-    h,e=leather();d=rr(X,Y,1.5,1.5,W0-1.5,H0-1.5,17);b=np.clip(-d,0,None);dome=7*np.sqrt(np.clip(1-(1-np.clip(b/6,0,1))**2,0,1))*S
-    c=hx('#56795F')*np.ones((H,W,1))*(1-.13*(1-np.clip(e/2.2,0,1))+.04*nz(H,W,30,30,5))[...,None];c=c*np.clip(light(h*.95+dome*.55,.62,.56),.3,1.5)[...,None]
-    # 책등: 가운데 둥근 골 두 줄
-    for s in(-1,1):c=c*(1-.38*np.exp(-((X-CX-s*13)/2.4)**2)+.16*np.exp(-((X-CX-s*9)/2.6)**2))[...,None]
-    # 실땀: 천 겉에 볼록 얹힌 한 땀씩
-    th=np.where((Y<30)|(Y>H0-30),X,Y)%9;st=sm(1.15,.6,np.abs(b-5.6))*sm(0,1.1,th)*sm(6.6,5.5,th);c=c*(1-.35*np.exp(-((b-6.6)/1.2)**2)*(1-st))[...,None];c=mix(c,st*.92,hx('#E5D5A4')*(1.06-.12*np.abs(b-5.2))[...,None])
+    """책등은 실제 제본 차례로: 판 두 장 → 눌린 홈 → 둥근 책등 가죽 → 위아래로 접어 넘긴 가죽 끝 → 어두운 속 → 책장을 묶은 줄무늬 머리띠"""
+    h,e=leather();gx=X-CX;g=np.abs(gx);top=Y<H0/2
+    # 겉선: 홈에서 살짝 파이고 책등 끝은 도톰하게 나온다
+    off=2.3*np.exp(-((g-18.5)/3.4)**2)-.9*sm(15,9,g);Yw=np.where(top,Y-off,Y+off);d=rr(X,Yw,2.4,2.4,W0-2.4,H0-2.4,17);b=np.clip(-d,0,None)
+    dome=7*np.sqrt(np.clip(1-(1-np.clip(b/6,0,1))**2,0,1))
+    spine=11*np.sqrt(np.clip(1-(g/17)**2,0,1))*(g<17);joint=-6.5*np.exp(-((g-18.8)/2.5)**2);board=4*sm(20,26,g)
+    lip=b+.012*gx**2;cap=(3.4*np.exp(-((lip-3.6)/2.5)**2)-3.0*np.exp(-((lip-8.6)/1.15)**2))*sm(17,13,g)   # 접어 넘긴 끝과 그 밑의 눌린 자국
+    wr=nz(H,W,1.0*S,3.2*S,71)*.55*sm(22,15,g)*sm(3,10,b)   # 책등 가죽이 접히며 생긴 가로 잔주름
+    hm=h*.95+(dome*.55+spine*.62+joint*.75+board*.5+cap*.55+wr)*S
+    c=hx('#56795F')*np.ones((H,W,1))*(1-.13*(1-np.clip(e/2.2,0,1))+.04*nz(H,W,30,30,5))[...,None];c=c*np.clip(light(hm,.62,.50),.22,1.55)[...,None]
+    c=c*(1-.46*np.exp(-((g-18.8)/2.3)**2))[...,None];rub=np.clip(cap/3.4,0,1)*.20+np.exp(-((g-23.5)/1.8)**2)*.10+np.clip(1-g/9,0,1)*.07;c=mix(c,rub*(.7+.3*np.clip(nz(H,W,2*S,2*S,73),-1,1)),hx('#9DB892'))   # 손때로 닳아 밝아진 등과 모서리
+    # 실땀: 판마다 한 바퀴. 책등에는 없다
+    G0=26.5;hz=np.where((Y<30)|(Y>H0-30),X,Y);ver=(g<G0+2.2)&(b>7.2);q=np.where(ver,np.abs(g-G0),np.abs(b-5.6));th=np.where(ver,np.where(top,b-5.6,b-5.6)-1,np.where((Y<30)|(Y>H0-30),g-G0-.4,hz))%9
+    st=sm(1.15,.6,q)*sm(0,1.1,th)*sm(6.6,5.5,th)*(g>G0-1.2);c=c*(1-.35*np.exp(-((q-.6)/1.3)**2)*(g>G0-3)*(1-st))[...,None];c=mix(c,st*.92,hx('#E5D5A4')*(1.06-.12*q)[...,None])
     sd=np.exp(-np.clip(pg(13,0),0,None)/5)*.5;c=c*(1-sd)[...,None]
+    # 머리띠: 책장 끝을 감싼 두 색 실. 책등 가죽과의 사이는 깊은 그늘
+    hp=hump(CX+np.sqrt(gx**2+14));yt=24-hp-.4;yb=H0-18-hp*.72+.4
+    for s_,y0 in((-1,yt),(1,yb)):
+        t=(Y-y0)*s_;wd=15.5;hol=np.exp(-np.clip(t-3.2,0,None)/3.4)*sm(wd+3,wd-5,g)*(t>-3);c=c*(1-.80*hol)[...,None]
+        r=4.4*np.sqrt(np.clip(1-(g/wd)**2,0,1));k=sm(.25,-.25,t-r)*(t>-4)*(g<wd);v=np.clip(t/np.maximum(r,.3),0,1);cy=np.sqrt(np.clip(1-(v*1.5-.62)**2,.06,1));str_=((gx+t*.55*s_)/4.6)%1;tw=.90+.10*np.sin((gx*5.2+t*3.)*1.3)
+        col=np.where((str_<.5)[...,None],hx('#C4573F'),hx('#F0DFB4'))*(cy*tw*(.60+.40*np.sqrt(np.clip(1-(g/wd)**2,0,1))))[...,None];col=col*(1-.38*np.exp(-((np.abs(str_-.5)*4.6)/.32)**2)-.38*np.exp(-((np.minimum(str_,1-str_)*4.6)/.32)**2))[...,None];c=mix(c,k,col)
     # 쌓인 책장: 낱장 끝이 옆과 아래로 계단처럼
+    d0=d
     for i in range(9):
         k=sm(.35,-.35,pg(13+i*1.15,i*1.35));t=hx('#C4AE82') if i%2==0 else hx('#F1E5C6');c=mix(c,k,t*(1+.05*nz(H,W,2,30,60+i))[...,None])
-    d=pg(23.5,12.5);k=sm(.5,-.5,d);P=page();c=mix(c,k,P);save('book',c,sm(.6,-.6,rr(X,Y,1.5,1.5,W0-1.5,H0-1.5,17)))
+    d=pg(23.5,12.5);k=sm(.5,-.5,d);P=page();c=mix(c,k,P);save('book',c,sm(.5,-.5,d0),88)
     # 넘어가는 오른쪽 한 장
     a=(k*sm(-.2,.3,X-CX));x0,x1=int(CX*S),int((W0-23)*S);save('leaf',P[:,x0:x1],a[:,x0:x1])
 def page():
@@ -73,58 +88,7 @@ def paint(src,n,w=262,h=334,sd=3,cy=.5,beach=0):
     g=g*(1+.02*nz(hh,ww,22,22,sd+2)+.030*nz(hh,ww,1.1,1.1,sd+3))[...,None];g=1-(1-g)*.80;g=g*.86+hx('#FBF3DF')*.14  # 물을 탄 만큼 종이가 비친다
     x,y=xx/S,yy/S;nn=3.6*nz(hh,ww,15*S,15*S,sd+4)+1.7*nz(hh,ww,4.5*S,4.5*S,sd+5)+.7*nz(hh,ww,1.4*S,1.4*S,sd+6);d=rr(x,y,11,10,w-11,h-10,20)+nn;a=sm(1.6,-2.6,d);pool=np.exp(-((d+3.2)/2.2)**2)*.16;g=g*(1-pool)[...,None]
     save(n,g,a,80)
-# 땅 이름표(2027-01-01 사용자가 준 옛 게임 지도 사진의 짜임): 가로로 펼친 양피지. 왼쪽은 앞으로 말리고 오른쪽은 뒤로 말려 들어간다. 무늬는 우리 것
-Q=8;OUT=3;INK=hx('#4B2F1C')
-def vellum(h,w,sd):
-    """양피지: 큰 얼룩 → 물 먹은 자국의 고리 → 누런 잔얼룩 → 섬유 → 잔구멍. 높이(주름·요철)도 같이 돌려준다"""
-    c=hx('#F1DDA8')*np.ones((h,w,1));b=nz(h,w,7*Q,13*Q,sd);c=mix(c,sm(-.1,1.9,b)*.62,hx('#D2A868'));c=mix(c,sm(.3,2.2,-b)*.55,hx('#FBEFCB'))
-    r=nz(h,w,4.2*Q,6*Q,sd+1);c=mix(c,np.exp(-((r-.95)/.085)**2)*.34,hx('#A87C43'));c=mix(c,sm(.95,1.5,r)*.16,hx('#B98D50'))
-    m=nz(h,w,1.1*Q,1.5*Q,sd+2);c=mix(c,sm(.7,2.4,m)*.30,hx('#BC9055'))
-    R=np.random.default_rng(sd+3);f=np.zeros((h,w))
-    for _ in range(int(h*w/5200)):
-        x,y=R.random()*w,R.random()*h;a=R.normal()*.55;k=R.normal()*.012
-        for t in range(int(Q*(2+R.random()*7))):f[int(y)%h,int(x)%w]+=1;x+=np.cos(a);y+=np.sin(a);a+=k
-    f=N.gaussian_filter(f,.07*Q);f/=f.max()+1e-6;c=mix(c,np.clip(f*1.5,0,.34),hx('#A57A45'))
-    sp=N.gaussian_filter((R.random((h,w))>1-.9/(Q*Q*26)).astype(float),.16*Q);sp/=sp.max()+1e-6;c=mix(c,np.clip(sp*1.3,0,.6),hx('#7A5228'))
-    # 구김: 곧게 접혔던 자국 여러 가닥이 만나 낮은 면들로 갈린다(둥근 덩어리 무늬가 되지 않게)
-    yy,xx=np.mgrid[:h,:w].astype(float);xx+=nz(h,w,6*Q,6*Q,sd+5)*.7*Q;yy+=nz(h,w,6*Q,6*Q,sd+6)*.7*Q;H=np.zeros((h,w));cr=np.zeros((h,w))
-    for k in range(15):
-        a=R.normal()*.5+(np.pi/2 if R.random()<.62 else 0);x,y=R.random()*w,(.15+.7*R.random())*h;dd=(xx-x)*np.cos(a)+(yy-y)*np.sin(a);al=-(xx-x)*np.sin(a)+(yy-y)*np.cos(a);ex=sm(1,.35,np.abs(al)/((9+R.random()*16)*Q));s_=(-1 if R.random()<.5 else 1)*(.5+.6*R.random());H+=s_*.17*Q*np.exp(-np.abs(dd)/(2.6*Q))*ex;cr=np.maximum(cr,np.exp(-(np.abs(dd)/(.11*Q))**1.5)*ex*(.45+.55*R.random())*(s_<0))
-    H+=.16*Q*nz(h,w,2.6*Q,3.4*Q,sd+7)+.05*Q*nz(h,w,.32*Q,.32*Q,sd+8);return c,N.gaussian_filter(H,.10*Q),cr
-def banner(n,w=134,h=46,tr='#2C5F98',sd=33):
-    P=7;W_,H_=(w+2*P)*Q,(h+2*P)*Q;y,x=np.mgrid[:H_,:W_].astype(float);x=x/Q-P;y=y/Q-P;V,Hm,cr=vellum(H_,W_,sd);ls=light(Hm,.55,.45);c=V.copy();a=np.zeros((H_,W_));b=hx(tr);hh=15.5;rl,rr_=6.6,7.5
-    u=np.clip(x/w,0,1);wv=lambda u:3.0*np.cos(np.pi*1.30*u)*(1-.25*u)+6.4*np.clip((u-.66)/.34,0,1)**2-.6;mid=h/2+wv(u)
-    rough=.26*nz(H_,W_,60*Q,2.4*Q,sd+11)+.10*nz(H_,W_,60*Q,.5*Q,sd+12)
-    J=np.random.default_rng(sd+9)
-    def nick(xs,top):
-        return sum(z*J.uniform(.45,1.1)*np.exp(-np.abs((x-xx-J.uniform(-13,13))/wd)**1.4) for xx,z,wd in xs)*((y<mid) if top else (y>=mid))
-    tear=nick(((47,2.3,1.1),(84,1.2,1.8),(108,1.7,.9)),1)+nick(((31,1.2,1.5),(66,2.4,1.1),(97,1.1,2.0)),0)
-    def put(d,col,line=.75,op=.9):
-        nonlocal c,a
-        k=sm(.09,-.09,d);e=sm(line+.28,line-.28,-d)*k;c=c*(1-k[...,None])+col*k[...,None];c=mix(c,e*op,INK);a=np.maximum(a,k)
-    def edge(col,e,L):
-        """가장자리: 그을려 짙어지고, 푸른 단은 물감이 닳아 군데군데 바탕이 비친다"""
-        col=mix(col,np.exp(-e/3.4)*(.40+.22*np.clip(nz(H_,W_,2*Q,4*Q,sd+15),-1,1)),hx('#8C5A28'));wear=sm(1.25,.1,nz(H_,W_,.55*Q,1.5*Q,sd+16)+.3*nz(H_,W_,.2*Q,.2*Q,sd+17));t=sm(2.9,2.45,e+.12*nz(H_,W_,.4*Q,1.2*Q,sd+18))*(.35+.65*wear)
-        col=mix(col,t*.95,b*(L*(1+.10*nz(H_,W_,.3*Q,.9*Q,sd+19)))[...,None]);return mix(col,np.exp(-((e-2.95)/.22)**2)*.55,INK)
-    # 오른쪽: 뒤로 말려 들어간 속이 아래로 보인다
-    def coil(cx,cy,rx,ry,dark=1.):
-        q=np.hypot((x-cx)/rx,(y-cy)/ry);th=np.arctan2((y-cy)/ry,(x-cx)/rx);sp=np.abs(((q*2.6-th/6.283)%1)-.5);col=V*(.52+.36*np.clip(1-q*.4,0,1))[...,None]*dark;col=mix(col,sm(.40,.47,sp)*.85,INK);put((q-1)*min(rx,ry),col,.45)
-    xr=w-rr_;coil(xr,h/2+wv(xr/w)+hh+.2,rr_*.94,3.7,.86)
-    # 펼친 면
-    e=hh-np.abs(y-mid)+rough-tear;d=np.maximum(-e,np.maximum(4-x,x-w));q=np.clip((x-xr)/rr_,0,1);cyl=np.sqrt(np.clip(1-q*q,0,1));du=(wv(np.clip(u+.01,0,1))-wv(np.clip(u-.01,0,1)))/.02
-    L=(1.03-.006*du)*(.40+.60*cyl)*(1+.05*np.exp(-((x-xr+5)/4)**2))*(1-.46*np.exp(-np.clip(x-2*rl+.6,0,None)/3.6))*(1+.045*np.sin(u*9.2+.8))
-    col=V*(L*(.30+.70*ls))[...,None]**np.array([1,1.06,1.16]);col=mix(col,cr*.16,hx('#8A5E30'));col=edge(col,e,L*.98)
-    # 펜으로 그은 그늘: 말리는 곳의 가는 세로줄
-    for x0,x1,den in((2*rl,2*rl+13,1.),(xr-7,w,1.)):
-        t=np.clip((x-x0)/(x1-x0),0,1);t=1-t if x0<w/2 else t;hat=np.abs(((x*.95+.22*nz(H_,W_,5*Q,2*Q,sd+21))%1.5)/1.5-.5)*2;ln=sm(.74,.95,hat)*((x>x0)&(x<x1))*t**1.3*sm(3.4,7.5,hh-np.abs(y-mid)+2.2*nz(H_,W_,1.3*Q,.5*Q,sd+22)*.6);col=mix(col,ln*.42,INK)
-    put(d,col)
-    # 왼쪽: 앞으로 말린 두루마리(위로 속이 보인다)
-    m0=h/2+wv(.02)+.9;ht=hh+1.6;coil(rl,m0-ht,rl*.96,3.5,1.04);q=(x-rl)/rl;n_=np.sqrt(np.clip(1-q*q,0,1));L=.40+.66*np.clip(n_*.80-q*.46,0,1.1);bot=m0+ht+2.6*n_*1.0;top=m0-ht+2.6*n_;e=np.minimum(y-top,bot-y)+rough*.6;d=np.maximum((np.abs(q)-1)*rl,-e)
-    V2,H2,c2=vellum(H_,W_,sd+50);col=V2*(L*(.36+.64*light(H2,.5,.45)))[...,None]**np.array([1,1.06,1.16]);col=mix(col,c2*.14,hx('#8A5E30'));col=edge(col,e,L*1.02);hat=np.abs(((x*1.0)%1.3)/1.3-.5)*2;col=mix(col,sm(.72,.95,hat)*sm(.35,1,q)*.40*sm(3,6,e),INK);put(d,col)
-    # 그림자·저장
-    k=N.gaussian_filter(np.roll(a,(int(2.3*Q),int(1.3*Q)),(0,1)),1.7*Q)*.46*(1-a);A=a+k;c=np.where(A[...,None]>0,(c*a[...,None]+hx('#2E2110')*k[...,None])/np.maximum(A,1e-4)[...,None],c);p=np.dstack([c*A[...,None],A]);p=cv2.resize(p,None,fx=OUT/Q,fy=OUT/Q,interpolation=cv2.INTER_AREA);A=p[...,3];save(n,np.where(A[...,None]>0,p[...,:3]/np.maximum(A,1e-4)[...,None],0),A,92)
 if __name__=='__main__':
-    for _i in range(4):banner('sc%d'%(_i+1),sd=33+_i*101)
     book();[ribbon(n,c,i*7+3) for i,(n,c) in enumerate((('r1','#D9745B'),('r2','#DDA73F'),('r3','#7FA86C'),('r4','#6FA3C0'),('r5','#C48397')))]
     for i,f in enumerate(sys.argv[1:5]):
         n,_,cy=f.partition('@');paint(n,'p%d'%(i+1),sd=10*i+3,cy=float(cy or .5),beach=i==2)
