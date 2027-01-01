@@ -886,7 +886,7 @@ B2('museum',[6,5],()=>{/* 창 없는 긴 돌벽 한가운데를 크게 뚫은 �
  L.on(0,.4,1.1,'bnrV',{w:2,h:6.2,t:'vase',bg:'#3d6f70',fg:'#f3ead4',c2:'#d99a45',s:'도자기'});L.on(0,2.7,1.1,'bnrV',{w:2,h:6.2,t:'moon',bg:'#7a3f3a',fg:'#f6e8c8',c2:'#e0a95a',s:'달마중'});
  for(let i=0;i<4;i++)wm(E,1,.6+i*2,3.6,1.4,2.6,{nx:1,nb:1,c:'frB'});for(let i=0;i<4;i++)wm(L,3,.6+i*2,3.6,1.4,2.6,{nx:1,nb:1,c:'frB'});wr(E,2,1,3,1.8,2);wr(L,2,1,1,1.8,2);wr(k,2,1,2,1.8,2);
  b.p('bnd0',0,2,{w:24,d:9,y0:9*U+.125});b.p('ringF',11,3.2,{w:8.4,d:6.4,y0:9*U+.18});
- b.steps(5,13,13,.6,2);b.path(7.5,15,4,5);b.s('dino',4,16.4,-.4,{sz:1.3});b.bed(1,18,5,2);b.bed(14,13.8,8,2);b.hedge(14,18.6,8);for(const [x,c] of [[20.6,'#3d6f70'],[21.6,'#c9843c'],[22.6,'#7a3f3a']])b.s('flgP',x,16.6,0,{c});b.s('benM',14.6,16.9);b.s('bolL',6.4,17.6);b.s('bolL',12.6,17.6);return b;});
+ b.steps(5,13,13,.6,2);b.path(7.5,15,4,5);b.s('dino',4,16.4,-.4,{sz:1.3});b.bed(1,18,5,2);b.bed(14,13.8,8,2);b.hedge(14,18.6,8);b.s('benM',20,16.9);b.s('benM',14.6,16.9);b.s('bolL',6.4,17.6);b.s('bolL',12.6,17.6);return b;});
 B2('artMuseum',[5,4],()=>{/* 분홍 화강석 낮은 덩어리들이 층지고 가운데 둥근 돌탑, 앞에 넓은 계단 */const b=big(5,4,'#ead9ca',11),R='graP';b.nq=1;b.nbl=1;
  const A=b.wall(0,5,0,4,3,8,R),B=b.wall(14,19,0,4,3,8,R),a2=b.wall(1,4,5,6,1,5,R),b2=b.wall(15,18,5,6,1,5,R),c=b.wall(6,13,0,3,0,8,R);
  b.p('rotn',6.3,1.1,{w:7.4,d:7.4,y0:3.6,h2:5.2,slit:12,m:'w:graP',rs:.26});
@@ -895,7 +895,7 @@ B2('artMuseum',[5,4],()=>{/* 분홍 화강석 낮은 덩어리들이 층지고 �
  for(const q of [A,B])q.on(0,.7,3.15,'winM',{w:4.6,h:1.05,nx:6,nb:1,c:'frB'});for(const q of [a2,b2])q.on(0,.3,5.25,'winM',{w:3.4,h:1.1,nx:4,nb:1,c:'frB'});
  A.on(0,.3,1.05,'pubL',{w:5.4,h:1.9,t:'구름미술관',e:'MUSEUM OF ART',g:'maru',lh:.16,ls:.12,c:'#54392a',s:'#3c281c'});B.on(0,.9,.7,'bnrV',{w:1.8,h:2.35,t:'art',bg:'#f2c14e',fg:'#35618a',c2:'#f7efe0'});B.on(0,3.3,.7,'bnrV',{w:1.8,h:2.35,t:'moon',bg:'#35618a',fg:'#f7efe0',c2:'#e0785e'});
  for(const [q,d] of [[A,3],[B,1]])for(let i=0;i<2;i++)wm(q,d,.8+i*2.6,1.2,1.7,2,{nx:1,nb:1,c:'frB'});wr(A,2,1,2,1.7,1.7);wr(B,2,1,2,1.7,1.7);wr(c,2,.9,3,1.7,1.8);for(const q of [A,B])b.p('bnd0',q.x0,3,{w:6,d:6,y0:5*U+.125});for(const q of [a2,b2])b.p('bnd0',q.x0,1,{w:4,d:5,y0:7*U+.125});b.p('bnd0',6,0,{w:8,d:9,y0:4*U+.125});
- b.steps(5,14,11,.6,2);b.path(8,12.6,3,3);b.s('stat',6.1,14.3,0,{sz:1.35});b.s('stat',13.4,14.3,.5,{v:1,sz:1.25});b.bed(0,13.8,5,2);b.bed(15,14,5,2);b.s('benM',16.6,12.4);return b;});
+ b.steps(5,14,11,.6,2);b.path(8,12.6,3,3);b.s('stat',6.9,14.5,0,{sz:1.05});b.s('stat',12.6,14.5,.5,{v:1,sz:1.1});b.bed(0,13.8,5,2);b.bed(15,14,5,2);b.s('benM',16.6,12.4);return b;});
 B2('hospital',[6,5],()=>{/* 낮고 넓은 아래층(외래·응급실) + 한 층 들려 뜬 띠창 병동 + 차 대는 현관 지붕 + 옥상정원 */const b=big(6,5,'#eeeae0',12);b.nq=1;b.nbl=1;
  const p=b.wall(0,23,0,3,2,10,'stu'),n=b.wall(8,20,4,4,3,7,'zincW'),w=b.wall(7,21,5,13,2,8,'stu'),e=b.wall(1,5,4,6,3,8,'lbB');nocap(b,w);
  /* 병동: 층마다 끝에서 끝까지 이어지는 띠창 */for(let f=0;f<3;f++){const y=5.75+f*2.85;w.on(0,.15,y,'winM',{w:14.7,h:1.75,nx:12,nb:1,c:'frS'});for(const d of [1,3])w.on(d,.15,y,'winM',{w:6.7,h:1.75,nx:5,nb:1,c:'frS'});w.on(2,.15,y,'winM',{w:14.7,h:1.75,nx:12,nb:1,c:'frS'});for(const d of [0,1,2,3])w.on(d,-.06,y-.34,'bnd',{w:w.len(d)+.12,m:'mint2',t:.03,dp:.045});}
