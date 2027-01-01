@@ -33,7 +33,7 @@ const HM=[
  [(g,n,R)=>{wall(g,n,'#dfe4ea','#e6e0d2');pic(g,30,50,84,58,0);for(const y of [96,150,204]){rr(g,144,y,96,8,3,'#b98a5e');}for(let i=0;i<8;i++)sh(g,150+(i%3)*30,[96,150,204][(i/3)|0]-30,24,30,4,['#f4ecdc','#8f9fcb','#e6a06f','#7fb0a6'][i%4],.12);},
   (g,n)=>{sh(g,20,176,96,56,20,'#6f8fae');sh(g,28,148,80,44,16,'#7f9fbd');rr(g,140,206,74,10,5,'#d8a970');g.fillStyle='#8a6442';g.fillRect(152,214,6,32);g.fillRect(196,214,6,32);plant(g,226,244,50,'#e9dcc4');}]];
 HM.forEach(([a,b],i)=>{VL.XT.push(['gh'+i,()=>cv(256,a)],['gh'+i+'_m',()=>cv(256,b)]);VL.XM.push(['gh'+i,'gh'+i,'#ffffff',{r:.14,n:1,rm:1}]);});
-OF.forEach(([a,b],i)=>{VL.XT.push(['go'+i,()=>cv(256,a)],['go'+i+'_m',()=>cv(256,b)]);VL.XM.push(['go'+i,'go'+i,'#ffffff',{r:.12,n:1,rm:2}]);});
+OF.forEach(([a,b],i)=>{VL.XT.push(['go'+i,()=>cv(256,a)],['go'+i+'_m',()=>cv(256,b)]);VL.XM.push(['go'+i,'go'+i,'#ffffff',{r:.12,n:1,rm:2}]);});/* 반사 유리: 속을 그리지 않고 하늘과 둘레를 비춘다(vil.js 창 속 5번) */VL.XM.push(['gmr','go0','#ffffff',{r:.12,n:1,rm:5}]);
 /* 편의점 속(2026-12-31 사용자: "내부로 보이는 곳만 좀 잘하자" — 실제 매장 사진을 보고 다시): 네 장을 vil.js 창 속 공간 4번이 깊이대로 놓는다
    뒷벽 둘(음료 냉장고 문 넷 · 신선식품 진열장과 즉석 조리대) + 진열대 둘(과자·간식 · 라면과 계산대). 512로 그려 줄인다(물건이 또렷하게) */
 {const G=(g,x,y,w,h,a,b,r=0)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();},
@@ -224,7 +224,7 @@ window.__MIDC=k=>MID[k]&&(()=>cv(256,MID[k]));
 
 /* ================= 진열: 얕은 칸의 실제 물건. b = 부품 그리개, x 가운데·폭 w, y 바닥, 앞으로 z0~z1 ================= */
 const ub=()=>gc('fru',()=>new THREE.BoxGeometry(1,1,1)),rb=()=>gc('frr',()=>new THREE.CylinderGeometry(.5,.5,1,4,1).rotateY(PI/4).scale(1.4142,1,1.4142)),lat=(k,p,s=12)=>gc('frl'+k,()=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),s));
-const DSP=(b,kind,xc,w,y,z0,z1,seed,hm)=>{const sd=Math.floor(Math.abs(seed)*1.37);const R=(()=>{let s=(seed*7919+13)>>>0;return ()=>{s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x9e3779b9>>>0;s^=s>>>12;return (s>>>0)/4294967296;};})(),z=(z0+z1)/2,d=z1-z0,
+const DSP=(b,kind,xc,w,y,z0,z1,seed,hm)=>{{const b0=b,e=b0.M0.elements,k_='dsp'+(Math.round(Math.atan2(e[8],e[10])/(Math.PI/2))&3);b=Object.create(b0);b.geo=(k,...a)=>b0.geo(k==='dsp'?k_:k,...a);}const sd=Math.floor(Math.abs(seed)*1.37);const R=(()=>{let s=(seed*7919+13)>>>0;return ()=>{s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x9e3779b9>>>0;s^=s>>>12;return (s>>>0)/4294967296;};})(),z=(z0+z1)/2,d=z1-z0,
   B=(c,x,yy,zz,a,h,e,ry=0,rz=0)=>b.geo('dsp',ub(),M4(x,yy+h/2,zz,ry,a,h,e,0,rz),C3(c),0),S=(c,x,yy,zz,r,sy=1,sz=1,sx=1)=>b.geo('dsp',sph(1,10,7),M4(x,yy,zz,0,r*sx,r*sy,r*sz),C3(c),0),Y=(c,x,yy,zz,r0,r1,h,n=10)=>b.geo('dsp',cyl(1,r1/r0,1,n),M4(x,yy+h/2,zz,0,r0,h,r0),C3(c),0),
   pot=(x,s,c,fl)=>{Y(c,x,y,z,.036*s,.027*s,.055*s,10);for(let i=0;i<6;i++){const a=i*1.05+seed,q=i<5?.030*s:0;S(['#5fa65c','#79bb68','#4f9455'][i%3],x+Math.cos(a)*q,y+(.075+(i%2)*.018+(i>4?.03:0))*s,z+Math.sin(a)*q*.6,.027*s,1.25);if(fl)S(fl[i%fl.length],x+Math.cos(a)*q*1.15,y+(.110+(i%2)*.018+(i>4?.022:0))*s,z+Math.sin(a)*q*.7+.006,.016*s,.8);}},
   tray=(x,W,yy,c='#c79a6b')=>B(c,x,yy,z,W,.012,d*.92),riser=(x,W,h,c='#f6ead2')=>B(c,x,y,z-d*.12,W,h,d*.66),bottle=(x,yy,c,h=.085,cap='#f6efe0')=>{b.geo('dsp',lat('bt',[[0,0],[.5,0],[.5,.62],[.22,.80],[.22,1],[0,1]],9),M4(x,yy,z,0,.030,h,.030),C3(c),0);Y(cap,x,yy+h,z,.009,.009,.012,7);},
