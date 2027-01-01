@@ -41,25 +41,32 @@ _,wv=np.unique(np.round(Vb*2e4).astype(np.int64),axis=0,return_inverse=True);wv=
 Nd=un(u_(dn['n'],'i1').reshape(-1,3)/127.)[gi];nb=un(nb)[wv];nb*=np.sign((nb*Nd).sum(1)+1e-9)[:,None]
 HT[:]=rmap(Vb,Ib)
 M=Mesh();W=un(X3(491,440,95)[0]-HO);W[0]=0;W=un(W);one=lambda *s:np.ones(s)
-def curveP(P,nr,rd=.9):      # 점들을 지나는 매끈한 곡선
-    l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];f=np.linspace(0,1,300);from_=__import__('scipy.interpolate',fromlist=['x']).CubicSpline;lc=np.r_[0,np.cumsum(np.sqrt(np.linalg.norm(np.diff(P,axis=0),axis=1)))];q=from_(lc/lc[-1],P,axis=0,bc_type='natural')(f);q_=g1(np.concatenate([2*q[:1]-q[30:0:-1],q,2*q[-1:]-q[-2:-32:-1]]),8,axis=0)[30:-30];w_=np.minimum(1,np.minimum(f,1-f)*12)[:,None];q=q*(1-w_)+q_*w_;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];t=np.linspace(0,1,nr);t=np.where(t>.55,.55+.45*np.clip(np.sin((t-.55)/.45*np.pi/2),0,1)**.9,t);t[-1]=1;return np.stack([np.interp(t*l[-1],l,q[:,i]) for i in range(3)],1),t
-def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.55,th=.016,bg=.0085,gap=.003,nr=26,nc=9,tw=.35,sw=1.,cov=0.,tuck=0.,low=0,under=0,rt=None):
+def curveP(P,nr,lin=0):      # 점들을 지나는 매끈한 곡선
+    l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];f=np.linspace(0,1,300);from_=__import__('scipy.interpolate',fromlist=['x']).CubicSpline;lc=np.r_[0,np.cumsum(np.sqrt(np.linalg.norm(np.diff(P,axis=0),axis=1)))];q=from_(lc/lc[-1],P,axis=0,bc_type='natural')(f);q_=g1(np.concatenate([2*q[:1]-q[30:0:-1],q,2*q[-1:]-q[-2:-32:-1]]),8,axis=0)[30:-30];w_=np.minimum(1,np.minimum(f,1-f)*12)[:,None];q=q*(1-w_)+q_*w_;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];t=np.linspace(0,1,nr);t=t if lin else np.where(t>.55,.55+.45*np.clip(np.sin((t-.55)/.45*np.pi/2),0,1)**.9,t);t[-1]=1;return np.stack([np.interp(t*l[-1],l,q[:,i]) for i in range(3)],1),t
+def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.55,th=.016,bg=.0085,gap=.003,nr=26,nc=9,tw=.35,sw=1.,cov=0.,tuck=0.,low=0,under=0,rt=None,roll=0.,turn=235.,dome=None):
     """view 그림(F 앞·S 옆·B 뒤)에서 딴 중심선 pts(시안 화소, 뿌리→끝), w 폭(화소). fl 끝이 면 밖으로 튕기는 높이, cov 뿌리 쪽을 이만큼 눌러 윗가닥 밑에 숨긴다, sg=-1이면 좌우를 뒤집는다"""
-    h=h or H;nr=nr+(8 if tier==1 else 0);w0=w0 if tier!=2 or w0!=.55 else .16;D=pick(view,pts,h)
+    h=h or H;nr=nr+(8 if tier==1 else 0)+(8 if roll else 0);w0=w0 if tier!=2 or w0!=.55 else .16;D=pick(view,pts,h) if view!='D' else np.asarray(pts,float)
+
     if view=='S':D[:,0]=np.abs(D[:,0])
     if rt is not None:D=np.vstack([un(X3(491+rt[1],rt[0],66.)-HO),D])      # 뿌리는 가운데 가르마에서
-    D=D*[sg,1,1];c,l=curveP(D,nr);c=un(c);tg=un(np.gradient(c,axis=0));b=un(np.cross(tg,c));T=l[:,None]
-    wr=w*1.14*SC/PXU/.42;wd=.5*wr*(w0+(1-w0)*ss(0,.34,l))*np.clip(1-np.clip((l-.42)/.58,0,1)**tp,.004,1)
+    nb=len(D)
+    if roll:      # 끝을 제 면 위에서 안으로 동그랗게 말아 넣는다(양털 컬). roll = 마는 반지름(시안 화소), +면 위쪽·-면 아래쪽이 아니라 마지막 두 마디가 돌던 쪽 그대로
+        e_=D[-1];t_=un(D[-1]-D[-2]);t_=un(t_-e_*(t_@e_));p_=un(D[-2]-D[-3]);b_=np.cross(e_,t_);b_*=np.sign((t_-p_)@b_)*np.sign(roll);R_=abs(roll)*SC/PXU/.44;X=[]
+        for a_ in np.arange(40,turn+1,39.):k_=1-.50*(a_/turn);q=np.radians(a_);X.append(un(e_+R_*(b_*(1-np.cos(q)*k_-(1-k_)*.35)+t_*np.sin(q)*k_)))
+        D=np.vstack([D,X])
+    D=D*[sg,1,1];c,l=curveP(D,nr,dome is not None);c=un(c);tg=un(np.gradient(c,axis=0));b=un(np.cross(tg,c));T=l[:,None]
+    wr=w*1.14*SC/PXU/.42;wd=.5*wr*(w0+(1-w0)*ss(0,.34,l))*np.clip(1-np.clip((l-(.42 if not roll else .60))/(.58 if not roll else .40),0,1)**tp,.004,1)
     x=np.linspace(-1,1,nc-2);x=np.r_[-1,-.965,x[1:-1],.965,1]
     if gv:x=np.sort(np.r_[[q for q in x if min(abs(q-g) for g in gv)>.07],[g-.03 for g in gv],[g+.03 for g in gv]]);nc=len(x)
     d=un(c[:,None]+b[:,None]*(x[None]*np.tan(wd)[:,None])[...,None]);wn=np.clip(wd/np.radians(6.5),.05,1)[:,None]
     cv=g1((np.gradient(tg,axis=0)*b).sum(1),2.,mode='nearest');cv=cv/(np.abs(cv).max()+1e-9)      # +: b 쪽으로 돈다 → 안쪽이 눌리고 바깥이 선다
     lo=mc(np.where(HT>0,HT,0),[((azel(d)[1]+85)*2).ravel(),(azel(d)[0]+180).ravel()],order=0,mode='nearest').reshape(d.shape[:2]);mk=ss(.2,.8,g1((lo>0).astype(float),1.2,axis=0,mode='nearest'))
-    r=h(d)-cov*ss(.45,.12,T)+dz*ss(0,.3,T)+fl*1.6*ss(.45,1,T)**1.35-tuck*ss(.60,1,T)**1.6+bg*wn*(1-np.abs(x)[None]**2.6-.6)*ss(.0,root*1.6,T)-tw*.018*wn*x[None]*cv[:,None]*ss(.1,.4,T)
+    r=h(d)-cov*ss(.45,.12,T)+dz*ss(0,.3,T)+fl*1.6*ss(.45,1,T)**1.35-tuck*ss(.60,1,T)**1.6+(.012*ss(.55,.85,T)-.010*ss(.90,1,T) if roll else 0)+bg*wn*(1-np.abs(x)[None]**2.6-.6)*ss(.0,root*1.6,T)-tw*.018*wn*x[None]*cv[:,None]*ss(.1,.4,T)
     if gv:
         e=np.r_[-1,sorted(gv),1];o=np.zeros(nc)
         for a_,b_ in zip(e[:-1],e[1:]):m=(x>=a_-1e-9)&(x<=b_+1e-9);o[m]=(x[m]-a_)/(b_-a_)-.5
         r=r+.0065*o[None]*wn*ss(.15,.45,T)*ss(1,.9,T)
+    if dome is not None:r=r+dome[2]*np.clip(1-(np.arccos(np.clip(d@(dome[0]*[sg,1,1]),-1,1))/dome[1])**2,-.6,1)      # 뭉치 하나가 둥글게 부푼다
     up=ss(0,root,T) if tier<3 else 1.-under
     ng=np.maximum(lo+gap-r,0)*(lo>0);ng=MX(ng,(3,5));ng=g1(g1(ng,2.2,axis=0,mode='nearest'),1.6,axis=1,mode='nearest');r=r+np.minimum(ng,.05)*up
     if tier<3:r=r-.007*ss(.34,.08,T)      # 뿌리는 윗판 밑에서 서서히 올라온다
@@ -75,6 +82,10 @@ def cap(nm='윗판',n=121,m=34):      # 정수리를 덮는 매끈한 한 면. �
     I_=np.arange(n*m).reshape(m,n);q_=np.stack([I_[:-1,:-1],I_[1:,:-1],I_[1:,1:],I_[:-1,1:]],-1).reshape(-1,4);HT[:]=np.maximum(HT,rmap(P.reshape(-1,3),np.r_[q_[:,[0,1,2]],q_[:,[0,2,3]]]))
 def pair(nm,*a,**k):
     for sg in(1,-1):lock(nm+'LR'[sg<0],*a,sg=sg,**k)
+def puff(nm,az,el,s,hand=1,tier=2,rot=0.,hi=.020,w=.96,dz=-.010,cut=0,**k):
+    """양털 컬 뭉치 하나: 위에서 내려와 옆으로 돌아 안으로 말리는 쉼표. az·el 자리(도), s 반지름(도), hand 도는 쪽, rot 기울기(도)"""
+    o=dirv(np.array(float(az)),np.array(float(el)));f=un(o*(W@o)-W);a=np.radians(rot);b=np.cross(o,f);f,b=f*np.cos(a)+b*np.sin(a),b*np.cos(a)-f*np.sin(a);R_=np.tan(np.radians(s));X=np.array([(-1.15,.12),(-.72,-.36),(-.12,-.56),(.40,-.38),(.54,.08),(.30,.42),(-.06,.40)][:8-cut-1])
+    lock(nm,'D',[un(o+R_*(u*f+v*hand*b)) for u,v in X],w*np.radians(s)*.42*PXU/SC/1.14,tier,dome=(o,np.radians(s)*1.15,hi),**{**dict(dz=dz,bg=.014,th=.016,tp=3.4,w0=.75,root=.22,gv=(.0,),nr=26,sw=.4,cov=.010,tuck=.008),**k})
 def tuft(nm,P,w,th=.010,nr=26,nc=9):      # 정수리에서 떠서 솟는 가는 컬: P = (앞 가로, 옆 가로, 높이)
     P=np.array(P,float);c,l=curveP(X3(P[:,0],P[:,1],P[:,2]),nr);tg=un(np.gradient(c,axis=0));b=un(np.cross(tg,un(c-np.array([0,c[:,1].min()-.05,-.03]))));n=un(np.cross(b,tg));n*=np.sign((n*[0,1,0]).sum(1))[:,None];wd=.5*w*SC/PXU*(.55+.45*ss(0,.35,l))*np.clip(1-np.clip((l-.40)/.60,0,1)**1.7,.01,1);x=np.linspace(-1,1,nc);q=np.sqrt(np.clip(1-np.abs(x)**2.4,0,1))
     k=(th*np.clip(wd/wd.max(),.1,1))[:,None];o=c[:,None]+b[:,None]*(x[None]*wd[:,None])[...,None];uv=np.stack(np.broadcast_arrays((.5+.45*x)[None],(.10+.85*l)[:,None]),-1)
