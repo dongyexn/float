@@ -133,10 +133,34 @@ def penguin():
 def pajama():
     """파자마: 단추를 끝까지 잠그지 않는 오픈 깃(캠프 칼라) — 목 뒤에서 눕는 깃 한 장과 앞으로 젖혀진 라펠이 노치에서 만난다. 배색 바이핑, 단추 셋"""
     T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};VB=.5080;V=lambda y:max(.0008,.0420*max(0,(y-VB)/(.598-VB))**.95);G=[];N=[]
-    for y in np.linspace(.6100,VB-.002,16):r=[T.at(x*(V(y)+.0060+.0100*sm(.580,.600,y)),y) for x in np.linspace(-1,1,11)];G.append([q for q,_ in r]);N.append([n for _,n in r])
-    G,N=np.array(G),np.array(N);O['속']=out(join([sheet(G,N,[T.wt(x) for x in G.reshape(-1,3)],.0010)]),T)
-    col=dict(SOFT,t0=.52,smooth=3,wb=.026,ws=.031,wt=.036,hf=.0016,hs=.0040,hb=.0070,lift=.0078,gap=.0040,roll=.0030,tipx=.70);O['목깃']=out(S['collar'](T,col),T)
+    for y in np.linspace(.5840,VB-.002,14):r=[T.at(x*(V(y)+.0060+.0100*sm(.580,.600,y)),y) for x in np.linspace(-1,1,11)];G.append([q for q,_ in r]);N.append([n for _,n in r])
+    R4=T.P[T.f[T.NR[4]]];cn_=(0,.105);ne=lambda a:S['interp_ring'](R4,cn_,(a+np.pi)%(2*np.pi)-np.pi,0);us=np.linspace(-1,1,11);top=np.array([ne(u*.70) for u in us]);bot=np.array(G[0]);UG=[];UN=[]
+    for k in np.linspace(1,1/8,8):   # 목둘레까지 이어진 흰 티
+        r=[];
+        for b,t in zip(bot,top):q=b*(1-k)+t*k;d=un(np.array([q[0],0,q[2]-.105]));r.append((q+d*.0046*sm(0,.25,k),un(d+[0,.45*k,0])))
+        UG.append([q for q,_ in r]);UN.append([n for _,n in r])
+    G,N=np.array(UG+G),np.array(UN+N);IN=[sheet(G,N,[T.wt(x) for x in G.reshape(-1,3)],.0014)]
+    # 흰 티의 목둘레와, 라펠과 같은 천·같은 바이핑의 윗깃: 목 가장자리에서 눕는 납작한 한 장
+    a=np.linspace(-1.5,1.5,60);X=np.array([ne(t)+np.array([np.sin(t),0,np.cos(t)])*.0006+[0,.0012,0] for t in a]);P,Q,_,K=solid(T,ends(pipe(X,.0052,10),X,.0052),[1]*62);IN.append((P,Q,[T.wt(x) for x in P],K));O['속']=out(join(IN),T)
+    TE=.60;th=np.r_[np.linspace(TE,.95,9),np.linspace(1.05,np.pi,26)];th=np.r_[th,2*np.pi-th[-2::-1]];vs=np.r_[0,.10,.22,np.linspace(.36,.94,6),1.];G=[];N=[]
+    for t in th:
+        s_=min(t,2*np.pi-t);d=np.array([np.sin(t),0,np.cos(t)]);f=sm(1.25,TE,s_);w=.0330+.0150*f;d=un(d+np.array([np.sign(np.sin(t))*.42*f,0,0]));x0=ne(t);x0=x0+[0,.0050+.0035*sm(1.2,2.4,s_),0]-np.array([np.sin(t),0,np.cos(t)])*.0006
+        pts=[(x0,un(np.array([0,1.,0])+d*.3))];x,n=T.near(x0+d*.004);L_=0;PT=[x];NT=[n]
+        for _ in range(60):
+            g=un(d-n*(d@n)+[0,-.10,0]);y,n=T.near(x+g*.0012);L_+=np.linalg.norm(y-x);x=y;PT.append(x);NT.append(n)
+            if L_>w:break
+        PT=np.array(PT);NT=np.array(NT);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(PT,axis=0),axis=1))]
+        g_=[];n_=[]
+        for v in vs:
+            q=np.array([np.interp(v*w,l,PT[:,k]) for k in range(3)]);m=un(np.array([np.interp(v*w,l,NT[:,k]) for k in range(3)]));k=sm(.30,0,v);h=.0062*(1-k)*(1-.35*v)+.0006;q=q+m*h;q=q*(1-k)+x0*k if v<.30 else q;g_.append(q);n_.append(un(m*(1-k)+pts[0][1]*k))
+        G.append(g_);N.append(n_)
+    G,N=np.array(G),np.array(N)
+    for _ in range(2):G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4;N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
+    N=un(N);O['목깃']=out(join([sheet(G,N,[T.wt(x) for x in G.reshape(-1,3)],.0044)]),T)
+    H=G+N*.0038;X=np.vstack([H[0,2:-2],H[1:-1,-2],H[-1,2:-2][::-1]]);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];v=np.linspace(0,l[-1],130);CE=np.stack([np.interp(v,l,X[:,c]) for c in range(3)],1)
+    for _ in range(2):CE[1:-1]=(CE[:-2]+2*CE[1:-1]+CE[2:])/4
     yo,xo=[VB-.002,.5200,.5360,.5500,.5600,.5680,.5750,.5840,.5990],[.0040,.0300,.0540,.0700,.0770,.0790,.0740,.0600,.0520];L=[];E=[]
+    R=ends(pipe(CE,.0024,8),CE,.0024);P,Q,_,K=solid(T,R,[1]*len(R));E.append((P,Q,[T.wt(x) for x in P],K))
     for s,of in((-1,.0004),(1,.0014)):
         G=[];N=[];ed=[]
         for y in np.r_[np.linspace(.5990,.5780,7),.5740,.5710,.5680,.5650,.5610,.5570,.5520,.5470,np.linspace(.5410,VB-.002,9)]:
@@ -149,7 +173,7 @@ def pajama():
         R=ends(pipe(Y,.0024,8),Y,.0024);P,Q,_,K=solid(TB,R,[1]*len(R));E.append((P,Q,[TB.wt(x) for x in P],K))
     O['깃']=out(join(L),T)
     ys=np.linspace(VB-.001,.3160,40);E.append(ribbon(TB,[TB.at(.0150*sm(VB,VB-.016,y)+.0006,y)[0] for y in ys],.0018,.0006,.0022))
-    O['주머니']=out(join([patch(TB,.0690,.4600,.0460,.0480,rd=.24,th=.0034)]),T);E.append(ribbon(TB,[TB.at(x,.4770)[0]+TB.at(x,.4770)[1]*.0030 for x in np.linspace(.0475,.0905,14)],.0018,.0034,.0020))
+    O['주머니']=out(join([patch(T,.0650,.4680,.0570,.0610,rd=.20,th=.0036,nu=19,nv=19)]),T);E.append(ribbon(TB,[T.at(x,.4895)[0]+T.at(x,.4895)[1]*.0030 for x in np.linspace(.0378,.0922,18)],.0020,.0036,.0022))
     E+=sleeve(TA,.1600,.1632,.0034);O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4860,.4320,.3780)],r=.0078,of=.0030)),T);return O
 if __name__=='__main__':
     R={'공룡잠옷':dino,'꿀벌잠옷':bee,'펭귄잠옷':penguin,'파자마':pajama};N_=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(R);W={k:R[k]() for k in N_}
