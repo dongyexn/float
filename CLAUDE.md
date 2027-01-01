@@ -40,7 +40,7 @@
 | 도로·차·신호 | `ROADS.md`, 판석 `STREET.md` |
 | 계단·난간·불빛·생활 소품 | `ALLEY.md`, 하늘 블록·층층 화단 `SKYB.md`, 신전 정원·물갈기 석재 `PLAZA.md` |
 | 땅·경사·밑면 | `TERRAIN.md`, 풀 `GRASS.md`, 물가 `NATURE.md` |
-| 나무·조경·계절 | `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
+| 나무·조경·계절 | **`tree.js`·`dogtree.js`·`goorm.js`를 고치면 `bake/README.md`대로 다시 굽는다**, `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
 | 건물·시설 | `KMOD.md`, `FACILITY.md`, 부두·빵집 `PIER.md`, 펫 하우스 안쪽 `myhome/petshop.js`·바깥 `myhome/pethouse.js`(머리말), 강아지 나무 `myhome/dogtree.js`, 크기 기록 `REBALANCE.md` |
 | 조작·카메라·빛·물속 | `SHOULDER.md`, 몸이 걸리는 자리 `WALK.md` |
 | 인구·방문객 | `PEOPLE.md` |

@@ -1,0 +1,7 @@
+/* 미리 구운 모양 꺼내기(bake/README.md). pages.py가 게임 첫머리에 넣는다. 묶음마다 원본 코드의 지문이 맞을 때만 실린다 */
+{const e=document.getElementById('bake'),T=e&&e.textContent;if(T&&!window.__NOBAKE)try{const J=JSON.parse(T);e.textContent='';const A8=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);return u;},D={};
+/* 16비트 자리·색인: 앞 값과의 차이(zigzag)를 낮은 바이트끼리, 높은 바이트끼리 모아 두었다 */const un=(B,o,n,st)=>{const r=new Int32Array(n),p=new Int32Array(st),L=B[o++];for(let i=0;i<n;i++){const z=B[o+i]|(L>1?B[o+n+i]<<8:0)|(L>2?B[o+2*n+i]<<16:0),c=i%st;r[i]=p[c]=p[c]+(z>>>1^-(z&1));}return r;};
+const get=(g,k)=>{const q=J[g],m=q&&q.m[k];if(!m)return null;const B=D[g]||(D[g]=A8(q.d));delete q.m[k];if(m.u){const A=new Float32Array(m.n),f=m.u===1?.5:0;for(let i=0;i<m.n;i++)A[i]=(B[m.o+i]+f)/255;return A;}
+ const G=new THREE.BufferGeometry();for(const a of m.a){const s=a.s,N=m.v*s,R=un(B,a.o,N,s),F=new Float32Array(N);if(a.t)for(let i=0;i<N;i++)F[i]=a.t[R[i]];else for(let i=0;i<N;i++)F[i]=a.b[i%s]+R[i]*a.k[i%s];G.setAttribute(a.n,new THREE.BufferAttribute(F,s));}
+ if(m.i){const R=un(B,m.i[1],m.i[0],1);G.setIndex(new THREE.BufferAttribute(m.i[2]===2?Uint16Array.from(R):Uint32Array.from(R),1));}for(const n of m.ud||[])G.userData[n]=get(g,k+'#'+n);return G;};
+window.__BAKE=(g,k)=>{try{return get(g,k);}catch(x){console.warn('bake',g,k,x);return null;}};}catch(x){console.warn('bake',x);}}
