@@ -348,7 +348,7 @@ const JSTORE=(o={})=>{const IC=o.ic||"s_ramen",NR=o.nor||"norR",KW=o.k||"kiwaJ";
  for(const x of [.36,.56])b.geo('wd',cyl(.055,.05,.12,10),M4(x,.06,.76));nobori(b,-.7,.76,'#c8402f',IC);return b.done();};
 
 /* ================= 무늬 묶음(배열 텍스처 256×256) ================= */
-const NL=144,PX=256;let AT=null;const SLOT={},XT=[],XM=[];/* 덧붙임: XT=[이름,캔버스 함수] XM=[이름,무늬,색,꾸밈] *//* 이름 → [층,u0,v0,가로,세로] */
+const NL=192,PX=256;let AT=null;const SLOT={},XT=[],XM=[];/* 덧붙임: XT=[이름,캔버스 함수] XM=[이름,무늬,색,꾸밈] *//* 이름 → [층,u0,v0,가로,세로] */
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c;};
 const txt=(w,h,bg,f)=>({image:cvs(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);f(g,w,h);})});
 /* 간판 문양: 색칠한 판에 단색 문양(본편 간판 문양 __ICON) — [바탕, 문양 열쇠] */
