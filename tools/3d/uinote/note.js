@@ -1,7 +1,7 @@
 /* FLOAT UI — 하늘 수첩: 단추 그림 바꾸기, 음악을 설정 안으로, 시각 단추에 구름이 */
 (()=>{const I=window.__NIC,$=i=>document.getElementById(i);
 const ic=(k,a,b,x='')=>'<svg class="nic" viewBox="0 0 48 48" aria-hidden="true" style="--a:'+a+';--b:'+(b||a)+x+'">'+I[k]+'</svg>';
-const NC={gift:['#D9553A','#F2B53A'],walk:['#2E7AA8','#6FB5DB'],cam:['#4C9BCB','#F2B53A'],chat:['#4C9BCB'],home:['#D9553A','#8A5A2C',';--w:#F3DDB5'],shirt:['#4C9BCB','#CDE6F4'],bye:['#8FC4E2'],back:['#75675A'],flower:['#F08FB0','#F6C644'],snack:['#C98B4F','#7A4E28'],goods:['#7DBB45','#5FA235'],pin:['#D9553A'],mail:['#D9553A','#C9B68C'],ok:['#5FA235'],sun:['#F0AE2E'],rain:['#7FA9C4','#4C9BCB'],snow:['#9DB9CB','#8FCBEA']};window.__NI=k=>ic(k,...(NC[k]||['#75675A']));
+const NC={gift:['#D9553A','#F2B53A'],walk:['#2E7AA8','#6FB5DB'],cam:['#4C9BCB','#F2B53A'],chat:['#4C9BCB'],home:['#D9553A','#8A5A2C',';--w:#F3DDB5'],shirt:['#4C9BCB','#CDE6F4'],bye:['#8FC4E2'],pet:['#C9814A'],back:['#75675A'],flower:['#F08FB0','#F6C644'],snack:['#C98B4F','#7A4E28'],goods:['#7DBB45','#5FA235'],pin:['#D9553A'],mail:['#D9553A','#C9B68C'],ok:['#5FA235'],sun:['#F0AE2E'],rain:['#7FA9C4','#4C9BCB'],snow:['#9DB9CB','#8FCBEA']};window.__NI=k=>ic(k,...(NC[k]||['#75675A']));
 const put=(id,h)=>{const b=$(id);if(!b)return;const s=b.querySelector('svg');if(s)s.outerHTML=h;else b.insertAdjacentHTML('afterbegin',h);};
 put('hamb',ic('sign','#FFF3D6','#FFE0A0',';--w:#8F5F32'));$('hamb').insertAdjacentHTML('beforeend','<svg class="hx" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');put('undo',ic('undo','#5E5146'));put('redo',ic('redo','#5E5146'));put('rotv',ic('spin','#5E5146'));
 put('mecz',ic('shirt',...NC.shirt));/* 내 캐릭터 코디(T) */
