@@ -173,7 +173,7 @@ def pajama():
         R=ends(pipe(Y,.0024,8),Y,.0024);P,Q,_,K=solid(TB,R,[1]*len(R));E.append((P,Q,[TB.wt(x) for x in P],K))
     O['깃']=out(join(L),T)
     ys=np.linspace(VB-.001,.3160,40);E.append(ribbon(TB,[TB.at(.0150*sm(VB,VB-.016,y)+.0006,y)[0] for y in ys],.0018,.0006,.0022))
-    O['주머니']=out(join([patch(T,.0650,.4680,.0570,.0610,rd=.20,th=.0036,nu=19,nv=19)]),T);E.append(ribbon(TB,[T.at(x,.4895)[0]+T.at(x,.4895)[1]*.0030 for x in np.linspace(.0378,.0922,18)],.0020,.0036,.0022))
+    O['주머니']=out(join([patch(T,.0665,.4870,.0600,.0700,rd=.16,th=.0036,nu=19,nv=19)]),T);E.append(ribbon(TB,[T.at(x,.5110)[0]+T.at(x,.5110)[1]*.0030 for x in np.linspace(.0382,.0948,18)],.0020,.0036,.0022))
     E+=sleeve(TA,.1600,.1632,.0034);O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4860,.4320,.3780)],r=.0078,of=.0030)),T);return O
 if __name__=='__main__':
     R={'공룡잠옷':dino,'꿀벌잠옷':bee,'펭귄잠옷':penguin,'파자마':pajama};N_=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(R);W={k:R[k]() for k in N_}
