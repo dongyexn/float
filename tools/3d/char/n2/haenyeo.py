@@ -6,7 +6,7 @@ from swim import *
 HERE=os.path.dirname(os.path.abspath(__file__))
 def sojungi():
     s=open(HERE+'/overall.py').read()
-    for a,b in (("for s in(1,-1):\n        ph=","for s in(1,):\n        ph="),("w=.0098;","w=.0165;"),(";S_+=[zz(pts(.0120","#")):
+    for a,b in (("for s in(1,-1):\n        ph=","for s in(1,):\n        ph="),("w=.0098;","w=.0165;"),(";S_+=[zz(pts(.0120","#"),("g=np.array(row);L.append(","g=np.array(row);[S_.append(sheet(np.array([g[k]*(1-e)+g[k+1]*e+N_*(.0030+h_) for e,h_ in ((.30,-.0006),(.38,.0008),(.52,.0008),(.60,-.0006))]),np.repeat(N_[None],4,0),[T.wt(x) for e in range(4) for x in g[k]],.0002)) for k in(1,4)];L.append(")):
         assert s.count(a)==1,a;s=s.replace(a,b)
     g={'__name__':'sj','__file__':HERE+'/overall.py'};exec(compile(s,'overall','exec'),g);return g['make']()
 def jeoksam():   # 물적삼의 맞깃: 목 뒤에서 내려와 가슴에서 엇갈린다(왼쪽이 위)
@@ -15,12 +15,12 @@ def jeoksam():   # 물적삼의 맞깃: 목 뒤에서 내려와 가슴에서 엇
         o=T0.P[c].mean(0)
         if o[1]>.45 and abs(o[0])<.03:X=rim(T0,G,c,np.array([0,1.,0]))
     o=X.mean(0);a=np.arctan2(X[:,0],-(X[:,2]-o[2]));i=np.argsort(a);a,X=a[i],X[i]
-    for s,of in((-1,.0012),(1,.0042)):
-        t=np.linspace(0,1.95,22)*s;B=np.stack([np.interp(t,a,X[:,k]) for k in range(3)],1)
-        fx=np.linspace(0,1,16)[1:];F=np.array([T.at(s*(.0480-.0620*u),.6060-.1010*u)[0] for u in fx]);P=np.vstack([B[:-1],F])
-        for _ in range(10):P[1:-1]=(P[:-2]+2*P[1:-1]+P[2:])/4
-        P=np.array([T.near(p)[0] for p in P]);L.append(ribbon(T,P,.0150,of,.0032))
-    return out(join(L),T)
+    # 이음새 없는 한 줄: 오른 앞 밑 → 목 뒤 → 왼 앞(위에 겹친다). 두 끝은 물소중이 앞판 밑으로 들어간다
+    t=np.linspace(-1.95,1.95,45);B=np.stack([np.interp(t,a,X[:,k],period=2*np.pi) for k in range(3)],1);u=np.linspace(0,1,24)[1:];fr=lambda s:np.array([T.at(s*(.0480-.0760*v),.6060-.1360*v)[0] for v in u])
+    P=np.vstack([fr(-1)[::-1],B[1:-1],fr(1)])
+    for _ in range(12):P[1:-1]=(P[:-2]+2*P[1:-1]+P[2:])/4
+    P=np.array([T.near(p)[0] for p in P]);tp=lambda q:.0006+.0026*sm(-.004,.020,q[0]+.25*(q[1]-.530))*sm(.600,.560,q[1])*(q[2]>.1)
+    L.append(ribbon(T,P,.0140,tp,.0024));R=np.array([T.near(p)[0] for p in P]);return out(join(L),T)
 def rubber():
     T,TB=A.cover('');T=exact(T);TB=exact(TB);R={'고무깃':out(join([stand(exact(mk('긴팔티')),.0190)]),T)};y0,y1=.3720,.3960;b=belt(TB,y0,y1,.0034,side=.0010);R['벨트']=out(join([b]),TB);L=[]
     for x,bk in((.046,0),(-.046,0),(.084,0),(-.084,0),(.022,1),(-.022,1),(.064,1),(-.064,1)):L.append(patch(TB,x,(y0+y1)/2,.0240,.0300,th=.0110,rd=.30,nu=9,nv=9,back=bk))
@@ -55,6 +55,21 @@ def tewak():
         for k in np.linspace(0,1,13):
             p=h+a*[hx,0,hz]*(.55+.62*min(1,k*2.2))+np.array([0,.016*np.sin(np.pi*min(1,k*1.5))-l*max(0,k-.35)*1.6,0]);g=.0035+.0125*np.sin(np.pi*min(1,k*.95+.05))*(1+.16*np.sin(k*16));th_=np.arange(12)/12*2*np.pi;rr.append(np.array([p+b_*np.cos(x)*g+(a*.8+np.array([0,.6,0]))*(np.sin(x)*.0022+.0030*np.sin(np.cos(x)*3+k*9)) for x in th_]))
         V.append(PJ.shell(rr,w))
+    T_=T;T=exact(mk('긴팔티'))   # 몸에 두르는 조각은 게임이 체형을 줄이므로 줄이기 전 윗옷에서 잰다
+    # 메는 줄: 어깨끈 반대쪽 어깨에서 비스듬히 내려와 옆구리를 도는 한 가닥
+    for key,e in(('끈',.0036),('끈전',.0125)):
+        v=np.linspace(0,1,30);F=[];K=[]
+        for q in v:
+            x=-.0900+.1820*q;y=.6060-.2030*q;p,m=T.at(x,y);F.append(p+un(m)*(e if y<.520 else .0036));p,m=T.at(x,y,1);K.append(p+un(m)*(e if y<.500 else .0036))
+        F,K=np.array(F),np.array(K);tp=topAt(T,-.0960,.096) if True else None;tp=np.array(tp[0] if isinstance(tp,tuple) else tp,float)+[0,.0036,0];sd=np.array([.1160,.3960,.0960])+[e,0,0]
+        X=np.vstack([F,sd[None],K[::-1],tp[None]]);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.vstack([X,X[:1]]),axis=0),axis=1))];g_=np.linspace(0,d[-1],121)[:-1];X=np.stack([np.interp(g_,d,np.r_[X[:,k_],X[0,k_]]) for k_ in range(3)],1)
+        for _ in range(14):X=(np.roll(X,1,0)+2*X+np.roll(X,-1,0))/4
+        for x in X:
+            p,m=T.near(x);m=un(m);hh=(x-p)@m;lo=e if x[1]<.510 else .0036
+            if hh<lo:x+=m*(lo-hh)
+        for _ in range(2):X=(np.roll(X,1,0)+2*X+np.roll(X,-1,0))/4
+        P_,Q_,_w,K_=tube(X,.0042,w,8,closed=True);R[key]=out(join([(P_,Q_,[T.wt(x) for x in np.repeat(X,8,0)],K_)]),T)
+    T=T_
     R['소라']=out(join(S),T);R['미역']=out(join(V),T);return R
 if __name__=='__main__':
     a=sojungi();O_={'소중이':a['몸'],'어깨끈':a['멜빵'],'매듭':a['단추'],'수':a['박음'],'깃':jeoksam(),**rubber()};B=tewak();G=json.load(open(GJ));G['one']['해녀복']=O_
