@@ -13,10 +13,16 @@ FIT={'slacks':dict(x=[.1184,.1345,0],f=[.1845,.1652,.0008],b=[.0085,.0180,0],g=[
 CUFF={'sn':(.0830,.0570,.0655,.0985),'sl':(.106,.0610,.0600,.0960),'sd':(.121,.0615,.0660,.0985),'no':(.106,.0615,.0665,.0985)}   # 시보리: 밑단 높이, 반폭, 반깊이, 앞뒤 가운데(가로 가운데 .0715)
 BOOT={'bt':(.1220,.0535,.0635,.0985),'rb':(.1380,.0535,.0640,.0985)}   # 통 입구: 높이, 가운데 x·z, 반폭·반깊이
 YC=.240
+class _P:   # 동물 잠옷 바지(2027-01-01): 가슴 밑에서 발목까지 한 통. 아래로 갈수록 넓어지고 가랑이가 낮다(yc). 높이마다 [반폭, 앞, 뒤]
+    Y=np.array([.100,.150,.180,.215,.255,.300,.345,.385,.412,.425])
+    X=np.array([.1560,.1592,.1604,.1590,.1547,.1476,.1396,.1337,.1311,.1302]);F=np.array([.2030,.2070,.2090,.2103,.2100,.2080,.2047,.2018,.2006,.2004]);B=np.array([-.0060,-.0115,-.0140,-.0154,-.0156,-.0137,-.0104,-.0078,-.0067,-.0064])   # 위 끝은 윗옷 옆선의 기울기를 그대로 잇는다(꺾이면 허리에 줄이 보인다)
+FIT['onesie']=dict(x=[.1432,.1560,0],f=[.2070,.2030,0],b=[-.0112,-.0060,0],g=[.0030,.0060],n=2.35,yc=.1930,prof=_P)
 def sec(T,y,cuff=None,boot=None,puff=False):
     """높이 y의 단면: 다리(가운데 x·z, 반폭·반깊이), 골반(반폭, 앞, 뒤)"""
-    u=(Y1-y)/(Y1-Y0);q=lambda a:a[0]+(a[1]-a[0])*u+a[2]*4*u*(1-u);hx,F,B=q(T['x']),q(T['f']),q(T['b']);g=T['g'][0]+(T['g'][1]-T['g'][0])*np.clip((YC-y)/(YC-Y0),0,1)
-    t=sm(.347,.361,y);hx=hx+(.1130-hx)*t;F=F+(.1820-F)*t;B=B+(.0135-B)*t   # 윗옷에 덮인 허리는 살에 붙인다
+    YC=T.get('yc',globals()['YC']);u=(Y1-y)/(Y1-Y0);q=lambda a:a[0]+(a[1]-a[0])*u+a[2]*4*u*(1-u);hx,F,B=q(T['x']),q(T['f']),q(T['b']);g=T['g'][0]+(T['g'][1]-T['g'][0])*np.clip((YC-y)/(YC-Y0),0,1)
+    if 'prof' in T:
+        from scipy.interpolate import PchipInterpolator as PI;D=T['prof'];yy=np.clip(y,D.Y[0],D.Y[-1]);hx,F,B=(PI(D.Y,v)(yy) for v in(D.X,D.F,D.B))
+    t=sm(.347,.361,y)*(0 if 'prof' in T else 1);hx=hx+(.1130-hx)*t;F=F+(.1820-F)*t;B=B+(.0135-B)*t   # 윗옷에 덮인 허리는 살에 붙인다
     if puff:d=sm(.178,.132,y);hx=hx+.0028*d;F=F+.0020*d;B=B-.0018*d
     a,cx,b,cz=(hx-g)/2,(hx+g)/2,(F-B)/2,(F+B)/2
     if cuff:
@@ -24,7 +30,7 @@ def sec(T,y,cuff=None,boot=None,puff=False):
     return a,cx,b,cz,hx,F,B
 def mk(T,**kw):
     def f(p):
-        x,y,z=np.abs(p[...,0]),p[...,1],p[...,2];a,cx,b,cz,hx,F,B=sec(T,y,**kw);n=T['n']
+        YC=T.get('yc',globals()['YC']);x,y,z=np.abs(p[...,0]),p[...,1],p[...,2];a,cx,b,cz,hx,F,B=sec(T,y,**kw);n=T['n']
         e=lambda X,A,Z,C,n:(lambda s:(s-1)*np.minimum(A,C)*1.02)((np.abs(X/A)**n+np.abs(Z/C)**n+1e-12)**(1/n))
         L=smin(e(x-cx,a,z-cz,b,n),e(-x-cx,a,z-cz,b,n),.006);zc=(F+B)/2;P=e(x,hx,z-zc,(F-B)/2,2.55);q=sm(.008,.050,x);w=sm(YC+.002-.050*q,YC+.046+.070*q,y);return L*(1-w)+P*w
     return f
@@ -38,12 +44,13 @@ def proj(f,X,n=3,lock=None):
         if lock is not None:g[lock[0],0]=0;g[lock[1],1]=0
         m=(g*g).sum(1)[:,None]+1e-9;X=X-np.clip(f(X)[:,None]*g/m,-.008,.008)
     return X
+FIT['pj']=dict(x=[.1200,.1445,0],f=[.1870,.1745,.0006],b=[.0072,.0110,-.0004],g=[.0030,.0045],n=2.35)   # 파자마: 밑단까지 곧게 넓은 통
 KO,KI=30,12   # 바깥 칸(앞 가운데→뒤 가운데), 가랑이 안쪽 칸
 def build(kind,hem,cuff=None,boot=None,puff=False,top=.392):
     if boot:cuff=boot;hem=boot[0]   # 부츠·장화: 다리통은 그대로 내려와 입구 바로 위에서 말려 들어간다(좁히면 다리 모양이 무너졌다)
-    T=FIT[kind];f=mk(T,cuff=cuff,boot=boot,puff=puff);V=[];add=lambda p:(V.append(np.array(p,float)),len(V)-1)[1]
+    T=FIT[kind];YC=T.get('yc',globals()['YC']);f=mk(T,cuff=cuff,boot=boot,puff=puff);V=[];add=lambda p:(V.append(np.array(p,float)),len(V)-1)[1]
     # 가랑이 곡선: x=0 면에서 앞 가운데 → 밑 → 뒤 가운데
-    z=np.linspace(-.01,.20,1500);yy=np.linspace(.20,.34,900)
+    z=np.linspace(-.01,.20,1500);yy=np.linspace(YC-.040,YC+.10,900)
     def ylow(z0):   # 이 z에서 겉면이 시작되는 가장 낮은 높이
         v=f(np.stack([0*yy,yy,0*yy+z0],1));i=np.nonzero(v<0)[0];return yy[i[0]] if len(i) else np.nan
     zz=np.linspace(.004,.190,280);cy=np.array([ylow(q) for q in zz]);ok=~np.isnan(cy);zz,cy=zz[ok],cy[ok];ym=np.nanmin(cy);C=np.stack([0*zz,cy,zz],1)[::-1]   # 앞→뒤
@@ -113,12 +120,12 @@ def build(kind,hem,cuff=None,boot=None,puff=False,top=.392):
     if np.median(np.sign(d[mainq]))<0:Q=Q[:,::-1]
     # 무게(왼쪽 반): 0 골반·1 허리·13 허벅지·14 정강이·15 발·16 반대쪽 허벅지·17 반대쪽 정강이
     x,y,zv=X[:,0],X[:,1],X[:,2];W=np.zeros((len(X),19));sd=.5+.5*sm(0,.030,x)*1.   # 가운데 이음은 두 다리가 반씩
-    cross=np.where(y>YC-.004,sd,1.);pel=np.interp(y,[.232,.25,.27,.29,.31,.33,.35,.37],[0,.06,.20,.39,.56,.74,.92,1.])*1.;c_=sm(.05,.0,x);pel=np.clip(pel+c_*.14*sm(.235,.27,y)*(1-pel)*2,0,1)
-    kn=sm(.208,.130,y) if not boot else sm(boot[0]+.082,boot[0]+.030,y);wst=sm(.355,.40,y)*.28
+    cross=np.where(y>YC-.004,sd,1.);pel=np.interp(y,[.232,.25,.27,.29,.31,.33,.35,.37] if 'prof' not in T else [.190,.215,.240,.265,.29,.315,.345,.37],[0,.06,.20,.39,.56,.74,.92,1.])*1.;c_=sm(.05,.0,x);pel=np.clip(pel+c_*.14*sm(.235,.27,y)*(1-pel)*2*(0 if 'prof' in T else 1),0,1)
+    kn=sm(.190,.120,y)*.9 if 'prof' in T and not boot else sm(.208,.130,y) if not boot else sm(boot[0]+.082,boot[0]+.030,y);wst=sm(.355,.40,y)*.28
     ft=0*y
     if cuff and not boot and cuff[0]<.09:   # 시보리: 앞은 발, 뒤는 정강이를 따른다
         ft=sm(.118,.086,y)*(.10+.50*sm(.06,.15,zv))
-    elif hem<.1 and not boot:ft=sm(.115,.070,y)*.16*sm(.10,.16,zv)   # 밑단은 정강이만 따른다(발을 따르면 뒤가 나팔처럼 들린다)
+    elif hem<.1 and not boot:ft=sm(.115,.070,y)*(0 if kind=='pj' else .16)*sm(.10,.16,zv)   # 밑단은 정강이만 따른다(발을 따르면 뒤가 나팔처럼 들린다)
     leg_=1-pel;th_=leg_*(1-kn);sh=leg_*kn
     W[:,0]=pel*(1-wst);W[:,1]=pel*wst;W[:,13]=th_*cross;W[:,16]=th_*(1-cross);W[:,14]=sh*(1-ft)*cross;W[:,17]=sh*(1-ft)*(1-cross);W[:,15]=sh*ft*cross;W[:,18]=sh*ft*(1-cross)
     A=np.array(sorted(edges(Q)))
@@ -136,11 +143,15 @@ def main():
     for k,h in(('slacks',.0763),('jeans',.0763)):
         O[k]=build(k,h)
         for b in BOOT:O[k+'|'+b]=build(k,0,boot=BOOT[b])
+    O['pj']=build('pj',.0763)
+    for b in BOOT:O['pj|'+b]=build('pj',0,boot=BOOT[b])
     O['shorts']=build('shorts',.2100)
     for c in CUFF:O['jogger|'+c]=build('jogger',CUFF[c][0],cuff=CUFF[c],puff=True)
     for b in BOOT:O['jogger|'+b]=build('jogger',0,boot=BOOT[b])
+    for c in CUFF:O['onesie|'+c]=build('onesie',CUFF[c][0],cuff=CUFF[c],top=.312)
+    for b in BOOT:O['onesie|'+b]=build('onesie',0,boot=BOOT[b],top=.312)
     G=json.load(open(GJ));tri=lambda Q:np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]],1).reshape(-1)
-    G['n2']['pants']={k:dict(T=[FIT[k.split('|')[0]][q] for q in 'xfb'],p=b64(np.round(d['p'].ravel()*65536),'<u2'),n=b64(np.round(d['n'].ravel()*127),'i1'),i=b64(tri(d['q']),'<u2'),j=b64(d['j'],'u1'),w=b64(d['w'],'u1'),f=b64(d['f'],'u1')) for k,d in O.items()}
+    G['n2']['pants']={k:dict(T=[FIT[k.split('|')[0]][q] for q in 'xfb'],p=b64(np.round(d['p'].ravel()*65536).astype(int)&65535,'<u2'),n=b64(np.round(d['n'].ravel()*127),'i1'),i=b64(tri(d['q']),'<u2'),j=b64(d['j'],'u1'),w=b64(d['w'],'u1'),f=b64(d['f'],'u1')) for k,d in O.items()}
     json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print('바지',len(json.dumps(G['n2']['pants'])))
     return O
 if __name__=='__main__':
