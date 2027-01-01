@@ -37,4 +37,4 @@ let FTT=0;const faceTick=()=>{if(!FCX||!PPL||!B15)return;const now=UT.value,n=pe
   const base=FCX.mat(p.fc);if(!base)continue;if(!near){const f=FCX.get(p.fc);BRD.sync(fm,f,f&&FCX.F.P[f.m]&&FCX.F.P[f.m].m);if(fm.material!==base&&base.userData.ok)fm.material=base;continue;}
   let x=faceWant(p,now);const f=FCX.get(p.fc),X=FCX.F.FX[x]||{},G=FCX.F.GAG,ownE=!X.e&&!X.R;x+=faceTalk(p,now,X)+(!x&&ownE&&!f.g&&!ce?faceGaze(p):ownE&&!ce&&o.act&&ACTS[o.act.k].gz?ACTS[o.act.k].gz((now-o.act.t)%ACTS[o.act.k].lp):'');/* 두리번은 눈동자가 고개보다 먼저 간다 */
   if(ownE&&!ce/* 얼굴을 꾸미는 동안은 깜빡이지 않는다 */&&!G.includes(f.e)){if(p.bk===undefined)p.bk=now+Math.random()*4;if(now>p.bk+.13)p.bk=now+(!actOf(p)&&Math.random()<.12?.16:2.2+Math.random()*3.6);if(now>=p.bk)x=x.replace(/[*<>]+$/,'')+'~';}
-  {const q=FCX.F.P[FCX.F.fxo(x).m||f.m];BRD.sync(fm,f,q&&q.m);}const m=x?FCX.mat(p.fc,x):base;if(m&&m.userData.ok&&fm.material!==m){fm.material=m;need=true;}}};
+  {const q=FCX.F.P[FCX.F.fxo(x).m||f.m];BRD.sync(fm,f,q&&q.m);BRD.bump(o,fm,f,.034);}const m=x?FCX.mat(p.fc,x):base;if(m&&m.userData.ok&&fm.material!==m){fm.material=m;need=true;}}};
