@@ -43,10 +43,10 @@ let N=GS.N;const K=GS.K;
 #else
 #define SHT0(m,u) texture2D(m,u)
 #endif
-float shC0(sampler2D m,vec2 uv,float z){return step(z,unpackRGBAToDepth(SHT0(m,uv)));}/* 2026-12-20: 반복문 안 그림자 맵 읽기는 밉 없이(textureLod 0) — 윈도우 D3D 셰이더 컴파일러가 반복문 속 기울기 명령(X3595)으로 셰이더마다 수천 줄 경고·느린 컴파일. 그림자 맵은 밉이 없어 결과는 같다 */
+float shK=1e5;float shC0(sampler2D m,vec2 uv,float z){return clamp((unpackRGBAToDepth(SHT0(m,uv))-z)*shK+1.,0.,1.);}/* 2026-12-31: 가림을 0·1로 자르지 않고 깊이 차이(맵 칸 셋 깊이)만큼 이어 준다 — 땅보다 .1칸쯤 높은 낮은 턱의 그늘이 맵 한 줄마다 통째로 뒤집혀 흙길에 곧은 금이 섰다 *//* 2026-12-20: 반복문 안 그림자 맵 읽기는 밉 없이(textureLod 0) — 윈도우 D3D 셰이더 컴파일러가 반복문 속 기울기 명령(X3595)으로 셰이더마다 수천 줄 경고·느린 컴파일. 그림자 맵은 밉이 없어 결과는 같다 */
 float shCmpL(sampler2D m,vec2 uv,float z,vec2 ts){vec2 p=uv/ts-.5,f=fract(p),q=(floor(p)+.5)*ts;return mix(mix(shC0(m,q,z),shC0(m,q+vec2(ts.x,0.),z),f.x),mix(shC0(m,q+vec2(0.,ts.y),z),shC0(m,q+ts,z),f.x),f.y);}
 /* 3×3 격자(맵 한 칸 안팎 간격)로 쌍선형 비교 → 매끈한 텐트 모양 번짐. 원반에 띄엄띄엄 찍던 v217은 폰에서 가장자리가 여러 겹 계단(자글자글)으로 보였음. 번짐 폭은 맵 해상도로 맞춘다(fitSh: 세계 1칸당 맵 칸 수 고정) */
-float getShadowS(sampler2D m,vec2 size,float bias,float tpu,vec4 sc){sc.xyz/=sc.w;sc.z+=bias;if(sc.x<0.||sc.x>1.||sc.y<0.||sc.y>1.||sc.z>1.)return 1.;vec2 ts=1./size;
+float getShadowS(sampler2D m,vec2 size,float bias,float tpu,vec4 sc){sc.xyz/=sc.w;sc.z+=bias;if(sc.x<0.||sc.x>1.||sc.y<0.||sc.y>1.||sc.z>1.)return 1.;vec2 ts=1./size;shK=299.*tpu/3.;
  float zb=0.,nb=0.;for(int k=0;k<6;k++){float th=float(k)*2.39996+.5;vec2 o=vec2(cos(th),sin(th))*sqrt((float(k)+.5)/6.)*.4*tpu*ts;float d=unpackRGBAToDepth(SHT0(m,sc.xy+o));if(d<sc.z){zb+=d;nb+=1.;}}
  float dw=nb>.5?(sc.z-zb/nb)*299.:0.;float pen=clamp(.035+dw*.022,.035,.14);float sp=clamp(pen*tpu/3.,1.,4.);/* 2026-12-13 더 부드럽게: 번짐 폭을 세계 단위로(기본 .05칸, 가리는 물체가 멀수록 넓게 최대 .26칸) */float z=sc.z-min(sp,1.6)*1.5/tpu*1.2/299.;float s=0.;
  for(int x=0;x<4;x++)for(int y=0;y<4;y++){float w=(x==0||x==3?1.:3.)*(y==0||y==3?1.:3.);s+=w*shCmpL(m,sc.xy+vec2(float(x)-1.5,float(y)-1.5)*sp*ts,z,ts);}return s/64.;}/* 4×4 텐트(쌍선형) — 3×3보다 넓게 펴도 계단이 덜 보인다 */
@@ -101,7 +101,12 @@ float dk=1.-smoothstep(-.1,.55,nl);reflectedLight.indirectDiffuse*=mix(vec3(1.),
 #endif
 `;}
 return U;})();
-const fgSync=on=>{FGA.uFgM.value.y=T3.on&&!T3.zm&&(UIP.q||'auto')!=='lo'&&!window.__NORLF?.5:0;/* 보도 요철(사용자 채택 50%) */FGA.uFgM.value.z=window.__NOSSS?0:1;if(!on||window.__NOATM||window.__NOFG){FGA.uFgS.value.w=FGA.uFgC.value.w=0;return;}
+/* 구름 그림자(block3d.html uCloud): k 세기 · s 구름 한 덩이 크기(칸) · v 흐르는 빠르기(칸/초) · c 덮는 양(0~1). 숄더뷰의 맑은 낮에만. 바람은 하늘 구름과 같은 (+x,−z). 자리는 아주 멀리 흘러도 정밀도를 잃지 않게 천천히 쌓는다 */const CLP=window.__CLP||(window.__CLP={k:.75,s:7,v:.7,c:.15,o:0,t:0}/* 2026-12-31 사용자가 슬라이더로 정함 */);
+const cldSync=on=>{const C=window.__CLOUD;if(!C)return;const n=UT.value;CLP.o+=Math.min(.5,Math.max(0,n-CLP.t))*CLP.v;CLP.t=n;const S=LT&&LT.sun;if(!on||!S||CZ||!(C.d>.01)||!(CLP.k>0)){C.y=0;return;}
+ const d=_t3o.copy(S.position).sub(S.target.position).normalize(),sy=Math.max(.3,d.y),ax=-d.x/sy,az=-d.z/sy,M=P3.matrixWorld.elements,q=Math.PI/CLP.s,h=Math.SQRT1_2,
+ F=(V,x,z,w)=>{const y=x*ax+z*az;/* 세계 (x,y,z)·점 → 카메라 좌표 */V.x=M[0]*x+M[1]*y+M[2]*z;V.y=M[4]*x+M[5]*y+M[6]*z;V.z=M[8]*x+M[9]*y+M[10]*z;V.w=M[12]*x+M[13]*y+M[14]*z+w;};
+ F(C.A,h*q*.78,-h*q*.78,-CLP.o*q*.78);F(C.B,h*q*1.12,h*q*1.12,0);/* 바람 쪽으로 조금 길쭉하게 */C.x=.62-1.0*CLP.c;C.y=CLP.k*C.d;};
+const fgSync=on=>{cldSync(on);FGA.uFgM.value.y=T3.on&&!T3.zm&&(UIP.q||'auto')!=='lo'&&!window.__NORLF?.5:0;/* 보도 요철(사용자 채택 50%) */FGA.uFgM.value.z=window.__NOSSS?0:1;if(!on||window.__NOATM||window.__NOFG){FGA.uFgS.value.w=FGA.uFgC.value.w=0;return;}
  const t=ENV.t,e=Math.sin((t-6)/12*Math.PI),nt=1-ss(-.36,.04,e),gd=Math.exp(-(((e-.04)/.24)**2))*(1-nt),clr=ENV.wx==='clear'?1:.25,am=ss(4.2,5.6,t)*(1-ss(7.2,9.6,t)),V4=FGA.uFgU.value,M=P3.matrixWorldInverse.elements;
  V4.set(M[4],M[5],M[6],P3.position.y);
  const d=_t3o.copy(SKYD.material.uniforms.sD.value).transformDirection(P3.matrixWorldInverse),c=SKH('#fff0c8').lerp(SKH('#ffb469'),gd);FGA.uFgS.value.set(d.x,d.y,d.z,(.50+.45*gd)*(1-nt)*clr);
