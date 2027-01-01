@@ -1,5 +1,5 @@
 # 펫 사진첩 재료 굽기(2027-01-01, NumPy·SciPy·OpenCV). 짜임은 옛 온라인 게임 로그인의 펼친 책(둥글게 솟은 책장, 번진 그림, 옆으로 나온 천 갈피)에서, 그림·색은 우리 것
-#   python3 mkbook.py [게임에서 찍은 1000x500 그림 넷: 풀밭 나무밑 바닷가 길가]  → album/*.webp  (그림을 안 주면 책과 갈피만)
+#   python3 mkbook.py [게임에서 찍은 780x1000 그림 넷: 풀밭 나무밑 해변 길가]  → album/*.webp  (그림을 안 주면 책과 갈피만)
 import numpy as np,os,sys,cv2
 from scipy import ndimage as N
 from scipy.spatial import cKDTree
@@ -56,17 +56,24 @@ def ribbon(n,col,sd,w=74,h=46):
     c=b*(1+.07*wv+.03*nz(h2,w2,1.3,1.3,sd+1)+.03*nz(h2,w2,14,14,sd+2))[...,None];c=c*light(4*S*np.sqrt(np.clip(1-(1-np.clip(e/5,0,1))**2,0,1)),.75,.6)[...,None];t=np.where((y<P+10)|(y>P+h-10),x,y)%6
     st=sm(.85,.4,np.abs(e-4.6))*sm(0,.8,t)*sm(4.4,3.6,t);c=mix(c,st*.9,np.minimum(b*1.35+.16,1));c*=(1-.42*np.exp(-x/9))[...,None]
     sh=sm(.5,-.5,rr(x-.6,y-2.2,-30,P,w,P+h,9));sh=N.gaussian_filter(sh,2.4)*.38*(1-a);A=a+sh;save(n,np.where(A[...,None]>0,(c*a[...,None]+hx('#2E2414')*sh[...,None])/np.maximum(A,1e-4)[...,None],c),A,86)
-def paint(src,n,w=272,h=158,sd=3,cy=.5):
+def sea(im,hz=.161):
+    """섬 밖은 하늘이라 해변에 바다가 없다: 수평선 아래의 하늘 자리에 바다와 밀려온 물거품을 그린다"""
+    h,w=im.shape[:2];v=cv2.cvtColor(im,cv2.COLOR_BGR2HSV);m=((v[...,0]>=86)&(v[...,0]<=112)&(v[...,2]>190)&(v[...,1]>25)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8));y,x=np.mgrid[:h,:w].astype(float);m=m*(y>hz*h);k=N.gaussian_filter(m.astype(float),.8)[...,None]
+    sand=((v[...,0]>=12)&(v[...,0]<=28)&(v[...,1]>40)&(v[...,2]>120)).astype(np.uint8);sand=cv2.morphologyEx(sand,cv2.MORPH_OPEN,np.ones((25,25),np.uint8));d=cv2.distanceTransform(1-sand,cv2.DIST_L2,5)+5*nz(h,w,7,16,91)
+    t=np.clip((y-hz*h)/(.2*h),0,1);c=(1-t)[...,None]*np.array([196,138,58.])+t[...,None]*np.array([206,186,96.]);sh=np.exp(-np.clip(d,0,None)/34)[...,None];c=c*(1-sh*.75)+np.array([222,222,160.])*sh*.75
+    wv=np.sin(y*.42+2.2*nz(h,w,3,46,92))*nz(h,w,4,40,93);c=c+np.where(wv>.95,26,0)[...,None]*np.array([1,1,.9]);fo=(np.exp(-((d-9)/4.5)**2)+.7*np.exp(-((d-27)/3)**2))[...,None];c=c*(1-fo*.9)+np.array([250,252,250.])*fo*.9
+    return np.clip(im*(1-k)+c*k,0,255).astype(np.uint8)
+def paint(src,n,w=262,h=334,sd=3,cy=.5,beach=0):
     """게임에서 찍은 자리를 물감 그림으로: 색을 뭉개 면으로 묶고, 면 가장자리에 물감이 고이고, 종이에 번져 끝난다"""
-    im=cv2.imread(src);ih,iw=im.shape[:2];r=w/h;cw=min(iw,int(ih*r));chh=int(cw/r);y0=int((ih-chh)*cy);x0=(iw-cw)//2;im=cv2.resize(im[y0:y0+chh,x0:x0+cw],(w*S,h*S),interpolation=cv2.INTER_AREA)
+    im=cv2.imread(src);im=sea(im) if beach else im;ih,iw=im.shape[:2];r=w/h;cw=min(iw,int(ih*r));chh=int(cw/r);y0=int((ih-chh)*cy);x0=(iw-cw)//2;im=cv2.resize(im[y0:y0+chh,x0:x0+cw],(w*S,h*S),interpolation=cv2.INTER_AREA)
     q=cv2.pyrMeanShiftFiltering(im,9,22,maxLevel=2);q=cv2.edgePreservingFilter(q,flags=1,sigma_s=26,sigma_r=.28);g=q.astype(float)[...,::-1]/255;hh,ww=g.shape[:2]
     # 붓이 지난 자리만큼 살짝 어긋나게
     yy,xx=np.mgrid[:hh,:ww].astype(float);dx,dy=nz(hh,ww,5,5,sd)*1.5,nz(hh,ww,5,5,sd+1)*1.5;g=np.dstack([N.map_coordinates(g[...,i],[yy+dy,xx+dx],order=1,mode='reflect') for i in range(3)])
     Lm=g.mean(-1);ed=np.hypot(N.gaussian_gradient_magnitude(g[...,0],1.1),N.gaussian_gradient_magnitude(g[...,2],1.1));g=g*(1-np.clip(ed*2.1,0,.30))[...,None]
-    g=g*(1+.05*nz(hh,ww,22,22,sd+2)+.030*nz(hh,ww,1.1,1.1,sd+3))[...,None];g=1-(1-g)*.80;g=g*.76+hx('#FBF3DF')*.24  # 물을 탄 만큼 종이가 비친다
+    g=g*(1+.02*nz(hh,ww,22,22,sd+2)+.030*nz(hh,ww,1.1,1.1,sd+3))[...,None];g=1-(1-g)*.80;g=g*.86+hx('#FBF3DF')*.14  # 물을 탄 만큼 종이가 비친다
     x,y=xx/S,yy/S;nn=3.6*nz(hh,ww,15*S,15*S,sd+4)+1.7*nz(hh,ww,4.5*S,4.5*S,sd+5)+.7*nz(hh,ww,1.4*S,1.4*S,sd+6);d=rr(x,y,11,10,w-11,h-10,20)+nn;a=sm(1.6,-2.6,d);pool=np.exp(-((d+3.2)/2.2)**2)*.16;g=g*(1-pool)[...,None]
     save(n,g,a,80)
 if __name__=='__main__':
     book();[ribbon(n,c,i*7+3) for i,(n,c) in enumerate((('r1','#D9745B'),('r2','#DDA73F'),('r3','#7FA86C'),('r4','#6FA3C0'),('r5','#C48397')))]
     for i,f in enumerate(sys.argv[1:5]):
-        n,_,cy=f.partition('@');paint(n,'p%d'%(i+1),sd=10*i+3,cy=float(cy or .5))
+        n,_,cy=f.partition('@');paint(n,'p%d'%(i+1),sd=10*i+3,cy=float(cy or .5),beach=i==2)
