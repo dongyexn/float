@@ -6,13 +6,15 @@ from scipy.spatial import cKDTree
 from body import *
 from weights import FL,midsym,pack4
 H=os.path.dirname(os.path.abspath(__file__));GJ=H+'/../n1game.json'
-KIND=sys.argv[1] if len(sys.argv)>1 and __name__=='__main__' else '바시티';GW=KIND=='가운';BZ=KIND=='블레이저' or GW;DN=KIND=='데님' or BZ;NM={'바시티':'jacket','데님':'denim','블레이저':'blazer','숏패딩':'puffer','롱패딩':'longpuffer','가운':'gown','장삼':'robe'}[KIND];LG=KIND=='롱패딩';RB=KIND=='장삼';LH=LG or GW or RB;PD=LG or KIND=='숏패딩'   # python3 jacket.py [바시티|데님|블레이저|숏패딩|롱패딩|가운]. GW = 의사 가운(블레이저 깃 + 무릎 기장), LH = 자락이 긴 것. DN = 깃·덮개 같은 조각이 붙는 자켓, BZ = 그중 블레이저
+KIND=sys.argv[1] if len(sys.argv)>1 and __name__=='__main__' else '바시티';GW=KIND=='가운';BZ=KIND=='블레이저' or GW;DN=KIND=='데님' or BZ;NM={'바시티':'jacket','데님':'denim','블레이저':'blazer','숏패딩':'puffer','롱패딩':'longpuffer','가운':'gown','장삼':'robe','우비':'rain'}[KIND];LG=KIND=='롱패딩';RC=KIND=='우비';RB=KIND=='장삼' or RC;LH=LG or GW or RB;PD=LG or KIND=='숏패딩'   # python3 jacket.py [바시티|데님|블레이저|숏패딩|롱패딩|가운]. GW = 의사 가운(블레이저 깃 + 무릎 기장), LH = 자락이 긴 것. DN = 깃·덮개 같은 조각이 붙는 자켓, BZ = 그중 블레이저
 P_=dict(hem=.3330,rib=.3560,open=[(.33,.0400),(.38,.0370),(.50,.0310),(.60,.0270),(.66,.0250)],th=.0052,sl=.0445,cuff=.0405,te=.1815,cl=.0225)
 if DN:P_.update(rib=.3585,open=[(.33,.0380),(.38,.0350),(.50,.0300),(.60,.0270),(.66,.0260)],th=.0056,sl=.0450,cuff=.0420)
 if BZ:   # 세미 오버핏 싱글 투버튼. 앞단은 첫 단추(.426)부터 꺾임선을 따라 벌어지고, 밑단 앞 귀는 둥글다(반지름 RD)
     RD=.022 if GW else .027;HM=.1920 if GW else .3035;_c=np.deg2rad(np.arange(0,91,15));P_.update(hem=HM,rib=HM+.004,th=.0052,sl=.0440,cuff=.0408,open=[(HM+RD*(1-np.cos(a)),.0330+RD*(1-np.sin(a))) for a in np.deg2rad(np.arange(0,91,7.5))]+[(.400,.0330),(.428,.0335),(.46,.0390),(.52,.0505),(.58,.0615),(.610,.0655),(.66,.0665)])
 if RB:   # 장삼(2026-12-31): 어깨부터 발목·소매 끝까지 한 장. 앞은 명치 위만 벌어지고(여밈은 onep.py가 깃으로 덮는다), 소매는 손목으로 갈수록 밑으로 크게 처진다
     HM=.0880;P_.update(te=.1930,hem=HM,rib=HM+.004,th=.0040,sl=.0450,cuff=.0450,open=[(.05,.0012),(.535,.0012),(.560,.0140),(.600,.0400),(.625,.0560),(.660,.0600)])
+if RC:   # 우비(2027-01-01): 장삼처럼 앞까지 이어진 한 장이되 무릎 위 A라인, 소매는 곧은 통. 앞단·단추·주머니·후드는 onep.py 우비가 얹는다
+    HM=.1960;P_.update(te=.1845,hem=HM,rib=HM+.004,th=.0046,sl=.0482,cuff=.0482,open=[(.05,.0012),(.70,.0012)])
 if PD:   # 패딩: 누빔 칸(SEAM)마다 겉면이 봉긋하다(puff). 칸 높이 SP, 밑단은 BH부터 고무 단
     SP=.0730 if LG else .0620;BH=.600-SP*(6 if LG else 4);HM=.1430 if LG else .3340;SV_=.0450
     P_.update(hem=HM,rib=BH,th=.0070,sl=.0440,cuff=.0398,open=[(.10,.0330),(.33,.0310),(.45,.0290),(.60,.0270),(.70,.0270)])
@@ -25,6 +27,8 @@ if GW:   # 가운: 허리를 조이지 않고 밑단으로 아주 조금 퍼진�
     _y=np.r_[.185,.220,.260,_y];_b=np.interp(_y,[.18,.25,.33,.38,.46,.55,.60,.65],[.0285,.0245,.0200,.0185,.0178,.0150,.0114,.0092])
 if RB:
     _y=np.r_[.070,.100,.140,.180,.220,.260,_y];_b=np.interp(_y,[.07,.14,.20,.26,.33,.40,.46,.55,.60,.65],[.0540,.0480,.0410,.0340,.0265,.0205,.0190,.0155,.0115,.0092])
+if RC:
+    _y=np.r_[.185,.220,.260,_y[6:]];_b=np.interp(_y,[.185,.26,.33,.40,.46,.55,.60,.65],[.0520,.0400,.0315,.0255,.0225,.0175,.0125,.0095])
 if PD:
     _y=np.r_[.140,.180,.220,.260,_y] if LG else _y
     _b=np.interp(_y,[.14,.25,.33,.38,.46,.55,.60,.65],[.0270,.0215,.0170,.0165,.0165,.0135,.0110,.0092])
@@ -79,7 +83,7 @@ def puff(X,N,rw,rows,G,po,py):
 def build():
     p=P_;nh=40;hs=14;ht=14;te=p['te'];ra=lambda t:0*t+p['sl'];kf=lambda q:.010+.030*sm(-.036,.036,AX.side(q))
     f=field(JK,p['sl'],p['sl'],0.,False,False,yoke=(.0500,.0580),kb=kf)
-    ya,yb=.600-2*SP if PD else .466,.600;low=np.r_[p['hem'],p['hem']+.0030,p['hem']+.0080,p['hem']+.0200] if RB else np.r_[p['hem']+RD*(1-np.cos(_c)),.2270] if GW else np.r_[p['hem'],p['hem']+.0035,p['hem']+(BH-p['hem'])*.45,p['hem']+(BH-p['hem'])*.75,BH] if PD else np.r_[p['hem']+RD*(1-np.cos(_c)),.3430,.3575,.3725] if BZ else np.array([p['hem'],.3388,.3446,.3504,p['rib'],.3600,.3655,.3725]);j1=30 if RB else (28 if LG else 12) if PD else 18 if GW else 6
+    ya,yb=.600-2*SP if PD else .466,.600;low=np.r_[p['hem'],p['hem']+.0030,p['hem']+.0080,p['hem']+.0200] if RB else np.r_[p['hem']+RD*(1-np.cos(_c)),.2270] if GW else np.r_[p['hem'],p['hem']+.0035,p['hem']+(BH-p['hem'])*.45,p['hem']+(BH-p['hem'])*.75,BH] if PD else np.r_[p['hem']+RD*(1-np.cos(_c)),.3430,.3575,.3725] if BZ else np.array([p['hem'],.3388,.3446,.3504,p['rib'],.3600,.3655,.3725]);j1=22 if RC else 30 if RB else (28 if LG else 12) if PD else 18 if GW else 6
     ys=np.r_[low,np.linspace(low[-1],ya,j1+1)[1:-1],np.linspace(ya,yb,ht+1)];j0=len(low)+j1-1
     # 목: 솔기 고리 O(옷 겉면) → 시보리 윗선 T(티 목 시보리 바깥)
     O=C.ncurve(f,.5895,.6230,.6170,p=0) if PD else C.ncurve(f,.5895,.6300,.6180)   # 패딩: 옆에서 솟지 않는 완만한 곡선(목선이 갑자기 꺾인다는 사용자 지적 2026-12-28)
@@ -106,7 +110,7 @@ def build():
     # 소매: 시보리 위로 살짝 부푼다
     def rs(t):return p['sl']+np.interp(t,[.06,.10,.135,.150,.1560,.1592,.1625,.20],[0,-.0008,-.0004,-.0006,-.0016,p['cuff']-p['sl']+.0006,p['cuff']-p['sl'],p['cuff']-p['sl']] if DN and not BZ else [0,-.0010,-.0018,-.0024,-.0027,-.0029,-.0030,p['cuff']-p['sl']] if BZ else [0,-.0010,.0012,.0008,-.0030,p['cuff']-p['sl']+.0004,p['cuff']-p['sl'],p['cuff']-p['sl']])
     fl=lambda t,un_:0*un_   # 소매가 벌어지는 양: un_ = 팔 밑쪽(1) → 위쪽(-1)
-    if RB:rs=lambda t:p['sl']+0*np.asarray(t,float);fl=lambda t,un_:(.012+.060*np.clip(.5+.5*un_,0,1)**1.35)*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25;sh=lambda t,un_:.050*np.clip(.5+.5*un_,0,1)**1.35*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25   # sh: 밑쪽 끝이 손끝 쪽으로 더 길다
+    if RB:rs=lambda t:p['sl']+0*np.asarray(t,float);fl=lambda t,un_:(.0035+0*un_ if RC else .012+.060*np.clip(.5+.5*un_,0,1)**1.35)*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25;sh=lambda t,un_:(0 if RC else .050)*np.clip(.5+.5*un_,0,1)**1.35*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25   # sh: 밑쪽 끝이 손끝 쪽으로 더 길다
     PRE={}   # 벌어지기 전 소매: 무게는 여기서 푼다(처진 소매 밑은 몸통에 가까워 몸통 무게를 받고 주름이 진다)
     UN=lambda V_,t:-(V_*AX.up(t)).sum(-1)/(np.linalg.norm(V_,axis=-1)+1e-9)
     for a,r in enumerate(rows[1:]):
@@ -215,7 +219,9 @@ def weightsOf(b,J):
     # 엉덩이에 걸친 밑단: 허벅지를 조금 따라간다
     y,x=X[:n0,1],X[:n0,0];k_=sm(.392,.350,y)[:,None];pel=np.interp(y,[.15,.20,.26,.31,.36,.39],[.34,.40,.52,.70,.94,1.]) if LH else np.interp(y,[.30,.33,.36,.39],[.50,.70,.90,1.] if BZ else [.86,.86,.96,1.]);pel=pel*(1-.88*sm(-.115,.105,X[:n0,2]-ZC)*sm(.330,.250,y)) if LG else pel
     if GW:pel=np.interp(y,[.19,.215,.24,.27,.30,.335,.37,.392],[.50,.56,.64,.76,.88,.96,1.,1.]);pel=pel*(1-GWF*sm(-.115,.105,X[:n0,2]-ZC)*sm(.385,.200,y)**.85)   # 가운: 엉덩이 한 자리에서 꺾여 앞자락이 판처럼 들리지 않게 배에서 밑단까지 길게 나눠 휜다
-    if RB:pel=np.interp(y,[.09,.205,.26,.32,.385],[0,0,.28,.68,1.])   # 무릎 밑은 다리 뼈 넷뿐이어야 한다(다섯이면 넷으로 자를 때 앞 가운데에 턱이 진다)
+    if RB:pel=np.interp(y,[.09,.205,.26,.32,.385],[0,0,.28,.68,1.])
+    if RC:pel=np.interp(y,[.19,.23,.27,.31,.35,.392],[.44,.50,.62,.78,.93,1.]);pel=pel*(1-.94*sm(-.075,.085,X[:n0,2]-ZC)*sm(.392,.235,y)**.8)
+    # 무릎 밑은 다리 뼈 넷뿐이어야 한다(다섯이면 넷으로 자를 때 앞 가운데에 턱이 진다)
    
     cr=sm(-.095,.095,x) if RB else .5+.5*sm(0,.030,x);B=np.zeros_like(W);B[:,0]=pel;B[:,13]=(1-pel)*cr;B[:,16]=(1-pel)*(1-cr);am=W[:,[6,7,8,23,25]].sum(1)[:,None];k_=k_*(1-np.clip(am*3,0,1));W=W*(1-k_)+B*k_
     # 목 시보리와 그 밑 몇 줄은 티 목과 한 몸으로 움직인다(따로 풀면 팔을 들 때 시보리가 구겨지고 티 목선이 드러난다)
