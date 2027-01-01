@@ -37,5 +37,15 @@ if __name__=='__main__':
     for q in cv2.findContours(m,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE)[0]:
         if cv2.contourArea(q)<30:continue
         v=cv2.approxPolyDP(q,1.6,True)[:,0];t+='M%d %dl'%tuple(v[0])+' '.join('%d %d'%tuple(e) for e in np.diff(v,axis=0)).replace(' -','-')+'z'
+    # 입처럼 가는 선은 색 묶기에서 지워진다: 피부 위의 짙고 얇은 선만 따로 떠서 얹는다(4배 좌표)
+    B=cv2.resize(np.array(im0)[...,::-1],None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC);G=cv2.cvtColor(B,cv2.COLOR_BGR2GRAY);bh=cv2.morphologyEx(G,cv2.MORPH_BLACKHAT,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)));bg=cv2.morphologyEx(G,cv2.MORPH_CLOSE,np.ones((41,41)));m=((bh>38)&(bg>205)).astype(np.uint8);mo=''
+    nl,lb,st,_=cv2.connectedComponentsWithStats(m)
+    for i in range(1,nl):
+        x,y,w,h,ar=st[i]
+        if w<90 or w<h*2.4 or y<330*4 or y+h>385*4:continue
+        for q in cv2.findContours((lb==i).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]:
+            v=cv2.approxPolyDP(q,1.2,True)[:,0];mo+='M%d %dl'%tuple(v[0])+' '.join('%d %d'%tuple(e) for e in np.diff(v,axis=0)).replace(' -','-')+'z'
+        print('입',x//4,y//4,w//4,h//4)
+    if mo:o.append(['#6a3a30',mo,.25])
     o.append([INK,t,.25]);p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'adfig.js')
     s='/* adtrace.py가 만든다 — 손으로 고치지 않는다. 백화점 패션 광고(모델은 게임 주민) 1000×600, [색, 윤곽] */window.__ADF='+json.dumps(o,separators=(',',':'))+';\n';open(p,'w').write(s);print(len(s)//1024,'KB',len(o),'색')
