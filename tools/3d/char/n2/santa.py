@@ -45,32 +45,16 @@ def coat():
     # 밑단: 옆이 올라간 자락을 따라간다
     a=np.linspace(-np.pi,np.pi,181)[:-1];b=np.arctan2(TB.P[:,0],TB.P[:,2]-ZC);he=relax(np.array([TB.P[np.abs((b-q+np.pi)%(2*np.pi)-np.pi)<.09][:,1].min() for q in a])[:,None],12,1)[:,0];print('밑단',he.min().round(4),he.max().round(4))
     d=np.stack([np.sin(a),0*a,np.cos(a)],1);X=relax(cast(TB,np.stack([0*a,he+.0110,0*a+ZC],1),d),6,1)+d*.0030;hm=fur(T,X,.0145,TB.wt,1,seed=8,N0=d,wd=1.15)
-    O['털']=out(join([neckfur(T,.0205,.0085,.0020),frontfur(T,T,.6020,he[90]+.016,.0155),hm]+cufffur(T,TA,.1690,.0135,1.35)),T)
-    y0,y1=.3960,.4230;O['띠']=ring_(T,TB,y0,y1);buck(O,T,TB,(y0+y1)/2,.0215,.0200,.0165);return O
-def ring_(T,TB,y0,y1,th=.0052,m=120):
-    a=np.arange(m)/m*2*np.pi;d=np.stack([np.sin(a),0*a,np.cos(a)],1);ys=[y0,y0+.0007,*np.linspace(y0,y1,5)[1:-1],y1-.0007,y1];g=np.array([np.linalg.norm(cast(TB,np.stack([0*a,0*a+y,0*a+ZC],1),d)-[0,y,ZC],axis=1) for y in ys]).max(0);F=np.fft.rfft(g);F[9:]=0;g=np.maximum(np.fft.irfft(F,m),g-.0006)+.0006-.0075*np.abs(np.sin(a))**5   # 옆구리는 팔을 내리면 몸판이 들어가 그만큼 들인다
-    G=np.array([d*g[:,None]+[0,y,ZC] for y in ys]);N=np.array([d]*len(ys));yc=(y0+y1)/2;w0=(TB.wt(TB.at(0,yc)[0])+TB.wt(TB.at(0,yc,1)[0]))/2;W=np.array([TB.wt(x) for x in d*g[:,None]+[0,yc,ZC]]);W=W*.5+w0*.5
-    for _ in range(10):W=(np.roll(W,1,0)+2*W+np.roll(W,-1,0))/4
-    q=out(join([sheet(G,N,[w for _ in ys for w in W],th,1)]),T);q['g']=b64(np.zeros(len(U(q['g'],'u1'))),'u1');return q
+    O['털']=out(join([neckfur(T,.0205,.0085,.0020),frontfur(T,T,.6020,.4235,.0155),frontfur(T,T,.3955,he[90]+.016,.0155),hm]+cufffur(T,TA,.1690,.0135,1.35)),T)
+    buck(O,T,TB,.4095,.0215,.0200,.0075);return O
 def buck(O,T,TB,y,w,h,z):
     q,n=TB.at(0,y);t=np.arange(36)/36*2*np.pi;c,s=np.cos(t),np.sin(t);r=(np.abs(c)**5+np.abs(s)**5)**(-.2);wt=TB.wt(q);R=[q+n*(z+d_)+np.stack([c*r*w*k,s*r*h*k,0*t],1) for k,d_ in((.97,-.0060),(1.,-.0012),(1.,.0016),(.93,.0032),(.74,.0032),(.66,.0016),(.64,-.0060))];P,Q,K,_=(*solid(T,R[:-1],[.7,.95,1,1,1,.8],wt)[:2],None,None)
     # 가운데는 뚫린 것처럼 띠 색을 비춘다: 금 테와 걸쇠만 금색, 속은 따로
     g=solid(T,R[:-1],[.7,.95,1,1,1,.8],wt);O['버클']=out(join([g,solid(T,[q+n*(z+d_)+np.stack([c*r*w*.16+w*.05,s*r*h*.13,0*t],1)*[2.4*k,k,1] for k,d_ in((1.,.0000),(1.,.0042),(.8,.0052))],[.8,1,1],wt)]),T)
     O['버클속']=out(join([solid(T,[q+n*(z+d_)+np.stack([c*r*w*k,s*r*h*k,0*t],1) for k,d_ in((.72,.0000),(.72,.0024),(.60,.0025))],[.8,.9,.9],wt)]),T)
 def dress():
+    """원피스: 몸판은 허리를 조이지 않고 치마로 곧게 이어진다. 띠는 char.js beltOf가 몸판 겉면에서 떠낸다"""
     T=exact(mk('긴팔티'));TB,TA=armsplit(T,'긴팔티');O={}
-    O['털치']=out(join([neckfur(T,.0195,.0080,.0010),frontfur(T,T,.5960,.3830,.0135)]+cufffur(T,TA,.1660,.0130,1.35)),T)
-    y0,y1=.3560,.3850;O['띠치']=out(join([waist(T,y0,y1,of=.0055)]),T);F=FIT['jeans'];z=F['f'][0];yc=(y0+y1)/2;t=np.arange(36)/36*2*np.pi;c,s=np.cos(t),np.sin(t);r=(np.abs(c)**5+np.abs(s)**5)**(-.2);w=np.zeros(27);w[0]=.86;w[1]=.14;W,H_,e=.0195,.0185,.0110
-    f=lambda k,d_,kx=1,ky=1:np.stack([c*r*W*k*kx,yc+s*r*H_*k*ky,0*t+z+e+d_],1)
-    O['버클치']=out(join([solid(T,[f(k,d_) for k,d_ in((.97,-.0060),(1.,-.0012),(1.,.0016),(.93,.0032),(.74,.0032),(.66,.0016))],[.7,.95,1,1,1,.8],w),solid(T,[f(1,d_,.40*k,.14*k) for k,d_ in((1.,.0),(1.,.0042),(.8,.0052))],[.8,1,1],w)]),T);O['버클속치']=out(join([solid(T,[f(k,d_) for k,d_ in((.72,.0),(.72,.0024),(.60,.0025))],[.8,.9,.9],w)]),T)
-    # 방울 끈: 목 털 밑에서 맨 리본 고리 둘과 길이가 다른 두 가닥, 끝마다 털방울
-    q,n=T.at(0,.5600);n=un(n*[0,1,1]);w0=T.wt(T.at(0,.5450)[0]);ux=np.array([1.,0,0]);uy=np.cross(n,ux);o=q+n*.0190;B=[];P=[]
-    for s_ in(1,-1):
-        X=np.array([o+ux*s_*(.0025+.0300*np.sin(h/2))*np.ones(1)+uy*(.0120*np.sin(h)*1.0+.0035*np.sin(h/2))+n*(.0035*np.sin(h/2)) for h in np.linspace(0,2*np.pi,26)]);R=ends(pipe(X,.0036,10),X,.0036);B.append(solid(T,R,[1]*len(R),w0))
-        ln=.060 if s_>0 else .074;Y=[]
-        for v in np.linspace(0,1,14):
-            x=s_*(.004+.0200*v**.8);y=.5590-ln*v;p,nn=T.at(x,y);Y.append(p+nn*(.0190*(1-v)**1.5+.0075+.006*v))
-        Y=relax(np.array(Y),3);R=ends(pipe(Y,.0032,10),Y,.0032);a_=solid(T,R,[1]*len(R));B.append((a_[0],a_[1],[T.wt(p) for p in a_[0]],a_[3]));p,nn=T.at(*Y[-1][:2]);P.append(pom(T,Y[-1]+[0,-.0100,0]+nn*.0050,.0150,T.wt(Y[-1]),s_))
-    B.append(pom(T,o+n*.002,.0072,w0));O['끈']=out(join(B),T);O['방울']=out(join(P),T);return O
+    O['털치']=out(join([neckfur(T,.0195,.0080,.0010),frontfur(T,T,.5960,.4130,.0135)]+cufffur(T,TA,.1660,.0130,1.35)),T);q={};buck(q,T,TB,.4000,.0205,.0190,.0080);O['버클치']=q['버클'];O['버클속치']=q['버클속'];return O
 if __name__=='__main__':
     O={**coat(),**dress()};J=json.load(open(GJ));J['one']['산타']=O;json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['p'],'<i2'))//3 for k,b in O.items()})
