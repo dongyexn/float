@@ -46,7 +46,7 @@ const pickG=(cx,cy)=>{const b=cv.getBoundingClientRect(),TG=topG();camRay((cx-b.
 /* ---- tools ---- */
 const CATS=[['res','주거',K.RES],['com','상업',K.COM],['off','업무',K.COM],['ind','공업',K.IND],['pub','공공',K.POWER]];let selGr=0;const GRN=['전체','저층','중층','고층'],grOf=e=>e[1]==='house'?1:e[1]<=3?1:e[1]<=7?2:3;
 /* 건물 카탈로그 순서: 분야 → 등급 → 이 순서(작은 것·친숙한 것부터) */const RURAL=new Set(['farmhouse','slateHouse','yangok','yangokBlue','villageHall','villageMart','farmSupply','riceMill','barn','cowshed','silo','containerStore','pumpHouse','greenhouseFarm','wind','busTerminal']);
-const BGR={stoneOne:2,terraceApt:2,cityHome:2,cornerShop:2,penthouse:3,mixedTower:3,hypermarket:2,outlet:2,motel:3,dept:3,setback:3,broadcast:2,cowork:1,datacenter:2,hotel:3,bankHQ:3,twinTower:3,roundTower:3,lab:2,convention:2,tw2:3,tw3:3,tw5:3,tw8:3,tw17:3,lectureHall:2};
+const BGR={terraceApt:2,cityHome:2,cornerShop:2,penthouse:3,mixedTower:3,hypermarket:2,outlet:2,motel:3,dept:3,setback:3,broadcast:2,cowork:1,datacenter:2,hotel:3,bankHQ:3,twinTower:3,roundTower:3,lab:2,convention:2,tw2:3,tw3:3,tw5:3,tw8:3,tw17:3,lectureHall:2};
 /* 건물 분야(섹터): 이름 순서 = 메뉴 순서. 'B:'는 큰 자리 건물 쪽 이름 */const SECTS=[
  ['주거',1,['내 집','단독주택 주황','단독주택 파랑','단독주택 회색','단독주택 초록','단독주택 빨강','땅콩주택','전원주택','통나무오두막','컨테이너하우스','한옥','타운하우스 민트','타운하우스 화이트','타운하우스 벽돌','테라스 하우스','연립주택 하늘색','빌라 베이지 3층','회색 벽돌 빌라','상가주택','붉은 벽돌 빌라','노란 벽돌 빌라','필로티 원룸','석재 원룸','그린루프 빌라','빌라 베이지 5층','도시형생활주택','발코니 맨션','테라스아파트','오피스텔','소형 아파트','펜트하우스','주상복합']],
  ['상업',1,['펫 하우스','편의점 민트','편의점 블루','정육점','분식집','세탁소','패스트푸드','베이커리','테라스 빵집','부두 창고 카페','목재 카페','브런치카페','꽃집','서점','치킨집','미용실','은행','라멘집','아이스크림','문구점','안경점','펫숍','노래방','포장마차','약국','상가 3층','영화관','근린상가 4층','전자상가','근린상가 5층','메디컬 빌딩','쇼핑몰','아울렛','대형마트','백화점','모텔','호텔']],
