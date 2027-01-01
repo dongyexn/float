@@ -76,7 +76,7 @@ def jeogori():
     e=np.linspace(.0740,.1490,7)
     for i in range(6):O['색%d'%(i+1)]=outs(stripe(T,e[i],e[i+1],.0022),T)
     return O
-def fur(T,X,r,wt,closed=0,k=13,seed=1,N0=None):
+def fur(T,X,r,wt,closed=0,k=13,seed=1,N0=None,wd=1.,am=.26):
     """털단: 결이 고르지 않은 둥근 줄"""
     X=np.array(X);n=len(X);rg=np.random.RandomState(seed);e=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=1))];t=un(np.gradient(X,axis=0) if not closed else np.roll(X,-1,0)-np.roll(X,1,0));N=np.array([T.near(x)[1] for x in X]) if N0 is None else N0
     for _ in range(8):N=un(np.r_[N[:1],(N[:-2]+2*N[1:-1]+N[2:])/4,N[-1:]] if not closed else np.roll(N,1,0)+2*N+np.roll(N,-1,0))
@@ -84,7 +84,7 @@ def fur(T,X,r,wt,closed=0,k=13,seed=1,N0=None):
     for i in range(n):
         c=(.25 if not closed and i in(0,n-1) else .78 if not closed and i in(1,n-2) else 1)
         for j in range(k):
-            a=j/k*2*np.pi;q=.5+.5*np.sin(i*2.7+j*1.9)*np.sin(i*1.3-j*2.3);z=r*(.90+.26*q)*c;P.append(X[i]+N[i]*(np.cos(a)*z*.92)+b[i]*(np.sin(a)*z));K.append(.84+.16*q)
+            a=j/k*2*np.pi;q=.5+.5*np.sin(i*2.7+j*1.9)*np.sin(i*1.3-j*2.3);z=r*(.90+am*q)*c;P.append(X[i]+N[i]*(np.cos(a)*z*.92)+b[i]*(np.sin(a)*z*wd));K.append(.84+.16*q)
     Q=[[i*k+j,((i+1)%n)*k+j,((i+1)%n)*k+(j+1)%k,i*k+(j+1)%k] for i in range(n if closed else n-1) for j in range(k)];P=np.array(P);f=Q[len(Q)//2];c=X[(len(Q)//2)//k]
     if np.cross(P[f[2]]-P[f[0]],P[f[3]]-P[f[1]])@(P[f[0]]-c)<0:Q=[g[::-1] for g in Q]
     w=np.array([wt(x) for x in X])
