@@ -24,6 +24,7 @@
 - 이미지 생성·유료 이미지→3D(Tripo·Trellis 등)는 쓰지 않는다. 다른 게임의 캐릭터·로고·화면을 에셋으로 쓰지 않는다.
 
 ## 늘 지킬 결정
+- **땅에 놓는 것은 뜨지 않게**(2027-01-01 사용자): 높이를 `hT+.125`로 적지 않고 `gB(칸)`(게임 쪽 `__GB`)으로 세운다, 여러 칸 건물은 `lotLift`. 새 물건·새 바닥·높이를 만지면 `groundcheck.py`를 돌리고 모래 위에서 그림자까지 눈으로 본다(`TERRAIN.md` '물건이 놓이는 높이').
 - 작풍은 쁘띠 플래닛·포코피아: 둥글고 부드럽게, 넓고 조용한 면을 남긴다. 도시보다 섬마을, 디테일 집중.
 - 캐주얼 RPG: 내 캐릭터는 늘 하나, 평소는 집 안에서도 숄더뷰, 건축(B)·내 집 꾸미기(B) 동안만 쿼터뷰. 주민은 조작·수정하지 않는 이웃이다. 폰은 언제나 가로.
 - **편집 반영은 고친 칸(+최소 둘레)만** 다시 계산·다시 짓는다. 섬 전체를 다시 짓지 않는다 — 새 기능도 처음부터.
@@ -40,7 +41,7 @@
 | 도로·차·신호 | `ROADS.md`, 판석 `STREET.md` |
 | 계단·난간·불빛·생활 소품 | `ALLEY.md`, 하늘 블록·층층 화단 `SKYB.md`, 신전 정원·물갈기 석재 `PLAZA.md` |
 | 땅·경사·밑면 | `TERRAIN.md`, 풀 `GRASS.md`, 물가 `NATURE.md` |
-| 나무·조경·계절 | `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
+| 나무·조경·계절 | **`tree.js`·`dogtree.js`·`goorm.js`를 고치면 `bake/README.md`대로 다시 굽는다**, `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
 | 건물·시설 | `KMOD.md`, `FACILITY.md`, 부두·빵집 `PIER.md`, 펫 하우스 안쪽 `myhome/petshop.js`·바깥 `myhome/pethouse.js`(머리말), 강아지 나무 `myhome/dogtree.js`, 크기 기록 `REBALANCE.md` |
 | 조작·카메라·빛·물속 | `SHOULDER.md`, 몸이 걸리는 자리 `WALK.md` |
 | 인구·방문객 | `PEOPLE.md` |

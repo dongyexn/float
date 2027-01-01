@@ -44,7 +44,7 @@ const clTick=(p,dt,ix,iy)=>{const c=p.clb;c.t+=dt;if(c.nu){/* 막 매달려 내�
  const fast=KEYS.has('run')||CTLRUN?1.5:1,tx=-c.az,tz=c.ax,A_=T3.on?T3.a:V.a,rd=Math.sin(A_)*tx-Math.cos(A_)*tz;/* 화면 오른쪽이 벽의 어느 쪽인가 */if(Math.abs(rd)>.25)c.sg=Math.sign(rd);const sd=ix*(c.sg||1);
  c.vu=(c.vu||0)+((c.lp>0?2.2:iy*.62*fast)-(c.vu||0))*(1-Math.exp(-dt*(c.lp>0?30:16)));c.vs=(c.vs||0)+(sd*.5*fast-(c.vs||0))*(1-Math.exp(-dt*16));if(c.lp>0)c.lp-=dt;
  let nx=c.ax?p.px+(px-p.px)*(1-Math.exp(-dt*16)):p.px+tx*c.vs*dt,nz=c.az?p.pz+(pz-p.pz)*(1-Math.exp(-dt*16)):p.pz+tz*c.vs*dt,Y=c.Y+c.vu*dt;
- const top=(()=>{const h=clTop(wx,wz);return h===null?W.hT(wx,wz)+PY:h;})(),hang=top-.15;
+ const top=(()=>{const h=clTop(wx,wz);return h===null?window.__GB(wx,wz):h;})(),hang=top-.15;
  if(top<c.Y+.04){clOff(p);return;}
  if(Y>=hang){const L=(iy>0||c.lp>0)&&clTop(wx,wz)!==null?clSpot(p,c.ax,c.az,c.e):null;if(L){c.L=L;c.m=.001;c.Y0=c.Y;c.x0=p.px;c.z0=p.pz;return;}Y=Math.max(hang,c.Y-dt*.9);}
  if(Math.abs(c.vs)>.02){/* 옆으로 */const s=Math.sign(c.vs),qx=(c.ax?c.e-c.ax*CLBR:nx)+tx*s*.13,qz=(c.az?c.e-c.az*CLBR:nz)+tz*s*.13,bx=Math.floor(qx),bz=Math.floor(qz);
