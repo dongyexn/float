@@ -228,7 +228,7 @@ def soften(m,up,kd,Bs=(24,25)):      # 앞머리 안쪽 벽: 새까만 틈도 �
     ds,q=cKDTree(m['P'][g]).query(o['P'][p],k=60);k=1/(ds+.03)**2;k/=k.sum(1,keepdims=True);q=g[q];lu=lum(m);A0=((m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0])*k).sum(1);N=m['N'];A=m['A'];n0=len(N);N2=o['N'].copy();A2=o['A'].copy()
     ky=lambda M:np.c_[M['P'],M['U']*.5,M['K']*9.];nn=cKDTree(ky(m)).query(ky(o),k=4)[1];db=np.linalg.norm(ky(m)[nn]-ky(o)[:,None],axis=2)*1e4+np.linalg.norm(m['N'][nn]-o['N'][:,None],axis=2);b_=nn[np.arange(len(nn)),db.argmin(1)];N2[:]=N[b_];A2[:]=A[b_]      # 겉은 원본 그대로(점 순서가 바뀌므로 자리로 짝짓는다)
     N2[p]=un((m['N'][q]*k[...,None]).sum(1)+.25*un(o['P'][p]-C));A2[p]=(A0*(.95-.3*ss(.03,.16,ds[:,0]))).clip(0,250);return dict(o,N=N2,A=A2)
-def line(m,Ks=(12,18),Bs=(24,25),a0=20,off=.003):      # 한 겹뿐인 앞머리의 밑면: 뒷면이 겉처럼 밝게 보이니 바로 밑에 그늘진 안감을 붙인다(모양은 그대로)
+def line(m,Ks=(12,18,26),Bs=(24,25),a0=20,off=.003):      # 한 겹뿐인 앞머리의 밑면: 뒷면이 겉처럼 밝게 보이니 바로 밑에 그늘진 안감을 붙인다(모양은 그대로)
     I=m['I'][np.isin(m['K'][m['I'][:,0]],Ks)];I=I[(np.abs(azel(un(m['P'][I].mean(1)-C))[0])>a0)];g=np.unique(I);mp=np.full(len(m['P']),-1);mp[g]=np.arange(len(g));P=m['P'][g]-un(m['N'][g])*off*.6-un(m['P'][g]-C)*off*.6
     b=np.nonzero(np.isin(m['K'],Bs))[0];d=un(m['P'][b]-C);b=b[((m['N'][b]*d).sum(1)>.1)&(np.abs(azel(d)[0])>18)];ds,q=cKDTree(m['P'][b]).query(P,k=60);k=1/(ds+.03)**2;k/=k.sum(1,keepdims=True);q=b[q];lu=lum(m);A0=((m['A'][q]*lu(m['U'][q].reshape(-1,2)).reshape(q.shape)/lu(np.array([UM]))[0])*k).sum(1)*(.9-.3*ss(.03,.16,ds[:,0]))
     return dict(P=P,N=un((m['N'][q]*k[...,None]).sum(1)+.25*un(P-C)),I=mp[I][:,::-1],U=np.tile(UM,(len(g),1)),S=m['S'][g],A=A0.clip(0,250))
@@ -296,6 +296,7 @@ if __name__=='__main__':
         m=load(k);n0=len(m['I'])
         if k=='sideb':m=bury(flat(m,46,az=170),[26,46]);m=add(m,cap(m,(-74,-10)),vis=False)
         if k=='wave':m=tip(m)
+        if k=='guile':m=dict(m,I=m['I'][m['K'][m['I'][:,0]]!=14])      # 왼쪽 옆머리 안쪽에만 보이던 덧가닥. 겉에서는 안 보인다(2027-01-01 사용자: 붙어 있는 것 빼라)
         W=sweep(m,SL[k]['up'],SL[k]['HL'],(18,24.5,3.2) if k=='sideb' else None,di=(999,998),az=(-104,75 if k=='sideb' else 104),el=(-34,46),fa=(40,55) if k=='sideb' else None,dq=.004 if k=='wave' else .005)
         if k=='guile':m=add(add(soften(m,SL[k]['up'],SL[k]['kd']),line(m),q=8),back(m,W,SL[k]['up']),q=8)
         else:
