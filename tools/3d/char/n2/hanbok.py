@@ -5,7 +5,7 @@ from onep import *
 from scipy.interpolate import PchipInterpolator as PI
 CR=.3860   # 여자 저고리 길이(char.js ONE.crop과 같이 고친다)
 FR=[0,.03,.09,.17,.27,.40,.55,.72,.88,.98,1.]
-def collar(T,W=.0300):
+def collar(T,W=.0300,eR=(.0060,.5340),eL=(-.0345,.5030)):
     """깃 한 줄: 오른쪽 앞(속) → 목 뒤 → 왼쪽 앞에서 오른 가슴까지. 안쪽 가장자리는 몸판의 목단을 덮고 그 위로 선다"""
     L=T.P[T.f[T.neck]];la=np.arctan2(L[:,0],L[:,2]-ZC);o=np.argsort(la);la,L=la[o],L[o]
     def lq(h):q=np.array([np.interp(h,np.r_[la[-1]-2*np.pi,la,la[0]+2*np.pi],np.r_[L[-1,c],L[:,c],L[0,c]]) for c in range(3)]);return q,un(np.array([q[0],0,q[2]-ZC]))
@@ -15,7 +15,7 @@ def collar(T,W=.0300):
         for k in np.linspace(0,1,n):
             c=a+(b-a)*k;r.append([T.at(*(c+p*W*f)) for f in FR])
         return r
-    R=line([-P0[0],P0[1]],(.0060,.5340),20,-1)[::-1];LF=line(P0,(-.0345,.5030),36,1)
+    R=line([-P0[0],P0[1]],eR,20,-1)[::-1];LF=line(P0,eL,36,1)
     for h in np.linspace(-H,-2*np.pi+H,64)[1:-1]:
         q,o=lq((h+np.pi)%(2*np.pi)-np.pi);r=[]
         for f in FR:
