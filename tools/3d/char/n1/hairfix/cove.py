@@ -56,7 +56,7 @@ def same(m,up,kd,sp=0,am=9):      # 가닥에 원래 있던 안쪽 면도 바깥
     _,q_=cKDTree(m['P'][v]).query(m['P'][v],k=min(8,len(v)));N_,A_=skinof(m,up,d,1,len(d),kd,0,un(g[v]+1e-12)[q_].mean(1)[:,0]);ok=~np.isnan(A_);v,w,N_,A_=v[ok],w[ok],N_[ok],A_[ok];lu=lum(m);b=lu(np.array([UM]))[0]/np.maximum(lu(m['U'][v]),60)
     N=m['N'].copy();A=m['A'].copy();N[v]=un(N[v]*(1-w)+N_*w);A[v]=A[v]*(1-w[:,0])+(A_*b).clip(0,250)*w[:,0];print('안쪽 면 맞춘 점',len(v));o=dict(m,N=N,A=A)
     if kd or sp:      # 안쪽만 보는 면은 떼어 내 민무늬로: 가닥 가장자리 그림이 어두워 밝기를 올려도 이빨 자국이 남았다
-        n=len(m['P']);T=m['I'];mid=un(m['P'][T].mean(1)-C);a_,e_=azel(mid);kk=m['K'][T[:,0]];F_=fn(m['P'],T);F_=un(F_+1e-15);hz=un(mid*[1,0,1]+1e-9);h=np.where((e_>-32)|(kd>0),(F_*mid).sum(1)<.35,((F_*hz).sum(1)<-.12)&(e_>-58)&np.isin(kk,[1,6,7,8]))&np.isin(kk,up)&(np.abs(a_)<108)&((e_>(-32 if kd else -99))|np.isin(kk,[22,23]))&((np.abs(a_)>am)|(kd>0))      # 점이 아니라 면 방향으로 골라야 경계가 모서리를 따라간다
+        n=len(m['P']);T=m['I'];mid=un(m['P'][T].mean(1)-C);a_,e_=azel(mid);kk=m['K'][T[:,0]];F_=fn(m['P'],T);F_=un(F_+1e-15);hz=un(mid*[1,0,1]+1e-9);h=np.where((e_>-32)|(kd>0),(F_*mid).sum(1)<.35,((F_*hz).sum(1)<-.12)&(e_>np.where(np.isin(kk,[10,12]),-99,-58))&np.isin(kk,[1,6,7,8,10,12]))&np.isin(kk,up)&(np.abs(a_)<108)&((e_>(-32 if kd else -99))|np.isin(kk,[22,23]))&((np.abs(a_)>am)|(kd>0))      # 점이 아니라 면 방향으로 골라야 경계가 모서리를 따라간다
         g=np.unique(T[h]);_,q=cKDTree(m['P'][g]).query(m['P'][g],k=8);mp=np.arange(n);mp[g]=n+np.arange(len(g))
         dg=un(m['P'][g]-C);gg=np.zeros_like(m['P'])
         for k_ in range(3):np.add.at(gg,T[h][:,k_],F_[h])
@@ -309,7 +309,7 @@ if __name__=='__main__':
             if k=='guile':m=hush(m,[13,19,20,36],[24,25])
             if k=='wave':m=lift(m,W,[23,24],1)
             if k!='sideb':m=sink(m,V,[23,24] if k=='wave' else [24,25],SL[k]['HL'],(lambda a:ss(5,14,a)) if k=='wave' else lambda a:ss(30,41,a),0. if k=='wave' else .97,None if k=='wave' else lambda a:ss(24,35,a))      # 색은 면보다 먼저 녹인다 — 만나는 선이 물결로 보였다
-            if k=='wave':m=root(calm(m,L,SL[k]['up']));m,L,V=comb(m,V,L,W,SL[k]['up']);m=under(m,V,[10,12],[0,1,5,6,7,8,9,11])
+            if k=='wave':m=root(calm(m,L,SL[k]['up']));m,L,V=comb(m,V,L,W,SL[k]['up']);m=under(m,V,[10,12],[0,1,5,6,7,8,9,11]);m=under(m,{q:L[q][azel(un(L['P']-C))[1]>-27] for q in('P','N','A')},[9,11],[10,12],.012,.03)
             m=add(add(m,L,q=8),V,q=8)
         h=next(h for h in D['hairs'] if h['id']==k)
         h.update(p=b(np.round(m['P']*16384).clip(-32767,32767).astype('<i2')),n=b(np.round(un(m['N'])*127).astype('i1')),i=b(m['I'].astype('<u2')),uv=b(np.round(m['U'].clip(0,1)*65535).astype('<u2')),sw=b(np.round(m['S']).astype('u1')),k=b(m['K'].astype('u1')),ao=b(np.round(m['A']).clip(0,255).astype('u1')))
