@@ -505,10 +505,10 @@ const shoeMat=c=>{const MJ=c.kind==='mj',RB=c.kind==='rb',BT=c.kind==='bt',AF=c.
  if(K>3.5){float e=2.-vAs,we=fwidth(e)*.8+1e-5;ah=1.-smoothstep(-we,we,e-.0125);}
  if(uF.w>.5){float d=min(abs(py-.4985)-.0165,min(abs(py-.5285)-.0042,abs(py-.4685)-.0042)),w=fwidth(py)*.7+1e-5;cc=mix(cc,uSt,1.-smoothstep(-w,w,d));}
  float rib=max(max(hem,cuf),max(clr,ah));if(uF.z>.5&&uF.w<.5)cc=mix(cc,uTr,rib);
- float N=K<1.5?52.:K<2.5?80.:K<3.5?68.:56.,ph=atan(vPq.x,vPq.z-.096)/6.2831853,fw=fwidth(vPq.x)+fwidth(vPq.z),p,f;
+ float N=K<2.5?52.:K<3.5?68.:56.,ph=atan(vPq.x,vPq.z-.096)/6.2831853,fw=fwidth(vPq.x)+fwidth(vPq.z),p,f;
  if(clr>.5){float n=K<2.5?28.:K<3.5?32.:30.;p=K>3.5&&vPq.z>.1?vPq.y*76.:ph*n;f=fw*n/.40;}else if(ah>.5){p=atan(vPq.y-.541,vPq.z-.0945)*3.6606;f=(fwidth(vPq.y)+fwidth(vPq.z))*3.66/.055;}
- else if(cuf>.5){float n=K<1.5?14.:K<2.5?18.:18.;p=atan((ax2-PX)*UX+(vPq.y-PY)*UY,vPq.z-.0945)/6.2831853*n;f=(fwidth(vPq.y)+fwidth(vPq.x)+fwidth(vPq.z))*n/.23;}else{p=ph*N;f=fw*N/.92;}
- float fd_=1.-smoothstep(.30,.75,f),c=cos(p*6.2831853),dp=K<1.5?1.:K<2.5?(clr>.5?1.1:.72):K<3.5?0./* 맨투맨·후드티 시보리는 매끈한 띠: 골이 있으면 니트와 구분이 안 된다(2026-12-27 사용자) */:.72;if(K>3.5&&clr>.5&&vPq.z>.1){fd_*=smoothstep(.006,.020,ax2);cc*=1.-.26*(1.-smoothstep(.0006,.0018,ax2));}fd_*=clr>.0?smoothstep(K>3.5?.0135:.0186,K>3.5?.0112:.0125,vNk):1.;kH=rib*fd_*(.5+.5*c)*.0017*dp;cc*=1.-rib*(.13+.13*dp)*fd_*(.5-.5*c)*step(.01,dp);if(K>2.5&&K<3.5)cc*=1.-rib*.045;
+ else if(cuf>.5){float n=K<2.5?14.:18.;p=atan((ax2-PX)*UX+(vPq.y-PY)*UY,vPq.z-.0945)/6.2831853*n;f=(fwidth(vPq.y)+fwidth(vPq.x)+fwidth(vPq.z))*n/.23;}else{p=ph*N;f=fw*N/.92;}
+ float fd_=1.-smoothstep(.30,.75,f),c=cos(p*6.2831853),dp=K<1.5?1.:K<2.5?(clr>.5?1.1:1.):K<3.5?0./* 맨투맨·후드티 시보리는 매끈한 띠: 골이 있으면 니트와 구분이 안 된다(2026-12-27 사용자) */:.72;if(K>3.5&&clr>.5&&vPq.z>.1){fd_*=smoothstep(.006,.020,ax2);cc*=1.-.26*(1.-smoothstep(.0006,.0018,ax2));}fd_*=clr>.0?smoothstep(K>3.5?.0135:.0186,K>3.5?.0112:.0125,vNk):1.;kH=rib*fd_*(.5+.5*c)*.0017*dp;cc*=1.-rib*(.13+.13*dp)*fd_*(.5-.5*c)*step(.01,dp);if(K>2.5&&K<3.5)cc*=1.-rib*.045;
  float dk=0.;if(!arm)dk=max(dk,(1.-smoothstep(0.,.0065,hr-vPq.y))*hem*.20);if(arm)dk=max(dk,(1.-smoothstep(0.,.0055,cl-vCf))*cuf*.20);
  dk=max(dk,(1.-smoothstep(.0006,.0006+aw*1.5,abs(vPq.y-hr)))*(arm?0.:.26));if(arm)dk=max(dk,(1.-smoothstep(.0006,.0006+wc*1.5,abs(vCf-cl)))*.26);
  if(K>3.5){dk=max(dk,(1.-smoothstep(.0005,.0005+wn*1.5,abs(vNk-.0135)))*.24);dk=max(dk,(1.-smoothstep(.0005,.0005+fwidth(vAs)*1.2,abs(2.-vAs-.0125)))*.24);}else if(K<1.5||K>2.5)dk=max(dk,smoothstep(.0290,.0190,vNk)*step(.0187,vNk)*.16);
