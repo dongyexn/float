@@ -1,6 +1,7 @@
 /* ---- 일식 조리모(2027-01-01 사용자 사진): 천을 접어 만든 모자. 앞뒤로 뾰족하게 솟은 윗판을 두 장의 옆판이 감싸고, 옆판은 앞에서 겹쳐 밑에서부터 뒤 꼭대기로 비스듬히 올라간다. 옆판 가장자리에는 색 줄.
    좌표는 모자 틀(35-body.js HB: 테두리 타원 rx·rz, 위가 y). 윗판 줄(cr)은 34-hatfit.js가 머리에 맞출 때 쓰는 격자를 겸한다 ---- */
-const JCAP=(rx,rz)=>{const NA=96,NR=15,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},P2=Math.PI,
+/* 수면 모자: 구운 모양(34-nightcap.js)을 읽는다. 돌려주는 것은 JCAP과 같고 법선이 딸려 있다 */const NCAP2=()=>{const B=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer);},F=(s,T,k)=>Array.from(B(s,T),x=>x/k),D=NCAPD,c=[];for(const x of B(D.c,Uint8Array))c.push(x/255,x/255,x/255);const V={};const pp=F(D.pp.p,Int16Array,32000),pf=Array.from(B(D.pp.f,Uint16Array)),Q4=[];{const q=B(D.f,Uint16Array);for(let i=0;i<q.length;i+=4)Q4.push(q[i],q[i+1],q[i+2],q[i],q[i+2],q[i+3]);}for(const k in D.v){const p=pp.concat(F(D.v[k],Int16Array,32000)),f=[...pf];for(let b=pp.length/3;b<p.length/3;b+=4)f.push(b,b+2,b+1,b,b+3,b+2);V[k]={p,f};}return{parts:[{p:F(D.p,Int16Array,32000),n:F(D.n,Int8Array,127),c,f:Q4}],cr:{p:F(D.cr.p,Int16Array,32000),NR:D.cr.NR,NA:D.cr.NA},top:D.top,pip:V['별'],pips:V};},
+ JCAP=(rx,rz)=>{const NA=96,NR=15,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);},P2=Math.PI,
   /* 꼭대기 선: 앞이 뾰족하고 가운데가 조금 꺼지고 뒤가 가장 높다. n = 앞(1)~뒤(-1) */top=n=>.372+.050*ss(.25,1,n)+.150*ss(.20,-1,n),
   pt=(a,y,o=0,k=1)=>{const n=Math.cos(a),c=k<1?.52/* 옆판은 윗판 골과 상관없이 고르게 선다 */:top(n),t=Math.min(1,Math.max(0,y/c)),w=1-k*Math.pow(t,3.9);return[(rx+o)*Math.sin(a)*w,y,(rz+o)*n*(1-(n>0?.10:.03)*t)];},
   /* 옆판 윗선: a = 겹친 쪽 끝(-.46)에서 앞(0)을 지나 뒤(π)로 */eh=a=>.412*(1-Math.pow(1-Math.min(1,Math.max(0,(a+.46)/(P2+.46))),1.7));

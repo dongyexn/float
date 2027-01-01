@@ -26,10 +26,15 @@ def rain():
     O['깃']=out(join([stand(T,.0230)]),T)
     O['후드']=hood(T)
     return O
-def hood(T):
-    """벗어서 등 뒤로 넘긴 모자: 롱패딩 후드(jacket.hoodL)를 이 옷 겉면에 얹는다"""
-    import jacket as JK_;from weights import FL
-    m=T.P[:,0]>=-1e-5;n=int(m.sum());W=np.zeros((len(T.P),27));np.add.at(W,(np.arange(len(T.P))[:,None],T.J),T.W);z=np.zeros((n,4));X,N,Q,W,g,_,_=JK_.hoodL(dict(n0=n),T.P[m],T.N[m],np.zeros((0,4),int),W[m],T.g[m],z,z);X,W,Q=X[n:],W[n:],np.array(Q)-n
-    K=np.ones(len(X));P=np.vstack([X,X*[-1,1,1]]);return out(S['pack'](P.tolist(),Q.tolist()+(Q[:,::-1]+len(X)).tolist(),list(np.vstack([W,W[:,FL]])),np.r_[K,K]),T)
+def hood(T,e=.0015):
+    """벗어서 등 뒤로 넘긴 모자: 후드티의 후드(knit.hood, 자켓 위로 꺼낸 것)를 이 옷 겉면까지 넓혀 얹는다. 앞은 두 자락이 가운데를 지나 엇갈려 겹친다 — 두 끝을 벌려 두면 목 앞에 소시지 두 개가 뜬다(2027-01-01 사용자)"""
+    q=dict(J['n2']['knit']['후드겉']);p=U(q['p'],'<i2').reshape(-1,3)/16384.;NV=44;G=p.reshape(-1,NV,3).copy();t=cKDTree(T.P);mv=[]
+    for r in G:   # 고리마다: 안쪽 아래가 겉면에 1~2mm 묻히는 자리까지 밖으로
+        c=r.mean(0);d=np.array([c[0],0,c[2]-ZC]);d/=np.linalg.norm(d)+1e-9;k=r[:,1]<c[1];x=r[k];_,i=t.query(x);mv.append((d,np.percentile(((T.P[i]-x)*T.N[i]).sum(1),55)+e))
+    D=np.array([m for _,m in mv]);D=np.clip(D,-.004,.030)
+    for _ in range(12):D[1:-1]=(D[:-2]+2*D[1:-1]+D[2:])/4;D[0],D[-1]=D[1],D[-2]
+    print('후드 밀기 mm',(D[::12]*1000).round(1))
+    for r,(d,_),m in zip(G,mv,D):r+=d*m
+    P=G.reshape(-1,3);q['p']=b64(np.round(P.ravel()*16384),'<i2');return q
 if __name__=='__main__':
     o=rain();J=json.load(open(GJ));J['one']['우비']=o;json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({a:len(U(b['i'],'<u2'))//6 for a,b in o.items()})
