@@ -91,7 +91,7 @@ def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.
     tk=th*(.30+.70*np.maximum(ss(.05,.4,T),rb))*(1-.55*ss(.62,1,T))*np.clip(wn*1.5,.12,1);ri=np.maximum(r-tk*np.sqrt(np.clip(1-np.abs(x)[None]**2.6,0,1))*.9-tk*.1,R(d)+.003);ri[:,[0,-1]]=r[:,[0,-1]]
     P=(HO+d*r[...,None]).reshape(-1,3);I_=np.arange(nr*nc).reshape(nr,nc);q_=np.stack([I_[:-1,:-1],I_[1:,:-1],I_[1:,1:],I_[:-1,1:]],-1).reshape(-1,4);m_=rmap(P,np.r_[q_[:,[0,1,2]],q_[:,[0,2,3]]]);IDM[(m_>0)&(m_>=HT)]=len(LN);LN.append((nm,float((np.cos(np.radians(E_))*(m_>0)).sum())));HT[:]=np.maximum(HT,m_)
     s=(x+1)/2;uv=np.stack([.5+(s-.5)[None]*(.12+.84*(ss(.10,.40,l) if tier==1 else ss(.0,.3,l))[:,None]),np.broadcast_to(.10+.88*T,r.shape)],-1);sy=sw*one(*r.shape)
-    M.grid(HO+d*r[...,None],uv,one(*r.shape),nm,sy,tier);i0=int(np.searchsorted(l,.18)) if tier==1 or (HK=='pomade' and tier==2) else 0;cs=np.unique([0,nc//4,nc//2,nc-1-nc//4,nc-1]);M.grid((HO+d*ri[...,None])[i0:,cs],np.stack([.5+(s-.5)[None]*.7*one(nr,1),uv[...,1]],-1)[i0:,cs],np.full(r.shape,.8)[i0:,cs],nm+'_턱',sy[i0:,cs],tier)
+    M.grid(HO+d*r[...,None],uv,one(*r.shape),nm,sy,tier);i0=int(np.searchsorted(l,.18)) if (tier==1 and not lim) or (HK=='pomade' and tier==2) else 0;cs=np.unique([0,nc//4,nc//2,nc-1-nc//4,nc-1]);M.grid((HO+d*ri[...,None])[i0:,cs],np.stack([.5+(s-.5)[None]*.7*one(nr,1),uv[...,1]],-1)[i0:,cs],np.full(r.shape,.8)[i0:,cs],nm+'_턱',sy[i0:,cs],tier)
 def cap(nm='윗판',n=121,m=34):      # 정수리를 덮는 매끈한 한 면. 가닥은 여기서 갈라져 나온다
     a=np.linspace(-180,180,n);ps=np.radians(a);hm=np.interp(np.abs(a),[0,30,60,90,130,180],[7,6,4,2,-6,-12])      # 밑단 높이각
     o=np.array([0,1.,0]);f=np.linspace(0,1,m)[:,None];e=90-(90-hm[None])*f;d=dirv(np.broadcast_to(a[None],e.shape),e);r=H(d)-.0035-.055*ss(.74,1,f)**1.5;P=HO+d*r[...,None];M.grid(P,np.stack([.5+.0*e,.30+.25*f*one(1,n)],-1),one(*e.shape),nm,one(*e.shape),1)
@@ -138,6 +138,8 @@ for _ in range(2):
 AO=np.minimum(AO,.74);wC=ss(.30,.12,aw);AO=AO*(1-wC)+.33*wC;UV=np.stack([UV[:,0]*(1-wC)+.5*wC,UV[:,1]*(1-wC)+.3*wC],1)
 z=opt.cull(dict(V=V,Q=Q,N=N1,UV=UV,AO=AO,SW=SW,K=K,names=nm),extra=(Vb,Ib),fine=True,must=np.array([n=='윗판' for n in nm])[K[Q[:,0]]]&(V[Q][:,:,1].min(1)>1.36)|(np.array([n.startswith('안') for n in nm])[K[Q[:,0]]]&(UV[Q][:,:,1].max(1)<.42)));tk=np.array(['_턱' in n for n in nm])[z['K']]
 o=1-.24*np.clip((z['AO']-.30)/.6,0,1);o=np.where(np.array(['관' in n for n in nm])[z['K']],np.maximum(o,.86),np.where(tk,o*.90,o))
+if HK=='pomade':z['SW']=z['SW']*np.where(np.array([n[0] in '안옆' for n in nm])[z['K']],0,1)      # 살에 붙은 옆머리는 흔들리지 않는다(밑머리와 따로 논다)
+if HK=='pomade':print('옆머리 흔들림 최대',float(z['SW'][np.array([n[0] in '안옆' for n in nm])[z['K']]].max()))
 if HK=='pomade':o=np.maximum(o,1-.24*ss(50,25,azel(un(z['V']-HO))[1]))
 ob=(1-.40*np.clip((Ab-.30)/.6,0,1))*.92;ob[nVb:]=Og if GR else 0
 v_=un(z['V']-HO);z['SW']=ss(42,-18,azel(v_)[1])**1.3*(1-.72*ss(58,82,np.abs(azel(v_)[0])))*.9      # 흔들림은 높이 하나로(겹친 가닥끼리 세기가 다르면 흔들릴 때 서로 뚫는다)
