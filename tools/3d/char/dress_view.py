@@ -1,4 +1,4 @@
-"""캐릭터 수정 창만 따로 보는 페이지. python3 tools/3d/char/dress_view.py <나갈 폴더>  → index.html + chr.json
+"""캐릭터 수정 창만 따로 보는 페이지. python3 tools/3d/char/dress_view.py <나갈 폴더>  → index.html + chr.json + chr2.json(한 파일 32MB 한도라 반으로 나눈다)
    게임(play.html)을 그대로 쓰되 ① 작은 빈 섬으로 열고 ② 그릴 때 내 캐릭터 말고는 숨기고 ③ 수정 창을 연 채 닫히지 않게 한다. 게임 원본은 고치지 않는다."""
 import os,re,sys,json,subprocess
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));O=sys.argv[1];os.makedirs(O,exist_ok=True)
@@ -8,8 +8,8 @@ def R(a,b):
     assert s.count(a)==1,(s.count(a),a[:90]);s=s.replace(a,b)
 i=s.index('/* 폰은 언제나 가로');i=s.rindex('<script>',0,i);j=s.index('</script>',i)+9;s=s[:i]+s[j:]      # 세로로도 볼 수 있게 가로 고정은 뺀다
 m=re.search(r'(id="sfx">)(.*?)(</script>)',s,re.S);s=s[:m.start(2)]+'{}'+s[m.end(2):]                       # 효과음 없음
-m=re.search(r'(id="chr">)(.*?)(</script>)',s,re.S);open(O+'/chr.json','w',encoding='utf-8').write(m[2]);s=s[:m.start(2)]+s[m.end(2):]   # 몸·옷 자료는 옆 파일로(한 쪽 16MB 한도)
-R("if(window.__OUT)await new Promise(()=>{});","{const r=await fetch('chr.json');if(!r.ok)throw new Error('chr.json '+r.status);document.getElementById('chr').textContent=await r.text();}")
+m=re.search(r'(id="chr">)(.*?)(</script>)',s,re.S);h_=len(m[2])//2;open(O+'/chr.json','w',encoding='utf-8').write(m[2][:h_]);open(O+'/chr2.json','w',encoding='utf-8').write(m[2][h_:]);s=s[:m.start(2)]+s[m.end(2):]   # 몸·옷 자료는 옆 파일로(한 쪽 16MB 한도)
+R("if(window.__OUT)await new Promise(()=>{});","{const r=await Promise.all(['chr.json','chr2.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw new Error(f+' '+r.status);return r.text();}));document.getElementById('chr').textContent=r.join('');}")
 R("let zH=null;if(T3.on&&T3.zm","if(window.__DVB)window.__DVB(W.sc);let zH=null;if(T3.on&&T3.zm")
 R("const czClose=()=>{if(!CZ)return;","const czClose=()=>{if(!CZ||window.__DV)return;")
 R("window.__dbg={","window.__DV={THREE,cam:()=>P3,me:()=>CTL,cz:()=>CZ,head:p=>czHead(p),open:()=>czOpen(CTL),env:()=>ENV,need:()=>{need=true;},X:()=>({SHC,SHD,CHS,LT,r,T3,dr:czDress})};window.__dbg={")
@@ -25,4 +25,4 @@ const E=D.env();E.auto=false;E.t=13;E.wx="clear";D.open();setInterval(()=>{if(!D
 i=s.index('<script type="module">');s=s[:i]+css+pre+s[i:]+post
 t=s.index('</style>')+8
 s='<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><title>FLOAT 캐릭터 수정</title>\n<meta name="claude:search" content="FLOAT 게임의 캐릭터 수정 창만 따로 뗀 페이지. 3D 캐릭터의 얼굴, 머리, 옷, 모자, 액세서리와 색을 고르고 돌려 보며 동작을 확인한다. 캐릭터 꾸미기, 코디 창, 아바타 에디터.">\n<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">\n'+s[:t]+'</head><body>'+s[t:]+'</body></html>'
-open(O+'/index.html','w',encoding='utf-8').write(s);print({f:os.path.getsize(O+'/'+f)//1024 for f in('index.html','chr.json')})
+open(O+'/index.html','w',encoding='utf-8').write(s);print({f:os.path.getsize(O+'/'+f)//1024 for f in('index.html','chr.json','chr2.json')})

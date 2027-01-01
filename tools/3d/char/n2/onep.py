@@ -32,7 +32,7 @@ def solid(T,R,K,w=None):
     P,Q,k,f=loft(R,np.repeat(np.array(K,float)[:,None],len(R[0]),1));c=np.array(R).mean(1);c[0]=c[1];c[-1]=c[-2];c=np.repeat(c,len(R[0]),0);Q=np.array(Q);fn=np.cross(P[Q[:,2]]-P[Q[:,0]],P[Q[:,3]]-P[Q[:,1]]);b=(fn*(P[Q].mean(1)-c[Q].mean(1))).sum(1)<0;Q[b]=Q[b][:,::-1];w=T.wt(P.mean(0)) if w is None else w;return P,Q.tolist(),np.repeat(w[None],len(P),0),k
 def patch(T,x,y,w,h,th=.0030,rd=.35,rt=.0,band=.0,nu=15,nv=15,back=0,flap=0):
     """옷에 붙인 천 한 장(주머니·명찰·표지): 가운데 x,y, 너비 w, 높이 h, 아래(rd)·위(rt) 모서리 둥글기(너비에 대한 몫), band = 윗단 접음선 높이"""
-    us=np.r_[-1,-.97,np.linspace(-.9,.9,nu-4),.97,1];vs=np.r_[0,.03,np.linspace(.09,.91,nv-4),.97,1];G=[];K=[];r=lambda f:max(1e-6,f*w)
+    us=np.r_[-1,-.97,np.linspace(-.9,.9,nu-4),.97,1];vs=np.r_[0,.03,np.linspace(.09,.91,nv-4),.97,1] if nv<40 else (1-np.cos(np.linspace(0,np.pi,nv)))/2;G=[];K=[];r=lambda f:max(1e-6,f*w)
     if band:b=band/h;vs=np.sort(np.r_[vs[np.abs(vs-b)>.05],b-.018,b,b+.018])
     for v in vs:
         yy=y+h/2-h*v;a=1.
@@ -75,7 +75,7 @@ def nurse():
     O['시계침']=out(join(H_),T)
     y0,y1=.3570,.3840;O['띠']=out(join([waist(T,y0,y1,of=.0050)]),T);R,k,w=buckle(y0,y1,of=.0070);O['버클']=out(join([solid(T,R,k,w)]),T);return O
 CLOUD=[(-.0085,-.0010,.0062),(-.0018,.0030,.0082),(.0072,.0012,.0068),(.0000,-.0025,.0066)]   # 구름 표지: 원 넷을 합친 윤곽
-def emblem(T,x,y,s=1.,th=.0022,of=.0030,back=0,n=56):
+def emblem(T,x,y,s=1.,th=.0022,of=.0030,back=0,n=56,iso=0):   # iso: 옆으로 도는 가슴에서도 제 비율·수평을 지킨다(겉면에 눕힌 평면에서 재서 붙인다)
     """둥근 원들을 합친 납작한 구름. 옷 겉면을 따라 붙는다"""
     t=np.arange(n)/n*2*np.pi;c0=np.array([-.0002,-.0002]);B=[]
     for a in t:
@@ -83,9 +83,10 @@ def emblem(T,x,y,s=1.,th=.0022,of=.0030,back=0,n=56):
         for cx,cy,q in CLOUD:e=np.array([cx,cy])-c0;b=e@d;D=b*b-(e@e-q*q);r=max(r,b+np.sqrt(D)) if D>0 else r
         B.append(c0+d*r)
     B=np.array(B);B[:,1]=np.maximum(B[:,1],-.0078);R=[]
+    if iso:c_,n_=T.at(x,y,back);e1=un(np.array([n_[2],0,-n_[0]]));e2=np.cross(n_,e1);e2=e2*(1 if e2[1]>0 else -1)
     for k,h in((1.,-.0006),(1.,.0007),(.90,.0016),(.6,.0020),(.25,.0021)):
         g=[]
-        for bx,by in B*k*s:q,m=T.at(x+bx,y+by,back);g.append(q+m*(of+h*th/.0020))
+        for bx,by in B*k*s:q,m=T.near(c_+e1*bx+e2*by) if iso else T.at(x+bx,y+by,back);g.append(q+m*(of+h*th/.0020))
         R.append(np.array(g))
     return solid(T,R,[.75,.9,1,1,1])
 def ring(T,t0,t1,r,side=1,n=32,th=.0022):
@@ -248,12 +249,12 @@ def belt(TB,y0,y1,th=.0020,m=128,side=.0026,zc=ZC,hem=0):
         b=np.arctan2(TB.P[:,0],TB.P[:,2]-zc)%(2*np.pi);e=np.array([TB.P[np.abs((b-q+np.pi)%(2*np.pi)-np.pi)<.09][:,1].min() for q in a])
         for _ in range(12):e=(np.roll(e,1)+2*e+np.roll(e,-1))/4
     G=np.array([cast(TB,np.stack([0*a,y+e,0*a+zc],1),d) for y in ys]);assert not np.isnan(G).any();N=np.array([[TB.near(v)[1] for v in r] for r in G]);return sheet(G,N,[TB.wt(x) for x in G.reshape(-1,3)],th+side*np.clip((np.abs(np.sin(a))-.75)/.2,0,1)[None],1)
-def sleeve(TA,t0,t1,th=.0020,m=40):
+def sleeve(TA,t0,t1,th=.0020,m=40,fine=False):
     from body import AX
     L=[]
     for s in(1,-1):
         u=np.arange(m)/m*2*np.pi;G=[];N=[]
-        for t in(t0,t0+.0006,(t0+t1)/2,t1-.0006,t1):
+        for t in((t0,t0+.0006,(t0+t1)/2,t1-.0006,t1) if t1-t0<.006 or fine is False else (t0,t0+.0006,*np.linspace(t0,t1,8)[1:-1],t1-.0006,t1)):
             c=AX.at(t);r=un(AX.ring(np.full(m,t),u,np.full(m,.02))-c);G.append(cast(TA,np.tile(c*[s,1,1],(m,1)),r*[s,1,1]));N.append(r*[s,1,1])
         G,N=np.array(G),np.array(N);assert not np.isnan(G).any();L.append(sheet(G,N,[TA.wt(x) for x in G.reshape(-1,3)],th,1))
     return L
@@ -553,9 +554,9 @@ def station():
     O['견장여']=out(join([strap(T,s,x0=.0900,x1=.1340) for s in(1,-1)]),T);E=[]
     for s in(1,-1):q,n=topAt(T,s*.1000,.0960);E.append(solid(T,disc(q+n*.0054,n,[(.0044,-.001),(.0046,.0006),(.0038,.0018),(.0016,.0022)],14),[.7,1,1,1]))
     O['장식여']=out(join(E+wheel(T,.0640,.5150,.0110)),T);O['주머니여']=out(join([patch(T,.0640,.4760,.0400,.0400,rd=.28,band=.0085)]),T);O['이름표여']=out(join([patch(T,-.0620,.5100,.0360,.0120,th=.0030,rd=.2,rt=.2,nu=9,nv=9)]),T);return O
-def pantw():
+def pantw(k='jeans'):
     """스트레이트진의 무게(반쪽 자료라 좌우를 뒤집어 읽는다): 허리 아래는 바지와 한 몸으로 움직여야 숙일 때 벌어지지 않는다"""
-    q=J['n2']['pants']['jeans'];p=U(q['p'],'<i2').reshape(-1,3)/65536.;w=U(q['w'],'u1').reshape(-1,4)/255.;j=U(q['j'],'u1').reshape(-1,4);W=np.zeros((len(p),27));np.add.at(W,(np.arange(len(p))[:,None],j),w);W/=W.sum(1)[:,None];K=cKDTree(p);mr=np.arange(27);mr[[13,14,15,16,17,18]]=[16,17,18,13,14,15]
+    q=J['n2']['pants'][k];p=U(q['p'],'<i2').reshape(-1,3)/65536.;w=U(q['w'],'u1').reshape(-1,4)/255.;j=U(q['j'],'u1').reshape(-1,4);W=np.zeros((len(p),27));np.add.at(W,(np.arange(len(p))[:,None],j),w);W/=W.sum(1)[:,None];K=cKDTree(p);mr=np.arange(27);mr[[13,14,15,16,17,18]]=[16,17,18,13,14,15]
     def f(x):
         s=x[0]<0;d,i=K.query([abs(x[0]),x[1],x[2]],8);k=1/(d+.004)**2;r=(W[i]*k[:,None]).sum(0)/k.sum();return r[mr] if s else r
     return f
