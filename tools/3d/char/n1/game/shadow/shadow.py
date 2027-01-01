@@ -1,6 +1,7 @@
 """쉐도우펌(shadow, 시안 4면 대조판) — python3 shadow.py [n1game.json] [나갈 파일]. 가르마 없이 눈썹까지 내린 앞머리, 가마에서 나와 S로 휘고 끝이 꼬이는 굵은 컬 다발 세 층, 귀 위는 짧게 붙는 옆머리.
  속머리(구렛나루·목덜미)와 부피는 댄디컷 것. 겉 다발은 모두 lockS() 하나로 짓는다. 좌표는 '게임에 나온 뒤' 자리(seethru/warp.py), 저장할 때 거꾸로 푼다."""
 import sys,os,json,base64
+HK=os.environ.get('HK','shadow')      # 이 도구로 짓는 다른 머리: HK=pomade → ../pomade/pre.py(부피·이름)와 locks.py(가닥 표)
 D0=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1] if len(sys.argv)>1 else D0+'/../../../n1game.json';OUT=sys.argv[2] if len(sys.argv)>2 else SRC;os.environ['HSRC']=SRC
 sys.path[:0]=[D0,D0+'/..',D0+'/../seethru']
 from petal import *
@@ -34,9 +35,12 @@ _v=np.linspace(72,700,60);_x=X3(491+PC(_f[:,0],_f[:,1],extrapolate=True)(_v),400
 _h=Hull(np.r_[_x[:,1],_yt],np.r_[_zf[:,2],.02],np.r_[-_zb[:,2],.02],np.r_[_x[:,0],.02],n=2.05).T;_w=ss(-34,-14,E_);_h=_h*_w+H0*(1-_w)
 _h=H0-.010-.014*ss(8,30,E_)*ss(78,62,E_)*ss(100,60,np.abs(A_))-.012*ss(-20,5,E_)*ss(75,50,E_)*ss(100,140,np.abs(A_));_d0=DD*_h[...,None];      # 2027-01-01 사용자: "두상이 사과스럽다, 댄디컷하고 비슷하게" → 부피는 댄디컷 겉면 그대로, 정수리 골 없음
 H=Hl(np.maximum(G2(_h,(3,3),mode=('nearest','wrap')),RS+.02));LOW=Hl(RS+.007)
+INB=None      # (낮은 각, 높은 각): 뒤·옆 속머리를 이 사이에서 서서히 낮춘다(짧게 붙는 머리에서 속머리가 비치지 않게)
+META=dict(id='shadow',name='쉐도우펌',f=0);L0=os.path.join(D0,'..',HK)
+if os.path.exists(L0+'/pre.py'):exec(open(L0+'/pre.py').read())
 HT=np.zeros(A_.shape)      # 높이 지도: 새 가닥은 언제나 지금까지 놓인 것 위에 얹는다(서로 뚫지 않는다)
 # 속머리: 댄디컷 밑머리 그대로(겉 다발에 비치지 않게 조금 낮춘다)
-sel=Kd[Id[:,0]]<2;gi=np.unique(Id[sel]);mp=np.full(len(Pd),-1);mp[gi]=np.arange(len(gi));vb=Pd[gi]-HO;lb=np.linalg.norm(vb,axis=1);db=vb/lb[:,None];eb=azel(db)[1];ab=np.abs(azel(db)[0]);cap=H(db)-.034;lb=np.where((eb>12)|((ab<70)&(eb>-4)),np.minimum(lb,np.maximum(cap,R(db)+.006)),lb);Vb=HO+db*lb[:,None];Ib=mp[Id[sel]]
+sel=Kd[Id[:,0]]<2;gi=np.unique(Id[sel]);mp=np.full(len(Pd),-1);mp[gi]=np.arange(len(gi));vb=Pd[gi]-HO;lb=np.linalg.norm(vb,axis=1);db=vb/lb[:,None];eb=azel(db)[1];ab=np.abs(azel(db)[0]);cap=H(db)-.034;_cw=np.where((eb>12)|((ab<70)&(eb>-4)),1.,ss(*INB,eb) if INB else 0.);lb=lb+(np.minimum(lb,np.maximum(cap,R(db)+.006+(.014*ss(50,85,ab) if INB else 0.)))-lb)*_cw;Vb=HO+db*lb[:,None];Ib=mp[Id[sel]]
 _,wv=np.unique(np.round(Vb*2e4).astype(np.int64),axis=0,return_inverse=True);wv=wv.ravel();nb=np.zeros((wv.max()+1,3));fb=np.cross(Vb[Ib[:,1]]-Vb[Ib[:,0]],Vb[Ib[:,2]]-Vb[Ib[:,0]]);[np.add.at(nb,wv[Ib[:,j]],fb) for j in range(3)]
 Nd=un(u_(dn['n'],'i1').reshape(-1,3)/127.)[gi];nb=un(nb)[wv];nb*=np.sign((nb*Nd).sum(1)+1e-9)[:,None]
 HT[:]=rmap(Vb,Ib)
@@ -103,7 +107,7 @@ def tuft(nm,P,w,th=.010,nr=26,nc=9,ref=(1,0,0),w0=.55,t0=.40):      # 정수리�
     P=np.array(P,float);c,l=curveP(X3(P[:,0],P[:,1],P[:,2]),nr);tg=un(np.gradient(c,axis=0));b=un(np.cross(tg,un(np.array(ref))));n=un(np.cross(b,tg));n*=np.sign(n[:,1].sum());TN[nm+'_위관']=np.repeat(n,nc,0);TN[nm+'_밑관']=-np.repeat(n,nc,0);wd=.5*w*SC/PXU*(w0+(1-w0)*ss(0,.35,l))*np.clip(1-np.clip((l-t0)/(1-t0),0,1)**1.7,.01,1);x=np.linspace(-1,1,nc);q=np.sqrt(np.clip(1-np.abs(x)**2.4,0,1))
     k=(th*np.clip(wd/wd.max(),.1,1))[:,None];o=c[:,None]+b[:,None]*(x[None]*wd[:,None])[...,None];uv=np.stack(np.broadcast_arrays((.5+.45*x)[None],(.10+.85*l)[:,None]),-1)
     M.grid(o+n[:,None]*(k*q[None]*.6)[...,None],uv,one(nr,nc),nm+'_위관',0*one(nr,nc),1);M.grid(o-n[:,None]*(k*q[None]*.6)[...,None],uv,np.full((nr,nc),.8),nm+'_밑관',0*one(nr,nc),1)
-exec(open(D0+'/locks.py').read())
+exec(open(L0+'/locks.py').read())
 def report():
     c=np.cos(np.radians(E_));print('보이는 비율(%):',' '.join('%s %d'%(n,100*(c*(IDM==i)).sum()/max(a,1e-6)) for i,(n,a) in enumerate(LN)))
     lim=np.interp(np.abs(A_),[0,40,62,75,95,112,125,180],[-4,-4,0,2,8,-12,-24,-28]);b=(E_>lim)&(E_<45)&(IDM<0);print('빈 곳 %.1f%%'%(100*(c*b).sum()/(c*((E_>lim)&(E_<45))).sum()),'방위별',{int(a):int(100*(c*b)[:,(A_[0]>=a)&(A_[0]<a+20)].sum()/(c*((E_>lim)&(E_<45)))[:,(A_[0]>=a)&(A_[0]<a+20)].sum()) for a in range(-180,180,20)})
@@ -129,6 +133,6 @@ v_=un(z['V']-HO);z['SW']=ss(42,-18,azel(v_)[1])**1.3*(1-.72*ss(58,82,np.abs(azel
 n0=len(z['V']);P=np.r_[z['V'],Vb];N_=np.r_[z['N'],nb];I=np.r_[z['F'],Ib+n0];U=np.r_[z['UV'],np.tile([.5,.80],(len(Vb),1))];S=np.r_[z['SW'],np.zeros(len(Vb))];KK=np.r_[z['K']+2,np.zeros(len(Vb),int)];o=np.r_[o,ob]
 Pi=warp.inv(P);print('되돌림 오차',np.abs(warp.fwd(Pi)-P).max(),'자리',P.min(0).round(3),P.max(0).round(3),'삼각형',len(I),'점',len(P),'가닥',len(nm)//2)
 b_=lambda v:base64.b64encode(np.ascontiguousarray(v).tobytes()).decode();h=dict(next(h for h in J['hairs'] if h['id']=='seethru'))
-h.update(id='shadow',name='쉐도우펌',lg=0,ec=1,f=0,inn='',bb=1,p=b_(np.round(Pi*16384).astype('<i2')),n=b_(np.round(N_*127).astype('i1')),i=b_(I.astype('<u2')),uv=b_(np.round(np.clip(U,0,1)*65535).astype('<u2')),sw=b_(np.uint8(np.clip(S,0,1)*255)),k=b_(KK.astype('u1')),ao=b_(np.uint8(np.clip(o,0,1)*250)),lk=[]);h.pop('lg')
-J['hairs']=[x for x in J['hairs'] if x['id']!='shadow']+[h];json.dump(J,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
+h.update(lg=0,ec=1,**META,inn='',bb=1,p=b_(np.round(Pi*16384).astype('<i2')),n=b_(np.round(N_*127).astype('i1')),i=b_(I.astype('<u2')),uv=b_(np.round(np.clip(U,0,1)*65535).astype('<u2')),sw=b_(np.uint8(np.clip(S,0,1)*255)),k=b_(KK.astype('u1')),ao=b_(np.uint8(np.clip(o,0,1)*250)),lk=[]);h.pop('lg')
+J['hairs']=[x for x in J['hairs'] if x['id']!=META['id']]+[h];json.dump(J,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
 if os.environ.get('HOUT'):json.dump(h,open(os.environ['HOUT'],'w'))
