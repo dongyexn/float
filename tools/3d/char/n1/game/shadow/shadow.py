@@ -118,9 +118,9 @@ AO=np.minimum(AO,.74);wC=ss(.30,.12,aw);AO=AO*(1-wC)+.33*wC;UV=np.stack([UV[:,0]
 z=opt.cull(dict(V=V,Q=Q,N=N1,UV=UV,AO=AO,SW=SW,K=K,names=nm),extra=(Vb,Ib),fine=True,must=np.array([n=='윗판' for n in nm])[K[Q[:,0]]]&(V[Q][:,:,1].min(1)>1.36));tk=np.array(['_턱' in n for n in nm])[z['K']]
 o=1-.46*np.clip((z['AO']-.30)/.6,0,1);o=np.where(np.array(['관' in n for n in nm])[z['K']],np.maximum(o,.86),np.where(tk,o*.74,o));ob=(1-.40*np.clip((Ab-.30)/.6,0,1))*.92
 v_=un(z['V']-HO);z['SW']=ss(42,-18,azel(v_)[1])**1.3*(1-.72*ss(58,82,np.abs(azel(v_)[0])))*.9      # 흔들림은 높이 하나로(겹친 가닥끼리 세기가 다르면 흔들릴 때 서로 뚫는다)
-n0=len(z['V']);P=np.r_[z['V'],Vb];N_=np.r_[z['N'],nb];ah=np.array(['바보털' in n for n in nm])[z['K']][z['F'][:,0]];I=np.r_[z['F'][~ah],Ib+n0,z['F'][ah]];FL=3*int((~ah).sum()+len(Ib));U=np.r_[z['UV'],np.tile([.5,.80],(len(Vb),1))];S=np.r_[z['SW'],np.zeros(len(Vb))];KK=np.r_[z['K']+2,np.zeros(len(Vb),int)];o=np.r_[o,ob]
+n0=len(z['V']);P=np.r_[z['V'],Vb];N_=np.r_[z['N'],nb];I=np.r_[z['F'],Ib+n0];U=np.r_[z['UV'],np.tile([.5,.80],(len(Vb),1))];S=np.r_[z['SW'],np.zeros(len(Vb))];KK=np.r_[z['K']+2,np.zeros(len(Vb),int)];o=np.r_[o,ob]
 Pi=warp.inv(P);print('되돌림 오차',np.abs(warp.fwd(Pi)-P).max(),'자리',P.min(0).round(3),P.max(0).round(3),'삼각형',len(I),'점',len(P),'가닥',len(nm)//2)
 b_=lambda v:base64.b64encode(np.ascontiguousarray(v).tobytes()).decode();h=dict(next(h for h in J['hairs'] if h['id']=='seethru'))
-h.update(id='shadow',name='쉐도우펌',lg=0,ec=1,f=0,fl=FL,ah=1,inn='',bb=1,p=b_(np.round(Pi*16384).astype('<i2')),n=b_(np.round(N_*127).astype('i1')),i=b_(I.astype('<u2')),uv=b_(np.round(np.clip(U,0,1)*65535).astype('<u2')),sw=b_(np.uint8(np.clip(S,0,1)*255)),k=b_(KK.astype('u1')),ao=b_(np.uint8(np.clip(o,0,1)*250)),lk=[]);h.pop('lg')
+h.update(id='shadow',name='쉐도우펌',lg=0,ec=1,f=0,inn='',bb=1,p=b_(np.round(Pi*16384).astype('<i2')),n=b_(np.round(N_*127).astype('i1')),i=b_(I.astype('<u2')),uv=b_(np.round(np.clip(U,0,1)*65535).astype('<u2')),sw=b_(np.uint8(np.clip(S,0,1)*255)),k=b_(KK.astype('u1')),ao=b_(np.uint8(np.clip(o,0,1)*250)),lk=[]);h.pop('lg')
 J['hairs']=[x for x in J['hairs'] if x['id']!='shadow']+[h];json.dump(J,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
 if os.environ.get('HOUT'):json.dump(h,open(os.environ['HOUT'],'w'))
