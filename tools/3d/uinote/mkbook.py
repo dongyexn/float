@@ -88,7 +88,19 @@ def paint(src,n,w=262,h=334,sd=3,cy=.5,beach=0):
     g=g*(1+.02*nz(hh,ww,22,22,sd+2)+.030*nz(hh,ww,1.1,1.1,sd+3))[...,None];g=1-(1-g)*.80;g=g*.86+hx('#FBF3DF')*.14  # 물을 탄 만큼 종이가 비친다
     x,y=xx/S,yy/S;nn=3.6*nz(hh,ww,15*S,15*S,sd+4)+1.7*nz(hh,ww,4.5*S,4.5*S,sd+5)+.7*nz(hh,ww,1.4*S,1.4*S,sd+6);d=rr(x,y,11,10,w-11,h-10,20)+nn;a=sm(1.6,-2.6,d);pool=np.exp(-((d+3.2)/2.2)**2)*.16;g=g*(1-pool)[...,None]
     save(n,g,a,80)
+def sprig(w=58,h=20,k=3):
+    """장 제목 옆 잎가지: 펜으로 그은 줄기에 그림과 같은 물감 잎. 가장자리에 물감이 고이고 종이 결에 걸려 끊긴다"""
+    Hh,Ww=h*k,w*k;y,x=np.mgrid[:Hh,:Ww]/k;n1=nz(Hh,Ww,1.3*k,1.3*k,91);n2=nz(Hh,Ww,.45*k,.45*k,92);x0=x;x,y=x+n1*.16,y+nz(Hh,Ww,1.3*k,1.3*k,93)*.16
+    stem=lambda t:10+2.1*np.sin(t/56*5.2+.5)*(t/56);C=np.ones((Hh,Ww,1))*hx('#6B4A2C');A=np.zeros((Hh,Ww))
+    for bx,an,ln,wd,cl in((9,-.62,10,2.5,'#86A35C'),(17,.58,10.5,2.6,'#6F9457'),(26,-.66,9.5,2.3,'#93AB62'),(34,.56,8.5,2.1,'#7A9C5A'),(42,-.55,7,1.8,'#9CB16A')):
+        dx,dy=x-bx,y-stem(bx);u=(dx*np.cos(an)+dy*np.sin(an))/ln;v=-dx*np.sin(an)+dy*np.cos(an)+1.1*np.sin(np.clip(u,0,1)*3.14)*np.sign(an)*.5;r=wd*np.sin(np.pi*np.clip(u,0,1)**.8)**.85;q=np.where((u>0)&(u<1),np.abs(v)-r,9.)
+        a=sm(.22,-.22,q);e=np.exp(-((q+.35)/.4)**2);vein=np.exp(-(v/.28)**2)*sm(.95,.6,u);al=a*np.clip(.60+.10*n1+.28*e+.16*vein,0,1);C=mix(C,a,hx(cl)*np.clip(1-.22*e-.2*vein,0,1)[...,None]);A=A*(1-a)+al
+    th=.62*sm(57,20,x0)*sm(0,4,x0)+.16;st=sm(.3,-.2,np.abs(y-stem(x))-th)*(x0>1)*(x0<55);C=mix(C,st,hx('#6B4A2C'));A=np.maximum(A,st*.82)
+    save('sprig',C,A*np.clip(1-.16*np.clip(n2,0,2),0,1),90)
+def ink(n=128):
+    """글씨에 씌우는 잉크 얼룩: 종이 결에 걸려 군데군데 옅다"""
+    a=.90+.05*nz(n*2,n*2,9,9,95)-.20*sm(1.1,2.3,nz(n*2,n*2,1.1,1.5,96));save('ink',np.zeros((n*2,n*2,3)),a,80)
 if __name__=='__main__':
-    book();[ribbon(n,c,i*7+3) for i,(n,c) in enumerate((('r1','#D9745B'),('r2','#DDA73F'),('r3','#7FA86C'),('r4','#6FA3C0'),('r5','#C48397')))]
+    book();sprig();ink();[ribbon(n,c,i*7+3) for i,(n,c) in enumerate((('r1','#D9745B'),('r2','#DDA73F'),('r3','#7FA86C'),('r4','#6FA3C0'),('r5','#C48397')))]
     for i,f in enumerate(sys.argv[1:5]):
         n,_,cy=f.partition('@');paint(n,'p%d'%(i+1),sd=10*i+3,cy=float(cy or .5),beach=i==2)
