@@ -148,7 +148,7 @@ def main():
     O['pj']=build('pj',.0763)
     for b in BOOT:O['pj|'+b]=build('pj',0,boot=BOOT[b])
     O['shorts']=build('shorts',.2100)
-    O['swim']=build('swim',.1960,top=.312);O['board']=build('board',.1900)
+    O['swim']=build('swim',.1960);O['board']=build('board',.1900)
     for c in CUFF:O['jogger|'+c]=build('jogger',CUFF[c][0],cuff=CUFF[c],puff=True)
     for b in BOOT:O['jogger|'+b]=build('jogger',0,boot=BOOT[b])
     for c in CUFF:O['onesie|'+c]=build('onesie',CUFF[c][0],cuff=CUFF[c],top=.312)
