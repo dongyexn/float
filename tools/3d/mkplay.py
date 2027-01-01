@@ -6,9 +6,11 @@ def R(a,b,n=1):
 i=s.index('<script type="module">');j=s.index('</script></body></html>');js=s[i+len('<script type="module">'):j];s=js
 R("window.render=async(seed,VW,VH,view)=>{\nconst D=await (await fetch('http://l/map_'+seed+'.json')).json();const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));","window.__TEX=[];const TX=(...a)=>{const t=new THREE.CanvasTexture(...a);if(!window.__KEEPTX)window.__TEX.push(t);return t;};window.OBC={stage:new THREE.Group(),recs:[],map:new Map(),chunks:new Map()};\nwindow.__BCG=function*(D,r){const u8=a=>a;window.STAT={};")
 # 조금씩 짓기(2026-12-30): 섬 짓기는 이제 생성기. 처음 불러올 때(buildCityA)는 10ms마다 화면에 차례를 넘기고, 편집(buildCity)은 예전처럼 한 번에 돈다. block3d.html의 /*Y*/ = 쉬어도 되는 자리(화살표 함수 안에는 둘 수 없다)
+# 새 섬의 첫 짓기는 건물 자리만 알면 된다(98-islands boot): 물·나무·모양은 만들지 않고 돌아간다. 적어 둔 건물 주문은 비운다
+R('/*PLAN 자리만 정할 때는 여기까지(mkplay.py) */','if(window.__PLAN){window.OBC.recs.length=0;return{PLACED:window.PLACED,BIGP};}')
 R('const live=/*FLUSH*/O.flush(),','const live=yield*O.flushG(),')
 R('const waterRun=/*GEN*/()=>{','const waterRun=()=>{const g=waterRunG();while(!g.next().done);},waterRunG=function*(){')
-R('let WOBJ=/*TRK*/trk(waterRun);','const WB0=new Set(sc.children);yield*waterRunG();let WOBJ=sc.children.filter(o=>!WB0.has(o));')
+R('let WOBJ=/*TRK*/trk(waterRun);','const WB0=new Set(sc.children);if(!window.__PLAN)yield*waterRunG();let WOBJ=sc.children.filter(o=>!WB0.has(o));')
 assert s.count('/*Y*/')>12;s=s.replace('/*Y*/','if(window.__YB&&performance.now()>window.__YB)yield;')
 R("const lmkA=new Int32Array(u8(D.lmkA).buffer),","const lmkA=D.lmkA,")
 a=s.index("const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});");b=s.index("\n",a);s=s[:a]+s[b+1:]
