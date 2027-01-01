@@ -1,6 +1,7 @@
 # 새 섬 미리 보기 그림(uinote/title/isl/<풍경>-<생김새>_<시각>.webp): 풍경 셋 × 생김새 열하나 + 항구 셋, 50칸 섬 36개.
 # 찍기: 빌드한 게임을 열고(window.__NOME=1) __dbg.mkIsl(2, 씨앗) → __CAPSHOT(시각,1500). 씨앗은 title.html의 PSD(풍경,생김새)와 같아야 한다.
 #   J 목록·시각(낮 11, 아침 6.5, 저녁 17.9, 밤 21.5)은 아래 ST. gen.js 판이 오르면 PSD의 끝 번호를 올리고 다시 찍는다(그림 = 실제로 만들어지는 섬).
+#   50판(2027-01-01): 생김새가 하나라 풍경마다 셋씩 <풍경>-f<번호>, 씨앗 g:<풍경>:free:<번호>:50:50. 번호는 title.html의 PV(건물이 많은 섬으로 고름).
 # 자르기·폭포 끝·밤 불빛은 small.py와 같다(play/93-title.js proc도 같은 처리). 쓰는 법: pool.py <찍은 폴더> <낼 폴더>
 import sys,os,glob,numpy as np,cv2
 from PIL import Image
