@@ -109,13 +109,15 @@ const ltrDraw=()=>{const L=LTR;if(!L)return;const p=L.p,r=meR(p),h=meH(p);L.c=!!
  const st=_el('div','stp');st.append(nbFace(p,1),_el('b',null,p.nm));const tx=_el('div','tx');tx.append(nbHearts(h),_el('p',null,L.a));if(L.b){const q=_el('p'),w=r.rq?MERQ[r.rq.k][0]:'',i=w?L.b.indexOf(w):-1;if(i>=0)q.append(L.b.slice(0,i),_el('em',null,w),L.b.slice(i+w.length));else q.textContent=L.b;tx.append(q);}tx.setAttribute('role','status');
  const card=_el('div','air');card.append(st,tx);const op=_el('div','ops'),bt=(k,t,fn,dis)=>{const b=_el('button','tag'),n=op.children.length+1;b.type='button';b.disabled=!!dis;b.innerHTML='<kbd>'+n+'</kbd>'+(window.__NI?window.__NI(k):'')+'<span></span>';b.lastChild.textContent=t;b.onclick=fn;op.appendChild(b);};
  {const ps=[...tx.querySelectorAll('p')],key=L.a+'|'+L.b;clearInterval(L.tw);if(L.k!==key&&mvOK()){L.k=key;const N=[];for(const q of ps){const w=document.createTreeWalker(q,4);let n;while(n=w.nextNode()){const f=document.createDocumentFragment();for(const ch of n.data){const i=_el('i',null,ch);i.style.opacity=0;N.push(i);f.append(i);}n._f=f;}for(const n2 of [...q.childNodes])if(n2.nodeType===3)n2.replaceWith(n2._f);else n2.replaceChildren(n2.firstChild._f);}let k=0;const all=()=>{clearInterval(L.tw);for(const i of N)i.style.opacity=1;};L.tw=setInterval(()=>{if(k<N.length)N[k++].style.opacity=1;else clearInterval(L.tw);},34);card.onclick=all;}}
- if(L.g){MEG.forEach(([n],k)=>bt(['flower','snack','goods'][k],n,()=>meGift(p,k)));bt('back','뒤로',()=>{L.g=0;ltrDraw();});}
+ if(L.g===2&&nbWantPet(p)){/* 분양: 누구를 보낼까 */for(const q of MYP.L)bt('pet',q.nm,()=>nbGive(p,q));bt('back','뒤로',()=>{L.g=0;ltrDraw();});}
+ else if(L.g===1){MEG.forEach(([n],k)=>bt(['flower','snack','goods'][k],n,()=>meGift(p,k)));bt('back','뒤로',()=>{L.g=0;ltrDraw();});}
  else{const gd=r.gd===meDay();bt('gift',gd?'선물은 내일 또':'선물 주기',()=>{L.g=1;ltrDraw();},gd);
+  if(L.c&&nbWantPet(p))bt('pet','펫 분양',()=>{L.g=2;L.a=h<3?'저도 펫을 키워 보고 싶었어요!':'나도 펫 키워 보고 싶었어!';L.b='';ltrDraw();});
   if(L.c&&h>=2&&!p.fol&&!(p.dly&&p.dly.on&&p.dl!=='out'))bt('walk','같이 걷기',()=>{if(CTL)ctlWalk(CTL,p);});
   if(L.c)bt('cam','사진 찍기',()=>ctlPhoto());else if(r.rq&&!r.rq.ok)bt('pin','놓을 자리 보기',()=>{const q=r.rq;V.tx=q.x+.5;V.tz=q.z+.5;if(V.k>12)V.k=12;setCam();need=true;});
   bt('bye',h<3?'안녕히 가세요':'잘 가!',ltrClose);}
  c.replaceChildren(card,op);};
-addEventListener('keydown',e=>{if(!LTR||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ltrClose();return;}const b=/^[1-4]$/.test(e.key)&&document.querySelectorAll('#ltr .tag')[+e.key-1];if(b){e.preventDefault();e.stopImmediatePropagation();if(!b.disabled&&!e.repeat)b.click();}},true);
+addEventListener('keydown',e=>{if(!LTR||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ltrClose();return;}const b=/^[1-5]$/.test(e.key)&&document.querySelectorAll('#ltr .tag')[+e.key-1];if(b){e.preventDefault();e.stopImmediatePropagation();if(!b.disabled&&!e.repeat)b.click();}},true);
 /* 이웃 수첩(2026-12-23): 왼쪽은 얼굴 우표, 오른쪽은 고른 이웃 */
 const nbGo=e=>{V.tx=e[0]+.5;V.tz=e[1]+.5;if(V.k>12)V.k=12;setCam();need=true;panelClose('nb');};
 /* 숄더뷰의 수첩 단추(2026-12-30): 위에서 보는 화면만 옮겨 아무 일도 안 일어나던 것. 찾아가기·집에 가기·말 걸기 = 내 캐릭터가 그리로 걸어간다(화면은 돌리지 않는다), 자리 보기 = 그 자리에서 건축 모드. 움직임 글쇠·조이스틱을 만지면 멈춘다 */
