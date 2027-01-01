@@ -111,4 +111,4 @@ def pajama():
     E+=sleeve(TA,.1600,.1632,.0034);O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4980,.4400,.3820)],r=.0078,of=.0030)),T);return O
 if __name__=='__main__':
     R={'공룡잠옷':dino,'꿀벌잠옷':bee,'펭귄잠옷':penguin,'파자마':pajama};N_=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(R);W={k:R[k]() for k in N_}
-    J=json.load(open(GJ));J['one'].update(W);RF.clear();RF['오버긴']=[(k,n) for k in W for n in('소매단',) if n in W[k]];refit(J);json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:{a:len(U(b['i'],'<u2'))//6 for a,b in v.items()} for k,v in W.items()})
+    J=json.load(open(GJ));J['one'].update(W);RF.clear();RF['오버긴']=[(k,n) for k in W for n in('소매단','소매줄') if n in W[k]];refit(J);json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:{a:len(U(b['i'],'<u2'))//6 for a,b in v.items()} for k,v in W.items()})
