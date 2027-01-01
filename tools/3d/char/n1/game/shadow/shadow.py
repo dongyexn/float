@@ -32,7 +32,7 @@ _f=np.array([(70,125),(80,178),(100,232),(130,282),(170,326),(220,364),(260,384)
 _sf=np.array([(80,345),(100,290),(130,228),(160,176),(200,128),(250,92),(300,72),(350,60),(400,55),(450,62),(500,76),(560,98),(700,110)],float);_sb=np.array([(74,620),(85,665),(100,700),(140,760),(200,812),(260,850),(330,879),(400,893),(470,894),(540,884),(600,860),(660,822),(720,764)],float)      # (높이, 옆 가로)
 _v=np.linspace(72,700,60);_x=X3(491+PC(_f[:,0],_f[:,1],extrapolate=True)(_v),400,_v);_zf=X3(491,PC(_sf[:,0],_sf[:,1],extrapolate=True)(_v),_v);_zb=X3(491,PC(_sb[:,0],_sb[:,1],extrapolate=True)(_v),_v);_yt=X3(491,400,62.)[0,1]
 _h=Hull(np.r_[_x[:,1],_yt],np.r_[_zf[:,2],.02],np.r_[-_zb[:,2],.02],np.r_[_x[:,0],.02],n=2.05).T;_w=ss(-34,-14,E_);_h=_h*_w+H0*(1-_w)
-_h=H0-.004;_d0=DD*_h[...,None];      # 2027-01-01 사용자: "두상이 사과스럽다, 댄디컷하고 비슷하게" → 부피는 댄디컷 겉면 그대로, 정수리 골 없음
+_h=H0-.010-.014*ss(8,30,E_)*ss(78,62,E_)*ss(100,60,np.abs(A_))-.012*ss(-20,5,E_)*ss(75,50,E_)*ss(100,140,np.abs(A_));_d0=DD*_h[...,None];      # 2027-01-01 사용자: "두상이 사과스럽다, 댄디컷하고 비슷하게" → 부피는 댄디컷 겉면 그대로, 정수리 골 없음
 H=Hl(np.maximum(G2(_h,(3,3),mode=('nearest','wrap')),RS+.02));LOW=Hl(RS+.007)
 HT=np.zeros(A_.shape)      # 높이 지도: 새 가닥은 언제나 지금까지 놓인 것 위에 얹는다(서로 뚫지 않는다)
 # 속머리: 댄디컷 밑머리 그대로(겉 다발에 비치지 않게 조금 낮춘다)
@@ -70,7 +70,7 @@ def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.
         r=r+.0065*o[None]*wn*ss(.15,.45,T)*ss(1,.9,T)
     if dome is not None:r=r+dome[2]*np.clip(1-(np.arccos(np.clip(d@(dome[0]*[sg,1,1]),-1,1))/dome[1])**2,-.6,1)      # 뭉치 하나가 둥글게 부푼다
     up=ss(0,root,T) if tier<3 else 1.-under
-    ng=np.maximum(lo+gap-r,0)*(lo>0);ng=MX(ng,(3,5));ng=g1(g1(ng,2.2,axis=0,mode='nearest'),1.6,axis=1,mode='nearest');r=r+np.minimum(ng,.05)*up
+    ng=np.maximum(lo+gap-r,0)*(lo>0);ng=MX(ng,(3,5));ng=g1(g1(ng,2.2,axis=0,mode='nearest'),1.6,axis=1,mode='nearest');r=r+np.minimum(ng,.08)*up
     if tier<3:r=r-.007*ss(.34,.08,T)      # 뿌리는 윗판 밑에서 서서히 올라온다
     sn=np.zeros(nc);sn[[0,-1]]=1;lg=np.where(lo>0,lo-.004,r-.010);lg=g1(MN(lg,(5,1)),1.6,axis=0,mode='nearest');fr_=1-ss(.62,.9,T)*(fl>.012);snap=sn[None]*mk*up*fr_;r=r*(1-snap)+np.minimum(r,lg)*snap      # 튕긴 끝은 아래 면에서 떨어져 나온다
     r[:,1:-1]=np.maximum(r,np.where(lo>0,lo+.0012,0)*up)[:,1:-1];r=np.maximum(r,R(d)+(.010 if h is H else .004))
@@ -92,9 +92,13 @@ def whorl(nm,az,len_=46.,w=150,hand=1,wave=9.,**k):
     """가마에서 az 쪽으로 물결치며 내려오는 윗머리 한 가닥. len_ 내려오는 각(도)"""
     e_=dirv(np.array(float(az)),np.array(0.));e_=un(e_-W*(e_@W));s_=np.cross(W,e_)*hand;X=[un(W*np.cos(t)+np.sin(t)*(e_*np.cos(v)+s_*np.sin(v))) for t,v in((np.radians(len_*q),np.radians(wave*p*(1.6 if q<.3 else 1))) for q,p in((.12,2.2),(.38,.9),(.64,-.9),(.86,-.7),(1.,.5)))]
     lock(nm,'D',X,w,1,**k)
+def strand(nm,az,el,w,wave=6.,ph=0.,cyc=1.1,q0=.06,**k):
+    """가마에서 (az, el)까지 이어지는 긴 가닥 하나. wave 옆으로 물결치는 폭(도), ph 물결 시작(0~1), cyc 물결 수"""
+    t_=dirv(np.array(float(az)),np.array(float(el)));L=np.arccos(np.clip(W@t_,-1,1));e_=un(t_-W*(W@t_));s_=np.cross(W,e_);n=max(5,int(np.degrees(L)/13));q=np.linspace(q0,1,n);o=np.sin(2*np.pi*(cyc*q+ph))*np.radians(wave)*ss(0,.45,q)
+    X=[un(un(W*np.cos(L*a)+e_*np.sin(L*a))+s_*np.tan(b)) for a,b in zip(q,o)];lock(nm,'D',X,w,**k)
 TN={}
-def tuft(nm,P,w,th=.010,nr=26,nc=9):      # 정수리에서 떠서 솟는 가는 컬: P = (앞 가로, 옆 가로, 높이)
-    P=np.array(P,float);c,l=curveP(X3(P[:,0],P[:,1],P[:,2]),nr);tg=un(np.gradient(c,axis=0));b0=un(np.array([1,.25,-.25]));b=un(b0-tg*(tg@b0)[:,None]);n=un(np.cross(b,tg));n*=np.sign(n[:,1].sum());TN[nm+'_위관']=np.repeat(n,nc,0);TN[nm+'_밑관']=-np.repeat(n,nc,0);wd=.5*w*SC/PXU*(.55+.45*ss(0,.35,l))*np.clip(1-np.clip((l-.40)/.60,0,1)**1.7,.01,1);x=np.linspace(-1,1,nc);q=np.sqrt(np.clip(1-np.abs(x)**2.4,0,1))
+def tuft(nm,P,w,th=.010,nr=26,nc=9,ref=(1,0,0),w0=.55,t0=.40):      # 정수리에서 떠서 솟는 가는 컬: P = (앞 가로, 옆 가로, 높이)
+    P=np.array(P,float);c,l=curveP(X3(P[:,0],P[:,1],P[:,2]),nr);tg=un(np.gradient(c,axis=0));b=un(np.cross(tg,un(np.array(ref))));n=un(np.cross(b,tg));n*=np.sign(n[:,1].sum());TN[nm+'_위관']=np.repeat(n,nc,0);TN[nm+'_밑관']=-np.repeat(n,nc,0);wd=.5*w*SC/PXU*(w0+(1-w0)*ss(0,.35,l))*np.clip(1-np.clip((l-t0)/(1-t0),0,1)**1.7,.01,1);x=np.linspace(-1,1,nc);q=np.sqrt(np.clip(1-np.abs(x)**2.4,0,1))
     k=(th*np.clip(wd/wd.max(),.1,1))[:,None];o=c[:,None]+b[:,None]*(x[None]*wd[:,None])[...,None];uv=np.stack(np.broadcast_arrays((.5+.45*x)[None],(.10+.85*l)[:,None]),-1)
     M.grid(o+n[:,None]*(k*q[None]*.6)[...,None],uv,one(nr,nc),nm+'_위관',0*one(nr,nc),1);M.grid(o-n[:,None]*(k*q[None]*.6)[...,None],uv,np.full((nr,nc),.8),nm+'_밑관',0*one(nr,nc),1)
 exec(open(D0+'/locks.py').read())
