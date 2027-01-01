@@ -3,7 +3,7 @@
    모양: 접힘 f(0 폄 → 1 접음)마다 한 벌씩 미리 만들어 바꿔 끼운다(모두 함께 쓴다). 살은 길이를 지킨 채 꼭지에서 아래로 꺾이고, 살 사이 천은 안으로 처졌다가 자루에 돌돌 말린다. 자루는 접으면서 짧아진다(접이식 — 긴 채로 접으면 키만 하다)
    흐름: q = 0 없음 · 1 옆에 들기 · 2 앞으로 뻗기 · 3 머리 위. 언제 바뀌어도 지금 자리에서 이어진다 */
 const UMC=['#e85d5d','#4a90d9','#f2c94c','#6fbf73','#9b7fd1','#40434b','#f2efe8','#f08a4b'];
-const rgOf=p=>{if(p.rg===undefined){const i=PPL?PPL.P.indexOf(p):0,R=pRnd((typeof META!=='undefined'&&META?META.cur:'')+'|rain|'+i),r=R();p.rg=p.monk||r<.6?'umb':'';p.umc=UMC[Math.floor(R()*UMC.length)];}return p.rg;};
+const rgOf=p=>{if(p.rg===undefined){const i=PPL?PPL.P.indexOf(p):0,R=pRnd((typeof META!=='undefined'&&META?META.cur:'')+'|rain|'+i),r=R();p.rg=p.monk||r<.6?'umb':r<.82?'coat':'';/* 열에 둘은 우산 대신 우비(2027-01-01) */p.umc=UMC[Math.floor(R()*UMC.length)];}return p.rg;};
 /* 자루는 늘 천 한가운데. L 손잡이에서 꼭대기까지, D 천 깊이, R 천 반지름, k 접었을 때 길이 배율.
    손 자리 h = ikArm 값(머리가 어깨보다 세 배 넓어 머리 위로 들 때는 손을 오른쪽 앞 45도로 내밀고 자루를 바깥으로 5도만 눕힌다), g = 손잡이에서 쥔 자리까지, d = 자루 방향(없으면 tx·tz로 눕힌 방향) */
 const UMA={h:[.380,.500,.380,.6,-1,-.3,1.85],tx:.045,tz:.085,L:1.24,D:.42,R:.90,k:.42,
