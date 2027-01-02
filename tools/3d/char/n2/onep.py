@@ -75,14 +75,14 @@ def nurse():
     O['시계침']=out(join(H_),T)
     y0,y1=.3570,.3840;O['띠']=out(join([waist(T,y0,y1,of=.0050)]),T);R,k,w=buckle(y0,y1,of=.0070);O['버클']=out(join([solid(T,R,k,w)]),T);return O
 CLOUD=[(-.0085,-.0010,.0062),(-.0018,.0030,.0082),(.0072,.0012,.0068),(.0000,-.0025,.0066)]   # 구름 표지: 원 넷을 합친 윤곽
-def emblem(T,x,y,s=1.,th=.0022,of=.0030,back=0,n=56,iso=0):   # iso: 옆으로 도는 가슴에서도 제 비율·수평을 지킨다(겉면에 눕힌 평면에서 재서 붙인다)
+def emblem(T,x,y,s=1.,th=.0022,of=.0030,back=0,n=56,iso=0,rot=0.):   # iso: 옆으로 도는 가슴에서도 제 비율·수평을 지킨다(겉면에 눕힌 평면에서 재서 붙인다)
     """둥근 원들을 합친 납작한 구름. 옷 겉면을 따라 붙는다"""
     t=np.arange(n)/n*2*np.pi;c0=np.array([-.0002,-.0002]);B=[]
     for a in t:
         d=np.array([np.cos(a),np.sin(a)]);r=0
         for cx,cy,q in CLOUD:e=np.array([cx,cy])-c0;b=e@d;D=b*b-(e@e-q*q);r=max(r,b+np.sqrt(D)) if D>0 else r
         B.append(c0+d*r)
-    B=np.array(B);B[:,1]=np.maximum(B[:,1],-.0078);R=[]
+    B=np.array(B);B[:,1]=np.maximum(B[:,1],-.0078);R=[];B=B@np.array([[np.cos(rot),np.sin(rot)],[-np.sin(rot),np.cos(rot)]])
     if iso:c_,n_=T.at(x,y,back);e1=un(np.array([n_[2],0,-n_[0]]));e2=np.cross(n_,e1);e2=e2*(1 if e2[1]>0 else -1)
     for k,h in((1.,-.0006),(1.,.0007),(.90,.0016),(.6,.0020),(.25,.0021)):
         g=[]
