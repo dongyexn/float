@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from body import *
 from weights import FL,midsym,pack4
 H=os.path.dirname(os.path.abspath(__file__));GJ=H+'/../n1game.json'
-KIND=sys.argv[1] if len(sys.argv)>1 and __name__=='__main__' else '바시티';GW=KIND=='가운';BZ=KIND=='블레이저' or GW;DN=KIND=='데님' or BZ;NM={'바시티':'jacket','데님':'denim','블레이저':'blazer','숏패딩':'puffer','롱패딩':'longpuffer','가운':'gown','장삼':'robe','우비':'rain'}[KIND];LG=KIND=='롱패딩';RC=KIND=='우비';RB=KIND=='장삼' or RC;LH=LG or GW or RB;PD=LG or KIND=='숏패딩'   # python3 jacket.py [바시티|데님|블레이저|숏패딩|롱패딩|가운]. GW = 의사 가운(블레이저 깃 + 무릎 기장), LH = 자락이 긴 것. DN = 깃·덮개 같은 조각이 붙는 자켓, BZ = 그중 블레이저
+KIND=sys.argv[1] if len(sys.argv)>1 and __name__=='__main__' else '바시티';GW=KIND=='가운';BZ=KIND=='블레이저' or GW;DN=KIND=='데님' or BZ;NM={'바시티':'jacket','데님':'denim','블레이저':'blazer','숏패딩':'puffer','롱패딩':'longpuffer','가운':'gown','장삼':'robe','우비':'rain','수단':'cassock'}[KIND];LG=KIND=='롱패딩';RC=KIND=='우비';ST=KIND=='수단';RB=KIND=='장삼' or RC or ST;LH=LG or GW or RB;PD=LG or KIND=='숏패딩'   # python3 jacket.py [바시티|데님|블레이저|숏패딩|롱패딩|가운]. GW = 의사 가운(블레이저 깃 + 무릎 기장), LH = 자락이 긴 것. DN = 깃·덮개 같은 조각이 붙는 자켓, BZ = 그중 블레이저
 P_=dict(hem=.3330,rib=.3560,open=[(.33,.0400),(.38,.0370),(.50,.0310),(.60,.0270),(.66,.0250)],th=.0052,sl=.0445,cuff=.0405,te=.1815,cl=.0225)
 if DN:P_.update(rib=.3585,open=[(.33,.0380),(.38,.0350),(.50,.0300),(.60,.0270),(.66,.0260)],th=.0056,sl=.0450,cuff=.0420)
 if BZ:   # 세미 오버핏 싱글 투버튼. 앞단은 첫 단추(.426)부터 꺾임선을 따라 벌어지고, 밑단 앞 귀는 둥글다(반지름 RD)
@@ -15,6 +15,8 @@ if RB:   # 장삼(2026-12-31): 어깨부터 발목·소매 끝까지 한 장. �
     HM=.0880;P_.update(te=.1930,hem=HM,rib=HM+.004,th=.0040,sl=.0450,cuff=.0450,open=[(.05,.0012),(.535,.0012),(.560,.0140),(.600,.0400),(.625,.0560),(.660,.0600)])
 if RC:   # 우비(2027-01-01): 장삼처럼 앞까지 이어진 한 장이되 무릎 위 A라인, 소매는 곧은 통. 앞단·단추·주머니·후드는 onep.py 우비가 얹는다
     HM=.1960;P_.update(te=.1845,hem=HM,rib=HM+.004,th=.0046,sl=.0482,cuff=.0482,open=[(.05,.0012),(.70,.0012)])
+if ST:   # 수단·수도복(2027-01-02): 목까지 닫힌 채 발목까지 한 장, 소매는 곧은 통
+    HM=.0880;P_.update(te=.1845,hem=HM,rib=HM+.004,th=.0042,sl=.0455,cuff=.0455,open=[(.05,.0012),(.70,.0012)])
 if PD:   # 패딩: 누빔 칸(SEAM)마다 겉면이 봉긋하다(puff). 칸 높이 SP, 밑단은 BH부터 고무 단
     SP=.0730 if LG else .0620;BH=.600-SP*(6 if LG else 4);HM=.1430 if LG else .3340;SV_=.0450
     P_.update(hem=HM,rib=BH,th=.0070,sl=.0440,cuff=.0398,open=[(.10,.0330),(.33,.0310),(.45,.0290),(.60,.0270),(.70,.0270)])
@@ -29,6 +31,8 @@ if RB:
     _y=np.r_[.070,.100,.140,.180,.220,.260,_y];_b=np.interp(_y,[.07,.14,.20,.26,.33,.40,.46,.55,.60,.65],[.0540,.0480,.0410,.0340,.0265,.0205,.0190,.0155,.0115,.0092])
 if RC:
     _y=np.r_[.185,.220,.260,_y[6:]];_b=np.interp(_y,[.185,.26,.33,.40,.46,.55,.60,.65],[.0520,.0400,.0315,.0255,.0225,.0175,.0125,.0095])
+if ST:
+    _b=np.interp(_y,[.07,.14,.20,.26,.33,.40,.46,.55,.60,.65],[.0520,.0445,.0365,.0295,.0235,.0195,.0180,.0150,.0115,.0092])
 if PD:
     _y=np.r_[.140,.180,.220,.260,_y] if LG else _y
     _b=np.interp(_y,[.14,.25,.33,.38,.46,.55,.60,.65],[.0270,.0215,.0170,.0165,.0165,.0135,.0110,.0092])
@@ -110,7 +114,7 @@ def build():
     # 소매: 시보리 위로 살짝 부푼다
     def rs(t):return p['sl']+np.interp(t,[.06,.10,.135,.150,.1560,.1592,.1625,.20],[0,-.0008,-.0004,-.0006,-.0016,p['cuff']-p['sl']+.0006,p['cuff']-p['sl'],p['cuff']-p['sl']] if DN and not BZ else [0,-.0010,-.0018,-.0024,-.0027,-.0029,-.0030,p['cuff']-p['sl']] if BZ else [0,-.0010,.0012,.0008,-.0030,p['cuff']-p['sl']+.0004,p['cuff']-p['sl'],p['cuff']-p['sl']])
     fl=lambda t,un_:0*un_   # 소매가 벌어지는 양: un_ = 팔 밑쪽(1) → 위쪽(-1)
-    if RB:rs=lambda t:p['sl']+0*np.asarray(t,float);fl=lambda t,un_:(.0035+0*un_ if RC else .012+.060*np.clip(.5+.5*un_,0,1)**1.35)*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25;sh=lambda t,un_:(0 if RC else .050)*np.clip(.5+.5*un_,0,1)**1.35*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25   # sh: 밑쪽 끝이 손끝 쪽으로 더 길다
+    if RB:rs=lambda t:p['sl']+0*np.asarray(t,float);fl=lambda t,un_:(.0035+0*un_ if RC or ST else .012+.060*np.clip(.5+.5*un_,0,1)**1.35)*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25;sh=lambda t,un_:(0 if RC or ST else .050)*np.clip(.5+.5*un_,0,1)**1.35*np.clip((np.asarray(t,float)-.050)/(te-.050),0,1)**1.25   # sh: 밑쪽 끝이 손끝 쪽으로 더 길다
     PRE={}   # 벌어지기 전 소매: 무게는 여기서 푼다(처진 소매 밑은 몸통에 가까워 몸통 무게를 받고 주름이 진다)
     UN=lambda V_,t:-(V_*AX.up(t)).sum(-1)/(np.linalg.norm(V_,axis=-1)+1e-9)
     for a,r in enumerate(rows[1:]):
