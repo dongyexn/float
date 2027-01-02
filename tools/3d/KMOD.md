@@ -326,7 +326,7 @@
   - 바닥판 위 낮은 탁자 밑에 풀이 남던 것은 `50-shade.js` `tfMask`가 높이표(`__PLAT`)를 함께 보게 고침. 텐트에 누우면 카메라를 .66까지 당긴다(`80-view.js`, 타프에 가렸다).
   - 새 섬에서는 틀을 쓰지 않는다 → `GEN.md` 51판.
 
-## 천문대·워터파크·리조트와 스파 (2027-01-02, 시안)
+## 천문대·워터파크·리조트와 스파 (2027-01-02, v793)
 - 틀 `obsCx`(14×12)·`waterCx`(26×22)·`rsCx`(28×22)는 `fitObs`·`fitWater`·`fitResort`를 네모 땅에 돌려 만든 것. 규칙을 고치면 다시 뽑아 `APT_T`에 넣는다.
 - 천문대: `obMain`(돔 `dom`: 앞으로 열린 틈 + 골 + 망원경)·`obDome`·`obDeck`·`obDish`·`obPlan`·`obGate`. 워터파크: `wpTower`·`wpRace`·`wpKids`·`wpWave`(파도풀 윗변의 바위벽)·`wpSunA/B/L`·`wpCab`·`wpSnack`·`wpFoun`·`wpHouse`·`wpGate`.
 - 리조트와 스파: `rsHotel`(9×4)·`rsVilla`·`rsBar`·`rsGate`·`spHouse`·`spOnsen`(안쪽 3×2가 진짜 물)·`spKiln`.
