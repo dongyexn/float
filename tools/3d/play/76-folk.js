@@ -45,7 +45,7 @@ const FOLK=(()=>{
   /* ---- 평상복 ---- */
   const D=ST[st],P=pk(R,PAL),sk=f&&D.k.length&&R()<.5;
   /* 한 장으로 입는 날 */if(f&&(st===1||st===3)&&sea!==3&&has('멜빵원피스')&&R()<.16){one('멜빵원피스',{v:sea===1?'반팔':'긴팔'});shoe('lf','#6b3f24');if(R()<.25)hat('베레모','#8a5a3c');return z;}
-  /* 트레이닝복은 평상복이기도 하다(사용자 2027-01-02): 위아래 한 벌로. 운동 취향은 자주, 편한 취향은 가끔 */if((st===2||st===0)&&has('트레이닝복')&&R()<(st===2?.45:.10)){one('트레이닝복',{v:sea===1?'반바지':'긴바지',p:R()<.6?'배색':'단색'},near(Object.keys(ONEC['트레이닝복']),pk(R,[P[0],P[1],P[2],P[3]])));shoe(R()<.6?'ss':'ch','#f2f0ea');if(sea===3){z.outer=R()<.6?'숏패딩':'롱패딩';pdCol(z,near(PDR,P[2]),'무광','누빔');}else if(R()<.25)hat('볼캡',near(HATR,P[3]));return z;}
+  /* 트레이닝복은 평상복이기도 하다(사용자 2027-01-02): 위아래 한 벌로. 운동 취향은 자주, 편한·포근 취향은 가끔 */if(st!==1&&has('트레이닝복')&&R()<(st===2?.6:st===0?.2:.1)){one('트레이닝복',{v:sea===1?'반바지':'긴바지',p:R()<.6?'배색':'단색'},near(Object.keys(ONEC['트레이닝복']),pk(R,[P[0],P[1],P[2],P[3]])));shoe(R()<.6?'ss':'ch','#f2f0ea');if(sea===3){z.outer=R()<.6?'숏패딩':'롱패딩';pdCol(z,near(PDR,P[2]),'무광','누빔');}else if(R()<.25)hat('볼캡',near(HATR,P[3]));return z;}
   let o='없음';const po=[.45,0,.55,.9][sea];if(R()<po&&D.o[sea].length){let L=D.o[sea];if(sk)L=L.filter(q=>!/트렌치|떡볶이|롱패딩/.test(q[0]));if(L.length){o=wp(R,L);z.outer=o;OUTF[o][0](z,near(OUTF[o][1],P[2]));if(/패딩/.test(o))pdCol(z,null,'무광','누빔');}}
   const t=wp(R,D.t[sea].filter(q=>CHR.TOPS.includes(q[0])));CHR.setTop(z,t);z.c.art='없음';z.c.pat='무지';z.c.bodyM='단색';z.c.body=near(TOPR[t]||UI.TOP_COLS,P[0]);
   const b=sk?pk(R,D.k.filter(k=>o==='없음'||o==='가디건'||!/롱|티어드/.test(k)).concat(D.k.some(k=>!/롱|티어드/.test(k))||o==='없음'||o==='가디건'?[]:['테니스 스커트'])):sea===1&&st!==1&&R()<.6?'반바지':wp(R,o==='데님'?[['카고 바지',2],['슬랙스',1]]/* 위아래 청은 피한다 */:D.b);
