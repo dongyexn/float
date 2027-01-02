@@ -2,6 +2,7 @@
  속머리(구렛나루·목덜미)와 부피는 댄디컷 것. 겉 다발은 모두 lockS() 하나로 짓는다. 좌표는 '게임에 나온 뒤' 자리(seethru/warp.py), 저장할 때 거꾸로 푼다."""
 import sys,os,json,base64
 HK=os.environ.get('HK','shadow')      # 이 도구로 짓는 다른 머리: HK=pomade → ../pomade/pre.py(부피·이름)와 locks.py(가닥 표)
+PM=HK in('pomade','ivy')      # 포마드 가닥 도구를 함께 쓰는 머리
 D0=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1] if len(sys.argv)>1 else D0+'/../../../n1game.json';OUT=sys.argv[2] if len(sys.argv)>2 else SRC;os.environ['HSRC']=SRC
 sys.path[:0]=[D0,D0+'/..',D0+'/../seethru']
 from petal import *
@@ -94,7 +95,7 @@ def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.
     tk=th*(.30+.70*np.maximum(ss(.05,.4,T),rb))*(1-.55*ss(.62,1,T))*np.clip(wn*1.5,.12,1);ri=np.maximum(r-tk*np.sqrt(np.clip(1-np.abs(x)[None]**2.6,0,1))*.9-tk*.1,R(d)+.003);ri[:,[0,-1]]=r[:,[0,-1]]
     P=(HO+d*r[...,None]).reshape(-1,3);I_=np.arange(nr*nc).reshape(nr,nc);q_=np.stack([I_[:-1,:-1],I_[1:,:-1],I_[1:,1:],I_[:-1,1:]],-1).reshape(-1,4);m_=rmap(P,np.r_[q_[:,[0,1,2]],q_[:,[0,2,3]]]);IDM[(m_>0)&(m_>=HT)]=len(LN);LN.append((nm,float((np.cos(np.radians(E_))*(m_>0)).sum())));HT[:]=np.maximum(HT,m_)
     s=(x+1)/2;uv=np.stack([.5+(s-.5)[None]*(.12+.84*(ss(.10,.40,l) if tier==1 else ss(.0,.3,l))[:,None]),np.broadcast_to(.10+.88*T,r.shape)],-1);sy=sw*one(*r.shape)
-    M.grid(HO+d*r[...,None],uv,one(*r.shape),nm,sy,tier);i0=int(np.searchsorted(l,.18)) if (tier==1 and not lim) or (HK=='pomade' and tier==2) else 0;cs=np.unique([0,nc//4,nc//2,nc-1-nc//4,nc-1]);M.grid((HO+d*ri[...,None])[i0:,cs],np.stack([.5+(s-.5)[None]*.7*one(nr,1),uv[...,1]],-1)[i0:,cs],np.full(r.shape,.8)[i0:,cs],nm+'_턱',sy[i0:,cs],tier)
+    M.grid(HO+d*r[...,None],uv,one(*r.shape),nm,sy,tier);i0=int(np.searchsorted(l,.18)) if (tier==1 and not lim) or (PM and tier==2) else 0;cs=np.unique([0,nc//4,nc//2,nc-1-nc//4,nc-1]);M.grid((HO+d*ri[...,None])[i0:,cs],np.stack([.5+(s-.5)[None]*.7*one(nr,1),uv[...,1]],-1)[i0:,cs],np.full(r.shape,.8)[i0:,cs],nm+'_턱',sy[i0:,cs],tier)
 def cap(nm='윗판',n=121,m=34):      # 정수리를 덮는 매끈한 한 면. 가닥은 여기서 갈라져 나온다
     a=np.linspace(-180,180,n);ps=np.radians(a);hm=np.interp(np.abs(a),[0,30,60,90,130,180],[7,6,4,2,-6,-12])      # 밑단 높이각
     o=np.array([0,1.,0]);f=np.linspace(0,1,m)[:,None];e=90-(90-hm[None])*f;d=dirv(np.broadcast_to(a[None],e.shape),e);r=H(d)-.0035-.055*ss(.74,1,f)**1.5;P=HO+d*r[...,None];M.grid(P,np.stack([.5+.0*e,.30+.25*f*one(1,n)],-1),one(*e.shape),nm,one(*e.shape),1)
@@ -128,7 +129,7 @@ if os.environ.get('REP'):report();print('폭 1px =',round(float(np.degrees(1.14*
 if os.environ.get('REP')=='2':sys.exit()
 # ---- 마무리
 V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);SW=np.concatenate(M.SW);nm=np.array(M.names);tk=np.array(['_턱' in n for n in nm])[K]
-if HK=='pomade':      # 가마 둘레: 뿌리가 한 점에 쌓여 혹과 구덩이가 생긴다 → 겹친 순서는 두고 높이 차이만 줄인다
+if PM:      # 가마 둘레: 뿌리가 한 점에 쌓여 혹과 구덩이가 생긴다 → 겹친 순서는 두고 높이 차이만 줄인다
     def calm(X):v=X-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];k=1-.80*ss(30,6,np.degrees(np.arccos(np.clip(d@un(WP),-1,1))));r0=H(d)+.006;return np.where((l>r0-.06)[:,None],HO+d*(r0+(l-r0)*k)[:,None],X)
     V=calm(V);Vb=calm(Vb)
 for k in range(len(nm)):
@@ -136,26 +137,26 @@ for k in range(len(nm)):
     if (un(n)*un(o)).sum()<0:Q[I]=q[:,::-1]
 fn=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V);[np.add.at(N,Q[:,j],fn) for j in range(4)];N=un(N)
 d=un(V-HO);e=.03;a=un(np.cross(d,[0,1.,.013]));b=np.cross(d,a);f=lambda x:un(x)*H(un(x))[:,None];hn=un(np.cross(f(d+a*e)-f(d-a*e),f(d+b*e)-f(d-b*e)));hn*=np.sign((hn*d).sum(1))[:,None]
-aw=np.arccos(np.clip(d@W,-1,1))+np.where(np.array(['관' in n for n in nm])[K],9.,0);tv=(UV[:,1]-.10)/.88;k=np.where(tk,0,SOFT*ss(0,.6,(N*hn).sum(1)));k=np.where(tk,0,np.maximum(k,(ss(.34,.12,aw) if HK!='pomade' else ss(.13,.03,aw))))[:,None];k=np.maximum(k,np.array([n=='윗판' for n in nm])[K][:,None]*.9);N1=un(hn*k+N*(1-k));y=N1[:,1];N1=un(np.stack([N1[:,0],np.where(y<-.05,-.05+(y+.05)*.5,y),N1[:,2]],1))
+aw=np.arccos(np.clip(d@W,-1,1))+np.where(np.array(['관' in n for n in nm])[K],9.,0);tv=(UV[:,1]-.10)/.88;k=np.where(tk,0,SOFT*ss(0,.6,(N*hn).sum(1)));k=np.where(tk,0,np.maximum(k,(ss(.34,.12,aw) if not PM else ss(.13,.03,aw))))[:,None];k=np.maximum(k,np.array([n=='윗판' for n in nm])[K][:,None]*.9);N1=un(hn*k+N*(1-k));y=N1[:,1];N1=un(np.stack([N1[:,0],np.where(y<-.05,-.05+(y+.05)*.5,y),N1[:,2]],1))
 T_=np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]]);Hh,hq,_=hd.head(12);Va=np.concatenate([V,Vb,Hh]);Fa=np.concatenate([T_,Ib+len(V),hq[:,[0,1,2]]+len(V)+len(Vb),hq[:,[0,2,3]]+len(V)+len(Vb)])
 AO=np.asarray(igl.ambient_occlusion(Va,Fa.astype(np.int64),np.r_[V+N*.005,Vb+nb*.005],np.r_[N,nb],300)).ravel();Ab=AO[len(V):];AO=AO[:len(V)];E=np.concatenate([Q[:,[i,(i+1)%4]] for i in range(4)])
 for _ in range(2):
     s_=np.zeros(len(V));c_=np.zeros(len(V));np.add.at(s_,E[:,0],AO[E[:,1]]);np.add.at(s_,E[:,1],AO[E[:,0]]);np.add.at(c_,E[:,0],1);np.add.at(c_,E[:,1],1);AO=.6*AO+.4*s_/np.maximum(c_,1)
-AO=np.minimum(AO,.74);wC=ss(.30,.12,aw) if HK!='pomade' else ss(.11,.03,aw);AO=AO*(1-wC)+.33*wC;UV=np.stack([UV[:,0]*(1-wC)+.5*wC,UV[:,1]*(1-wC)+.3*wC],1)
+AO=np.minimum(AO,.74);wC=ss(.30,.12,aw) if not PM else ss(.11,.03,aw);AO=AO*(1-wC)+.33*wC;UV=np.stack([UV[:,0]*(1-wC)+.5*wC,UV[:,1]*(1-wC)+.3*wC],1)
 z=opt.cull(dict(V=V,Q=Q,N=N1,UV=UV,AO=AO,SW=SW,K=K,names=nm),extra=(Vb,Ib),fine=True,must=np.array([n=='윗판' for n in nm])[K[Q[:,0]]]&(V[Q][:,:,1].min(1)>1.36)|(np.array([n.startswith('안') for n in nm])[K[Q[:,0]]]&(UV[Q][:,:,1].max(1)<.42)));tk=np.array(['_턱' in n for n in nm])[z['K']]
 o=1-.24*np.clip((z['AO']-.30)/.6,0,1);o=np.where(np.array(['관' in n for n in nm])[z['K']],np.maximum(o,.86),np.where(tk,o*.90,o))
-if HK=='pomade':o=np.maximum(o,1-.24*ss(50,25,azel(un(z['V']-HO))[1]))
+if PM:o=np.maximum(o,1-.24*ss(50,25,azel(un(z['V']-HO))[1]))
 ob=(1-.40*np.clip((Ab-.30)/.6,0,1))*.92;ob[nVb:]=Og if GR else 0
 v_=un(z['V']-HO);z['SW']=ss(42,-18,azel(v_)[1])**1.3*(1-.72*ss(58,82,np.abs(azel(v_)[0])))*.9      # 흔들림은 높이 하나로(겹친 가닥끼리 세기가 다르면 흔들릴 때 서로 뚫는다)
-if HK=='pomade':z['SW']=z['SW']*np.where(np.array([n[0] in '안옆' for n in nm])[z['K']],0,1)      # 살에 붙은 옆머리는 흔들리지 않는다(밑머리와 따로 논다)
-if HK=='pomade':print('옆머리 흔들림 최대',float(z['SW'][np.array([n[0] in '안옆' for n in nm])[z['K']]].max()))
-if HK=='pomade':      # 옆 넘김: 가는 동안 색·결 그림·면 방향을 밑머리에 맞춰 경계 없이 녹인다
+if PM:z['SW']=z['SW']*np.where(np.array([n[0] in '안옆' for n in nm])[z['K']],0,1)      # 살에 붙은 옆머리는 흔들리지 않는다(밑머리와 따로 논다)
+if PM:print('옆머리 흔들림 최대',float(z['SW'][np.array([n[0] in '안옆' for n in nm])[z['K']]].max()))
+if PM:      # 옆 넘김: 가는 동안 색·결 그림·면 방향을 밑머리에 맞춰 경계 없이 녹인다
     from scipy.spatial import cKDTree
     q_=np.nonzero(np.array([n.startswith('안') for n in nm])[z['K']])[0];vq_=un(z['V'][q_]-HO);ud_=un(Vb[:nVb]-HO);op_=np.nonzero(np.linalg.norm(Vb[:nVb]-HO,axis=1)>mc(HT,[(azel(ud_)[1]+85)*2,azel(ud_)[0]+180],order=1,mode='nearest')-.005)[0];j_=op_[cKDTree(ud_[op_]).query(vq_,k=40)[1]];az_=np.abs(azel(un(z['V'][q_]-HO))[0]);bd_=np.concatenate([a.reshape(-1,3) for a,_ in BL]);w_=(np.concatenate([b.reshape(-1) for _,b in BL])[cKDTree(bd_).query(vq_)[1]]*ss(52,64,az_))[:,None]
     o[q_]=o[q_]*(1-w_[:,0])+np.maximum(ob[:nVb][j_].mean(1),.66)*w_[:,0];nq=un(nb[:nVb][j_].mean(1));dq=un(z['V'][q_]-HO);cq=ss(.88,.98,(nq*dq).sum(1))[:,None];nq=un(nq*cq+dq*(1-cq));z['N'][q_]=un(z['N'][q_]*(1-.9*w_)+nq*.9*w_)      # 귀 둘레처럼 말려 들어간 밑머리의 면 방향은 빌리지 않는다(검은 얼룩)
     z['UV'][q_]=z['UV'][q_]*(1-w_)+np.array([.5,.80])*w_
 n0=len(z['V']);P=np.r_[z['V'],Vb];N_=np.r_[z['N'],nb];I=np.r_[z['F'],Ib+n0];U=np.r_[z['UV'],np.r_[np.tile([.5,.80],(nVb,1)),Ug] if GR else np.tile([.5,.80],(len(Vb),1))];S=np.r_[z['SW'],np.zeros(nVb),(ss(42,-18,azel(un(Vg-HO))[1])**1.3*.9 if GR else [])];KK=np.r_[z['K']+2,np.zeros(nVb,int),np.ones(len(Vb)-nVb,int)];o=np.r_[o,ob]
-if HK=='pomade':      # 제품으로 고정한 머리: 전체를 약하게, 옮겨 심은 뒷가닥까지 같은 높이면 같은 세기(다르면 흔들릴 때 서로 뚫는다)
+if PM:      # 제품으로 고정한 머리: 전체를 약하게, 옮겨 심은 뒷가닥까지 같은 높이면 같은 세기(다르면 흔들릴 때 서로 뚫는다)
     a_,e_=azel(un(P-HO));sf=ss(42,-18,e_)**1.3*(1-.72*ss(58,82,np.abs(a_)))*.9*.38;on_=np.r_[~np.array([n[0] in '안옆' for n in nm])[z['K']],np.zeros(nVb,bool),np.ones(len(Vb)-nVb,bool)];S=np.where(on_,sf,0.)
 if os.environ.get('SWT'):      # 흔들림 시험: 게임의 최대 흔들림만큼 밀어 본 모양
     q_=np.array([float(v) for v in os.environ['SWT'].split(',')]);nr_=un(P-HO);di=S[:,None]*q_[None];ra=(di*nr_).sum(1,keepdims=True);P=P+di-nr_*np.minimum(ra,0)*.88      # 안쪽으로는 12%만(게임과 같다)
