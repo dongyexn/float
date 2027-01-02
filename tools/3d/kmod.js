@@ -1078,7 +1078,7 @@ def('fs119',{n:'도톰한 119',hide:1,wall:1,w:3,h:4,over:1,draw:(b,P,W,H)=>{con
 def('ydS',{n:'마당 턱',hide:1,floor:1,w:4,d:1,draw:(b,P,W,_,D)=>{const n=Math.max(1,Math.round(W/.5)),e=W/n;for(let i=0;i<n;i++)b.box('cope',-W/2+i*e+.003,-W/2+(i+1)*e-.003,YDY-.03,.128,-D/2-.05,-D/2+.032,.014);}});
 const yardF=(b,k)=>{const H=b.H,Y=(window.__YARD||{})[k];if(Y&&Y[0]*4===b.W&&Y[1]*4===b.D){const [x0,z0,x1,z1]=Y[2].map((v,i)=>(v+(i%2?Y[1]:Y[0])/2)*4),N_=[];for(const p of H.P){if(p.k==='strp')continue;if(p.k==='pad'&&p.x<x1&&p.x+p.w>x0&&p.z+p.d>z0){if(p.z<z0)N_.push(Object.assign({},p,{d:z0-p.z}));if(p.x<x0)N_.push(Object.assign({},p,{z:Math.max(p.z,z0),d:p.z+p.d-Math.max(p.z,z0),w:x0-p.x}));if(p.x+p.w>x1)N_.push(Object.assign({},p,{x:x1,z:Math.max(p.z,z0),d:p.z+p.d-Math.max(p.z,z0),w:p.x+p.w-x1}));continue;}if(p.f&&p.y===undefined&&p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1)p.y=YDY;N_.push(p);}
   if(!b.nd)N_.push({k:'ydS',x:x0,z:z0,w:x1-x0,d:1});for(const p of H.P)if(p.k==='gate'&&(p.d||0)===0&&p.x<x1&&z0-p.z<2.6&&z0-p.z>=-.1)N_.push({k:'aprG',x:p.x,z:z0,w:Math.min(p.w||4,x1-p.x),d:1});H.P=N_;}};
-/* ================= 부두 창고 카페·테라스 빵집(2026-12-27, PIER.md) ================= */
+/* ================= 부두 창고 카페·테라스 빵집(2026-12-27, ALLEY.md) ================= */
 /* 벽 전구 줄: 고리 사이로 늘어진 알전구 */
 def('blbW',{n:'벽 전구 줄',tab:'wall',wall:1,w:4,h:1,over:1,draw:(b,P,W)=>{const n=Math.max(1,Math.round(W/.62)),s=W/n,d=P.dp||.05;for(let i=0;i<=n;i++)b.box('fr',i*s-.014,i*s+.014,.10,.135,-.01,d+.012,.005);for(let i=0;i<n;i++)for(let k=0;k<5;k++){const t=(k+.5)/5,x=i*s+t*s,y=.105-.055*4*t*(1-t);b.box('fr',x-s*.1,x+s*.1,y-.0045,y+.0045,d-.0045,d+.0045,0);b.geo('lamp',gc('blb',()=>new THREE.SphereGeometry(.021,8,6)),M4(x,y-.028,d));}}});
 /* 화덕: 둥근 돌 지붕, 아치 입, 속 불빛, 밑에 장작 */

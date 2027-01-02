@@ -2,7 +2,7 @@
 
 3D 공중 섬마을 캐주얼 RPG(한국어, 브라우저). 소유자 = 결재자(사용자). **제안은 결재 전엔 main에 올리지 않는다.** 여러 대화가 같은 main에 올린다 — 시작할 때와 올리기 직전에 `git fetch` 후 합친다.
 
-이 파일은 모든 작업에 필요한 것만 둔다. 분야 결정은 아래 표의 문서에 적고, 결정이 바뀌면 옛 줄을 고친다(덧붙이지 않는다).
+이 파일은 모든 작업에 필요한 것만 둔다. 지난 작업 이력은 `tools/3d/HISTORY.md`(검색용). 분야 결정은 아래 표의 문서에 적고, 결정이 바뀌면 옛 줄을 고친다(덧붙이지 않는다).
 
 ## 구조
 - 3D 본편 원본은 `tools/3d/`. `block3d.html`(지형·건물·셰이더), `gen.js`(섬 생성), `play/*.js`(게임 전체, 이름 순서로 이어 붙여 한 덩어리로 돈다 — 변수 이름 공유), `myhome/`(내 집), `char/`(주민 몸·옷·헤어), `uinote/`(UI 그림·불러오기 화면·타이틀 `title/`).
@@ -13,6 +13,7 @@
 
 ## 올리는 순서
 고친 범위 확인 → 커밋 → main 합치기 → `sw.js` 판 번호 +1 → `perf_log.tsv` 한 줄 → 내 쪽에서 빌드해 페이지 오류 0·폰 화면 확인 → main으로 → 배포 성공 확인. 새 에셋은 `ASSETS.md`에 출처·라이선스 한 줄.
+**커밋하지 않는 것**(2027-01-02 대청소): 비교·PR 그림, 쓰다 버린 시안과 일회용 도구(가지에만 둔다), 빌드가 만드는 `index.html`·`pk/`·루트 `bgm/`·`amb/`. 페이지가 새 파일을 주소로 읽으면 `pages.yml`의 내보낼 목록에도 더한다.
 
 ## 확인 — 고친 범위만
 - 언제나: 페이지 오류 0, 지형 셰이더 텍스처 16장 이하(실제 GPU 한도).
@@ -38,11 +39,11 @@
 | 고칠 것 | 문서 |
 |---|---|
 | 섬 생성·철도·섬 유형 | `GEN.md` |
-| 도로·차·신호 | `ROADS.md`, 판석 `STREET.md` |
-| 계단·난간·불빛·생활 소품 | `ALLEY.md`, 하늘 블록·층층 화단 `SKYB.md`, 신전 정원·물갈기 석재 `PLAZA.md` |
+| 도로·차·신호·판석 | `ROADS.md` |
+| 계단·난간·불빛·생활 소품·하늘 블록·층층 화단·부두·빵집 | `ALLEY.md`, 신전 정원·물갈기 석재 `PLAZA.md` |
 | 땅·경사·밑면 | `TERRAIN.md`, 풀 `GRASS.md`, 물가 `NATURE.md` |
-| 나무·조경·계절 | **`tree.js`·`dogtree.js`·`goorm.js`를 고치면 `bake/README.md`대로 다시 굽는다**, `TREES.md`(끝쪽이 지금 규칙, 앞은 시안 기록), `GARDEN.md`, `SEASON.md` |
-| 건물·시설 | `KMOD.md`, `FACILITY.md`, 부두·빵집 `PIER.md`, 펫 하우스 안쪽 `myhome/petshop.js`·바깥 `myhome/pethouse.js`(머리말), 강아지 나무 `myhome/dogtree.js`, 방의 털 인형·걸친 담요·자켓 `myhome/trace.js`·옷 행거 `myhome/rack.js`(머리말), 크기 기록 `REBALANCE.md` |
+| 나무·조경·계절 | **`tree.js`·`dogtree.js`·`goorm.js`를 고치면 `bake/README.md`대로 다시 굽는다**, `TREES.md`, `GARDEN.md`, `SEASON.md` |
+| 건물·시설 | `KMOD.md`, `FACILITY.md`, 펫 하우스 안쪽 `myhome/petshop.js`·바깥 `myhome/pethouse.js`(머리말), 강아지 나무 `myhome/dogtree.js`, 방의 털 인형·걸친 담요·자켓 `myhome/trace.js`·옷 행거 `myhome/rack.js`(머리말) |
 | 조작·카메라·빛·물속 | `SHOULDER.md`, 몸이 걸리는 자리 `WALK.md` |
 | 인구·방문객 | `PEOPLE.md` |
 | 저장·불러오기 | `SAVE.md` |
