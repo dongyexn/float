@@ -129,7 +129,7 @@ if os.environ.get('REP')=='2':sys.exit()
 # ---- 마무리
 V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concatenate(M.UV);SW=np.concatenate(M.SW);nm=np.array(M.names);tk=np.array(['_턱' in n for n in nm])[K]
 if HK=='pomade':      # 가마 둘레: 뿌리가 한 점에 쌓여 혹과 구덩이가 생긴다 → 겹친 순서는 두고 높이 차이만 줄인다
-    def calm(X):v=X-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];k=1-.42*ss(17,4,np.degrees(np.arccos(np.clip(d@un(WP),-1,1))));r0=H(d)+.006;return np.where((l>r0-.06)[:,None],HO+d*(r0+(l-r0)*k)[:,None],X)
+    def calm(X):v=X-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];k=1-.80*ss(30,6,np.degrees(np.arccos(np.clip(d@un(WP),-1,1))));r0=H(d)+.006;return np.where((l>r0-.06)[:,None],HO+d*(r0+(l-r0)*k)[:,None],X)
     V=calm(V);Vb=calm(Vb)
 for k in range(len(nm)):
     I=np.nonzero(K[Q[:,0]]==k)[0];q=Q[I];n=np.cross(V[q[:,2]]-V[q[:,0]],V[q[:,3]]-V[q[:,1]]);o=(V[q].mean(1)-HO)*(-1 if '_턱' in nm[k] else 1) if '관' not in nm[k] else TN[nm[k]][q[:,0]-np.nonzero(K==k)[0][0]]
@@ -151,7 +151,7 @@ if HK=='pomade':z['SW']=z['SW']*np.where(np.array([n[0] in '안옆' for n in nm]
 if HK=='pomade':print('옆머리 흔들림 최대',float(z['SW'][np.array([n[0] in '안옆' for n in nm])[z['K']]].max()))
 if HK=='pomade':      # 옆 넘김: 가는 동안 색·결 그림·면 방향을 밑머리에 맞춰 경계 없이 녹인다
     from scipy.spatial import cKDTree
-    q_=np.nonzero(np.array([n.startswith('안') for n in nm])[z['K']])[0];j_=cKDTree(un(Vb[:nVb]-HO)).query(un(z['V'][q_]-HO),k=40)[1];az_=np.abs(azel(un(z['V'][q_]-HO))[0]);w_=(ss(.34,.74,z['UV'][q_,1])*ss(52,64,az_))[:,None]
+    q_=np.nonzero(np.array([n.startswith('안') for n in nm])[z['K']])[0];vq_=un(z['V'][q_]-HO);ud_=un(Vb[:nVb]-HO);op_=np.nonzero(np.linalg.norm(Vb[:nVb]-HO,axis=1)>mc(HT,[(azel(ud_)[1]+85)*2,azel(ud_)[0]+180],order=1,mode='nearest')-.005)[0];j_=op_[cKDTree(ud_[op_]).query(vq_,k=40)[1]];az_=np.abs(azel(un(z['V'][q_]-HO))[0]);bd_=np.concatenate([a.reshape(-1,3) for a,_ in BL]);w_=(np.concatenate([b.reshape(-1) for _,b in BL])[cKDTree(bd_).query(vq_)[1]]*ss(52,64,az_))[:,None]
     o[q_]=o[q_]*(1-w_[:,0])+np.maximum(ob[:nVb][j_].mean(1),.66)*w_[:,0];nq=un(nb[:nVb][j_].mean(1));dq=un(z['V'][q_]-HO);cq=ss(.88,.98,(nq*dq).sum(1))[:,None];nq=un(nq*cq+dq*(1-cq));z['N'][q_]=un(z['N'][q_]*(1-.9*w_)+nq*.9*w_)      # 귀 둘레처럼 말려 들어간 밑머리의 면 방향은 빌리지 않는다(검은 얼룩)
     z['UV'][q_]=z['UV'][q_]*(1-w_)+np.array([.5,.80])*w_
 n0=len(z['V']);P=np.r_[z['V'],Vb];N_=np.r_[z['N'],nb];I=np.r_[z['F'],Ib+n0];U=np.r_[z['UV'],np.r_[np.tile([.5,.80],(nVb,1)),Ug] if GR else np.tile([.5,.80],(len(Vb),1))];S=np.r_[z['SW'],np.zeros(nVb),(ss(42,-18,azel(un(Vg-HO))[1])**1.3*.9 if GR else [])];KK=np.r_[z['K']+2,np.zeros(nVb,int),np.ones(len(Vb)-nVb,int)];o=np.r_[o,ob]
