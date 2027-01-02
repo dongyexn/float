@@ -9,7 +9,11 @@ out=head+body[:t]+'\n</head>\n<body>\n<script>window.__PUB=1</script>\n'+body[t:
 # 큰 자료(주민·얼굴·소리…)는 pk/<내용 지문>.bin(gzip)으로 떼어 낸다(2026-12-28): 내용이 같으면 이름도 같아 폰에 남은 것을 그대로 쓰고, 새 판에서는 바뀐 조각만 받는다. 읽는 쪽은 uinote/load/pk.js
 import re,json,gzip,hashlib,shutil
 PK=os.path.join(R,'pk');shutil.rmtree(PK,ignore_errors=True);os.makedirs(PK)
-IDS=('chr','fp-parts','sfx','b15','pets','pool','maps');BIG=150000;_dp=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
+import sys as _s;_s.path.insert(0,os.path.join(D,'bake'));from fp import fp as _fp
+# 미리 구운 나무 등(bake/README.md): 원본 코드의 지문이 맞는 묶음만 싣는다. 안 맞으면 게임이 예전처럼 켤 때 계산한다
+_bk=json.load(open(os.path.join(D,'bake/bake.json')));_ok={g:x for g,x in _bk.items() if x['fp']==_fp(g)};[print('굽기 낡음:',g,'→ python3 tools/3d/bake/bake.py') for g in _bk if g not in _ok]
+_a='<script type="application/json" id="b15">';assert out.count(_a)==1;out=out.replace(_a,'<script type="application/json" id="bake">'+json.dumps(_ok,separators=(',',':'))+'</script>\n'+_a)
+IDS=('bake','chr','fp-parts','sfx','b15','pets','pool','maps');BIG=150000;_dp=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
 def cut(v,out):# JSON 글을 조각내되 이어 붙이면 그대로가 되게. 큰 가지는 들어가서, 큰 잎은 제 조각으로
     t=_dp(v)
     if len(t)<BIG or not isinstance(v,(dict,list)):
@@ -48,7 +52,7 @@ def _one(a,b):
     global out
     assert out.count(a)==1,(out.count(a),a[:60]);out=out.replace(a,b)
 _one('<script id="fp-code">','<script type="text/plain" id="fp-code">')  # 얼굴 자료를 받은 뒤 pk.js가 돌린다
-_one('<script type="module">if(window.__OUT)await new Promise(()=>{});','<script type="module">if(window.__OUT)await new Promise(()=>{});if(window.__TTL)await __TTL.first;await window.__PK();')
+_one('<script type="module">if(window.__OUT)await new Promise(()=>{});','<script type="module">if(window.__OUT)await new Promise(()=>{});if(window.__TTL)await __TTL.first;await window.__PK();'+open(os.path.join(D,'bake/unbake.js'),encoding='utf-8').read())
 _i=out.index('window.__LD');_i=out.index('</script>',_i)+9
 out=out[:_i]+'\n<script>if(!window.__OUT){'+open(os.path.join(D,'uinote/load/pk.js'),encoding='utf-8').read().replace('@LIST@',_dp({k:v for k,v in LIST.items() if v})).replace('@LAZY@',_dp(LAZY))+'}</script>'+out[_i:]
 import shutil;os.makedirs(os.path.join(R,'bgm'),exist_ok=True)

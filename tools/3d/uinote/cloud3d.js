@@ -114,4 +114,5 @@ const NT_=52,trans=(rr,ka,kb,i)=>{const A=parse(ka),B=parse(kb),v=i/NT_,q=Q0(),l
   if(A.wx===B.wx&&A.sea!==B.sea){q.ry=-hump(.15,.35,.7,.95,v)*.18;if(v>.55&&v<.88)q.e='joy';}}
  {const x=accOf(A),y=accOf(B),z={};for(const k in x)z[k]=x[k]&&y[k]?1:x[k]?1-ez(.04,.32,v):y[k]?ez(k==='gl'?.6:.4,k==='gl'?.86:.8,v):0;acc(0,z,q);}
  const per=B.wx==='rain'||A.wx==='rain'?3:1,w=v*per/3+(per===1?v*2/3:0);paintAll(rr,q,TAU*w,w%1,L,A,B,ez(.25,.7,v));};
-return {dry:v=>{o.dry=v;}/* 물방울 없이 굽기(불러오기 그림용) */,NF,NT:NT_,len:c=>c?CLIP[c][0]:NF,draw,trans};};
+return {/* 낮·밤·날씨의 모든 부품을 몇 개씩 한 번 그려 둔다(2027-01-02): 셰이더는 맡겨 두어도 처음 쓰는 장에서 멎는다 — 아침이 되는 순간 .18초 */prime:async(rr,y)=>{const L=[],V=[];sc.traverse(o=>{if(o===sc||o.isLight)return;V.push([o,o.visible,o.frustumCulled]);if(o.isMesh||o.isPoints||o.isLine||o.isSprite)L.push(o);});const A=rr.autoClear;
+ for(let i=0;i<L.length;i+=6){for(const q of V){q[0].visible=!L.includes(q[0]);q[0].frustumCulled=false;}for(const o of L.slice(i,i+6)){o.visible=true;}rr.render(sc,cm);for(const q of V){q[0].visible=q[1];q[0].frustumCulled=q[2];}await y();}rr.autoClear=A;},warm:rr=>rr.compileAsync(sc,cm)/* 셰이더를 먼저 맡긴다 — 첫 장을 그리며 그 자리에서 만들면 켠 직후 게임이 멎는다 */,dry:v=>{o.dry=v;}/* 물방울 없이 굽기(불러오기 그림용) */,NF,NT:NT_,len:c=>c?CLIP[c][0]:NF,draw,trans};};

@@ -130,7 +130,35 @@ def bee():
 def penguin():
     T,TA,B,O=base();O['배']=out(join([belly(B,.2820,.5860,.2120,.48,.40)]),B);O['단추']=out(knobs(B,(.5260,.4620,.3980)),B)
     z0=back(B,.3300)[0][2];X,r=tail(B,[(0,.3200,z0+.022),(0,.3000,z0-.0180),(0,.2760,z0-.0560),(0,.2660,z0-.0760)],[.0580,.0500,.0280,.0060]);Rr=tube_(X,r,.55);O['꼬리']=out(join([solid(B,Rr,[1]*len(Rr),HIP)]),B);return O
-def pajama():
+def berry():
+    """딸기: 씨는 셰이더(uVs 4.4)가 온몸에 찍는다. 목둘레에 꼭지잎 깃"""
+    T,TA,B,O=base();O['단추']=out(knobs(B,(.5000,.4360,.3720)),B);return O
+def turtle():
+    """아기 거북: 등에 도톰한 등딱지. 판은 봉긋하고 사이가 파이며, 둘레에 배와 같은 색 단"""
+    T,TA,B,O=base();O['배']=out(join([belly(B,.2820,.5660,.1900,.46,.44)]),B);O['단추']=out(knobs(B,(.5200,.4560,.3920)),B)
+    q,n=back(B,.4400);w=B.wt(q);z=un(n*[0,.5,1]);y=un(np.array([0,1.,0])-z*z[1]);x=np.array([1.,0,0]);c=q-z*.0100;RX,RY,D=.1330,.1480,.0860
+    S_=[(0,.60),(0,0),(0,-.60)]+[(a,b) for a in(.62,-.62) for b in(.34,-.34)]+[(np.sin(a)*1.16,np.cos(a)*1.16) for a in(np.arange(12)+.5)/12*2*np.pi];S_=np.array(S_);m=96;th=np.arange(m)/m*2*np.pi;R=[];K=[]
+    for h in np.r_[-.55,-.25,np.linspace(0,1.52,40)]:   # 밑면 → 둘레 → 꼭대기
+        t=max(h,0);r=np.cos(t) if h>=0 else 1+h*1.2;ar=(np.pi/2-t)/(np.pi/2);u,v=np.sin(th)*ar,np.cos(th)*ar;d=np.sort(np.hypot(u[:,None]-S_[:,0],v[:,None]-S_[:,1]),1);e=sm(.02,.17,d[:,1]-d[:,0]) if h>0 else 0*th+.6;f=1+(e-.5)*.085
+        R.append(c+np.outer(np.sin(th)*RX*r*f,x)+np.outer(np.cos(th)*RY*r*f,y)+np.outer((np.sin(t)*D if h>=0 else h*.030)*f,z));K.append(.58+.42*sm(.05,.75,e) if h>0 else 0*th+.7)
+    P,Q,k,_=loft(R,np.array(K));P,Q=np.array(P),np.array(Q);a=P[Q]-P.mean(0);v=(np.cross(a[:,0],a[:,1])*a[:,2]).sum()+(np.cross(a[:,0],a[:,2])*a[:,3]).sum();Q=Q[:,::-1] if v<0 else Q;O['등딱지']=out(join([(P,Q.tolist(),np.repeat(w[None],len(P),0),k)]),B)
+    X=np.array([c+x*np.sin(t)*RX*1.03+y*np.cos(t)*RY*1.03+z*.001 for t in np.linspace(0,2*np.pi,97)[:-1]]);R=[]
+    for i in range(96):t=un(X[(i+1)%96]-X[i-1]);o=un(np.cross(t,z));a=np.arange(14)/14*2*np.pi;R.append(X[i]+np.outer(np.cos(a)*.0165,o)+np.outer(np.sin(a)*.0125,z))
+    P=np.vstack(R);Q=[[i*14+j,((i+1)%96)*14+j,((i+1)%96)*14+(j+1)%14,i*14+(j+1)%14] for i in range(96) for j in range(14)];f=Q[0];
+    if np.cross(P[f[2]]-P[f[0]],P[f[3]]-P[f[1]])@(P[f[0]]-X[0])<0:Q=[g[::-1] for g in Q]
+    O['등단']=out(join([(P,Q,np.repeat(w[None],len(P),0),[1.]*len(P))]),B)
+    z0=back(B,.3000)[0][2];X,r=tail(B,[(0,.2960,z0+.016),(0,.2860,z0-.0200),(0,.2700,z0-.0480),(0,.2640,z0-.0620)],[.0340,.0300,.0180,.0040]);Rr=tube_(X,r,.85);O['꼬리']=out(join([solid(B,Rr,[1]*len(Rr),HIP)]),B);return O
+def lion():
+    """사자: 크림색 배, 갈기 색 털 소매단, 끝에 술이 달린 꼬리"""
+    from santa import hemfur
+    from skirt import lump
+    T,TA,B,O=base();O['배']=out(join([belly(B,.2820,.5660,.1900,.46,.44)]),B);O['단추']=out(knobs(B,(.5200,.4560,.3920)),B);O['털단']=out(join(hemfur(T,TA,U(O['소매단']['p'],'<i2').reshape(-1,3)/16384.,.0165,1.30)),T)
+    z0=back(B,.3200)[0][2];X,r=tail(B,[(0,.3160,z0+.010),(0,.3080,z0-.0300),(0,.2700,z0-.0900),(0,.2560,z0-.1400),(0,.2950,z0-.1750),(0,.3350,z0-.1780)],[.0190,.0165,.0150,.0145,.0140,.0120]);Rr=tube_(X,r);O['꼬리']=out(join([solid(B,Rr,[1]*len(Rr),HIP)]),B)
+    e=X[-1];d=un(np.array([0,1.,-.12]));y=un(np.cross(d,[1.,0,0]));R=[];K=[];m=40
+    for t in np.linspace(.01,.995,22):
+        h=.0400*(t**.55)*(1-t**2.4)**.62*1.5+.0008;a=np.arange(m)/m*2*np.pi;p=e+d*(.1050*t-.0140);g=np.outer(np.cos(a),[1.,0,0])+np.outer(np.sin(a),y);l=.5+.5*np.cos(a*7+t*2.4);f=1-.20*(1-l)*sm(.1,.5,t);R.append(p+g*(h*f)[:,None]);K.append(.84+.16*l)
+    P,Q,k,_=loft(R,np.array(K));P,Q=np.array(P),np.array(Q);a=P[Q]-P.mean(0);v=(np.cross(a[:,0],a[:,1])*a[:,2]).sum()+(np.cross(a[:,0],a[:,2])*a[:,3]).sum();Q=Q[:,::-1] if v<0 else Q;O['꼬리술']=out(join([(P,Q.tolist(),np.repeat(HIP[None],len(P),0),k)]),B);return O
+def pajama(kind='오버긴'):
     """파자마: 단추를 끝까지 잠그지 않는 오픈 깃(캠프 칼라) — 목 뒤에서 눕는 깃 한 장과 앞으로 젖혀진 라펠이 노치에서 만난다. 배색 바이핑, 단추 셋"""
     T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};VB=.5080;V=lambda y:max(.0008,.0420*max(0,(y-VB)/(.598-VB))**.95);G=[];N=[]
     for y in np.linspace(.5840,VB-.002,14):r=[T.at(x*(V(y)+.0060+.0100*sm(.580,.600,y)),y) for x in np.linspace(-1,1,11)];G.append([q for q,_ in r]);N.append([n for _,n in r])
@@ -174,7 +202,8 @@ def pajama():
     O['깃']=out(join(L),T)
     ys=np.linspace(VB-.001,.3160,40);E.append(ribbon(TB,[TB.at(.0150*sm(VB,VB-.016,y)+.0006,y)[0] for y in ys],.0018,.0006,.0022))
     O['주머니']=out(join([patch(T,.0720,.4870,.0600,.0700,rd=.16,th=.0036,nu=19,nv=19)]),T);E.append(ribbon(TB,[T.at(x,.5110)[0]+T.at(x,.5110)[1]*.0030 for x in np.linspace(.0437,.1003,18)],.0020,.0036,.0022))
-    E+=sleeve(TA,.1600,.1632,.0034);O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4860,.4320,.3780)],r=.0078,of=.0030)),T);return O
+    if kind=='오버긴':E+=sleeve(TA,.1600,.1632,.0034)
+    O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4860,.4320,.3780)],r=.0078,of=.0030)),T);return O
 if __name__=='__main__':
-    R={'공룡잠옷':dino,'꿀벌잠옷':bee,'펭귄잠옷':penguin,'파자마':pajama};N_=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(R);W={k:R[k]() for k in N_}
+    R={'딸기잠옷':berry,'사자잠옷':lion,'거북잠옷':turtle,'공룡잠옷':dino,'꿀벌잠옷':bee,'펭귄잠옷':penguin,'파자마':pajama};N_=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(R);W={k:R[k]() for k in N_}
     J=json.load(open(GJ));J['one'].update(W);J['n2']['long']=LONG or J['n2'].get('long');RF.clear();RF['오버긴']=[(k,n) for k in W for n in('소매단','소매줄') if n in W[k]];refit(J);json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:{a:len(U(b['i'],'<u2'))//6 for a,b in v.items()} for k,v in W.items()})
