@@ -55,7 +55,7 @@ IDM=np.full(A_.shape,-1);LN=[]      # 방향마다 맨 위에 보이는 가닥 �
 M=Mesh();W=un(X3(491,440,95)[0]-HO);W[0]=0;W=un(W);one=lambda *s:np.ones(s)
 def curveP(P,nr,lin=0):      # 점들을 지나는 매끈한 곡선
     l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];f=np.linspace(0,1,300);from_=__import__('scipy.interpolate',fromlist=['x']).CubicSpline;lc=np.r_[0,np.cumsum(np.sqrt(np.linalg.norm(np.diff(P,axis=0),axis=1)))];q=from_(lc/lc[-1],P,axis=0,bc_type='natural')(f);q_=g1(np.concatenate([2*q[:1]-q[30:0:-1],q,2*q[-1:]-q[-2:-32:-1]]),8,axis=0)[30:-30];w_=np.minimum(1,np.minimum(f,1-f)*12)[:,None];q=q*(1-w_)+q_*w_;l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];t=np.linspace(0,1,nr);t=t if lin else np.where(t>.55,.55+.45*np.clip(np.sin((t-.55)/.45*np.pi/2),0,1)**.9,t);t[-1]=1;return np.stack([np.interp(t*l[-1],l,q[:,i]) for i in range(3)],1),t
-def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.55,th=.016,bg=.0085,gap=.003,nr=26,nc=9,tw=.35,sw=1.,cov=0.,tuck=0.,low=0,under=0,rt=None,roll=0.,turn=235.,dome=None,rb=0.,lim=0,fw=0.,rd=0.):
+def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.55,th=.016,bg=.0085,gap=.003,nr=26,nc=9,tw=.35,sw=1.,cov=0.,tuck=0.,low=0,under=0,rt=None,roll=0.,turn=235.,dome=None,rb=0.,lim=0,fw=0.,rd=0.,cm=0):
     """view 그림(F 앞·S 옆·B 뒤)에서 딴 중심선 pts(시안 화소, 뿌리→끝), w 폭(화소). fl 끝이 면 밖으로 튕기는 높이, cov 뿌리 쪽을 이만큼 눌러 윗가닥 밑에 숨긴다, sg=-1이면 좌우를 뒤집는다"""
     h=h or H;nr=nr+(8 if tier==1 else 0)+(8 if roll else 0);w0=w0 if tier!=2 or w0!=.55 else .16;D=pick(view,pts,h) if view!='D' else np.asarray(pts,float)
 
@@ -70,6 +70,8 @@ def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.
     wr=w*1.14*SC/PXU/.42;wd=.5*wr*(w0+(1-w0)*ss(0,.34,l))*np.clip(1-np.clip((l-(.42 if not roll else .60))/(.58 if not roll else .40),0,1)**tp,.004,1)
     x=np.linspace(-1,1,nc-2);x=np.r_[-1,-.965,x[1:-1],.965,1]
     if gv:x=np.sort(np.r_[[q for q in x if min(abs(q-g) for g in gv)>.07],[g-.03 for g in gv],[g+.03 for g in gv]]);nc=len(x)
+    if cm:      # 빗결: 간격이 고르지 않은 얕은 골 cm개. 골마다 세로줄 셋만 더한다
+        rg_=np.random.default_rng(len(LN)*7+cm);vc=np.linspace(-.82,.82,cm)+rg_.uniform(-.09,.09,cm);vd=rg_.uniform(.6,1.25,cm);x=np.sort(np.r_[[q for q in x if min(abs(q-v) for v in vc)>.055 or abs(q)>.96],vc-.045,vc,vc+.045]);x=x[np.r_[True,np.diff(x)>.004]];nc=len(x)
     # 안쪽 가장자리는 휘는 반지름을 넘지 못한다(넘으면 면이 접혀 칼집이 난다)
     ds_=np.maximum(np.linalg.norm(np.gradient(c,axis=0),axis=1),1e-6);kp=g1((np.gradient(tg,axis=0)*b).sum(1)/ds_,1.,mode='nearest');lm=lambda s_:np.minimum(g1(MN(np.minimum(np.tan(wd),.92/np.maximum(s_*kp,1e-3)),5),1.8,mode='nearest'),np.tan(wd)) if roll or lim or dome is not None else np.tan(wd)
     d=un(c[:,None]+b[:,None]*np.where(x[None]>0,x[None]*lm(1)[:,None],x[None]*lm(-1)[:,None])[...,None]);wn=np.clip(wd/np.radians(6.5),.05,1)[:,None]
@@ -80,6 +82,7 @@ def lock(nm,view,pts,w,tier=2,dz=0.,fl=0.,sg=1,gv=(),h=None,root=.16,tp=1.3,w0=.
         e=np.r_[-1,sorted(gv),1];o=np.zeros(nc)
         for a_,b_ in zip(e[:-1],e[1:]):m=(x>=a_-1e-9)&(x<=b_+1e-9);o[m]=(x[m]-a_)/(b_-a_)-.5
         r=r+.0065*o[None]*wn*ss(.15,.45,T)*ss(1,.9,T)
+    if cm:r=r-.0024*sum(q*np.clip(1-np.abs(x-v)/.046,0,1) for v,q in zip(vc,vd))[None]*wn*ss(.03,.16,T)*ss(1,.82,T)
     if dome is not None:r=r+dome[2]*np.clip(1-(np.arccos(np.clip(d@(dome[0]*[sg,1,1]),-1,1))/dome[1])**2,-.6,1)      # 뭉치 하나가 둥글게 부푼다
     up=ss(0,root,T) if tier<3 else 1.-under
     ng=np.maximum(lo+gap-r,0)*(lo>0);ng=MX(ng,(3,5));ng=g1(g1(ng,2.2,axis=0,mode='nearest'),1.6,axis=1,mode='nearest');r=r+np.minimum(ng,.08)*up
@@ -138,12 +141,16 @@ for _ in range(2):
 AO=np.minimum(AO,.74);wC=ss(.30,.12,aw);AO=AO*(1-wC)+.33*wC;UV=np.stack([UV[:,0]*(1-wC)+.5*wC,UV[:,1]*(1-wC)+.3*wC],1)
 z=opt.cull(dict(V=V,Q=Q,N=N1,UV=UV,AO=AO,SW=SW,K=K,names=nm),extra=(Vb,Ib),fine=True,must=np.array([n=='윗판' for n in nm])[K[Q[:,0]]]&(V[Q][:,:,1].min(1)>1.36)|(np.array([n.startswith('안') for n in nm])[K[Q[:,0]]]&(UV[Q][:,:,1].max(1)<.42)));tk=np.array(['_턱' in n for n in nm])[z['K']]
 o=1-.24*np.clip((z['AO']-.30)/.6,0,1);o=np.where(np.array(['관' in n for n in nm])[z['K']],np.maximum(o,.86),np.where(tk,o*.90,o))
-if HK=='pomade':z['SW']=z['SW']*np.where(np.array([n[0] in '안옆' for n in nm])[z['K']],0,1)      # 살에 붙은 옆머리는 흔들리지 않는다(밑머리와 따로 논다)
-if HK=='pomade':print('옆머리 흔들림 최대',float(z['SW'][np.array([n[0] in '안옆' for n in nm])[z['K']]].max()))
 if HK=='pomade':o=np.maximum(o,1-.24*ss(50,25,azel(un(z['V']-HO))[1]))
 ob=(1-.40*np.clip((Ab-.30)/.6,0,1))*.92;ob[nVb:]=Og if GR else 0
 v_=un(z['V']-HO);z['SW']=ss(42,-18,azel(v_)[1])**1.3*(1-.72*ss(58,82,np.abs(azel(v_)[0])))*.9      # 흔들림은 높이 하나로(겹친 가닥끼리 세기가 다르면 흔들릴 때 서로 뚫는다)
+if HK=='pomade':z['SW']=z['SW']*np.where(np.array([n[0] in '안옆' for n in nm])[z['K']],0,1)      # 살에 붙은 옆머리는 흔들리지 않는다(밑머리와 따로 논다)
+if HK=='pomade':print('옆머리 흔들림 최대',float(z['SW'][np.array([n[0] in '안옆' for n in nm])[z['K']]].max()))
 n0=len(z['V']);P=np.r_[z['V'],Vb];N_=np.r_[z['N'],nb];I=np.r_[z['F'],Ib+n0];U=np.r_[z['UV'],np.r_[np.tile([.5,.80],(nVb,1)),Ug] if GR else np.tile([.5,.80],(len(Vb),1))];S=np.r_[z['SW'],np.zeros(nVb),(ss(42,-18,azel(un(Vg-HO))[1])**1.3*.9 if GR else [])];KK=np.r_[z['K']+2,np.zeros(nVb,int),np.ones(len(Vb)-nVb,int)];o=np.r_[o,ob]
+if HK=='pomade':      # 제품으로 고정한 머리: 전체를 약하게, 옮겨 심은 뒷가닥까지 같은 높이면 같은 세기(다르면 흔들릴 때 서로 뚫는다)
+    a_,e_=azel(un(P-HO));sf=ss(42,-18,e_)**1.3*(1-.72*ss(58,82,np.abs(a_)))*.9*.38;on_=np.r_[~np.array([n[0] in '안옆' for n in nm])[z['K']],np.zeros(nVb,bool),np.ones(len(Vb)-nVb,bool)];S=np.where(on_,sf,0.)
+if os.environ.get('SWT'):      # 흔들림 시험: 게임의 최대 흔들림만큼 밀어 본 모양
+    q_=np.array([float(v) for v in os.environ['SWT'].split(',')]);nr_=un(P-HO);di=S[:,None]*q_[None];ra=(di*nr_).sum(1,keepdims=True);P=P+di-nr_*np.minimum(ra,0)*.88      # 안쪽으로는 12%만(게임과 같다)
 Pi=warp.inv(P);print('되돌림 오차',np.abs(warp.fwd(Pi)-P).max(),'자리',P.min(0).round(3),P.max(0).round(3),'삼각형',len(I),'점',len(P),'가닥',len(nm)//2)
 b_=lambda v:base64.b64encode(np.ascontiguousarray(v).tobytes()).decode();h=dict(next(h for h in J['hairs'] if h['id']=='seethru'))
 h.update(lg=0,ec=1,**META,inn='',bb=1,p=b_(np.round(Pi*16384).astype('<i2')),n=b_(np.round(N_*127).astype('i1')),i=b_(I.astype('<u2')),uv=b_(np.round(np.clip(U,0,1)*65535).astype('<u2')),sw=b_(np.uint8(np.clip(S,0,1)*255)),k=b_(KK.astype('u1')),ao=b_(np.uint8(np.clip(o,0,1)*250)),lk=[]);h.pop('lg')
