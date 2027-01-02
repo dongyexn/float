@@ -89,6 +89,7 @@ FURN.wald=o=>{const {hw,c}=o,hi=wallHi(),h=wallH(),v=o.P.v||0;
  jamb(o,v===3?'#8a684f':'#f4ead8',hw,hi);if(v!==3)shoul(o,hw,hi);if(!rm())door1({...o,G:X(o.G,M4(-hw+JW+.003,0,0))});};
 MOV.wald=({g,P,mk,w})=>{if(P.v===2)return null;const h=new THREE.Group(),m=mk(o=>door1(o));m.traverse(e=>{e.castShadow=true;});h.position.set(-w/2+JW+.003,0,0);h.add(m);g.add(h);let a=P._dr||0,to=0;const q=new THREE.Vector3();return (t,dt,E)=>{/* 주민이 다가오면 가는 쪽으로 열리고, 지나가면 닫힌다 */const p=E&&E.who;let near=false;if(p){const c=Math.cos(g.rotation.y),n=Math.sin(g.rotation.y),dx=p.x-g.position.x,dz=p.z-g.position.z;q.set(dx*c-dz*n,0,dx*n+dz*c);near=Math.abs(q.x)<.26&&Math.abs(q.z)<(to?.40:.32);if(near&&!to)to=q.z>0?1:-1;}if(!near&&to&&Math.abs(q.z)>.34||!p)to=0;const d=to*1.75-a;if(Math.abs(d)>.002){a+=d*Math.min(1,dt*(to?9:5));}else a=to*1.75;Object.defineProperty(P,'_dr',{value:a,enumerable:false,configurable:true,writable:true});h.rotation.y=a;};};
 
+Object.assign(K.W3,{bx,T,DH,HI,LOW,wallHi,wallH,ends,capW,shade,wEnd,slab,jamb,shoul,JW});/* apt.js가 쓴다 */
 /* ================= 나눠 짜는 주방: 옆에 붙이면 상판이 이어진다 ================= */
 const top3=(o,v,x0,x1,z0=-.1246,z1=.117)=>v?bx(o,'flat',x0,x1,.200,.226,z0,z1,.005,'#f4f0e8'):bx(o,'fwd',x0,x1,.198,.226,z0,z1,.007,'#e2b27c');
 const splash=(o,v,x0,x1)=>o.tb||bx(o,'flat',x0,x1,.222,.247,-.1165,-.094,.007,v?'#e9e4da':'#f7f3ea');
