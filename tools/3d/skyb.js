@@ -1,4 +1,4 @@
-/* 하늘 블록(2026-12-27, SKYB.md): 하늘섬 집 앞길에서 마을까지 잇는 흰 돌·구름·금빛 소품과 층층 화단.
+/* 하늘 블록(2026-12-27, ALLEY.md): 하늘섬 집 앞길에서 마을까지 잇는 흰 돌·구름·금빛 소품과 층층 화단.
    alley.js가 읽어 제 목록에 더한다(재질·저장·이웃 번호는 모두 골목 블록과 같다). 앞 = +z, y=0이 땅 윗면 */
 window.__SKYB=(THREE,H)=>{const {Bd,C,V3,hs,PI,LH,NS,sides,sub,E,bushAt,five,K3}=H;
 const M={st:'#e6e0d6',stD:'#c3c4d2',stL:'#f1ece2',gd:'#d9b264',gdD:'#b98f46',vn:'#6f9f5c',vnD:'#567f49',mo:'#8aa35c',sk:'#a9c9ea',sh:'#f3d9cf'};
