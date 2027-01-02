@@ -46,6 +46,9 @@ def proj(f,X,n=3,lock=None):
     return X
 FIT['pj']=dict(x=[.1200,.1445,0],f=[.1870,.1745,.0006],b=[.0072,.0110,-.0004],g=[.0030,.0045],n=2.35)   # 파자마: 밑단까지 곧게 넓은 통
 FIT['board']=dict(x=[.1194,.1475,.0006],f=[.1856,.1640,.0010],b=[.0080,.0200,-.0005],g=[.0030,.0046],n=2.40)   # 래시가드와 입는 수영 반바지: 통이 넉넉하다
+# 카고(2027-01-02): 밑단까지 넉넉한 통. 코듀로이: 허벅지는 넉넉하고 밑단은 살짝 모인다
+FIT['cargo']=dict(x=[.1200,.1490,.0016],f=[.1868,.1740,.0014],b=[.0070,.0100,-.0006],g=[.0030,.0045],n=2.45)
+FIT['cord']=dict(x=[.1194,.1392,.0026],f=[.1858,.1700,.0020],b=[.0078,.0140,-.0012],g=[.0030,.0042],n=2.38)
 KO,KI=30,12   # 바깥 칸(앞 가운데→뒤 가운데), 가랑이 안쪽 칸
 def build(kind,hem,cuff=None,boot=None,puff=False,top=.392):
     if boot:cuff=boot;hem=boot[0]   # 부츠·장화: 다리통은 그대로 내려와 입구 바로 위에서 말려 들어간다(좁히면 다리 모양이 무너졌다)
@@ -80,6 +83,9 @@ def build(kind,hem,cuff=None,boot=None,puff=False,top=.392):
     for a,b in zip(rings[:-1],rings[1:]):
         m=len(a)
         for k in range(m):Q.append([a[k],b[k],b[(k+1)%m],a[(k+1)%m]])
+    uc=np.zeros(len(V));   # 세로줄 번호(앞 가운데 0 → 뒤 가운데 1, 안쪽은 되돌아온다): 코듀로이 골이 이 줄을 따라 흐른다
+    for r in rows:uc[r]=np.arange(KO+1)/KO
+    for r in rings:uc[r]=np.r_[np.arange(KO+1)/KO,1-np.arange(1,KI)/KI]
     X=np.array(V);Qn=np.array(Q);x0=np.zeros(len(X),bool);x0[[r[0] for r in rows]+[r[-1] for r in rows]+inn]=1;fy=np.zeros(len(X),bool);fy[rows[0]]=1;fy[rings[-1]]=1
     if cuff:
         for r in rings[-9:]:fy[r]=1
@@ -137,7 +143,7 @@ def build(kind,hem,cuff=None,boot=None,puff=False,top=.392):
     W=W[src];J=np.argsort(-W,axis=1)[:,:4];w=np.take_along_axis(W,J,1);w/=w.sum(1)[:,None];wi=np.round(w*255).astype(int);wi[:,0]+=255-wi.sum(1)
     e=edges(Q);L=np.linalg.norm(X[A[:,0]]-X[A[:,1]],axis=1);q=X[Q];n1=np.cross(q[:,1]-q[:,0],q[:,3]-q[:,0]);n2=np.cross(q[:,3]-q[:,2],q[:,1]-q[:,2])
     print(kind,'cuff' if cuff else '','boot' if boot else '','반쪽 점',len(X),'면',len(Q),'변 mm',np.percentile(L*1000,[1,50,99]).round(1),'셋 이상',sum(v>2 for v in e.values()),'뒤집힘',int(((n1*n2).sum(1)<0).sum()),'가랑이',round(float(ym),4),'겉면 어긋남 mm',round(float(np.abs(f(X[~fold])).max()*1000),3))
-    return dict(p=X,n=N,q=Q,j=J,w=wi,f=fold)
+    return dict(p=X,n=N,q=Q,j=J,w=wi,f=fold,u=uc[src])
 b64=lambda a,t:base64.b64encode(np.asarray(a).astype(t).tobytes()).decode()
 def main():
     O={}
@@ -146,6 +152,9 @@ def main():
         for b in BOOT:O[k+'|'+b]=build(k,0,boot=BOOT[b])
     O['pj']=build('pj',.0763)
     for b in BOOT:O['pj|'+b]=build('pj',0,boot=BOOT[b])
+    for k in('cargo','cord'):
+        O[k]=build(k,.0763)
+        for b in BOOT:O[k+'|'+b]=build(k,0,boot=BOOT[b])
     O['shorts']=build('shorts',.2100)
     O['board']=build('board',.1900)
     for c in CUFF:O['jogger|'+c]=build('jogger',CUFF[c][0],cuff=CUFF[c],puff=True)
@@ -153,7 +162,7 @@ def main():
     for c in CUFF:O['onesie|'+c]=build('onesie',CUFF[c][0],cuff=CUFF[c],top=.312)
     for b in BOOT:O['onesie|'+b]=build('onesie',0,boot=BOOT[b],top=.312)
     G=json.load(open(GJ));tri=lambda Q:np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]],1).reshape(-1)
-    G['n2']['pants']={k:dict(T=[FIT[k.split('|')[0]][q] for q in 'xfb'],p=b64(np.round(d['p'].ravel()*65536).astype(int)&65535,'<u2'),n=b64(np.round(d['n'].ravel()*127),'i1'),i=b64(tri(d['q']),'<u2'),j=b64(d['j'],'u1'),w=b64(d['w'],'u1'),f=b64(d['f'],'u1')) for k,d in O.items()}
+    G['n2']['pants']={k:dict(T=[FIT[k.split('|')[0]][q] for q in 'xfb'],p=b64(np.round(d['p'].ravel()*65536).astype(int)&65535,'<u2'),n=b64(np.round(d['n'].ravel()*127),'i1'),i=b64(tri(d['q']),'<u2'),j=b64(d['j'],'u1'),w=b64(d['w'],'u1'),f=b64(d['f'],'u1'),**(dict(u=b64(np.round(d['u']*255),'u1')) if k.startswith('cord') else {})) for k,d in O.items()}
     json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print('바지',len(json.dumps(G['n2']['pants'])))
     return O
 if __name__=='__main__':
