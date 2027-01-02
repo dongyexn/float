@@ -90,12 +90,10 @@ def button(T,x,y,r,of,back=0):
     """테가 도드라진 넓적한 단추"""
     q,n=T.at(x,y,back);return solid(T,disc(q+n*of,n,[(r*.94,-.0020),(r,-.0002),(r*.97,.0012),(r*.84,.0017),(r*.74,.0010),(r*.40,.0008)],20),[.62,.9,1,1.,.80,.90],T.wt(q))
 def trench():
-    """레퍼런스: 넓게 벌어진 더블 단추, 한쪽이 덮는 곧은 앞선, 어깨의 건플랩과 등판, 견장, 조인 허리띠와 네모 버클, 비스듬한 입술 주머니, 소매 띠. 깃과 몸판은 블레이저(jacket.py suit)의 것 그대로"""
-    T,TB,TA=skin('트렌치');mend(TB,.1840);mend(T,.1840);O={};Y0,Y1=.3860,.4080
+    """사진에서: 넓게 벌어진 더블 단추, 한쪽이 덮는 곧은 앞선, 견장, 조인 허리띠와 네모 버클, 비스듬한 입술 주머니, 소매 띠. 깃과 몸판은 블레이저(jacket.py suit)의 것 그대로"""
+    T,TB,TA=skin('트렌치');mend(TB,.1840);O={};Y0,Y1=.3860,.4080
     le=lambda x:float(np.interp(abs(x),[0,.004,.036,.072,.101,.117],[.4562,.4562,.4690,.4890,.5130,.5390]))   # 라펠 아랫선
     O['앞판']=out(join([plate(TB,-.0500,.0300,lambda x:le(x)+.0035,.1842,th=.0028,sb=0,fr=1,ft=1,nu=13,nv=44)]),T)
-    O['건플랩']=out(join([plate(T,.0300,lambda v:.1225+.0070*v,lambda x:le(min(x,.114))+.0006,lambda x:float(PI([.030,.060,.090,.1265],[.4560,.4560,.4640,.4860])(x)),th=.0024,fl=1,ft=1,fr=1,nu=26,nv=14,fw=.10)]),T)
-    O['등판']=out(join([plate(T,lambda v:-.1180-.0095*v,lambda v:.1180+.0095*v,lambda x:.5960-.0140*(abs(x)/.118)**4,lambda x:.4560+.0300*(abs(x)/.118)**2.2,th=.0028,ft=1,fl=1,fr=1,nu=40,nv=24,back=1,fw=.06)]),T)
     O['큰단추']=out(join([button(TB,s*.0300,y,.0078,.0040) for y in(.4330,.3480,.2900) for s in(1,-1)]),T)
     O['띠']=out(join([ring(TB,Y0,Y1,bump=lambda p:.0030*float(sm(-.075,-.045,p[0])*sm(.062,.040,p[0]))*(p[2]>.13))]),T)
     yc=(Y0+Y1)/2;q,n=mid(TB,yc);n=un(n);u=np.array([1.,0,0]);v=np.cross(n,u);w=TB.wt(TB.at(.008,yc)[0]);m=32;a=np.arange(m)/m*2*np.pi;r=(np.abs(np.cos(a))**7+np.abs(np.sin(a))**7)**(-1/7);h=(Y1-Y0)/2
@@ -125,7 +123,7 @@ def duffle():
     O['뚜껑']=out(join([plate(TB,s*.0840-.0370,s*.0840+.0370,.3520,.3230,th=.0050,of=.0024,nu=13,nv=8,rc=.0080) for s in(1,-1)]),T)
     O['소매띠']=out(join(cuff(TA,.1590,.1715,th=.0030)),T)
     G=[];C_=[];B=[]
-    for y in(.4900,.4250,.3600):
+    for y in(.5530,.4887,.4243,.3600):
         q,n=mid(TB,y);n=un(n);ux=np.array([1.,0,0]);vx=np.cross(n,ux);w=TB.wt(TB.at(.012,y)[0])
         for s in(1,-1):   # 가죽: 바깥이 둥근 잎 모양, 안쪽은 곧다
             p,m=TB.at(s*.0430,y);uu=un(np.array([s,0,0])-m*(m[0]*s));vv=np.cross(m,uu);a=np.linspace(-np.pi/2,np.pi/2,15);X=[(-.0110+.0290*np.cos(t)**.85,.0132*np.sign(np.sin(t))*abs(np.sin(t))**.80) for t in a]+[(-.0130,.0074),(-.0135,0),(-.0130,-.0074)];B.append(slab(T,p+m*.0034*(s<0 or 1),m,uu,vv,X,.0024,TB.wt(p)))

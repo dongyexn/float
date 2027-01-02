@@ -7,16 +7,16 @@ def skin(k):
     def sub(m):
         t=I[m];u,v=np.unique(t,return_inverse=True);g=lambda k,T_,w,s_:(U(q[k],T_).reshape(-1,w)[u]/s_);T=Tee(dict(p=p[u].ravel(),n=g('n','i1',3,127.).ravel(),i=v.reshape(-1),j=g('j','u1',4,1).astype(int).ravel(),w=g('w','<u2',4,65535.).ravel()));T.g=g('g','u1',1,255.).ravel();return full(T)
     wj=U(q['w'],'<u2').reshape(-1,4)/65535.;aw=(wj*np.isin(U(q['j'],'u1').reshape(-1,4),[5,6,7,8,9,10,11,12,23,24,25,26])).sum(1);I6=I.reshape(-1,6);arm=((aw[I6].mean(1)>.40)&(np.abs(p[I6][:,:,0]).mean(1)>.10)).repeat(2);return sub(np.ones(len(I),bool)),sub(~arm),sub(arm)
-def strip(T,y0,y1,hw,th,of=.0004,n=54,x0=0.):
+def strip(T,y0,y1,hw,th,of=.0004,n=54,x0=0.,nar=0.):
     """세로 덮개: 네모난 끝. 가운데 줄이 아니라 겉면 전체에서 자리를 받는다"""
     us=(-1,-.93,-.55,0,.55,.93,1);G=[];N=[]
-    for y in np.linspace(y0,y1,n):r=[T.at(x0+hw*u if u else .0080,y) for u in us];r[3]=((r[2][0]+r[4][0])/2+un(r[2][1]+r[4][1])*.0006,un(r[2][1]+r[4][1]));G.append([q*[1,1,1] for q,_ in r]);N.append([m for _,m in r])
+    for y in np.linspace(y0,y1,n):h_=hw/(1+nar*sm(.325,.235,y));r=[T.at(x0+h_*u if u else .0080,y) for u in us];r[3]=((r[2][0]+r[4][0])/2+un(r[2][1]+r[4][1])*.0006,un(r[2][1]+r[4][1]));G.append([q*[1,1,1] for q,_ in r]);N.append([m for _,m in r])
     G,N=np.array(G),np.array(N);G[:,3,0]=x0
     for _ in range(3):G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4;N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
-    N=un(N);return sheet(G+N*of,N,[T.wt(x) for x in G.reshape(-1,3)],th)
+    N=un(N);W=np.array([T.wt(x) for x in G.reshape(-1,3)]).reshape(len(G),len(us),-1);return sheet(G+N*of,N,list(W.reshape(-1,W.shape[2])),th)   # nar: 게임 체형은 허벅지 높이에서 옆으로 벌어져 덮개 밑이 퍼진다. 그만큼 미리 좁힌다
 def rain():
     T,TB,TA=skin('우비');O={}
-    O['앞단']=out(join([strip(TB,.6060,.1975,.0168,.0044)]),T)
+    O['앞단']=out(join([strip(TB,.6060,.1975,.0168,.0044,nar=.62)]),T)
     S_=[]
     for y in(.5450,.4680,.3910,.3140):
         (a,n),(b,m)=TB.at(.0090,y),TB.at(-.0090,y);n=un(n+m);q=(a+b)/2;S_.append(solid(T,disc(q+n*.0056,n,[(.0084,-.0030),(.0090,.0006),(.0078,.0026),(.0040,.0034)],18),[.7,1,1,1],TB.wt(a)))
@@ -24,7 +24,7 @@ def rain():
     O['주머니']=out(join([patch(TB,s*.0830,.3290,.0620,.0560,th=.0044,rd=.26) for s in(1,-1)]),T)
     O['뚜껑']=out(join([patch(TB,s*.0830,.3580,.0680,.0210,th=.0080,rd=.30) for s in(1,-1)]),T)
     O['깃']=out(join([stand(T,.0230)]),T)
-    O['후드']=hood(T)
+    O['후드']=hood(T,sink=.0100)
     return O
 def hood(T,e=.0015,sink=0.):
     """벗어서 등 뒤로 넘긴 모자: 후드티의 후드(knit.hood, 자켓 위로 꺼낸 것)를 이 옷 겉면까지 넓혀 얹는다. 앞은 두 자락이 가운데를 지나 엇갈려 겹친다 — 두 끝을 벌려 두면 목 앞에 소시지 두 개가 뜬다(2027-01-01 사용자)"""
