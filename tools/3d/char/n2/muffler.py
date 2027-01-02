@@ -1,6 +1,6 @@
 """털목도리(2027-01-01, 펫과 커플): 목을 한 바퀴 두르고 왼쪽 앞으로 두 자락이 늘어진다. 끝에 흰 줄 셋과 술. 겉옷마다 그 겉면을 재서 얹는다.
    결과: n1game.json tie['털목도리|겉옷/감은|줄|술']. 실행: python3 muffler.py (beads.py와 같은 때)"""
-import beads as B
+import base64,beads as B
 from beads import *
 from skirt import lump
 def muff(o):
@@ -11,12 +11,12 @@ def muff(o):
     for h in a:
         d=np.abs((A-h+np.pi)%(2*np.pi)-np.pi);k=(d<.20)&(P[:,1]>.588)&(P[:,1]<.66);r.append(np.percentile(Rr[k],55) if k.sum()>3 else np.nan)
     r=np.array(r);r=np.where(np.isnan(r),np.nanmedian(r),r);F=np.fft.rfft(r);F[4:]=0;r=np.clip(np.fft.irfft(F,m),.066,.098);f=(1+np.cos(a))/2;dr=un(np.stack([np.sin(a),0*a,np.cos(a)],1));al=[];st=[];fr=[];LP=[]
-    n=26;b=np.arange(n)/n*2*np.pi;ro=r+.0095+.0075*f;X=np.stack([np.sin(a)*ro,.6190-.0190*f,ZC_+np.cos(a)*ro],1);w=av(X)
+    n=26;b=np.arange(n)/n*2*np.pi-np.pi;UV=[[],[]];ro=r+.0095+.0075*f;X=np.stack([np.sin(a)*ro,.6190-.0190*f,ZC_+np.cos(a)*ro],1);w=av(X)
     for _ in range(20):w=(np.roll(w,1,0)+2*w+np.roll(w,-1,0))/4
     V=np.vstack([X[i]+np.outer(np.cos(b)*.0265*(1+.07*np.cos(a[i]*3+b*2)),dr[i])+np.outer(np.sin(b)*.0320*(1+.07*np.cos(a[i]*3+b*2)),[0,1.,0]) for i in range(m)])
     Q=[[i*n+j,((i+1)%m)*n+j,((i+1)%m)*n+(j+1)%n,i*n+(j+1)%n] for i in range(m) for j in range(n)];q=Q[n//4]
     if np.cross(V[q[2]]-V[q[0]],V[q[3]]-V[q[1]])@(V[q[0]]-X[0])<0:Q=[z[::-1] for z in Q]
-    XT=cKDTree(X);al.append((V,Q,np.repeat(w,n,0),np.ones(len(V)),lambda p:p-X[XT.query(p)[1]]));LP.append(V)
+    XT=cKDTree(X);al.append((V,Q,np.repeat(w,n,0),np.ones(len(V)),lambda p:p-X[XT.query(p)[1]]));LP.append(V);UV[0].append((V,np.stack([np.tile(b*.0295,m),np.full(m*n,-.9)],1)))
     PL=np.vstack(LP)
     def tail(xs,y0,y1,hw0,over,of,nt,k0,sg):
         R0=34;ys=np.linspace(y0,y1,R0);xc=np.interp(ys,[xs[-1][1],xs[1][1],xs[0][1]],[xs[-1][0],xs[1][0],xs[0][0]])
@@ -37,13 +37,13 @@ def muff(o):
         for _ in range(12):wc[1:-1]=wc[1:-1]/2+(wc[:-2]+wc[2:])/4
         M=44;e=np.arange(M)/M*2*np.pi;I=lambda i,v:np.interp(i,range(R0),v)
         def slab(i0,i1,o_,th,hw1,cnt,kk0,ln=0):
-            R=[];K=[];J_=np.linspace(i0,i1,cnt) if not ln else i0+(i1-i0)*np.array([0,.05,.5,.95,1])
+            R=[];K=[];G_=[];J_=np.linspace(i0,i1,cnt) if not ln else i0+(i1-i0)*np.array([0,.05,.5,.95,1])
             for i in J_:
                 yy=I(i,ys);hw=hw1*(.84+.16*sm(4,22,i));c_,s_=np.cos(e),np.sin(e);rr=(np.abs(c_)**5+np.abs(s_)**5)**(-.2);u=np.clip(c_*rr,-1,1);zz=np.interp(u,[-1,0,1],[I(i,zs[:,c]) for c in range(3)])
-                R.append(np.stack([I(i,xc)+u*hw,0*u+yy,zz+of+o_+th*(1+s_*rr)/2],1));K.append(kk0*np.ones(M))
+                R.append(np.stack([I(i,xc)+u*hw,0*u+yy,zz+of+o_+th*(1+s_*rr)/2],1));K.append(kk0*np.ones(M));G_.append(np.stack([u*hw,0*u+yy-.5],1))
             V_,Q_,kk,ff=loft(R,np.array(K));jw=np.array([[I(i,wc[:,b_]) for b_ in range(wc.shape[1])] for i in J_]);cw=np.repeat(jw,M,0);V_=np.array(V_)
             if len(V_)>len(cw):cw=np.vstack([cw,av(V_[len(cw):])])
-            return V_,Q_,cw,kk,ff
+            UV[ln].append((np.vstack(R),np.vstack(G_)));return V_,Q_,cw,kk,ff
         al.append(slab(0,R0-1,0,.0150,hw0,30,k0));g=(R0-1)/(y0-y1)   # 줄 사이
         for d in(.0360,.0190):i=R0-1-d*g;st.append(slab(i,i+.0090*g,-.0010,.0172,hw0+.0008,5,1.,1))
         yb=ys[-1];zb=zs[-1,1]+of+.0078
@@ -52,9 +52,13 @@ def muff(o):
             for k,w_ in((0,.0030),(.10,.0048),(.24,.0040),(.55,.0054),(.88,.0056),(1.,.0032)):p=np.array([xc[-1]+u*hw0+u*.0030*k,yb+.0035-ln*k,zb-.0020*k]);R.append(p+np.stack([np.cos(e[::4])*w_,0*e[::4],np.sin(e[::4])*w_*.9],1))
             V_,Q_,kk,ff=loft(R,np.ones((6,11)) if len(e[::4])==11 else np.ones((6,len(e[::4]))));fr.append((np.array(V_),Q_,np.repeat(wc[-1:],len(V_),0),kk,ff))
     tail([(.0440,.5960),(.0460,.5400),(.0490,.4500)],.5960,.4500,.0320,0,.0005,7,1.,0.)   # 고리 밑에서 나온다
-    return al,st,fr
+    return al,st,fr,UV
 if __name__=='__main__':
     B.J=J=json.load(open(GJ));R={}
     for o in('','오버','니트','장삼','가사','가운','바시티','데님','블레이저','숏패딩'):
-        for n_,L in zip(('감은','줄','술'),muff(o)):R['털목도리'+('|'+o if o else '')+'/'+n_],n,q=join(L);print(o or '윗옷',n_,n,q)
+        X=muff(o)
+        for q_,(n_,L) in enumerate(zip(('감은','줄','술'),X)):
+            k_='털목도리'+('|'+o if o else '')+'/'+n_;R[k_],n,q=join(L);print(o or '윗옷',n_,n,q)
+            if q_<2:   # 뜨개 코 좌표(가로 자리, 길이 방향 자리. 고리는 길이 방향을 셰이더가 각도로 잰다: -.9)
+                A=np.vstack([a for a,_ in X[3][q_]]);B_=np.vstack([b for _,b in X[3][q_]]);P_=np.frombuffer(base64.b64decode(R[k_]['p']),'<i2').reshape(-1,3)/16384.;R[k_]['u']=base64.b64encode(np.round(B_[cKDTree(A).query(P_)[1]]*30000).astype('<i2').tobytes()).decode()
     G=json.load(open(GJ));G['tie'].update(R);json.dump(G,open(GJ,'w'),ensure_ascii=False,separators=(',',':'))
