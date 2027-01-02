@@ -575,7 +575,7 @@ const CSA=[['#fff8ec','#e0785e'],['#fff8ec','#5fa08c'],['#fff8ec','#e9ae4e'],['#
   if(Q.fc)for(const [a,e] of [[.2,c-1.75],[c+1.75,b.W-.2]]){if(e-a<1.2)continue;b.s('pick',(a+e)/2,b.D+.05,0,{w2:e-a,c:Q.fc});}
   let n=0;const SP=[];for(let z=F-.35;z>2.6;z-=.45)for(let x=.7;x<b.W-.5;x+=.45)if(Math.abs(x-c)>1.5)SP.push([x,z]);
   for(const t of Q.it){const r=t==='line'?1.35:t==='bike'?1:t==='potC'?.75:.45;let q=SP.filter(([x,z])=>free(x,z,r));if(!q.length)continue;q.sort((A,B)=>(Math.abs(A[0]-c)-Math.abs(B[0]-c))*(n?-1:1)||A[1]-B[1]);const [x,z]=q[0];b.s(t,x,z,0,t==='potC'?{f:Q.f,k2:v?2:0}:t==='wcan'?{c:Q.mb==='teal'?'yel':'teal'}:t==='crat'?{q:2,sz:.9}:{sz:t==='bike'?.9:1});n++;}},
- KEEP1=new Set(['station','ferry','aptH','aptD']),
+ KEEP1=new Set(['bgMill','station','ferry','aptH','aptD']),
  /* 시설: 앞변은 그대로 두고 옆·뒤로 여백을 내어 밑동에 꽃덤불을 두른다 */
  inset=(q,b,h)=>{const s=1-Math.min(.07,.9/Math.max(b.W,b.D)),D2=b.D*U/2,dz=D2*(1-s);for(const a of Object.values(q.A.m))for(let i=0;i<a.p.length;i++)a.p[i]=a.p[i]*s+(i%3===2?dz:0);q.plat=q.plat.map(([a,c,y,d,e])=>[a*s,c*s,y*s,d*s+dz,e*s+dz]);q.trees=q.trees.map(([x,z,t])=>[x*s,z*s+dz,t]);/* 문 자리·불빛도 같이 줄인다(빠져 있어 문 테두리가 어긋났다) */for(const e of q.dr||[]){e[0]*=s;e[1]*=s;e[2]=e[2]*s+dz;e[4]*=s;e[5]*=s;}for(const e of q.glow||[]){e[0]*=s;e[1]=e[1]*s+dz;}},
  shrink=(q,s)=>{for(const a of Object.values(q.A.m))for(let i=0;i<a.p.length;i++)a.p[i]*=s;q.plat=q.plat.map(p=>p.map(x=>x*s));q.cols=null;q.trees=q.trees.map(([x,z,t])=>[x*s,z*s,t]);};
@@ -1578,6 +1578,66 @@ def('lotL',{n:'주차장 등',hide:1,tab:'base',w:2,d:2,draw:b=>{const c='#59696
 for(const [w,d] of [[3,2],[5,3],[8,4]])B2('lotF'+w+'_',[w,d],()=>{const b=N(w,d,'#d9d3c4',0);b.nq=1;b.nbl=1;b.niv=1;b.nd=1;b.p('lotF',0,0,{w:w*4,d:d*4});return b;});
 for(const k of ['lotK','lotP','lotM','lotG','lotL'])B2(k+'1',[1,1],()=>{const b=N(1,1,'#d9d3c4',0);b.nq=1;b.nbl=1;b.niv=1;b.nd=1;b.p(k,2-PARTS[k].w/2,2-PARTS[k].d/2,{w:PARTS[k].w,d:PARTS[k].d});return b;});
 }
+/* ===== 풍차(2027-01-02): 네덜란드 갤러리 풍차(벽돌 밑층 + 나무 회랑 + 널을 겹쳐 댄 여덟모 몸통 + 이엉 머리)의 짜임. 날개는 셰이더가 돌린다(vil.js 25·26) ===== */
+{XD('mlS','one','#ffffff',{r:.472,n:25,v:1});XD('mlB','one','#ffe9b0',{r:.472,n:26});
+const UB=()=>gc('ubx',()=>new THREE.BoxGeometry(1,1,1).toNonIndexed()),V_=(...a)=>new THREE.Vector3(...a),T8=PI/4,
+ rbx=(w,h,d,r)=>gc('mlb'+[w,h,d,r].map(v=>v.toFixed(3)),()=>chamfer(w,h,d,r)),
+ rb=(b,c,x0,x1,y0,y1,z0,z1,r=.014)=>b.geo('plt',rbx(x1-x0,y1-y0,z1-z0,r),M4((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),C3(c),0),
+ rodM=(A,B,r)=>{const a=V_(...A),v=V_(...B).sub(a),l=v.length();return new THREE.Matrix4().compose(a.addScaledVector(v,.5),new THREE.Quaternion().setFromUnitVectors(V_(0,1,0),v.clone().normalize()),V_(r,l,r));},
+ rod=(b,c,A,B,r,n=10)=>b.geo('plt',gc('rod'+n,()=>cyl(1,1,1,n)),rodM(A,B,r),C3(c),0),
+ ball=(b,c,x,y,z,r,sx=1,sy=1,sz=1)=>b.geo('plt',sph(1,16,11),M4(x,y,z,0,r*sx,r*sy,r*sz),C3(c),0),
+ /* 여덟모 뿔대: 한 면이 앞을 본다. r은 면까지의 거리 */oct=(b,k,y0,y1,r0,r1,Z,c,uv=0)=>b.geo(k,gc('oc'+[y1-y0,r0,r1].map(v=>v.toFixed(4)),()=>{const q=1/Math.cos(PI/8),g=new THREE.CylinderGeometry(r1*q,r0*q,y1-y0,8).toNonIndexed();g.computeVertexNormals();g.rotateY(PI/8);return g;}),M4(0,(y0+y1)/2,Z),c?C3(c):null,uv),
+ at8=(b,a,r,y,Z,tilt=0)=>b.at(M4(Math.sin(a)*r,y,Z+Math.cos(a)*r,a,1,1,1,tilt)),
+ pol=(a,r,y,Z)=>[Math.sin(a)*r,y,Z+Math.cos(a)*r];
+def('millB',{n:'풍차',hide:1,tab:'base',w:12,d:12,draw:b=>{const Z=-.12,W1='#b98652',W2='#a87443',W3='#8f5f38',WL='#d9ad74',WH='#fbf5e8',TE='#4f8f92',
+  Y1=1.02,Y2=2.50,R1=.66,R2=.40,rr=y=>R1+(R2-R1)*(y-Y1)/(Y2-Y1);
+ /* 밑돌과 벽돌 층 */oct(b,'plinth',-.06,.07,.98,.96,Z,null,2.2);oct(b,'plinth',.07,.17,.86,.84,Z,null,2.2);oct(b,'w:lbR',.16,Y1-.06,.80,.72,Z,null,1.25);oct(b,'cope',Y1-.13,Y1-.05,.765,.765,Z,null,1);
+ for(let k=0;k<8;k++){const a=T8*(k+.5),q=1/Math.cos(PI/8);for(let i=0;i<5;i++){const y=.18+i*.145,r=(.80-.08*(y-.16)/.8)*q-.018,w=i%2?.085:.125;const n=b.at(M4(Math.sin(a)*r,y+.066,Z+Math.cos(a)*r,a));for(const e of [-1,1])n.geo('cope',rbx(w,.128,.05,.012),M4(e*w*.44,0,-.012-w*.17,e*PI/8),null,1.2);}}
+ /* 문: 둥근 나무 문, 돌 이맛돌, 등, 디딤돌 */{const n=b.at(M4(0,.17,Z+.795,0,1,1,1,-.09));n.door(0,0,0,0,.38,.60,{c:'teal',f:'white',arch:1});}
+ for(let k=0;k<9;k++){const a=PI*(k+.5)/9,r=.256;b.geo('cope',rbx(.080,.085,.06,.010),M4(Math.cos(a)*r,.575+Math.sin(a)*r,Z+.768,0,1,1,1,0,a-PI/2),null,1.2);}
+ b.mass('plinth',-.30,.30,-.05,.10,Z+.80,Z+1.10,.05,.02,2.2);b.mass('plinth',-.24,.24,-.05,.055,Z+1.06,Z+1.26,.05,.018,2.2);
+ for(const e of [-1,1]){rod(b,'#4a4038',[e*.36,.70,Z+.76],[e*.36,.72,Z+.86],.010,8);b.geo('lamp',cyl(.030,.036,.075,10),M4(e*.36,.655,Z+.86));b.geo('plt',cyl(.012,.052,.035,10),M4(e*.36,.710,Z+.86),C3('#4a4038'),0);}
+ for(const a of [T8*2,-T8*2,T8*4]){const n=at8(b,a,.772,.40,Z,-.09);n.win(0,0,0,0,.26,.32,{arch:1,ny:2,f:'white'});}
+ /* 회랑: 부챗살 널, 밑의 버팀목, 난간 */const RG=1.13,YG=Y1;
+ b.geo('plt',gc('mlDk',()=>{const P=[],C=[],N=48,cs=[WL,'#cf9f66','#e0b880','#c99760'].map(C3),q=(i,r,y)=>{const a=(i/N)*PI*2+PI/8,t=((a-PI/8+PI*4)%T8)-T8/2,e=r*Math.cos(PI/8)/Math.cos(t);return [Math.sin(a)*e,y,Math.cos(a)*e];};for(let i=0;i<N;i++){const g=.06,c=cs[(i*7)%4],A=q(i+g,.60,0),B=q(i+1-g,.60,0),D=q(i+g,RG/Math.cos(PI/8),0),E=q(i+1-g,RG/Math.cos(PI/8),0),L=v=>[v[0],v[1]-.05,v[2]],F=(...v)=>{for(const j of [0,1,2,0,2,3]){P.push(...v[j]);C.push(c.r,c.g,c.b);}};F(A,D,E,B);F(D,L(D),L(E),E);F(L(A),L(B),L(E),L(D));}const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.Float32BufferAttribute(P,3));h.setAttribute('color',new THREE.Float32BufferAttribute(C,3));h.computeVertexNormals();return h;}),M4(0,YG,Z),null,0);
+ oct(b,'plt',YG-.085,YG-.045,1.07,1.07,Z,W3);
+ for(let k=0;k<8;k++){const a=T8*(k+.5),q=1/Math.cos(PI/8),A=pol(a,.73*q,YG-.40,Z),B=pol(a,1.05*q,YG-.075,Z);rod(b,W2,A,B,.030,10);rod(b,W3,pol(a,.60,YG-.10,Z),pol(a,1.10*q,YG-.10,Z),.030,8);ball(b,W3,...pol(a,1.10*q,YG-.10,Z),.032);}
+ {const q=1/Math.cos(PI/8),RL=1.085,pt=[];for(let k=0;k<8;k++){const a=T8*(k+.5),b_=T8*(k+1.5),A=pol(a,RL*q,0,Z),B=pol(b_,RL*q,0,Z);for(let i=0;i<3;i++){const t=i/3;pt.push([A[0]+(B[0]-A[0])*t,A[2]+(B[2]-A[2])*t,i===0]);}}
+  const n=pt.length;for(let i=0;i<n;i++){const [x,z,c]=pt[i],[x2,z2]=pt[(i+1)%n];rod(b,c?W2:W1,[x,YG-.01,z],[x,YG+(c?.335:.30),z],c?.027:.017,c?10:8);if(c)ball(b,WL,x,YG+.350,z,.035);rod(b,WL,[x,YG+.300,z],[x2,YG+.300,z2],.022,8);rod(b,W1,[x,YG+.165,z],[x2,YG+.165,z2],.013,7);
+   /* 밤: 난간을 따라 늘어진 전구 */for(const t of [.25,.5,.75]){const X_=x+(x2-x)*t,Z_=z+(z2-z)*t,r=Math.hypot(X_,Z_-Z),o=1+.034/r;b.geo('lamp',gc('mlL',()=>new THREE.SphereGeometry(.017,8,6)),M4(X_*o,YG+.262-.05*4*t*(1-t),Z+(Z_-Z)*o));}}}
+ /* 몸통: 널을 겹쳐 댄 줄마다 아래가 살짝 나온다 */const N=13;for(let i=0;i<N;i++){const y0=Y1+(Y2-Y1)*i/N,y1=Y1+(Y2-Y1)*(i+1)/N;oct(b,'plt',y0-.006,y1+.006,rr(y0)+.020,rr(y1)+.002,Z,[WH,'#f8f1e3','#fcf7ec','#f9f3e6'][(i*3)%4]);}
+ oct(b,'plt',Y1-.01,Y1+.07,R1+.040,R1+.034,Z,W1);
+ for(let k=0;k<8;k++){const a=T8*(k+.5),q=1/Math.cos(PI/8);rod(b,W1,pol(a,(R1+.012)*q,Y1,Z),pol(a,(R2+.012)*q,Y2,Z),.026,8);}
+ /* 회랑으로 나오는 문과 창 */{const n=at8(b,0,rr(Y1)+.018,Y1+.005,Z,-.176);n.door(0,0,0,0,.32,.50,{c:'wd',f:'white',arch:1});}
+ for(const [a,y,w,h,s] of [[T8*2,Y1+.24,.24,.34,1],[-T8*2,Y1+.24,.24,.34,1],[T8*4,Y1+.24,.24,.34,1],[T8,Y1+.86,.20,.28,0],[-T8,Y1+.86,.20,.28,0],[T8*3,Y1+.86,.20,.28,0],[-T8*3,Y1+.86,.20,.28,0]]){const n=at8(b,a,rr(y)+.022,y,Z,-.176);n.win(0,0,0,0,w,h,{arch:1,ny:2,f:'white',shut:s?'teal':null,box:s?['#ff8fa8','#ffd45a']:null});}
+ /* 머리 밑 테 */const YC=Y2;b.geo('plt',cyl(.50,.44,.09,32),M4(0,YC+.02,Z),C3(W1),0);b.geo('plt',cyl(.535,.535,.045,32),M4(0,YC+.085,Z),C3(WH),0);for(let k=0;k<20;k++){const a=k/20*PI*2;b.geo('plt',rbx(.035,.05,.05,.008),M4(Math.sin(a)*.49,YC+.045,Z+Math.cos(a)*.49,a),C3(WL),0);}
+ /* 머리: 이엉을 다섯 겹으로 이은 배 모양 지붕. 겹마다 끝이 도톰하고 물결진다 */b.geo('plt',gc('mlCap',()=>{const P=[],C=[],M=5,S=48,cA=C3('#9c6f42'),cB=C3('#dcb878'),H=.64,hull=(t,a,o)=>{/* t 0 처마 → 1 마루 */const c=Math.pow(Math.max(0,Math.cos(t*PI/2)),.92),x=(.575*c+o)*Math.sin(a),z=(.695*c+.05*t*(1-t)*2+o+.16*(1-c)*0)*Math.cos(a);return [x,H*Math.pow(Math.sin(t*PI/2),1.06),z];};
+  for(let r=0;r<M;r++){const t0=r/M-.02,t1=(r+1)/M+.05,n=[14,13,11,9,6][r];for(let i=0;i<S;i++){const a0=i/S*PI*2,a1=(i+1)/S*PI*2,w=a=>.5+.5*Math.cos(a*n+(r%2)*PI),K=(a,u)=>{const t=t0+(t1-t0)*u,o=.052*Math.pow(1-u,1.5)*(.72+.28*w(a)),p=hull(Math.max(0,Math.min(1,t-(1-u)*.035*w(a))),a,o);p[1]-=(1-u)*.030*w(a);return p;},U_=[0,.12,.35,.7,1];
+    const col=(a,u)=>{const c=cA.clone().lerp(cB,.22+.50*(r/M)+.34*u*.6+.10*w(a));return c.multiplyScalar(u===0?.72:.94+.06*w(a));};
+    const Q=(A,B,D,E,ca,cb,cd,ce)=>{for(const [v,c] of [[A,ca],[B,cb],[D,cd],[A,ca],[D,cd],[E,ce]]){P.push(...v);C.push(c.r,c.g,c.b);}};
+    for(let j=0;j<U_.length-1;j++){const u=U_[j],v=U_[j+1];Q(K(a0,u),K(a1,u),K(a1,v),K(a0,v),col(a0,u),col(a1,u),col(a1,v),col(a0,v));}
+    /* 겹의 밑면 */const I0=hull(Math.max(0,t0),a0,-.03),I1=hull(Math.max(0,t0),a1,-.03),dk=cA.clone().multiplyScalar(.6);Q(I0,I1,K(a1,0),K(a0,0),dk,dk,dk,dk);}}
+  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  /* 이어진 면은 매끈하게: 같은 자리 꼭짓점의 법선을 모은다 */g.computeVertexNormals();{const M_=new Map(),n=g.attributes.normal,k=i=>[0,1,2].map(j=>Math.round(P[i*3+j]*2000)).join();for(let i=0;i<n.count;i++){const q=k(i),e=M_.get(q)||[0,0,0];e[0]+=n.getX(i);e[1]+=n.getY(i);e[2]+=n.getZ(i);M_.set(q,e);}for(let i=0;i<n.count;i++){const e=M_.get(k(i)),l=Math.hypot(...e)||1;n.setXYZ(i,e[0]/l,e[1]/l,e[2]/l);}}return g;}),M4(0,YC+.10,Z),null,0);
+ /* 용마루와 바람개비 */const YT=YC+.10+.64;b.geo('plt',gc('mlRg',()=>{const g=new THREE.CapsuleGeometry(.055,.30,5,12);g.rotateX(PI/2);return g;}),M4(0,YT+.012,Z),C3('#8a5a30'),0);for(const z of [-.13,0,.13])b.geo('plt',gc('mlRr',()=>new THREE.TorusGeometry(.058,.012,6,18)),M4(0,YT+.012,Z+z),C3(WL),0);
+ rod(b,'#59544c',[0,YT+.04,Z],[0,YT+.24,Z],.009,8);ball(b,'#f0c24a',0,YT+.255,Z,.030);
+ /* 앞가리개: 청록 판에 흰 테 */const HY=YC+.33,HZ=Z+.80;{const sh=(r,w)=>{const S=new THREE.Shape();S.moveTo(-r*.92,.0);S.lineTo(r*.92,.0);S.quadraticCurveTo(r*1.02,r*.75,0,r*1.12);S.quadraticCurveTo(-r*1.02,r*.75,-r*.92,0);return S;},ex=(r,d)=>gc('mlF'+r,()=>new THREE.ExtrudeGeometry(sh(r),{depth:d,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:10}));b.geo('plt',ex(.30,.05),M4(0,YC+.115,Z+.625),C3(WH),0);b.geo('plt',ex(.245,.02),M4(0,YC+.135,Z+.690),C3(TE),0);}
+ /* 축 */b.geo('plt',gc('mlAx',()=>{const g=cyl(.058,.066,.24,16);g.rotateX(PI/2);return g;}),M4(0,HY,Z+.72),C3(W3),0);
+ /* 꼬리 장대: 머리 뒤에서 회랑 난간까지 */{const A=[0,YC+.16,Z-.60],B=[0,YG+.36,Z-1.12];rod(b,W2,A,B,.034,10);for(const e of [-1,1])rod(b,W1,[e*.44,YC+.10,Z-.30],[e*.03,YG+.52,Z-1.06],.020,8);b.geo('plt',gc('mlWh',()=>{const g=new THREE.TorusGeometry(.105,.017,8,22);g.rotateY(PI/2);return g;}),M4(.065,YG+.42,Z-1.115),C3(W1),0);for(let k=0;k<3;k++){const a=k*PI/3;rod(b,WL,[.065,YG+.42+Math.sin(a)*.10,Z-1.115+Math.cos(a)*.10],[.065,YG+.42-Math.sin(a)*.10,Z-1.115-Math.cos(a)*.10],.009,6);}}
+ /* 날개 넷: 축에서 떨어진 거리를 uv에 적어 셰이더가 돌린다 */const ax=V_(0,HY,HZ).applyMatrix4(b.M0),v=V_(),sp=(k,g0,M,c)=>{const g=(g0.index?g0.toNonIndexed():g0.clone()),F=X(b.M0,M),p=g.attributes.position,u=new Float32Array(p.count*2);g.userData={};for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(F);u[i*2]=v.x-ax.x;u[i*2+1]=v.y-ax.y;}g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));b.geo(k,g,M,c?C3(c):null,0);};
+ const L=1.36,n_=6,y0=.30,st=(L-.02-y0)/n_,wd_=.315;for(let k=0;k<4;k++){const R=M4(0,HY,HZ,0,1,1,1,0,k*PI/2+.42),T=X(R,M4(0,0,0,-.16)),bx=(c,x0,x1,a,e,z0,z1,r=.008)=>sp('mlS',Math.min(x1-x0,e-a,z1-z0)>.014?rbx(x1-x0,e-a,z1-z0,r):UB(),X(T,Math.min(x1-x0,e-a,z1-z0)>.014?M4((x0+x1)/2,(a+e)/2,(z0+z1)/2):M4((x0+x1)/2,(a+e)/2,(z0+z1)/2,0,x1-x0,e-a,z1-z0)),c);
+  sp('mlS',gc('mlSp',()=>{const g=new THREE.CylinderGeometry(.021,.036,L,4,1);g.rotateY(PI/4);const q=g.toNonIndexed();q.computeVertexNormals();return q;}),X(R,M4(0,L/2,.012)),W2);
+  for(let i=0;i<=n_;i++)bx(W1,-.055,wd_+.012,y0+i*st-.010,y0+i*st+.010,-.006,.016,.005);
+  bx(WL,wd_-.008,wd_+.014,y0-.02,L,-.010,.020,.007);bx(W1,wd_*.5-.007,wd_*.5+.007,y0,L-.02,-.004,.014,.004);bx(WL,-.066,-.046,y0-.02,L,-.008,.018,.006);
+  for(let i=0;i<n_;i++)sp('mlS',gc('mlCl',()=>{/* 바람을 머금은 돛천 한 폭 */const g=new THREE.PlaneGeometry(1,1,6,5),p=g.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)*2,y=p.getY(j)*2;p.setZ(j,-.55*(1-x*x)*(1-y*y*.8));}g.computeVertexNormals();return g.toNonIndexed();}),X(T,M4(wd_/2+.006,y0+(i+.5)*st,-.008,0,wd_-.022,st-.022,.045)),i===n_-1?'#e88a68':i===n_-2?'#fbe3c0':'#fff6e4');
+  for(let i=0;i<7;i++)sp('mlB',gc('mlL',()=>new THREE.SphereGeometry(.017,8,6)),X(T,M4(wd_+.004,y0+.02+i*(L-y0-.06)/6,.032)),null);}
+ sp('mlS',gc('mlHb',()=>{const g=cyl(.085,.085,.085,20);g.rotateX(PI/2);return g;}),M4(0,HY,HZ+.018),W3);sp('mlS',sph(1,16,11),M4(0,HY,HZ+.066,0,.062,.062,.045),'#f0c24a');
+ /* 마당: 벽에 기댄 맷돌, 밀가루 자루 */{const q=b.at(M4(.72,.205,Z+.80,.72,1,1,1,-.30));q.geo('rfS',gc('mlSt',()=>{const S=new THREE.Shape();S.absarc(0,0,.205,0,PI*2,false);const h=new THREE.Path();h.absarc(0,0,.045,0,PI*2,true);S.holes.push(h);const g=new THREE.ExtrudeGeometry(S,{depth:.05,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2,curveSegments:24});g.translate(0,0,-.03);return g;}),M4(0,0,0),null,3);for(let k=0;k<8;k++)q.geo('plt',rbx(.012,.10,.008,.003),M4(Math.sin(k*T8)*.125,Math.cos(k*T8)*.125,.036,0,1,1,1,0,-k*T8+.25),C3('#8d8a82'),0);}
+ for(const [x,z,s,c,r] of [[-.66,.86,1,'#ead2a4',.2],[-.86,.72,.92,'#dfc28e',-.3],[-.74,.98,.72,'#f1dfba',.9]]){const q=b.at(M4(x,0,Z+z,r,s));ball(q,c,0,.098,0,.118,1,.92,.82);ball(q,c,0,.175,0,.088,1,.85,.80);q.geo('plt',cyl(.046,.030,.055,12),M4(0,.262,0),C3(c),0);q.geo('plt',gc('mlTi',()=>{const g=new THREE.TorusGeometry(.034,.009,6,14);g.rotateX(PI/2);return g;}),M4(0,.240,0),C3('#a9764a'),0);}
+}});
+B2('bgMill',[3,3],()=>{const b=N(3,3,'#efe6d4',0);b.nq=1;b.nbl=1;b.niv=1;b.nd=1;b.p('millB',0,0,{w:12,d:12});b.bed(.5,10,3.4,1.5);b.bed(8.1,10,3.4,1.5);b.s('crat',10.6,5.4,-PI/2,{q:1,sz:.85});b.s('barC',10.5,6.9,0,{sz:.85});return b;});
+}
+/* ===== 풍차 끝 ===== */
 /* ===== 전통시장과 야시장(2027-01-01): 아케이드 골목 시장(가게 여덟 + 둥근 지붕 + 간판 문)과 빨간 수레 매대·포장마차·푸드트럭·네온 문. 실제 한국 시장 사진의 짜임. 규칙은 KMOD.md ===== */
 {const UB=()=>gc('ubx',()=>new THREE.BoxGeometry(1,1,1).toNonIndexed()),bxP=(b,c,x0,x1,y0,y1,z0,z1,ry=0,rz=0,rx=0)=>b.geo('plt',UB(),M4((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,ry,x1-x0,y1-y0,z1-z0,rx,rz),C3(c),0),
  rb=(b,c,x0,x1,y0,y1,z0,z1,r=.014)=>b.geo('plt',gc('rbs'+[x1-x0,y1-y0,z1-z0,r].map(v=>v.toFixed(3)),()=>chamfer(x1-x0,y1-y0,z1-z0,r)),M4((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),C3(c),0),
