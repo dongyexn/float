@@ -44,7 +44,7 @@ def cardigan():
     for y in(.4430,.4165,.3900,.3635,.3370):
         (p,n),(q,m)=TB.at(.008,y),TB.at(-.008,y);n=un(n+m);n[0]=0;q=(p+q)/2;q[0]=0;m_=u<.4;q=np.array([0,y,np.interp(y,X[m_][:,1],X[m_][:,2])])+n*.0012;S_.append(solid(T,disc(q+n*.0058,un(n),[(.0066,-.0024),(.0070,.0002),(.0062,.0015),(.0040,.0016),(.0016,.0010)],18),[.7,1,1,.92,.85],TB.wt(p)))
     O['동단추']=out(join(S_),T)
-    O['낮은주머니']=out(join([patch(TB,s*.0760,.3900,.0560,.0480,th=.0032,rd=.22,band=.0100) for s in(1,-1)]),T);return O
+    O['낮은주머니']=out(join([patch(TB,s*.0890,.3990,.0780,.0660,th=.0032,rd=.18,band=.0135) for s in(1,-1)]),T);return O
 def fleece():
     T,TB,TA=body('숏패딩',1);O={}
     O['가슴주머니']=out(join([patch(TB,.0780,.4960,.0560,.0520,th=.0036,rd=.16)]),T);O['가슴덮개']=out(join([patch(TB,.0780,.5170,.0600,.0200,th=.0062,rd=.20)]),T)
