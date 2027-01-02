@@ -33,7 +33,7 @@ jobs:
       - name: 내보낼 것만 모으기
         run: |
           # 게임이 실제로 읽는 것만(2027-01-02). 페이지가 새 파일을 주소로 읽게 되면 여기에도 더한다
-          mkdir -p /tmp/site; cp --parents -r index.html classic.html manifest.webmanifest sw.js icons bgm amb pk tools/3d/uinote/title /tmp/site/; du -sh /tmp/site
+          mkdir -p /tmp/site; cp --parents -r index.html manifest.webmanifest sw.js icons bgm amb pk tools/3d/uinote/title /tmp/site/; du -sh /tmp/site
       - uses: actions/upload-pages-artifact@v3
         if: steps.mode.outputs.mode == 'workflow'
         with: {path: /tmp/site}

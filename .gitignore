@@ -1,5 +1,3 @@
-build/
-qa/out/
 tools/3d/play.html
 tools/3d/sfx/bark.wav
 __pycache__/
