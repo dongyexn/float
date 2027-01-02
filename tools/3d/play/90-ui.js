@@ -72,7 +72,6 @@ $('items').addEventListener('click',e=>{if(e.target.closest('.card'))ARMQ=true;}
 /* ───── 모션 한 벌 — calapp 과 같은 곡선·시간·스프링(OS 「동작 줄이기」와 상관없이 움직인다) ─────
    0.22 팝업·메뉴 · 0.3 판 전환 · 0.52 켜진 표시(늘었다 줄며) · 시트 0.5 · 판은 누른 단추에서 펴지고 그 단추로 줄어든다 */
 const MV_EASE='cubic-bezier(.32,.72,0,1)',MV_POP='cubic-bezier(.32,1.22,.5,1)',MV_FAST=220,MV_MID=300,MV_SLOW=360,MV_STR=520;
-const MV_MORPH=340,MV_MORPH_EASE='cubic-bezier(.3,.9,.3,1.04)',MV_MORPH_R=.62,MV_MORPH_X=140;
 const mvOK=()=>!!(document.body&&document.body.animate),mvVis=e=>!!(e&&e.isConnected&&e.getClientRects().length),isPh=()=>matchMedia('(max-width:600px)').matches;
 /* 스프링 — 닫힌 해. t초 · k 강성 · c 감쇠 · v0 출발 속도 → 0…1(넘칠 수 있음) */
 const mvSpring=(t,k,c,v0)=>{const w=Math.sqrt(k),z=c/(2*w);v0=v0||0;if(z<1){const wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+((z*w-v0)/wd)*Math.sin(wd*t));}return 1-Math.exp(-w*t)*(1+(w-v0)*t);};
@@ -82,30 +81,14 @@ const mvStretch=(f,to)=>{const right=to.l>f.l,lead=t=>mvSpring(t,320,26),trail=t
 const mvIn=(els,dx,dy,dur)=>{if(!mvOK())return;(Array.isArray(els)?els:[els]).forEach(el=>{if(!mvVis(el))return;const bt=getComputedStyle(el).transform,bs=bt&&bt!=='none'?bt+' ':'';/* 가운데 맞춤 같은 원래 transform 을 지우지 않게 앞에 이어 붙인다 */el.animate([{opacity:0,transform:bs+'translate('+(dx||0)+'px,'+(dy||0)+'px)'},{opacity:1,transform:bs||'none'}],{duration:dur||MV_MID,easing:MV_EASE});});};
 const mvPop=(el,origin)=>{if(!mvOK()||!mvVis(el))return;el.style.transformOrigin=origin||'top center';el.animate([{opacity:0,scale:.96},{opacity:1,scale:1}],{duration:MV_FAST,easing:MV_POP});};
 /* 상자 겉모습 = 판의 칠·그림자·테·유리 그대로 */
-const mvSkin=el=>{const c=getComputedStyle(el),bf=c.backdropFilter&&c.backdropFilter!=='none'?c.backdropFilter:'';let bg=c.backgroundColor;if(/^rgba\(.*,\s*0\)$|^transparent$/.test(bg))bg='rgba(26,29,38,.7)';
- return {background:bg,boxShadow:c.boxShadow==='none'?'':c.boxShadow,backdropFilter:bf,webkitBackdropFilter:bf,border:parseFloat(c.borderTopWidth)>0?c.borderTopWidth+' solid '+c.borderTopColor:''};};
 /* 상자는 큰 쪽 자리에 두고 transform(이동·배율)으로만 줄였다 늘린다 — 합성 단계라 무거운 그리기 중에도 안 끊긴다 */
-const mvMorphBox=(a,b,skin,r0,r1,dur,ease,fadeAt)=>{const m=document.createElement('div');m.className='mv-morph';Object.assign(m.style,typeof skin==='string'?{background:skin}:skin);
- const big=a.width*a.height>=b.width*b.height?a:b;Object.assign(m.style,{left:big.left+'px',top:big.top+'px',width:big.width+'px',height:big.height+'px',transformOrigin:'0 0'});document.body.appendChild(m);
- const sx=r=>Math.max(.001,r.width/big.width),sy=r=>Math.max(.001,r.height/big.height),tf=r=>({transform:'translate('+(r.left-big.left)+'px,'+(r.top-big.top)+'px) scale('+sx(r)+','+sy(r)+')'});
- const an=m.animate([tf(a),tf(b)],{duration:dur,easing:ease,fill:'forwards'});m.style.borderRadius=big===a?r0:r1;
- const fa=fadeAt?m.animate([{opacity:1},{opacity:1,offset:fadeAt/(fadeAt+MV_MORPH_X)},{opacity:0}],{duration:fadeAt+MV_MORPH_X,fill:'forwards'}):null;
- Promise.all([an.finished,fa?fa.finished:0]).then(()=>m.remove(),()=>m.remove());return an;};
 /* 누른 단추 자리의 상자가 판 자리·크기로 펴지고(살짝 넘침), 거의 다 펴지면 판 속이 흐림에서 또렷이 들어온다 */
-const mvMorph=(btn,form)=>{if(!mvOK()||!btn||!form||!mvVis(btn)||!mvVis(form))return;const a=btn.getBoundingClientRect(),b=form.getBoundingClientRect(),kids=[...form.children],D=MV_MORPH,t0=Math.round(D*MV_MORPH_R);
- form.animate([{opacity:.01},{opacity:.01}],{duration:t0});mvMorphBox(a,b,mvSkin(form),Math.min(a.height/2,14)+'px',getComputedStyle(form).borderTopLeftRadius,D,MV_MORPH_EASE,t0);
- kids.forEach((c,i)=>{if(c.isConnected&&mvVis(c))c.animate([{opacity:0,filter:'blur(3px)'},{opacity:1,filter:'none'}],{duration:180,delay:t0+i*30,easing:MV_EASE,fill:'backwards'});});};
 /* 닫을 땐 판이 있던 자리에서 단추로 줄어들며 흐려진다 */
-const mvMorphFrom=(fr,btn,skin,r1)=>{if(!mvOK()||!fr||!btn||!mvVis(btn))return;const a=btn.getBoundingClientRect(),an=mvMorphBox(fr,a,skin,r1||'18px',Math.min(a.height/2,14)+'px',MV_MID,MV_EASE),m=an&&an.effect&&an.effect.target;if(!m)return;
- m.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.75},{opacity:0}],{duration:MV_MID,easing:'linear',fill:'forwards'});};
 /* 폰 시트 — 아래에서 올라오고(0.5초 시트 곡선), 끌어내리면 닫히고, 덜 끌면 손가락 속도를 이어받은 스프링으로 제자리 */
 const mvSpringBack=(el,from,to,vel)=>{if(!mvOK()||Math.abs(from-to)<.5)return;const v0=Math.max(-20,Math.min(20,vel/(to-from))),D=600;el.animate(mvFrames(t=>({transform:'translateY('+(from+(to-from)*mvSpring(t,220,20,v0))+'px)'}),D),{duration:D});};
 const sheetIn=el=>{if(!mvOK())return;const h=el.offsetHeight+40;el.animate([{transform:'translateY('+h+'px)'},{transform:'none'}],{duration:500,easing:MV_EASE});};
 const sheetOut=(el,done,from)=>{if(!mvOK()){done();return;}const h=el.offsetHeight+40;el.animate([{transform:'translateY('+(from||0)+'px)'},{transform:'translateY('+h+'px)'}],{duration:MV_MID,easing:MV_EASE}).finished.then(done,done);};
 /* 글자 굴림 — 바뀐 토막만 옛 글자는 나가고 새 글자는 들어온다 */
-const mvRoll=(el,text,dir)=>{if(!el)return;const old=el.textContent;if(old===text||!old||!mvOK()||!mvVis(el)){el.textContent=text;return;}
- if(!dir){const n=x=>(x.match(/\d+/g)||[]).map(Number),a=n(old),b=n(text);dir=1;for(let i=0;i<Math.max(a.length,b.length);i++)if((a[i]||0)!==(b[i]||0)){dir=(b[i]||0)>(a[i]||0)?1:-1;break;}}
- el.textContent=text;el.animate([{opacity:0,transform:'translateY('+(dir*8)+'px)',filter:'blur(2px)'},{opacity:1,transform:'none',filter:'none'}],{duration:MV_MID,easing:MV_EASE});};
 /* 고르는 줄의 켜진 표시 — 모양은 켜진 칸에서 베끼고 움직임만 스프링. 줄이 다시 그려져도 표시(SL_MEM)를 옮겨 달아 옛 자리→새 자리로 */
 const SL_SPEC=['#cats','#items','#env .sg','#isl .chips'],SL_MEM={};
 const ind0=(rec,box)=>!rec.el||rec.el.parentElement!==box;   /* 줄이 새로 그려졌다 — 켜진 칸이 가로 스크롤 밖이면 보이게 옮긴다 */

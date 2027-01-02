@@ -2,7 +2,7 @@
    한 그루를 통째로 구워(자리 단위 = 섬 칸) 바깥(vil.js)과 방(kit.js)이 함께 쓴다. 색은 꼭짓점 색, 부르는 색은 곱해진다(userData.tint).
    FLORA.get('palm',씨앗,간략) → BufferGeometry */
 const FLORA=(()=>{const PI=Math.PI,C=c=>c&&c.isColor?c:new THREE.Color(c),V=(...a)=>new THREE.Vector3(...a),GCF={},rng=s=>{let a=s*7919+17;return ()=>{a=(a*16807)%2147483647;return a/2147483647;};},T4=(x,y,z,ry=0,s=1,rx=0,rz=0)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(s,s,s)),XX=(a,b)=>new THREE.Matrix4().multiplyMatrices(a,b);
-const K3T=()=>window.__TREE3K||(window.__TREE3K=window.__TREE3(THREE)),S5=[-1,-.5,0,.5,1],S7=[-1,-.56,-.10,0,.10,.56,1],S3=[-1,0,1],S6=[-1,-.18,-.05,.05,.18,1];
+const S5=[-1,-.5,0,.5,1],S7=[-1,-.56,-.10,0,.10,.56,1],S3=[-1,0,1],S6=[-1,-.18,-.05,.05,.18,1];
 /* 잎 폭 곡선 */const OV=u=>Math.pow(Math.sin(PI*Math.pow(Math.min(1,.04+u*.96),.80)),.72),PT=u=>Math.pow(Math.sin(PI*Math.pow(Math.min(1,.05+u*.95),.70)),.95),/* 끝이 둥근 달걀꼴 잎 */D3=u=>u<.01?.30:u>.99?.34:Math.sqrt(Math.max(0,1-Math.pow(Math.abs(u-.52)/.55,2.3))),/* 끝이 둥글넓적한 꽃잎 */PE=u=>u<.01?.30:u<.4?.80:u<.8?1:.56,DO=u=>u<.01?.34:u>.99?.42:1,RO=u=>Math.pow(Math.max(0,1-Math.pow(Math.abs(u*1.02-.60)/.62,2.6)),.5),/* 둥근 큰 잎(폭 곡선은 pad와 같다)·밑이 넓은 큰 잎 */RD=u=>1.943*Math.pow(Math.max(u,1e-4),.446)*Math.pow(Math.max(1-u,0),.515),RH=u=>Math.sqrt(Math.max(0,1-Math.pow(u,2.3))),ST=u=>u<.94?.55+.45*Math.sin(PI*Math.min(1,u*.9)):.62*(1-(u-.94)/.06)+.05;
 const CP=[[1/3,1/3],[.08,.08],[.84,.08],[.08,.84],[.46,.46],[.46,.08],[.08,.46]];
 class FB{constructor(lo,mid=!lo){this.p=[];this.n=[];this.c=[];this.lo=lo;/* 보통 품질: 눈에 안 띄는 칸을 줄인다(잎 한 장 80 → 32면) */this.mid=mid;}

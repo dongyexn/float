@@ -178,7 +178,6 @@ const genIsland0=(type,shape,num,NS=128,ver=1)=>{
  /* 물: 호수(산속 분지) → 그 출구에서 시작해 바다로 굽이쳐 흐르는 강(하류로 갈수록 넓어짐) + 강으로 합류하는 실개천 + 작은 연못 */
  const carve=(i,L)=>{if(ocean[i])return;terr[i]=TWA;LVL[i]=Math.min(LVL[i],L);};
  const blob=(x0,y0,r,amp=.35,seed=0)=>{const T=[];let L=9;for(let y=Math.floor(y0-r-2);y<=y0+r+2;y++)for(let x=Math.floor(x0-r-2);x<=x0+r+2;x++){if(!In(x,y))continue;const i=id(x,y);if(ocean[i]||cd[i]<3)continue;const a=Math.atan2(y-y0,x-x0),rr=r*(1+amp*(fbm(Math.cos(a)*1.3+seed,Math.sin(a)*1.3+seed*.7,3)-.5)*2);if(Math.hypot(x-x0,y-y0)<rr){T.push(i);L=Math.min(L,LVL[i]);}}for(const i of T)carve(i,L);return T;};
- const downA=(x,y)=>{let best=0,bv=1e9;for(let k=0;k<16;k++){const a=k/16*Math.PI*2,xx=Math.round(x+Math.cos(a)*4),yy=Math.round(y+Math.sin(a)*4);if(!In(xx,yy))continue;const i=id(xx,yy),v=ocean[i]?-99:cd[i]+LVL[i]*2.5;if(v<bv){bv=v;best=a;}}return best;};
  /* 강: 목표 지점(반대편 바다)을 향하되 굽이치며 흐른다. 하류로 갈수록 넓어지고, 폭은 원형 단면으로 깎는다 */
  const flow=(sx,sy,tx,ty,w0,w1,join,steps=900)=>{let x=sx,y=sy,a=Math.atan2(ty-y,tx-x),L=LVL[id(Math.round(sx),Math.round(sy))]||1,n=0;const seed=R()*50,L0=L,c0=Math.max(1,cd[id(Math.round(sx),Math.round(sy))]||1);/* 본류는 바다까지 단을 나눠 내려간다(단마다 폭포) */
   for(let st=0;st<steps;st++){const at=Math.atan2(ty-y,tx-x);let d=at-a;d=Math.atan2(Math.sin(d),Math.cos(d));a+=d*.06+(fbm(st*.022+seed,seed,2)-.5)*.34;x+=Math.cos(a)*.5;y+=Math.sin(a)*.5;const cxr=Math.round(x),cyr=Math.round(y);if(!In(cxr,cyr))break;const ci=id(cxr,cyr);if(ocean[ci])break;
