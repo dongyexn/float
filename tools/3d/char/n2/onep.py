@@ -560,6 +560,28 @@ def pantw(k='jeans'):
     def f(x):
         s=x[0]<0;d,i=K.query([abs(x[0]),x[1],x[2]],8);k=1/(d+.004)**2;r=(W[i]*k[:,None]).sum(0)/k.sum();return r[mr] if s else r
     return f
+def scarf(T,TB,dr0=0.,dy0=0.):
+    """목에 두른 스카프. dr0만큼 목에 붙이고(칼라가 없을 때) dy0만큼 내린다"""
+    # 스카프: 칼라 밑을 두른 둥근 띠, 매듭, 짧은 두 자락
+    L=T.P[T.f[T.neck]];c=np.array([0,.105]);a=np.arctan2(L[:,0],L[:,2]-c[1]);r=np.hypot(L[:,0],L[:,2]-c[1]);o=np.argsort(a);a,r,y=a[o],r[o],L[o,1];th=np.arange(88)/88*2*np.pi-np.pi;I=lambda q:np.interp(th,np.r_[a[-1]-2*np.pi,a,a[0]+2*np.pi],np.r_[q[-1],q,q[0]]);r,y=I(r),I(y)
+    for _ in range(14):r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
+    f=np.exp(-(th/.55)**2);R=[]
+    for q,(dr,dy) in enumerate(((.0085,-.0090),(.0170,-.0135),(.0265,-.0085),(.0290,.0010),(.0255,.0090),(.0175,.0120),(.0085,.0080))):R.append(np.stack([np.sin(th)*(r+dr-dr0),y+dy+.0050-.0030*f-dy0,c[1]+np.cos(th)*(r+dr-dr0)],1))
+    m=88;Pp=np.vstack(R);n=len(R);Q=[[i*m+j,i*m+(j+1)%m,((i+1)%n)*m+(j+1)%m,((i+1)%n)*m+j] for i in range(n) for j in range(m)];w=[T.wt(np.array([np.sin(t)*b,q,c[1]+np.cos(t)*b])) for t,b,q in zip(th,r,y)]
+    nn=np.cross(Pp[Q[2*m+5][2]]-Pp[Q[2*m+5][0]],Pp[Q[2*m+5][3]]-Pp[Q[2*m+5][1]])
+    if nn@(Pp[2*m+5]*[1,0,1]-[0,0,c[1]])<0:Q=[q[::-1] for q in Q]
+    K=[(Pp,Q,w*n,[1.]*len(Pp))];q0,nq=TB.at(0,.5920-dy0);nq=un(nq);kc=np.array([0,.5935-dy0,q0[2]+.0200-dr0]);kn=un(nq*[0,1,1]);ux=np.array([1.,0,0]);uy=np.cross(kn,ux)
+    R=[]
+    for h,q in((-.0150,.70),(-.0070,.96),(.0010,1.),(.0070,.86),(.0108,.52)):R.append(np.array([kc+kn*h+ux*np.sign(np.cos(t))*abs(np.cos(t))**.8*.0180*q*(1-.12*np.sin(t))+uy*np.sign(np.sin(t))*abs(np.sin(t))**.8*.0150*q for t in np.arange(20)/20*2*np.pi]))
+    K.append(solid(T,R,[.7,.95,1,1,1],T.wt(q0)))
+    for s in(1,-1):   # 자락: 매듭 밑에서 벌어지며 끝이 넓다
+        ys=np.linspace(0,1,13);G=[];N=[]
+        for k in ys:
+            y_=.5870-dy0-.0700*k;x_=s*(.0065+.0235*k);hw=.0085+.0140*k;row=[TB.at(x_+hw*u+0*s,y_-.0050*s*u*k) for u in(-1,-.88,-.4,0,.4,.88,1)];G.append([q+n*(.0085*(1-k)+.0014+.0010*(s>0)) for q,n in row]);N.append([n for _,n in row])
+        G,N=np.array(G),np.array(N)
+        for _ in range(3):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
+        N=un(N);K.append(sheet(G,N,[TB.wt(x) for x in G.reshape(-1,3)],.0030))
+    return out(join(K),T)
 def chef():
     """요리사복(2027-01-01). 오버핏 몸판의 두 줄 단추 흰 상의: 스탠드칼라, 한쪽으로 넘긴 앞섶, 접은 소매, 목에 맨 스카프. 앞치마는 있는 허리 앞치마를 두른다(char.js)"""
     T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};O['칼라']=out(join([stand(T,.0190)]),T)
@@ -569,26 +591,7 @@ def chef():
     for n,g in(('앞섶',X[:,1]>.3740),('밑섶',X[:,1]<.3800)):O[n]=out(join([ribbon(TB,X[g],.0016,.0006,.0018)]),T)   # 밑섶은 앞치마를 두르면 그리지 않는다
     O['단추']=out(join(studs(TB,[(s*.0330,y) for y in(.4980,.4660,.4340,.4020) for s in(1,-1)],r=.0068)),T)
     O['소매단']=out(S['cuffs'](T,dict(nt=44,w=.0210,out=.0046,tube=(.1690,.0412,.0420))),T);O['소매줄']=out(join(sleeve(TA,.1490,.1520,.0062)),T)
-    # 스카프: 칼라 밑을 두른 둥근 띠, 매듭, 짧은 두 자락
-    L=T.P[T.f[T.neck]];c=np.array([0,.105]);a=np.arctan2(L[:,0],L[:,2]-c[1]);r=np.hypot(L[:,0],L[:,2]-c[1]);o=np.argsort(a);a,r,y=a[o],r[o],L[o,1];th=np.arange(88)/88*2*np.pi-np.pi;I=lambda q:np.interp(th,np.r_[a[-1]-2*np.pi,a,a[0]+2*np.pi],np.r_[q[-1],q,q[0]]);r,y=I(r),I(y)
-    for _ in range(14):r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;y=(np.roll(y,1)+2*y+np.roll(y,-1))/4
-    f=np.exp(-(th/.55)**2);R=[]
-    for q,(dr,dy) in enumerate(((.0085,-.0090),(.0170,-.0135),(.0265,-.0085),(.0290,.0010),(.0255,.0090),(.0175,.0120),(.0085,.0080))):R.append(np.stack([np.sin(th)*(r+dr),y+dy+.0050-.0030*f,c[1]+np.cos(th)*(r+dr)],1))
-    m=88;Pp=np.vstack(R);n=len(R);Q=[[i*m+j,i*m+(j+1)%m,((i+1)%n)*m+(j+1)%m,((i+1)%n)*m+j] for i in range(n) for j in range(m)];w=[T.wt(np.array([np.sin(t)*b,q,c[1]+np.cos(t)*b])) for t,b,q in zip(th,r,y)]
-    nn=np.cross(Pp[Q[2*m+5][2]]-Pp[Q[2*m+5][0]],Pp[Q[2*m+5][3]]-Pp[Q[2*m+5][1]])
-    if nn@(Pp[2*m+5]*[1,0,1]-[0,0,c[1]])<0:Q=[q[::-1] for q in Q]
-    K=[(Pp,Q,w*n,[1.]*len(Pp))];q0,nq=TB.at(0,.5920);nq=un(nq);kc=np.array([0,.5935,q0[2]+.0200]);kn=un(nq*[0,1,1]);ux=np.array([1.,0,0]);uy=np.cross(kn,ux)
-    R=[]
-    for h,q in((-.0150,.70),(-.0070,.96),(.0010,1.),(.0070,.86),(.0108,.52)):R.append(np.array([kc+kn*h+ux*np.sign(np.cos(t))*abs(np.cos(t))**.8*.0180*q*(1-.12*np.sin(t))+uy*np.sign(np.sin(t))*abs(np.sin(t))**.8*.0150*q for t in np.arange(20)/20*2*np.pi]))
-    K.append(solid(T,R,[.7,.95,1,1,1],T.wt(q0)))
-    for s in(1,-1):   # 자락: 매듭 밑에서 벌어지며 끝이 넓다
-        ys=np.linspace(0,1,13);G=[];N=[]
-        for k in ys:
-            y_=.5870-.0700*k;x_=s*(.0065+.0235*k);hw=.0085+.0140*k;row=[TB.at(x_+hw*u+0*s,y_-.0050*s*u*k) for u in(-1,-.88,-.4,0,.4,.88,1)];G.append([q+n*(.0085*(1-k)+.0014+.0010*(s>0)) for q,n in row]);N.append([n for _,n in row])
-        G,N=np.array(G),np.array(N)
-        for _ in range(3):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
-        N=un(N);K.append(sheet(G,N,[TB.wt(x) for x in G.reshape(-1,3)],.0030))
-    O['스카프']=out(join(K),T);return O
+    O['스카프']=scarf(T,TB);return O
 RF={'반팔티':[('간호사복','소매단'),('환자복','소매단반'),('경찰복','소매단'),('경찰복','견장'),('경찰복','부대표'),('경찰복','부대구름'),('역무원복','소매단여'),('역무원복','견장여'),('셔츠/반팔셔츠','소매단')],'긴팔티':[('환자복','소매단')],'오버긴':[('방화복','소매끝'),('역무원복','견장'),('역무원복','금줄'),('요리사복','소매단'),('요리사복','소매줄')]}   # 오버반 소매단은 build.py가 rigid로 맞춘다
 def refit(J_):
     """소매단·견장의 무게를 바로 밑 천에서 그대로 받는다(2027-01-01): 여러 점을 섞어 받던 무게는 팔을 들면 소매가 단 밖으로 밀려 나와 살처럼 보였고(사용자), 견장이 어깨에 묻혔다"""
