@@ -631,7 +631,7 @@ if(typeof MHF6!=='undefined')MHF6({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUS
 if(typeof MHF7!=='undefined')MHF7({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO,TOPS,FURN,FLS,GLW,ROOMW2,rm:()=>RM});
 if(typeof MHF8!=='undefined')MHF8({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO,TOPS,FURN,FLS,GLW,ROOMW2,rm:()=>RM});
 if(typeof MHF9!=='undefined')MHF9({PARTS,MOV,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO,TOPS,FURN,FLS,GLW,ROOMW2,rm:()=>RM});
-if(typeof MHT!=='undefined'){const q={PARTS,VS,FV,PAL,TOPS,FURN,S,X,M4,hsl,cyl,sph,sbox,plate,colOf,BLK,GLD,STL,rm:()=>RM,lo:()=>LO,sub:(o,G,P)=>furnCtx(o.A,G,P,1,1)};MHT(q);DRP=q.DRAPE;}
+if(typeof MHT!=='undefined'){const q={PARTS,VS,FV,PAL,TOPS,FURN,S,X,M4,hsl,cyl,sph,sbox,plate,colOf,BLK,GLD,STL,rm:()=>RM,lo:()=>LO,sub:(o,G,P)=>furnCtx(o.A,G,P,1,1)};MHT(q);if(typeof MHR!=='undefined')MHR(q);DRP=q.DRAPE;}
 if(typeof MHF4!=='undefined')MHF4({PARTS,VS,FURN,MOV,X,M4,hsl,sph,BLK,GLD,STL,colOf,rm:()=>RM,lo:()=>LO,sub:o=>(x,y,z,rx=0)=>furnCtx(o.A,X(o.G,M4(x,y,z,0,1,1,1,rx)),{k:'mbox'},1,1)});
 
 /* 견본의 소품을 자유 배치 값으로 바꾼다: x·z = 가운데(1/4칸 단위 소수), rot = 라디안, sz = 크기 */
