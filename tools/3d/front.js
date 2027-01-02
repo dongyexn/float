@@ -32,7 +32,7 @@ const HM=[
   (g,n)=>{for(const x of [52,204])lampH(g,x,44,26,'#6fa394');rr(g,30,178,196,12,6,'#c79a6b');g.fillStyle='#8a6442';g.fillRect(48,190,8,56);g.fillRect(200,190,8,56);for(const x of [66,116,166])sh(g,x,194,30,34,9,['#efc05f','#e58d74','#7fb3a8'][(x/50|0)%3]);plant(g,234,178,20);}],
  [(g,n,R)=>{wall(g,n,'#dfe4ea','#e6e0d2');pic(g,30,50,84,58,0);for(const y of [96,150,204]){rr(g,144,y,96,8,3,'#b98a5e');}for(let i=0;i<8;i++)sh(g,150+(i%3)*30,[96,150,204][(i/3)|0]-30,24,30,4,['#f4ecdc','#8f9fcb','#e6a06f','#7fb0a6'][i%4],.12);},
   (g,n)=>{sh(g,20,176,96,56,20,'#6f8fae');sh(g,28,148,80,44,16,'#7f9fbd');rr(g,140,206,74,10,5,'#d8a970');g.fillStyle='#8a6442';g.fillRect(152,214,6,32);g.fillRect(196,214,6,32);plant(g,226,244,50,'#e9dcc4');}]];
-HM.forEach(([a,b],i)=>{VL.XT.push(['gh'+i,()=>cv(256,a)],['gh'+i+'_m',()=>cv(256,b)]);VL.XM.push(['gh'+i,'gh'+i,'#ffffff',{r:.14,n:1,rm:1}]);});
+HM.forEach(([a,b],i)=>{VL.XT.push(['gh'+i,()=>cv(256,a)],['gh'+i+'_m',()=>cv(256,b)]);VL.XM.push(['gh'+i,'gh'+i,'#ffffff',{r:.14,n:1,rm:1}],['gn'+i,'gh'+i,'#ffffff',{r:.14,n:1,rm:10}]);});
 OF.forEach(([a,b],i)=>{VL.XT.push(['go'+i,()=>cv(256,a)],['go'+i+'_m',()=>cv(256,b)]);VL.XM.push(['go'+i,'go'+i,'#ffffff',{r:.12,n:1,rm:2}]);});/* 반사 유리: 속을 그리지 않고 하늘과 둘레를 비춘다(vil.js 창 속 5번) */VL.XM.push(['gmr','go0','#ffffff',{r:.12,n:1,rm:5}]);
 /* 편의점 속(2026-12-31 사용자: "내부로 보이는 곳만 좀 잘하자" — 실제 매장 사진을 보고 다시): 네 장을 vil.js 창 속 공간 4번이 깊이대로 놓는다
    뒷벽 둘(음료 냉장고 문 넷 · 신선식품 진열장과 즉석 조리대) + 진열대 둘(과자·간식 · 라면과 계산대). 512로 그려 줄인다(물건이 또렷하게) */
