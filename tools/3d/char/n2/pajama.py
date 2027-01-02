@@ -158,7 +158,7 @@ def lion():
     for t in np.linspace(.01,.995,22):
         h=.0400*(t**.55)*(1-t**2.4)**.62*1.5+.0008;a=np.arange(m)/m*2*np.pi;p=e+d*(.1050*t-.0140);g=np.outer(np.cos(a),[1.,0,0])+np.outer(np.sin(a),y);l=.5+.5*np.cos(a*7+t*2.4);f=1-.20*(1-l)*sm(.1,.5,t);R.append(p+g*(h*f)[:,None]);K.append(.84+.16*l)
     P,Q,k,_=loft(R,np.array(K));P,Q=np.array(P),np.array(Q);a=P[Q]-P.mean(0);v=(np.cross(a[:,0],a[:,1])*a[:,2]).sum()+(np.cross(a[:,0],a[:,2])*a[:,3]).sum();Q=Q[:,::-1] if v<0 else Q;O['꼬리술']=out(join([(P,Q.tolist(),np.repeat(HIP[None],len(P),0),k)]),B);return O
-def pajama():
+def pajama(kind='오버긴'):
     """파자마: 단추를 끝까지 잠그지 않는 오픈 깃(캠프 칼라) — 목 뒤에서 눕는 깃 한 장과 앞으로 젖혀진 라펠이 노치에서 만난다. 배색 바이핑, 단추 셋"""
     T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};VB=.5080;V=lambda y:max(.0008,.0420*max(0,(y-VB)/(.598-VB))**.95);G=[];N=[]
     for y in np.linspace(.5840,VB-.002,14):r=[T.at(x*(V(y)+.0060+.0100*sm(.580,.600,y)),y) for x in np.linspace(-1,1,11)];G.append([q for q,_ in r]);N.append([n for _,n in r])
@@ -202,7 +202,8 @@ def pajama():
     O['깃']=out(join(L),T)
     ys=np.linspace(VB-.001,.3160,40);E.append(ribbon(TB,[TB.at(.0150*sm(VB,VB-.016,y)+.0006,y)[0] for y in ys],.0018,.0006,.0022))
     O['주머니']=out(join([patch(T,.0720,.4870,.0600,.0700,rd=.16,th=.0036,nu=19,nv=19)]),T);E.append(ribbon(TB,[T.at(x,.5110)[0]+T.at(x,.5110)[1]*.0030 for x in np.linspace(.0437,.1003,18)],.0020,.0036,.0022))
-    E+=sleeve(TA,.1600,.1632,.0034);O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4860,.4320,.3780)],r=.0078,of=.0030)),T);return O
+    if kind=='오버긴':E+=sleeve(TA,.1600,.1632,.0034)
+    O['줄']=out(join(E),T);O['단추']=out(join(studs(TB,[(0.,y) for y in(.4860,.4320,.3780)],r=.0078,of=.0030)),T);return O
 if __name__=='__main__':
     R={'딸기잠옷':berry,'사자잠옷':lion,'거북잠옷':turtle,'공룡잠옷':dino,'꿀벌잠옷':bee,'펭귄잠옷':penguin,'파자마':pajama};N_=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(R);W={k:R[k]() for k in N_}
     J=json.load(open(GJ));J['one'].update(W);J['n2']['long']=LONG or J['n2'].get('long');RF.clear();RF['오버긴']=[(k,n) for k in W for n in('소매단','소매줄') if n in W[k]];refit(J);json.dump(J,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:{a:len(U(b['i'],'<u2'))//6 for a,b in v.items()} for k,v in W.items()})
