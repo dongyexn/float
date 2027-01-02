@@ -162,5 +162,8 @@ if os.environ.get('SWT'):      # 흔들림 시험: 게임의 최대 흔들림만
 Pi=warp.inv(P);print('되돌림 오차',np.abs(warp.fwd(Pi)-P).max(),'자리',P.min(0).round(3),P.max(0).round(3),'삼각형',len(I),'점',len(P),'가닥',len(nm)//2)
 b_=lambda v:base64.b64encode(np.ascontiguousarray(v).tobytes()).decode();h=dict(next(h for h in J['hairs'] if h['id']=='seethru'))
 h.update(lg=0,ec=1,**META,inn='',bb=1,p=b_(np.round(Pi*16384).astype('<i2')),n=b_(np.round(N_*127).astype('i1')),i=b_(I.astype('<u2')),uv=b_(np.round(np.clip(U,0,1)*65535).astype('<u2')),sw=b_(np.uint8(np.clip(S,0,1)*255)),k=b_(KK.astype('u1')),ao=b_(np.uint8(np.clip(o,0,1)*250)),lk=[]);h.pop('lg')
+if META['id']=='shadow':
+    from soften import soften
+    soften(h)      # 가닥 사이 음영 누그러뜨리기(2027-01-02)
 J['hairs']=[x for x in J['hairs'] if x['id']!=META['id']]+[h];json.dump(J,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
 if os.environ.get('HOUT'):json.dump(h,open(os.environ['HOUT'],'w'))
