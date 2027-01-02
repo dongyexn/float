@@ -635,13 +635,13 @@ const HOUSES=[
 ];
 PARTS.lamp={n:'현관 등',w:1,d:1,hide:1};
 if(typeof MHF2!=='undefined')MHF2({U,RISE,RH,PARTS,PAL,VS,TOPS,FURN,FV,ROOMW2,MOV,GLW,WPS,FLS,X,M4,hsl,cyl,sph,sbox,plate,rring,plump,leafG,ivyG,clump,bloom,rng,colOf,coverOf,surfY,bedding,S,flameM,BLK,GLD,STL,DKW,rm:()=>RM,lo:()=>LO});
-if(typeof MHF3!=='undefined')MHF3({kitPut,get KIT(){return KIT;},U,RISE,RH,PARTS,PAL,VS,TOPS,FURN,FV,ROOMW2,MOV,GLW,WPS,FLS,X,M4,hsl,cyl,sph,sbox,plate,leafG,ivyG,clump,bloom,rng,colOf,BLK,GLD,STL,DKW,rMat,FEN,midOf,angOf,HOUSES,ROOMS,fill,cut,key,flameM,flame3,wallHi:()=>WHI,live:()=>!!window.__PLV,rm:()=>RM,lo:()=>LO});
+const W3={};if(typeof MHF3!=='undefined')MHF3({W3,kitPut,get KIT(){return KIT;},U,RISE,RH,PARTS,PAL,VS,TOPS,FURN,FV,ROOMW2,MOV,GLW,WPS,FLS,X,M4,hsl,cyl,sph,sbox,plate,leafG,ivyG,clump,bloom,rng,colOf,BLK,GLD,STL,DKW,rMat,FEN,midOf,angOf,HOUSES,ROOMS,fill,cut,key,flameM,flame3,wallHi:()=>WHI,live:()=>!!window.__PLV,rm:()=>RM,lo:()=>LO});
 if(typeof MHF5!=='undefined')MHF5({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO});
 if(typeof MHF6!=='undefined')MHF6({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO});
 if(typeof MHF7!=='undefined')MHF7({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO,TOPS,FURN,FLS,GLW,ROOMW2,rm:()=>RM});
 if(typeof MHF8!=='undefined')MHF8({PARTS,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO,TOPS,FURN,FLS,GLW,ROOMW2,rm:()=>RM});
 if(typeof MHF9!=='undefined')MHF9({PARTS,MOV,VS,FV,WPS,X,M4,hsl,cyl,sph,bedding,HOUSES,ROOMS,fill,lo:()=>LO,TOPS,FURN,FLS,GLW,ROOMW2,rm:()=>RM});
-if(typeof MHT!=='undefined'){const q={plump,PARTS,VS,FV,PAL,TOPS,FURN,S,X,M4,hsl,cyl,sph,sbox,plate,colOf,BLK,GLD,STL,rm:()=>RM,lo:()=>LO,sub:(o,G,P)=>furnCtx(o.A,G,P,1,1)};MHT(q);if(typeof MHR!=='undefined')MHR(q);if(typeof MHRM!=='undefined'){MHRM(q);RST=q.RSET;}DRP=q.DRAPE;}
+if(typeof MHT!=='undefined'){const q={plump,PARTS,VS,FV,PAL,TOPS,FURN,S,X,M4,hsl,cyl,sph,sbox,plate,colOf,BLK,GLD,STL,rm:()=>RM,lo:()=>LO,sub:(o,G,P)=>furnCtx(o.A,G,P,1,1)};MHT(q);if(typeof MHR!=='undefined')MHR(q);if(typeof MHRM!=='undefined'){MHRM(q);RST=q.RSET;}if(typeof MHAP!=='undefined')MHAP(Object.assign(q,{MOV,ROOMW2,W3,HOUSES,ROOMS,fill,cut,clump,ktG}));DRP=q.DRAPE;}
 if(typeof MHF4!=='undefined')MHF4({PARTS,VS,FURN,MOV,X,M4,hsl,sph,BLK,GLD,STL,colOf,rm:()=>RM,lo:()=>LO,sub:o=>(x,y,z,rx=0)=>furnCtx(o.A,X(o.G,M4(x,y,z,0,1,1,1,rx)),{k:'mbox'},1,1)});
 
 /* 견본의 소품을 자유 배치 값으로 바꾼다: x·z = 가운데(1/4칸 단위 소수), rot = 라디안, sz = 크기 */
