@@ -9,7 +9,11 @@ from scipy.ndimage import gaussian_filter1d as gf
 Y0=.3440;TH=.0034
 # 윗선: (앞 0 → 등 π, 높이). 가슴받이 모서리 → 옆구리 → 높은 등판
 TOP=np.array([(0,.5080),(.30,.5080),(.545,.5070),(.600,.4940),(.640,.4640),(.760,.4300),(1.00,.4140),(1.40,.4050),(1.80,.4060),(2.16,.4200),(2.42,.4460),(2.60,.4740),(2.70,.4830),(2.85,.4850),(np.pi,.4850)])
-def make():
+def pu(p):   # 바지 줄무늬 눈금(char.js VSG(1)과 같은 식)
+    a=np.arctan2(p[...,2]-.096,np.abs(p[...,0])-.0705);t=(p[...,1]-.22)*8;A=[a,np.sin(a),np.sin(2*a),np.sin(3*a)];B=[1+0*a,np.cos(a),np.cos(2*a),np.cos(3*a)];C=[((.072294,-.006414,-.004829,.000572),(-.000266,.001854,-.000057,.000015)),((.002663,-.007608,-.002676,.002122),(.000254,-.001588,-.000141,.000072)),((.008811,-.016489,.004560,-.000831),(.000388,-.000531,.000046,-.000018)),((.006288,-.011676,.004956,-.002271),(.000242,-.000132,.000150,-.000075))]
+    return sum(t**k*(sum(c*x for c,x in zip(u,A))+sum(c*x for c,x in zip(v,B))) for k,(u,v) in enumerate(C))
+def make(one=0):
+    """one: 한 벌(기관사복). 허리 위 한 장을 엉덩이 아래까지 늘려 바지 겉에 녹여 넣는다 — 허리에 단이 없다"""
     T,TB=cover('넣');T=exact(T);TB=exact(TB);R={};pw=pantw()
     def cs(th,y):
         th=(th+np.pi)%(2*np.pi)-np.pi
@@ -41,6 +45,19 @@ def make():
     def ku(q,A,u):   # 줄무늬 눈금(기관사복): 겉면을 따라 잰 가로 거리
         P=U(q['p'],'<i2').reshape(-1,3)/16384.;v=np.asarray(u)[cKDTree(A).query(P)[1]];q['u']=b64(np.round(np.stack([v,0*v],1)*30000),'<i2')
     gx=(G+N*.0054);dl=np.linalg.norm(np.diff(gx,axis=1),axis=2);n_=gx.shape[1]//2;ul=np.concatenate([np.zeros((len(gx),1)),np.cumsum(dl[:,:n_],1)],1);ur=np.concatenate([np.linalg.norm(gx[:,:1]-gx[:,-1:],axis=2),np.linalg.norm(gx[:,:1]-gx[:,-1:],axis=2)+np.cumsum(dl[:,::-1],1)[:,:gx.shape[1]-n_-2]],1)[:,::-1];ku(R['몸'],gx.reshape(-1,3),np.concatenate([ul,ur],1).reshape(-1))
+    if one:
+        q=J['n2']['pants']['jeans'];p=U(q['p'],'<i2').reshape(-1,3)/65536.;I_=U(q['i'],'<u2').reshape(-1,3);p=np.vstack([p,p*[-1,1,1]]);I_=np.vstack([I_,I_[:,[0,2,1]]+len(p)//2]);PT=Tee(dict(p=p.ravel(),n=np.zeros(p.size),i=I_.ravel(),j=np.zeros(len(p)*4,int),w=np.tile([1.,0,0,0],len(p))))
+        g0=G[0]+N[0]*.0024;an=np.arctan2(g0[:,0],g0[:,2]-ZC);r0=np.hypot(g0[:,0],g0[:,2]-ZC);X=[];ys=np.linspace(.2780,Y0,14)[:-1];d_=np.stack([np.sin(an),0*an,np.cos(an)],1)
+        for y in ys:
+            h=cast(PT,np.stack([0*an,0*an+y,0*an+ZC],1),d_);r=np.hypot(h[:,0],h[:,2]-ZC);ok=~np.isnan(r);r=np.interp(np.arange(len(r)),np.flatnonzero(ok),r[ok]);X.append(r)
+        X=np.array(X);b0=np.hypot(*[(c_:=cast(PT,np.stack([0*an,0*an+Y0-.004,0*an+ZC],1),d_))[:,0],c_[:,2]-ZC]);b0=np.where(np.isnan(b0),r0-.004,b0);e0=r0-b0;print('허리 단차',e0.min().round(4),e0.max().round(4))
+        for k_,y in enumerate(ys):t=sm(.2850,Y0,y);X[k_]+=-.0074*(1-sm(.2700,.3560,y))+e0*t
+        L_=np.stack([np.sin(an)*X,np.repeat(ys[:,None],len(an),1),ZC+np.cos(an)*X],-1);G=np.concatenate([L_,G+N*.0024]);N=np.concatenate([np.repeat(un(np.stack([np.sin(an),0*an,np.cos(an)],1))[None],len(ys),0),N])
+        for _ in range(40):G[6:22]=(G[5:21]+2*G[6:22]+G[7:23])/4
+        s_=sheet(G-N*.0024,N,[wt(x) for x in G.reshape(-1,3)],TH+.0024,1);k_=np.array(s_[3]);k_[:3*G.shape[1]]=1;b_=join([(*s_[:3],list(k_))]);pn=U(q['n'],'i1').reshape(-1,3)/127.;pn=np.vstack([pn,pn*[-1,1,1]]);bp=np.array(b_['p']).reshape(-1,3);bn=np.array(b_['n']).reshape(-1,3);dd,jj_=cKDTree(p).query(bp,6);ww=1/(dd+.002)**2;pn=un((pn[jj_]*ww[...,None]).sum(1));t=(1-sm(.292,.338,bp[:,1]))[:,None];b_['n']=un(bn*(1-t)+pn*t).ravel().tolist()   # 이음 자리의 빛을 바지와 맞춘다
+        R['몸']=out(b_,TB);G=G-N*.0024
+        gx=G+N*.0054;F=pu(gx);dl=np.linalg.norm(np.diff(gx,axis=1),axis=2);n_=gx.shape[1]//2;al=np.concatenate([np.zeros((len(gx),1)),np.cumsum(dl[:,:n_],1)],1);z_=np.linalg.norm(gx[:,:1]-gx[:,-1:],axis=2);ar=np.concatenate([z_,z_+np.cumsum(dl[:,::-1],1)[:,:gx.shape[1]-n_-2]],1)[:,::-1];al=np.concatenate([al,ar],1)
+        i_=6;c_=np.polyfit(al[i_,:n_//2],F[i_,:n_//2],1);print('줄 눈금 기울기',c_.round(4));u=c_[1]+np.sign(c_[0])*al;t=sm(.300,.345,gx[...,1]);u=F*(1-t)+u*t;ku(R['몸'],gx.reshape(-1,3),u.reshape(-1));UC=c_
     # 천 겉면(주머니·박음질·단추가 앉는 자리)
     P_=G+N*(.0024+TH);m=2*M;I=np.array([[a*m+i,(a+1)*m+i,(a+1)*m+(i+1)%m,a*m+i,(a+1)*m+(i+1)%m,a*m+(i+1)%m] for a in range(len(G)-1) for i in range(m)]).reshape(-1,3);p=P_.reshape(-1,3)
     if (np.cross(p[I[:,1]]-p[I[:,0]],p[I[:,2]]-p[I[:,0]])*N.reshape(-1,3)[I[:,0]]).sum()<0:I=I[:,::-1]
@@ -50,7 +67,7 @@ def make():
     zz=lambda L,w,of,K=TB:ribbon(K,L,w,of,.0011);S_=[zz(X,.0009,.0004,F_)]
     BP=(.0540,.0500);yb=.4500;pts=lambda x0,x1,ya,yb_,n=15:np.array([F_.at(a,b)[0] for a,b in zip(np.linspace(x0,x1,n),np.linspace(ya,yb_,n))])
     P=[patch(F_,0,yb,BP[0]*1.25,BP[1],th=.0030,rd=.16,band=.0085,nu=19)];S_+=[zz(pts(.0120,.0120,yb+.0150,yb-.0225),.0009,.0029,F_)]
-    R['주머니']=out(join(P),TB);_p=U(R['주머니']['p'],'<i2').reshape(-1,3)/16384.;ku(R['주머니'],_p,np.abs(_p[:,0]))
+    R['주머니']=out(join(P),TB);_p=U(R['주머니']['p'],'<i2').reshape(-1,3)/16384.;ku(R['주머니'],_p,(UC[1]+np.sign(UC[0])*np.abs(_p[:,0])) if one else np.abs(_p[:,0]))
     # 멜빵: 가슴받이 모서리 → 어깨 → 등에서 엇갈려 등판으로
     L=[];K=[];B=[];SA=[];SU=[]
     for s in(1,-1):
@@ -71,4 +88,4 @@ def make():
             q,n=F_.near(cs(s*1.42,y));B.append(solid(F_,disc(q,n,[(.0052,-.002),(.0056,.0008),(.0046,.0022),(.0020,.0028)],14),[.7,1,1,1],wt(q)))
     R['멜빵']=out(join(L),T);ku(R['멜빵'],np.vstack(SA),np.concatenate(SU));R['고리']=out(join(K),TB);R['단추']=out(join(B),TB);R['박음']=out(join(S_),TB);return R
 if __name__=='__main__':
-    A=make();J_=json.load(open(GJ));J_['one']['멜빵복']=A;T_=mk('긴팔티');A_=armsplit(exact(T_),'긴팔티')[0];J_['one']['기관사복']={'스카프':scarf(T_,A_,.0035,.0005)};json.dump(J_,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['i'],'<u2'))//6 for k,b in A.items()})
+    A=make();J_=json.load(open(GJ));J_['one']['멜빵복']=A;T_=mk('긴팔티');A_=armsplit(exact(T_),'긴팔티')[0];J_['one']['기관사복']={**make(1),'스카프':scarf(T_,A_,.0035,.0005)};json.dump(J_,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['i'],'<u2'))//6 for k,b in A.items()})

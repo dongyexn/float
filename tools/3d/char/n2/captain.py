@@ -26,20 +26,18 @@ def anchor(T,x,y,s):
         X=np.array([f(q) for q in np.arange(k+1)/k*2*np.pi]);e=ends(pipe(X,rr,8),X,rr*.3);L.append(solid(T,e,[1]*len(e),w))
     loop(lambda q:p(.20*np.sin(q),.78+.20*np.cos(q)),r*.8);loop(lambda q:c+(ux*np.sin(q)+uy*np.cos(q))*R*.97+n*.0016,.0013*s,48)
     return out(join([D]),T),out(join(L),T)
+from lapel import *
 VB=.4960;V=lambda y:max(.0008,.0385*max(0,(y-VB)/(.598-VB))**.92)   # onep.station과 같은 V
-def knot(T):
-    """코디 창 넥타이의 매듭만(ourtie). 날은 blade로 따로: 잘라 쓰면 흰 깃 옆에서 가장자리가 톱니로 보였다"""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components as CC
-    q=ourtie(T,V,VB);P=U(q['p'],'<i2').reshape(-1,3)/16384.;I=U(q['i'],'<u2').reshape(-1,3);e=np.vstack([I[:,:2],I[:,1:]]);l=CC(coo_matrix((np.ones(len(e)),e.T),shape=(len(P),)*2),directed=False)[1];print('넥타이 덩어리',[(int((l==k).sum()),P[l==k][:,1].min().round(4),P[l==k][:,1].max().round(4)) for k in np.unique(l) if (l==k).sum()>3])
-    q['i']=b64(I[l[I[:,0]]!=l[P[:,1].argmin()]].ravel(),'<u2');return q
-def blade(T):
-    G=[];N=[]
-    for y in np.linspace(.5700,VB+.0030,21):
-        w=min(.0118+.0040*(.5640-y)/.06,V(y)+.0006);r=[T.at(u*w,y) for u in(-1,-.94,-.5,0,.5,.94,1)];G.append([a+n*(.0016-.0006*abs(u)) for (a,n),u in zip(r,(-1,-.94,-.5,0,.5,.94,1))]);N.append([n for _,n in r])
-    G,N=np.array(G),np.array(N);return out(join([sheet(G,N,[T.wt(x) for x in G.reshape(-1,3)],.0022)]),T)
+def jacket(T,TB,O):
+    """제복 상의의 앞: 속셔츠 깃 → 넥타이 → 겉깃(라펠까지 한 장) 순서로 겹치고, 한쪽 앞판이 다른 쪽을 덮어 여민다. 역무원 정복도 같이 쓴다"""
+    wc=lambda t:float(PI([0,.5,1.2,2.2,np.pi],[.0290,.0310,.0250,.0215,.0215])(t))   # 속셔츠 깃: 겉깃보다 좁고 목에 붙는다
+    O['깃흰']=out(join([roll(T,TB,lambda y:.0035+max(0,y-.590)*.55,.5860,lambda y:.0200+.5*max(0,y-.586),wc,None,rise=(.0120,.0185),lift=.0030,front=.0022,th=.0026,start=.0005,ytop=.606,edge=.0006,inn=.0110),band(T)]),T)
+    O['타이'],O['넥타이날']=necktie(T,V,VB)
+    wl=PI([VB-.002,.510,.525,.540,.556,.575,.62],[.0030,.0150,.0275,.0375,.0440,.0480,.0480]);wk=lambda t:float(PI([0,.55,1.1,2.2,np.pi],[.0420,.0420,.0355,.0330,.0330])(t))
+    O['검깃']=out(join([roll(T,TB,V,VB,wl,wk,.5780,rise=(.0045,.0085),lift=.0074,front=.0050,start=.0050,top=-1,ov=.0066,th=.0030,cut=.0150,gap=.0038)]),T)
+    e=PI([.2700,.3140,.4000,.4460,.4700,.4870,VB],[.0500,.0500,.0500,.0488,.0400,.0195,.0010]);O['앞판']=out(wrap(TB,V,VB,.2900,e),T)
 def main():
-    T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};O['금단추']=out(join(studs(TB,[(s*.0300,y) for y in(.4600,.4120,.3640) for s in(1,-1)],r=.0078)),T)
+    T=exact(mk('오버긴'));TB,TA=armsplit(T);O={};jacket(T,TB,O);O['금단추']=out(join(studs(TB,[(s*.0300,y) for y in(.4560,.4100,.3640) for s in(1,-1)],r=.0078,of=.0086)),T)
     O['견장'],O['견장줄']=boards(T,.0880,.1400);L=[]
     for i in range(4):L+=sleeve(TA,.1375+.0068*i,.1409+.0068*i,.0020)
     for s in(1,-1):   # 맨 윗줄 바깥쪽의 고리
@@ -47,7 +45,8 @@ def main():
         for q in np.linspace(0,2*np.pi,33):
             t=.1300+.0086*np.cos(q);v=u0+.0082*np.sin(q)/.041;c=AX.at(t);d=un(AX.ring(np.array([t]),np.array([v]),np.array([.02]))-c)[0]*[s,1,1];x=cast(TA,[c*[s,1,1]],[d])[0];X.append(x+d*.0012)
         X=np.array(X);e=ends(pipe(X,.0017,8),X,.0005);P,Q,_,K=solid(TA,e,[1]*len(e));L.append((P,Q,[TA.wt(x) for x in P],K))
-    O['소매줄']=out(join(L),T);O['타이']=knot(T);O['넥타이날']=blade(T);O['표지'],O['닻']=anchor(TB,*LOGO,1.10)
+    O['소매줄']=out(join(L),T);O['표지'],O['닻']=anchor(TB,*LOGO,1.10)
     T=exact(mk('반팔티'));O['견장여'],O['견장줄여']=boards(T,.0830,.1340);O['표지여'],O['닻여']=anchor(T,*LOGO,1.0);return O
 if __name__=='__main__':
-    O=main();j=json.load(open(GJ));j['one']['선장복']=O;json.dump(j,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['p'],'<i2'))//3 for k,b in O.items()})
+    O=main();T=exact(mk('오버긴'));TB,TA=armsplit(T);R={};jacket(T,TB,R);R['금단추']=out(join(studs(TB,[(s*.0270,y) for y in(.4560,.4110,.3660) for s in(1,-1)],of=.0086)),T)   # 역무원 정복의 앞도 같은 방식으로
+    j=json.load(open(GJ));j['one']['선장복']=O;st=j['one']['역무원복'];st.update(R);st.pop('여밈',0);json.dump(j,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['p'],'<i2'))//3 for k,b in O.items()})
