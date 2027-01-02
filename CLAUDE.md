@@ -43,7 +43,7 @@
 | 계단·난간·불빛·생활 소품·하늘 블록·층층 화단·부두·빵집 | `ALLEY.md`, 신전 정원·물갈기 석재 `PLAZA.md` |
 | 땅·경사·밑면 | `TERRAIN.md`, 풀 `GRASS.md`, 물가 `NATURE.md` |
 | 나무·조경·계절 | **`tree.js`·`dogtree.js`·`goorm.js`를 고치면 `bake/README.md`대로 다시 굽는다**, `TREES.md`, `GARDEN.md`, `SEASON.md` |
-| 건물·시설 | `KMOD.md`, `FACILITY.md`, 펫 하우스 안쪽 `myhome/petshop.js`·바깥 `myhome/pethouse.js`(머리말), 강아지 나무 `myhome/dogtree.js`, 방의 털 인형·걸친 담요·자켓 `myhome/trace.js`·옷 행거 `myhome/rack.js`(머리말) |
+| 건물·시설 | `KMOD.md`, `FACILITY.md`, 펫 하우스 안쪽 `myhome/petshop.js`·바깥 `myhome/pethouse.js`(머리말), 강아지 나무 `myhome/dogtree.js`, 방의 털 인형·걸친 담요·자켓 `myhome/trace.js`·옷 행거 `myhome/rack.js`(머리말), 방 견본·새 가구 `myhome/rooms.js`, 조리대 뒤 벽 타일 `kit.js`의 `ktRun` |
 | 조작·카메라·빛·물속 | `SHOULDER.md`, 몸이 걸리는 자리 `WALK.md` |
 | 인구·방문객 | `PEOPLE.md` |
 | 저장·불러오기 | `SAVE.md` |
