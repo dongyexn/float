@@ -1,6 +1,6 @@
 # 아이비리그컷(ivy) 부피 — 사용자 6면 시안(ref.png, 2027-01-02). HK=ivy python3 ../shadow/shadow.py 로 짓는다. 좌표 도구는 포마드와 같다
 # 아래 점은 모두 시안 칸(240×221)을 900칸으로 키운 화소. fx·sx가 쉐도우펌 때 맞춘 좌표로 옮긴다(몸 그림이 같아 그대로 맞는다)
-META=dict(id='ivy',name='아이비리그컷',f=0,ro=.85);INB=(-46,-22);SOFT=.30
+META=dict(id='ivy',name='아이비리그컷',f=0,ro=.85);INB=(-46,-22);SOFT=.55
 def fx(P,mir=0):P=np.asarray(P,float).reshape(-1,2);return np.stack([491+((880-P[:,0] if mir else P[:,0])-440)*1.078,18+1.078*P[:,1]],1)
 def sx(P):P=np.asarray(P,float).reshape(-1,2);return np.stack([np.interp(P[:,0],[0,88,320,415,808,900],[-10,97,379,464,908,1012]),18+1.078*P[:,1]],1)
 # 겉선 네 줄(튕긴 끝은 뺀 몸통): 앞 그림의 오른쪽·왼쪽, 옆 그림의 앞·뒤 → 방위 90·-90·0·180도의 반지름
@@ -30,3 +30,4 @@ YW=.43
 for _k,_s in(('Q',1),('R',-1)):
     _c0,_s0=np.cos(YW*_s),np.sin(YW*_s);PJ[_k]=copy.copy(PJ['F']);PJ[_k].L=PJ['F'].L@np.array([[_c0,0,_s0],[0,1,0],[-_s0,0,_c0]])
 def qx(P,k):P=np.asarray(P,float).reshape(-1,2);return np.stack([491+(P[:,0]-(470 if k=='Q' else 452))*1.078,18+1.078*P[:,1]],1)
+

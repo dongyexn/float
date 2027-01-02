@@ -40,6 +40,7 @@ GR=None      # 댄디컷에서 형태 그대로 옮겨 심을 가닥 번호(k). 
 INB=None      # (낮은 각, 높은 각): 뒤·옆 속머리를 이 사이에서 서서히 낮춘다(짧게 붙는 머리에서 속머리가 비치지 않게)
 META=dict(id='shadow',name='쉐도우펌',f=0);L0=os.path.join(D0,'..',HK)
 if os.path.exists(L0+'/pre.py'):exec(open(L0+'/pre.py').read())
+if HK=='ivy' and os.path.isdir('/tmp/sp'):json.dump({k:(PJ[k](HO[None])[0,:2]).tolist() for k in 'FS'},open('/tmp/sp/ho.json','w'))
 HT=np.zeros(A_.shape)      # 높이 지도: 새 가닥은 언제나 지금까지 놓인 것 위에 얹는다(서로 뚫지 않는다)
 # 속머리: 댄디컷 밑머리 그대로(겉 다발에 비치지 않게 조금 낮춘다)
 sel=Kd[Id[:,0]]<2;gi=np.unique(Id[sel]);mp=np.full(len(Pd),-1);mp[gi]=np.arange(len(gi));vb=Pd[gi]-HO;lb=np.linalg.norm(vb,axis=1);db=vb/lb[:,None];eb=azel(db)[1];ab=np.abs(azel(db)[0]);cap=H(db)-.034;_cw=np.where((eb>12)|((ab<70)&(eb>-4)),1.,ss(*INB,eb) if INB else 0.);lb=lb+(np.minimum(lb,np.maximum(cap,R(db)+.006+(.014*ss(50,85,ab) if INB else 0.)))-lb)*_cw;Vb=HO+db*lb[:,None];Ib=mp[Id[sel]]
@@ -132,6 +133,12 @@ V=np.concatenate(M.V);Q=np.concatenate(M.Q);K=np.concatenate(M.K);UV=np.concaten
 if PM:      # 가마 둘레: 뿌리가 한 점에 쌓여 혹과 구덩이가 생긴다 → 겹친 순서는 두고 높이 차이만 줄인다
     def calm(X):v=X-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];k=1-.80*ss(30,6,np.degrees(np.arccos(np.clip(d@un(WP),-1,1))));r0=H(d)+.006;return np.where((l>r0-.06)[:,None],HO+d*(r0+(l-r0)*k)[:,None],X)
     V=calm(V);Vb=calm(Vb)
+    if os.path.exists(L0+'/fit.json'):      # 겉선 맞추기(fit.py): 가닥을 다 지은 뒤 머리 두께만 늘이고 줄여 앞·옆 겉선을 시안에 맞춘다. 부피를 먼저 바꾸면 가닥 길까지 일그러진다
+        _fj=json.load(open(L0+'/fit.json'));_t=np.arange(-30,211,3.);_rf=lambda k,a:np.interp(a,_t,_fj[k]);_fo=np.minimum(np.abs(A_),180-np.abs(A_));_w=ss(20,65,_fo)
+        _mt=np.where(A_>0,_rf('F',E_),_rf('F',180-E_))*_w+np.where(np.abs(A_)>90,_rf('S',E_),_rf('S',180-E_))*(1-_w);_mt=_mt+(.25*_rf('F',90.)+.75*_rf('S',90.)-_mt)*ss(58,88,E_);_mt=G2(_mt,(8,12),mode=('nearest','wrap'))
+        _top=G2(fill(HT),(6,6),mode=('nearest','wrap'));_rs=R(DD);_kk=G2(np.clip((_top*_mt-_rs)/np.maximum(_top-_rs,.02),.35,1.5),(4,4),mode=('nearest','wrap'));_kk=1+(_kk-1)*ss(-25,-5,E_)
+        def press(X):v=X-HO;l=np.linalg.norm(v,axis=1);d=v/l[:,None];b=R(d);k=mc(_kk,[(azel(d)[1]+85)*2,azel(d)[0]+180],order=1,mode='nearest');return HO+d*(b+(l-b)*np.where(l>b,k,1))[:,None]
+        V=press(V);Vb=press(Vb)
 for k in range(len(nm)):
     I=np.nonzero(K[Q[:,0]]==k)[0];q=Q[I];n=np.cross(V[q[:,2]]-V[q[:,0]],V[q[:,3]]-V[q[:,1]]);o=(V[q].mean(1)-HO)*(-1 if '_턱' in nm[k] else 1) if '관' not in nm[k] else TN[nm[k]][q[:,0]-np.nonzero(K==k)[0][0]]
     if (un(n)*un(o)).sum()<0:Q[I]=q[:,::-1]
