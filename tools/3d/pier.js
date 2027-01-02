@@ -1,4 +1,4 @@
-/* 부두·빵집 소품(2026-12-27, PIER.md): 부두 난간·물가 계단·부두 가로등·드럼통·밀가루 자루·화덕·메뉴판. alley.js가 읽어 제 목록에 더한다. 앞 = +z */
+/* 부두·빵집 소품(2026-12-27, ALLEY.md): 부두 난간·물가 계단·부두 가로등·드럼통·밀가루 자루·화덕·메뉴판. alley.js가 읽어 제 목록에 더한다. 앞 = +z */
 window.__PIER=(THREE,H)=>{const {Bd,C,V3,hs,PI,sides,sub,E}=H,T4=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),lathe=(b,P,c,m,n=20,o={})=>b.p(new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),n),c,m,o);
 const M={wh:'#efe7d9',whD:'#d9cebc',br:'#7c5238',brL:'#94674a',bk:'#b9735a',bkL:'#cb8a6d',cl:'#ece0c8',mt:'#a9b0ae',tl:'#5f8f98'};
 /* 부두 난간: 뭉툭한 흰 기둥과 널 두 줄 */
