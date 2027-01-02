@@ -21,13 +21,13 @@ for t in bi:
 l0=loops(bi)[0];th=lambda X:np.arctan2(X[...,0],X[...,2]-.096)
 o=int(np.argmin(abs(th(B[l0]))));l0=np.r_[l0[o:],l0[:o]]
 if B[l0[5],0]<0:l0=np.r_[l0[:1],l0[:0:-1]]
-rows=[np.array(l0)];seen=set(l0);NR=7
+rows=[np.array(l0)];seen=set(l0);NR=10
 for k in range(NR):
     cur=rows[-1];nb=[[x for x in adj[a] if x not in seen] for a in cur];S_=np.array(sorted(set(sum(nb,[]))));assert len(S_)==88
     s=S_[np.argsort(th(B[S_]))];z=int(np.argmin(abs(th(B[s]))));s=np.r_[s[z:],s[:z]];d=[np.linalg.norm(B[np.roll(s,-j)]-B[cur],axis=1).sum() for j in range(-3,4)];s=np.roll(s,-(int(np.argmin(d))-3));rows.append(s);seen|=set(s)
 RW=np.array(rows);C=B[RW];CN=BN_[RW]                       # (줄, 88, 3)
 fr=(1+np.cos(th(C[0])))/2                                  # 앞 1 뒤 0
-ya=np.where(True,.6455-.0055*fr,0)
+ya=.6300-.0030*fr
 al=np.concatenate([np.zeros((1,88)),np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=2),0)])
 C2=C.copy();CN2=CN.copy()
 for k in range(88):
@@ -39,15 +39,24 @@ mt=HT[cut];Hp=H[mt]
 def hy(x,z):   # 머리 밑면 높이(가장 낮은 것)와 그 자리 보정 방향
     Q=np.array([x,z]);a,b_,c_=Hp[:,0][:,[0,2]],Hp[:,1][:,[0,2]],Hp[:,2][:,[0,2]];v0,v1,v2=b_-a,c_-a,Q-a;d=v0[:,0]*v1[:,1]-v1[:,0]*v0[:,1];u=(v2[:,0]*v1[:,1]-v1[:,0]*v2[:,1])/d;v=(v0[:,0]*v2[:,1]-v2[:,0]*v0[:,1])/d
     m=(u>-1e-6)&(v>-1e-6)&(u+v<1+1e-6);i=np.where(m)[0];w=np.stack([1-u[i]-v[i],u[i],v[i]],1);y=(Hp[i,:,1]*w).sum(1);j=int(np.argmin(y));return y[j],un((HN[mt[i[j]]]*w[j][:,None]).sum(0))
-LF,LS,LB=.094,.132,.155                                     # 모서리가 머리 밑면에 닿는 반지름: 앞·옆·뒤
-NF_,NO=12,6;O=np.array([0,.096]);col=[]
+# 밑면을 매끈하게: 목 둘레에는 옛 목이 꽂혀 있던 움푹한 자국이 있다 → 바깥쪽 점에 맞춘 완만한 곡면으로 바꾸고 바깥으로 갈수록 진짜 면으로 돌아간다
+O=np.array([0,.096]);hb=np.unique(mt);hv=H[hb];hr=np.hypot(hv[:,0],hv[:,2]-.096);m=(hr>.115)&(hr<.27)&(hv[:,1]<.79)
+bas=lambda x,z:np.stack([x**(2*a)*(z-.096)**b for a in range(3) for b in range(5-2*a)],-1)
+wf=np.sqrt(s_(.11,.16,hr[m]));co=np.linalg.lstsq(bas(hv[m,0],hv[m,2])*wf[:,None],hv[m,1]*wf,rcond=None)[0];rs=hv[m,1]-bas(hv[m,0],hv[m,2])@co;print('밑면 맞춤 어긋남 %.4f / 최대 %.4f'%(np.sqrt((rs**2).mean()),abs(rs).max()))
+def hs(x,z):
+    r=np.hypot(x,z-.096);t=s_(.125,.205,r);return (bas(np.array(x),np.array(z))@co)*(1-t)+(hy(x,z)[0]*t if t>0 else 0)
+NF_,NO=12,6;col=[]
 for k in range(88):
-    p0=C2[0,k];t0=un(C2[0,k]-C2[2,k]);f_=th(p0);r0=np.hypot(p0[0],p0[2]-.096);cs=np.cos(f_);rl=LS+(LF-LS)*max(cs,0)**1.5+(LB-LS)*max(-cs,0)**1.5;d=np.array([np.sin(f_),np.cos(f_)])
-    at=lambda r:np.array([O[0]+d[0]*r,hy(O[0]+d[0]*r,O[1]+d[1]*r)[0],O[1]+d[1]*r]);p3=at(rl);t3=un(at(rl-.004+.008)-at(rl-.004));dh=rl-r0;dv=p3[1]-p0[1]
-    yc=(p3-t3*dh)[1]-p0[1];h1=max(yc,.004)*.80;h3=dh*.62;t=np.linspace(0,1,201)[:,None];bz=(1-t)**3*p0+3*(1-t)**2*t*(p0+t0*h1)+3*(1-t)*t*t*(p3-t3*h3)+t**3*p3
-    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(bz,axis=0),axis=1))];g=np.linspace(0,1,NF_+1);ss=s[-1]*g;F_=np.stack([np.interp(ss,s,bz[:,a]) for a in range(3)],1)
-    e_=H[Lp[k]];g=np.linspace(0,1,NO+1)[1:-1];M_=[]
-    for u in g:x=p3[0]+(e_[0]-p3[0])*u;z=p3[2]+(e_[2]-p3[2])*u;M_.append([x,hy(x,z)[0],z])
+    p0=C2[0,k];t0=un(C2[0,k]-C2[3,k]);f_=th(p0);r0=np.hypot(p0[0],p0[2]-.096);d=np.array([np.sin(f_),np.cos(f_)])
+    at=lambda r:np.array([O[0]+d[0]*r,hs(O[0]+d[0]*r,O[1]+d[1]*r),O[1]+d[1]*r]);tr=(t0[0]*d[0]+t0[2]*d[1])/t0[1]   # 목이 벌어지는 정도
+    rc=r0
+    for _ in range(12):rc=r0+(at(rc)[1]-p0[1])*tr
+    v=at(rc)[1]-p0[1];rl=rc+v*1.9+.012;p3=at(rl);t3=un(at(rl+.003)-at(rl-.003));pc=np.array([d[0]*rc,at(rc)[1],.096+d[1]*rc])
+    h1=v*.86;h3=np.linalg.norm(p3-pc)*.70;t=np.linspace(0,1,401)[:,None];bz=(1-t)**3*p0+3*(1-t)**2*t*(p0+t0*h1)+3*(1-t)*t*t*(p3-t3*h3)+t**3*p3
+    dd=np.diff(bz,axis=0);sl_=np.linalg.norm(dd,axis=1);tg=dd/sl_[:,None];an_=np.r_[0,np.arccos(np.clip((tg[1:]*tg[:-1]).sum(1),-1,1))];q_=np.r_[0,np.cumsum(.45*sl_/sl_.sum()+.55*an_/an_.sum())]   # 꺾이는 곳에 줄을 더 둔다
+    F_=np.stack([np.interp(np.linspace(0,1,NF_+1),q_,bz[:,a]) for a in range(3)],1)
+    e_=H[Lp[k]];M_=[]
+    for u in np.linspace(0,1,NO+1)[1:-1]:x=p3[0]+(e_[0]-p3[0])*u;z=p3[2]+(e_[2]-p3[2])*u;M_.append([x,hs(x,z),z])
     col.append(np.concatenate([F_,M_,[e_]]))
 X=np.array(col).transpose(1,0,2);nr=len(X);X=(X+X[:,(-np.arange(88))%88]*MR)/2;print('목 줄',X.shape,'좌우 어긋남',abs(X-X[:,(-np.arange(88))%88]*MR).max())
 # 4) 고르게 편다: 겉면 굴곡의 변화가 가장 작아지게(양 끝 두 줄과 머리는 그대로)
@@ -56,7 +65,7 @@ for dr,dk in((1,0),(0,1)):
     a=r*88+k;b_=(r+dr)*88+(k+dk)%88;ok=(r+dr)<nr+2;I_+=[a[ok],b_[ok]];J_+=[b_[ok],a[ok]]
 I_=np.concatenate(I_);J_=np.concatenate(J_);E0=ext.reshape(-1,3);wt=1/np.maximum(np.linalg.norm(E0[I_]-E0[J_],axis=1),1e-4);Wm=sp.coo_matrix((wt,(I_,J_)),shape=(m_,m_)).tocsr();Dg=sp.diags(1/np.asarray(Wm.sum(1)).ravel());Lm=sp.eye(m_)-Dg@Wm
 fix=np.zeros(m_,bool);fix[:3*88]=1;fix[-88:]=1;base=Lm@E0;use=np.ones(m_,bool);use[:2*88]=0;use[-88:]=0
-ro=np.repeat(np.arange(nr+2),88);an=np.where(ro>=NF_+2,.6,.10)
+ro=np.repeat(np.arange(nr+2),88);an=np.where(ro>=NF_+2,.5,.9)
 M=(Lm.T@sp.diags(use*1.)@Lm+sp.diags(np.where(fix,1e6,an**2)));Y=np.stack([sl.spsolve(M.tocsc(),np.where(fix,1e6,an**2)*E0[:,a]) for a in range(3)],1).reshape(nr+2,88,3);print('편 만큼 최대 %.4f'%np.linalg.norm(Y[2:]-X,axis=2).max());X=Y[2:]
 # 5) 한 덩어리로: 머리(안쪽 점 뺌) + 목 줄 + 귀
 keepH=np.array([v for v in range(6146) if v not in inn]);mp=-np.ones(len(P),int);mp[keepH]=np.arange(len(keepH));nH=len(keepH)
@@ -71,17 +80,19 @@ def vn(P,F):
 g=np.cross(Pn[Tq[:,1]]-Pn[Tq[:,0]],Pn[Tq[:,2]]-Pn[Tq[:,0]]);md=Pn[Tq].mean(1)
 if (g[:88*4]*(md[:88*4]-[0,0,.096])*[1,0,1]).sum()<0:Tq=Tq[:,[0,2,1]]
 TH=np.concatenate([mp[HT[~cut]],Tq]);assert TH.min()>=0
-# 면 방향: 몸 목 줄까지 붙여서 재고, 머리 쪽 끝에서는 머리의 보정값으로 이어진다
-BJ=np.concatenate([Pn,C2[1]]);r0=nH+np.arange(88);r1=len(Pn)+np.arange(88);k2=np.roll(np.arange(88),-1);Ts=np.concatenate([np.stack([r1,r1[k2],r0[k2]],1),np.stack([r1,r0[k2],r0],1)]);gs=np.cross(BJ[Ts[:,1]]-BJ[Ts[:,0]],BJ[Ts[:,2]]-BJ[Ts[:,0]])
-if (gs*(BJ[Ts].mean(1)-[0,0,.096])*[1,0,1]).sum()<0:Ts=Ts[:,[0,2,1]]
-nv=vn(BJ,np.concatenate([TH,Ts]))[:len(Pn)];NX=nv[nH:].reshape(nr-1,88,3);cn=un(np.array([[hy(x,z)[1] if rr>=NF_-4 else [0,-1,0] for x,_,z in row] for rr,row in enumerate(X[:-1])]))
-t=s_(NF_-3,nr-2,np.arange(nr-1))[:,None,None];NX=un(NX*(1-t)+cn*t)
-for _ in range(3):   # 줄 사이로 살짝 번지게
-    Z=np.concatenate([CN2[1][None],NX,HN[Lp][None]]);NX=un(.5*Z[1:-1]+.125*(Z[:-2]+Z[2:]+np.roll(Z[1:-1],1,1)+np.roll(Z[1:-1],-1,1)))
-NX=un(NX+NX[:,(-np.arange(88))%88]*MR)
+# 면 방향: 목 기둥 아래 줄부터 머리 밑면까지 한 장으로 보고 실제 모양에서 잰다. 머리 쪽 끝 다섯 줄만 머리 보정값으로 이어진다
+ND=NR-2;S_=np.concatenate([C2[1:ND+2][::-1],X]);a_=S_[1:]-S_[:-1];e_=np.roll(S_,-1,1)-S_
+fn=np.cross(a_,(e_[1:]+e_[:-1])/2);fn*=np.sign((fn[2]*(S_[2]-[0,0,.096])*[1,0,1]).sum());fn=un(fn);fw=np.linalg.norm(a_,axis=-1,keepdims=True)   # 칸(줄 사이, 기둥 사이)마다
+Z=np.zeros_like(S_);
+for r_ in (0,1):
+    for k_ in (0,1):Z[1-r_:len(S_)-r_]+=np.roll(fn/(fw+1e-5),k_,1)
+Z=un(Z);o_=ND+1;t=s_(nr-7,nr-1,np.arange(nr-1))[:,None,None];hn=np.array([HN[Lp]]*(nr-1));cn=un(np.array([[hy(x,z)[1] for x,_,z in row] for row in X[:-1]]));tt=s_(nr-6,nr-2,np.arange(nr-1))[:,None,None]
+Z[o_:o_+nr-1]=un(Z[o_:o_+nr-1]*(1-t)+un(cn*(1-tt)+hn*tt)*t);Z[-1]=HN[Lp];tb=s_(0,5,np.arange(o_))[:,None,None];Z[:o_]=un(Z[:o_]*tb+CN2[1:ND+2][::-1]*(1-tb))
+for _ in range(2):Z[1:-1]=un(.5*Z[1:-1]+.125*(Z[:-2]+Z[2:]+np.roll(Z[1:-1],1,1)+np.roll(Z[1:-1],-1,1)))
+Z=un(Z+Z[:,(-np.arange(88))%88]*MR);NX=Z[o_:-1];CN2[1:ND+2]=Z[:o_][::-1];CN2[0]=NX[0];BN2[RW[:-1]]=CN2[:-1]
 ep=np.where(c>=2)[0];ep=ep[(c[ep]!=c[6146])];ei=I[~np.isin(c[I[:,0]],[0,c[6146]])];me=-np.ones(len(P),int);me[ep]=np.arange(len(ep))+len(Pn)
 # 무게: 목 끝 0 → 머리 밑면에 닿는 줄 1
-wh=np.r_[s_(-1,NF_+3,np.arange(nr-1))*(np.arange(nr-1)>0)];wq=np.round(wh*255)/255
+al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X,axis=0),axis=2).mean(1))][:-1];wh=s_(0,.13,al_);wq=np.round(wh*255)/255
 # 6) 거꾸로 풀어 담기
 hj=np.concatenate([np.tile(np.array([[4,0,2,1]],'u1'),(nH,1)),np.tile(np.array([[4,3,2,1]],'u1'),(nX,1)),J[ep]]).astype('u1');wr=np.repeat(np.round(wh*255),88);hw=np.concatenate([np.tile(np.array([[255,0,0,0]],'u1'),(nH,1)),np.stack([wr,255-wr,wr*0,wr*0],1),W[ep]]).astype('u1')
 tgt=X[:-1].reshape(-1,3).copy();tgt[:,1]+=NKL*wr/255;px,er=inv(tgt,tgt,np.zeros(nX),wr/255);nx_=nin(NX.reshape(-1,3),px,np.zeros(nX),wr/255);print('역산 오차',er.max())
