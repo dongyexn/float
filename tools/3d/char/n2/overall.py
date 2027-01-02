@@ -38,6 +38,9 @@ def make():
     N=un(np.stack([G[...,0],0*G[...,0],(G[...,2]-ZC)],-1));n2=np.array([[TB.near(x)[1] for x in r] for r in G]);s=sm(.372,.395,G[...,1])[...,None];N=N*(1-s)+n2*s
     for _ in range(6):N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4;N=(np.roll(N,1,1)+2*N+np.roll(N,-1,1))/4
     N=un(N);R['몸']=out(join([sheet(G+N*.0024,N,[wt(x) for x in G.reshape(-1,3)],TH,1)]),TB)
+    def ku(q,A,u):   # 줄무늬 눈금(기관사복): 겉면을 따라 잰 가로 거리
+        P=U(q['p'],'<i2').reshape(-1,3)/16384.;v=np.asarray(u)[cKDTree(A).query(P)[1]];q['u']=b64(np.round(np.stack([v,0*v],1)*30000),'<i2')
+    gx=(G+N*.0054);dl=np.linalg.norm(np.diff(gx,axis=1),axis=2);n_=gx.shape[1]//2;ul=np.concatenate([np.zeros((len(gx),1)),np.cumsum(dl[:,:n_],1)],1);ur=np.concatenate([np.linalg.norm(gx[:,:1]-gx[:,-1:],axis=2),np.linalg.norm(gx[:,:1]-gx[:,-1:],axis=2)+np.cumsum(dl[:,::-1],1)[:,:gx.shape[1]-n_-2]],1)[:,::-1];ku(R['몸'],gx.reshape(-1,3),np.concatenate([ul,ur],1).reshape(-1))
     # 천 겉면(주머니·박음질·단추가 앉는 자리)
     P_=G+N*(.0024+TH);m=2*M;I=np.array([[a*m+i,(a+1)*m+i,(a+1)*m+(i+1)%m,a*m+i,(a+1)*m+(i+1)%m,a*m+(i+1)%m] for a in range(len(G)-1) for i in range(m)]).reshape(-1,3);p=P_.reshape(-1,3)
     if (np.cross(p[I[:,1]]-p[I[:,0]],p[I[:,2]]-p[I[:,0]])*N.reshape(-1,3)[I[:,0]]).sum()<0:I=I[:,::-1]
@@ -47,9 +50,9 @@ def make():
     zz=lambda L,w,of,K=TB:ribbon(K,L,w,of,.0011);S_=[zz(X,.0009,.0004,F_)]
     BP=(.0540,.0500);yb=.4500;pts=lambda x0,x1,ya,yb_,n=15:np.array([F_.at(a,b)[0] for a,b in zip(np.linspace(x0,x1,n),np.linspace(ya,yb_,n))])
     P=[patch(F_,0,yb,BP[0]*1.25,BP[1],th=.0030,rd=.16,band=.0085,nu=19)];S_+=[zz(pts(.0120,.0120,yb+.0150,yb-.0225),.0009,.0029,F_)]
-    R['주머니']=out(join(P),TB)
+    R['주머니']=out(join(P),TB);_p=U(R['주머니']['p'],'<i2').reshape(-1,3)/16384.;ku(R['주머니'],_p,np.abs(_p[:,0]))
     # 멜빵: 가슴받이 모서리 → 어깨 → 등에서 엇갈려 등판으로
-    L=[];K=[];B=[]
+    L=[];K=[];B=[];SA=[];SU=[]
     for s in(1,-1):
         ph=np.radians(np.linspace(12,176,60));k=np.linspace(0,1,60);xx=np.interp(k,[0,.16,.36,.52,.64,.78,.92,1],[.0415,.0510,.0740,.0730,.0500,.0080,-.0230,-.0250]);xx=gf(xx,3,mode='nearest');X=cast(T,np.stack([s*xx,np.full(60,.4550),np.full(60,ZC)],1),np.stack([0*ph,np.sin(ph),np.cos(ph)],1));g=~np.isnan(X[:,0]);X=np.stack([np.interp(k,k[g],X[g,j]) for j in range(3)],1)
         X=np.stack([gf(X[:,j],2,mode='nearest') for j in range(3)],1);X=X[(X[:,1]>np.where(X[:,2]>ZC,.4900,.4690))]
@@ -60,12 +63,12 @@ def make():
         N_=np.array([T.near(x)[1] for x in X]);N_=np.stack([gf(N_[:,j],2,mode='nearest') for j in range(3)],1);N_=un(N_);tt=un(np.gradient(X,axis=0));b=un(np.cross(tt,N_));w=.0098;row=[]
         for a in(-1,-.93,-.5,0,.5,.93,1):
             r=np.array([(lambda q:q[0])(T.near(x+bb*w*a+nn*.004))+nn*hh for x,nn,bb,hh in zip(X,N_,b,h)]);row.append(np.stack([gf(r[:,j],1.5,mode='nearest') for j in range(3)],1))
-        g=np.array(row);L.append(sheet(g,np.repeat(N_[None],7,0),[T.wt(x) for x in g.reshape(-1,3)],.0030))
+        g=np.array(row);SA.append(g.reshape(-1,3));SU.append(np.repeat(np.array([-1,-.93,-.5,0,.5,.93,1])*w,g.shape[1]));L.append(sheet(g,np.repeat(N_[None],7,0),[T.wt(x) for x in g.reshape(-1,3)],.0030))
         # 앞 고리(둥근 네모 테)와 단추
         q,n=TB.at(s*.0445,.4930);n=un(n);ux=un(np.cross([0,1,0],n));uy=np.cross(n,ux);q=q+n*(.0024+TH+.0052);a=np.linspace(0,2*np.pi,29)[:-1];sq=lambda v:np.sign(v)*np.abs(v)**.55;F=np.array([q+ux*.0138*sq(np.cos(t))+uy*.0112*sq(np.sin(t))+uy*.0030 for t in a]);F=np.vstack([F,F[:1]]);rr=pipe(F,.0021,8);K.append(solid(TB,ends(rr,F,.0017),[1]*(len(rr)+0) if False else [1]*len(ends(rr,F,.0017)),wt(q)))
         B.append(solid(TB,disc(q-uy*.0045,n,[(.0062,-.004),(.0066,.0008),(.0054,.0026),(.0024,.0032)],16),[.7,1,1,1],wt(q)))
         for y in(.3840,.3640):   # 옆트임 단추
             q,n=F_.near(cs(s*1.42,y));B.append(solid(F_,disc(q,n,[(.0052,-.002),(.0056,.0008),(.0046,.0022),(.0020,.0028)],14),[.7,1,1,1],wt(q)))
-    R['멜빵']=out(join(L),T);R['고리']=out(join(K),TB);R['단추']=out(join(B),TB);R['박음']=out(join(S_),TB);return R
+    R['멜빵']=out(join(L),T);ku(R['멜빵'],np.vstack(SA),np.concatenate(SU));R['고리']=out(join(K),TB);R['단추']=out(join(B),TB);R['박음']=out(join(S_),TB);return R
 if __name__=='__main__':
-    A=make();J_=json.load(open(GJ));J_['one']['멜빵복']=A;json.dump(J_,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['i'],'<u2'))//6 for k,b in A.items()})
+    A=make();J_=json.load(open(GJ));J_['one']['멜빵복']=A;T_=mk('긴팔티');A_=armsplit(exact(T_),'긴팔티')[0];J_['one']['기관사복']={'스카프':scarf(T_,A_,.0035,.0005)};json.dump(J_,open(GJ,'w'),ensure_ascii=False,separators=(',',':'));print({k:len(U(b['i'],'<u2'))//6 for k,b in A.items()})
