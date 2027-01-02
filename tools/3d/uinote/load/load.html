@@ -42,8 +42,8 @@
 </style>
 <script>
 /* window.__LD — dl(받은 비율) · go(단계) · show(이름) · done(). 꽃은 지난번에 걸린 시간에 맞춰 자란다 */
-window.__LD=(()=>{const $=i=>document.getElementById(i),L=$('ld'),K='isle3d-ldt',J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},O=['map','build','plant','home','shade','warm'],/* 단계마다 지난번에 걸린 시간(ms) — 이 비율로 막대 폭을 나눈다. 예전엔 폭이 정해져 있어 마지막 단계에서 98%인 채 한참 멈춰 보였다 */T=Object.assign({map:1200,build:2600,plant:2200,home:1100,shade:2600,warm:900},J(K,{}));
-const TX={dl:'섬을 받아 오는 중',map:'땅을 띄우는 중',build:'나무와 집을 세우는 중',plant:'꽃과 물길을 놓는 중',home:'우리 집을 여는 중',shade:'햇빛을 비추는 중',warm:'마지막으로 둘러보는 중',fin:'다 됐어요!'},DL=.3;let cur='',t0=0,b0=0,tm=0,t1=0;
+window.__LD=(()=>{const $=i=>document.getElementById(i),L=$('ld'),K='isle3d-ldt',J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},OW=['map','build','plant','home','shade','warm'],OR=['rset','rlook'],/* 집·가게에 들어갈 때(2027-01-02)는 짧은 두 단계 *//* 단계마다 지난번에 걸린 시간(ms) — 이 비율로 막대 폭을 나눈다. 예전엔 폭이 정해져 있어 마지막 단계에서 98%인 채 한참 멈춰 보였다 */T=Object.assign({map:1200,build:2600,plant:2200,home:1100,shade:2600,warm:900,rset:600,rlook:500},J(K,{}));let O=OW;
+const TX={dl:'섬을 받아 오는 중',map:'땅을 띄우는 중',build:'나무와 집을 세우는 중',plant:'꽃과 물길을 놓는 중',home:'우리 집을 여는 중',shade:'햇빛을 비추는 중',warm:'마지막으로 둘러보는 중',fin:'다 됐어요!',rset:'방을 정돈하는 중',rlook:'불을 켜는 중'},DL=.3;let cur='',t0=0,b0=0,tm=0,t1=0;
 /* 단계 k가 시작하는 자리(0~.99) */const at0=k=>{let s=0,a=0;for(const x of O){if(x===k)a=s;s+=T[x];}return b0+(.99-b0)*(k==='end'?1:a/s);},say=k=>{const e=$('ldt');if(TX[k]&&e.textContent!==TX[k])e.textContent=TX[k];};
 /* 자란 만큼 p(0~1) → 부분마다의 모양. g = 구간 안에서 0→1, o = 살짝 넘쳤다 돌아오는 튐 */
 const H=84,cl=x=>Math.max(0,Math.min(1,x)),g=(a,b,p)=>{const x=cl((p-a)/(b-a));return x*x*(3-2*x);},o=x=>x>=1?1:1-Math.pow(1-x,2)*(1-2.4*x),stem=p=>.1+.9*g(.02,.9,p),q=s=>L.querySelectorAll(s),PA=[];
@@ -74,9 +74,9 @@ const look=nm=>{$('ldn').textContent='';/* 섬 이름은 적지 않는다(2026-1
 {const m=J('isle3d-meta',null),s=m&&m.slots&&m.slots[m.cur];look(s&&s.name||'도시섬 1');}
 /* 단계를 넘긴다: 그 단계의 끝까지 지난번 걸린 시간에 맞춰 차오른다(끝에 다가갈수록 느려진다). mark는 기다리지 않는다 */const mark=k=>{if(L.hidden||cur===k||!O.includes(k))return;rec();cur=k;t0=performance.now();say(k);const i=O.indexOf(k),e=i+1<O.length?at0(O[i+1]):.99,n=now(),s=at0(k);if(n<s)p1=p0=s,ad=1,at=0;set(Math.max(e,n),T[k]*1.15);};
 const go=async k=>{if(k==='start'||k==='swap'){if(k==='start')b0=Math.max(b0,Math.min(DL,now()));}else mark(k);await paint();};
-const show=async nm=>{clearTimeout(tm);look(nm);L.classList.remove('ok','sh','fin');L.classList.add('in');L.hidden=false;b0=.02;cur='';p0=p1=0;set(0,0);say('map');num();void L.offsetWidth;L.classList.add('sh');L.classList.remove('in');await new Promise(r=>setTimeout(r,430));};
-const done=async()=>{if(L.hidden||L.classList.contains('ok'))return;rec();cur='';act(-1);say('fin');L.classList.add('fin');set(1,420);await paint();await new Promise(r=>setTimeout(r,620));L.classList.remove('sh');L.classList.add('ok');tm=setTimeout(()=>{L.hidden=true;L.classList.remove('ok','fin');for(const x of A)x.cancel();A=[];},1050);};
+const show=async(nm,rm)=>{clearTimeout(tm);O=rm?OR:OW;L.setAttribute('aria-label',rm?'들어가는 중':'섬 불러오는 중');look(nm);L.classList.remove('ok','sh','fin','bad');$('ldx').hidden=true;L.classList.add('in');L.hidden=false;b0=.02;cur='';p0=p1=0;set(0,0);say(O[0]);num();void L.offsetWidth;L.classList.add('sh');L.classList.remove('in');await new Promise(r=>setTimeout(r,rm?330:430));};
+const done=async q=>{if(L.hidden||L.classList.contains('ok'))return;rec();cur='';act(-1);say('fin');L.classList.add('fin');set(1,q?200:420);await paint();await new Promise(r=>setTimeout(r,q?260:620));L.classList.remove('sh');L.classList.add('ok');tm=setTimeout(()=>{L.hidden=true;L.classList.remove('ok','fin');for(const x of A)x.cancel();A=[];},1050);};
 /* 꾸러미를 못 받았을 때(인터넷 끊김)만 다시 열기 단추 */
 const bad=()=>setTimeout(()=>{if(window.__ready||!L||L.hidden)return;L.classList.add('bad');$('ldn').textContent='섬에 닿지 못했어요';$('ldx').hidden=false;},1500);$('ldx').onclick=()=>location.reload();document.addEventListener('DOMContentLoaded',()=>{if(!window.__BT&&!window.__PK)bad();});/* 게임 꾸러미(module)는 이 신호 앞에 실행된다 — 안 돌았으면 받지 못한 것 */
-say('dl');num();return {dl:p=>set(Math.max(now(),p*DL),500),mark,go,show,done,paint,bad};})();
+say('dl');num();return {room:1,dl:p=>set(Math.max(now(),p*DL),500),mark,go,show,done,paint,bad};})();
 </script>
