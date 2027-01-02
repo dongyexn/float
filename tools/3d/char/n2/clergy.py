@@ -36,7 +36,7 @@ def tail(T,x,y0,y1,w0,w1,of,th=.0030,back=0):
     for v in np.linspace(0,1,34):y=y0+(y1-y0)*v;r=[mid(T,y,back) if x+(w0+(w1-w0)*v)*u==0 else T.at(x+(w0+(w1-w0)*v)*u,y,back) for u in us];G.append([p for p,_ in r]);N.append([n for _,n in r])
     G=np.array(G);N=np.array(N)
     for _ in range(8):G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4;N[1:-1]=(N[:-2]+2*N[1:-1]+N[2:])/4
-    N=un(N);return sheet(G+N*of,N,[T.wt(p) for p in G.reshape(-1,3)],th)
+    N=un(N);o=np.array([of(v) if callable(of) else of for v in np.linspace(0,1,34)])[:,None,None];return sheet(G+N*o,N,[T.wt(p) for p in G.reshape(-1,3)],th)
 def worn():
     """게임이 입힌 몸판(체형 보정을 거친 것). 원본에 맞추면 조각이 1~2cm 뜨거나 묻힌다. 수단을 다시 지으면 이것도 다시 뜬다"""
     z=np.load(os.path.join(HR_,'cassock_worn.npz'));q=dict(J['outer']['수단']);assert len(z['p'])==len(U(q['p'],'<i2'))//3;q['p']=b64(np.round(z['p'].ravel()*16384),'<i2');q['n']=b64(np.round(z['n'].ravel()*127),'i1');J['outer']['수단입'] =q;r=skin('수단입');del J['outer']['수단입'];return r
@@ -54,8 +54,9 @@ def make():
     G=np.array(G);N=np.array(N);A['흰칼라']=out(join([sheet(G+N*.0006,N,[T.wt(x) for x in G.reshape(-1,3)],.0016)]),T)
     y0,y1=.3830,.4130
     for O,hw in((A,.0150),):
-        g=belt(TB,.3980-hw,.3980+hw,th=.0030);O['띠']=out(join([g]),T)
-    A['띠자락']=out(join([tail(TB,x,.3860,yb,.0125,.0150,o) for x,yb,o in((.0560,.2050,.0032),(.0420,.1800,.0066))]),T);q,n=TB.at(.0490,.3980);n=un(n);u=un(np.cross([0,1.,0],n));v=np.cross(n,u);a=np.arange(28)/28*2*np.pi;sq=lambda s:np.sign(s)*np.abs(s)**.6;A['띠매듭']=out(join([solid(T,[q+n*(.0030+d)+u*(.0165*k)*sq(np.cos(a))[:,None]+v*(.0165*k)*sq(np.sin(a))[:,None] for k,d in((.92,-.003),(1.,.002),(.94,.0055),(.6,.0072))],[.75,1,1,1],TB.wt(q))]),T)
+        g=list(belt(TB,.3980-hw,.3980+hw,th=.0034));P=np.array(g[0],float);f=P[:,2]>.15   # 앞단(단추 줄) 위로 넘어간다: 앞 가운데로 갈수록 띠 전체가 도톰하게 뜬다
+        P[f]+=np.array([0,0,1.])*(.0052*sm(.0330,.0105,np.abs(P[f,0])))[:,None];g[0]=P;O['띠']=out(join([tuple(g)]),T)
+    A['띠자락']=out(join([tail(TB,x,.3860,yb,.0125,.0150,o) for x,yb,o in((.0560,.2050,lambda v:.0032+.0050*np.sin(np.pi*min(1,v*1.6))),(.0420,.1800,lambda v:.0066+.0050*np.sin(np.pi*min(1,v*1.6))))]),T);q,n=TB.at(.0490,.3980);n=un(n);u=un(np.cross([0,1.,0],n));v=np.cross(n,u);a=np.arange(28)/28*2*np.pi;sq=lambda s:np.sign(s)*np.abs(s)**.6;A['띠매듭']=out(join([solid(T,[q+n*(.0036+d)+u*(.0165*k)*sq(np.cos(a))[:,None]+v*(.0165*k)*sq(np.sin(a))[:,None] for k,d in((.92,-.003),(1.,.002),(.94,.0055),(.6,.0072))],[.75,1,1,1],TB.wt(q))]),T)
     A['줄']=out(join([chain(TB,.4900,.0016,.0036)]),T);A['십자가']=out(join(cross(TB,0,.4660,.0500,.0064)),T)
     B['흰깃']=out(join([bib(T,.0980)]),T);B['목']=out(join([stand(T,.0200)]),T)
     B['스카풀라']=out(join([tail(TB,0,.5650,.1180,.0560,.0660,.0016,.0034),tail(TB,0,.5650,.1180,.0560,.0660,.0016,.0034,1)]),T);B['줄']=out(join([chain(TB,.4560,.0017,.0078)]),T);B['십자가']=out(join(cross(TB,0,.4320,.0500,.0078)),T)
