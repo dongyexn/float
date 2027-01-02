@@ -22,7 +22,6 @@ const BGM=(()=>{
  const drop=(p,s)=>{if(!p)return;const t=ac.currentTime;p.g.gain.cancelScheduledValues(t);p.g.gain.setValueAtTime(p.g.gain.value,t);p.g.gain.linearRampToValueAtTime(0,t+s);try{p.s.stop(t+s+.05);}catch(_){}};
  const kill=(s=0)=>{clearTimeout(tm);tm=null;drop(P,s);P=null;};
  /* 계절 곡을 듣다가 한 바퀴(3분+쉼) 끝났을 때 계절이 바뀌어 있으면 그 계절 곡으로 */
- const nextK=k=>{if(TR[k].sea==null||typeof ENV==='undefined')return k;const j=TR.findIndex(t=>t.sea===(ENV.sea||0));return j>=0?j:k;};
  const startT=k=>{init();if(!ac)return;ac.resume();cur=k;const g=++gen;kill(out.gain.value>.001?1:0);
   const T=TR[k],u=isNight()&&T.ns?T.ns:T.src;
   load(u).then(b=>{if(g!==gen||!on)return;P=play1(T,u,b,0,FI);trim(T);ramp(lv(),.3);/* 새 곡은 자기 음량으로 차오르고 옛 곡은 자기 음량으로 빠진다 — 이미 풀어 둔 곡을 다시 틀 때 뚝 끊기던 것(2026-12-22) */
