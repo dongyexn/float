@@ -10,6 +10,7 @@ def put(L,P=None):
         it.append(q)
     it.sort(key=lambda q:len(q)<5)
     H.update(items=it,path=L['path'],bridge=L['bridge'],flower=L['flower']);H['terr']['10']=L['field'];H['deco']['203']=L['stone']
+    if L.get('nost'):H['deco']['205']=L['nost']
     occ={}
     for q in it:
         w,d=q[4] if len(q)>4 else (1,1)
