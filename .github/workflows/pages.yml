@@ -32,8 +32,8 @@ jobs:
         run: echo "mode=$(gh api repos/${{ github.repository }}/pages --jq .build_type)" | tee -a "$GITHUB_OUTPUT"
       - name: 내보낼 것만 모으기
         run: |
-          mkdir /tmp/site; git archive HEAD | tar -x -C /tmp/site; cp index.html /tmp/site/; cp -r bgm amb pk /tmp/site/
-          rm -rf /tmp/site/docs/pr /tmp/site/tools/3d/blender /tmp/site/.github; du -sh /tmp/site
+          # 게임이 실제로 읽는 것만(2027-01-02). 페이지가 새 파일을 주소로 읽게 되면 여기에도 더한다
+          mkdir -p /tmp/site; cp --parents -r index.html classic.html manifest.webmanifest sw.js icons bgm amb pk tools/3d/uinote/title /tmp/site/; du -sh /tmp/site
       - uses: actions/upload-pages-artifact@v3
         if: steps.mode.outputs.mode == 'workflow'
         with: {path: /tmp/site}
