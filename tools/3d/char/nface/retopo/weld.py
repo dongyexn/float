@@ -14,6 +14,12 @@ inn=set(sq[1:-1,1:-1].ravel());Lp=[sq[a,2*K] for a in range(K,2*K)]+[sq[2*K,z] f
 Lp=np.array(Lp);assert len(Lp)==88==len(set(Lp.tolist()))
 if H[Lp[5],0]<0:Lp=np.r_[Lp[:1],Lp[:0:-1]]
 HT=I[c[I[:,0]]==0];ins=np.array([t[0] in inn or t[1] in inn or t[2] in inn for t in HT]);sqs=set(sq.ravel());cor=np.array([set(t)<=sqs for t in HT]);cut=ins|cor;print('도려낸 면',cut.sum(),'(',2*(2*K)**2,')')
+# 머리 밑면 둘레의 옛 보정값이 들쭉날쭉해 올려다보면 얼룩진다 → 겉면을 따라 고르게 번지게(턱끝·볼로 갈수록 그대로)
+kp_=np.array([v for v in range(6146) if v not in inn]);ix_=-np.ones(len(P),int);ix_[kp_]=np.arange(len(kp_));ed=np.concatenate([HT[~cut][:,[0,1]],HT[~cut][:,[1,2]],HT[~cut][:,[2,0]]]);ed=ix_[np.concatenate([ed,ed[:,::-1]])]
+Am=sp.coo_matrix((np.ones(len(ed)),(ed[:,0],ed[:,1])),shape=(len(kp_),)*2).tocsr();Am.data[:]=1;Am=sp.diags(1/np.asarray(Am.sum(1)).ravel())@Am
+hr_=np.hypot(H[kp_,0],H[kp_,2]-.096);wn=(s_(.40,.27,hr_)*s_(.82,.72,H[kp_,1]))[:,None];hn_=HN[kp_].copy()
+for _ in range(90):hn_=un(hn_*(1-.6*wn)+(Am@hn_)*.6*wn)
+HN[kp_]=hn_;N=N.copy();N[kp_]=nin(hn_,P[kp_],np.zeros(len(kp_)),np.ones(len(kp_)))
 # 2) 몸 목 끝 네 줄(88점씩): 세로 기둥으로 맞추고 아래로 조금 민다
 adj=defaultdict(set)
 for t in bi:
@@ -80,15 +86,21 @@ def vn(P,F):
 g=np.cross(Pn[Tq[:,1]]-Pn[Tq[:,0]],Pn[Tq[:,2]]-Pn[Tq[:,0]]);md=Pn[Tq].mean(1)
 if (g[:88*4]*(md[:88*4]-[0,0,.096])*[1,0,1]).sum()<0:Tq=Tq[:,[0,2,1]]
 TH=np.concatenate([mp[HT[~cut]],Tq]);assert TH.min()>=0
-# 면 방향: 목 기둥 아래 줄부터 머리 밑면까지 한 장으로 보고 실제 모양에서 잰다. 머리 쪽 끝 다섯 줄만 머리 보정값으로 이어진다
-ND=NR-2;S_=np.concatenate([C2[1:ND+2][::-1],X]);a_=S_[1:]-S_[:-1];e_=np.roll(S_,-1,1)-S_
-fn=np.cross(a_,(e_[1:]+e_[:-1])/2);fn*=np.sign((fn[2]*(S_[2]-[0,0,.096])*[1,0,1]).sum());fn=un(fn);fw=np.linalg.norm(a_,axis=-1,keepdims=True)   # 칸(줄 사이, 기둥 사이)마다
-Z=np.zeros_like(S_);
-for r_ in (0,1):
-    for k_ in (0,1):Z[1-r_:len(S_)-r_]+=np.roll(fn/(fw+1e-5),k_,1)
-Z=un(Z);o_=ND+1;t=s_(nr-7,nr-1,np.arange(nr-1))[:,None,None];hn=np.array([HN[Lp]]*(nr-1));cn=un(np.array([[hy(x,z)[1] for x,_,z in row] for row in X[:-1]]));tt=s_(nr-6,nr-2,np.arange(nr-1))[:,None,None]
-Z[o_:o_+nr-1]=un(Z[o_:o_+nr-1]*(1-t)+un(cn*(1-tt)+hn*tt)*t);Z[-1]=HN[Lp];tb=s_(0,5,np.arange(o_))[:,None,None];Z[:o_]=un(Z[:o_]*tb+CN2[1:ND+2][::-1]*(1-tb))
-for _ in range(2):Z[1:-1]=un(.5*Z[1:-1]+.125*(Z[:-2]+Z[2:]+np.roll(Z[1:-1],1,1)+np.roll(Z[1:-1],-1,1)))
+# 면 방향: 몸 목 아래 줄부터 턱 밑까지를 한 곡선으로 본다. 기둥마다 아래 끝 방향과 위 끝 방향 사이를 도는 정도(0~1)를 실제 모양에서 재고,
+# 겉면 거리 SG만큼 번지게 해서 한 번도 멈추거나 되돌아가지 않게 한다 — 줄마다 따로 재면 이은 줄에서 밝기가 계단진다(사용자: "여전히 목주름")
+ND=NR-2;SG=.022;S_=np.concatenate([C2[1:ND+2][::-1],X]);o_=ND+1;RT=len(S_)-1;ar=np.concatenate([np.zeros((1,88)),np.cumsum(np.linalg.norm(np.diff(S_,axis=0),axis=2),0)])
+tg=un(np.diff(S_,axis=0));hz=S_[:-1]-[0,0,.096];hz=un(hz*[1,0,1]);gn=un(hz-tg*(hz*tg).sum(-1,keepdims=True));md_=(ar[1:]+ar[:-1])/2     # 칸마다 실제 방향
+A0=un(gn[:3].mean(0));A1=HN[Lp]
+def slr(a,b,t):
+    w=np.arccos(np.clip((a*b).sum(-1,keepdims=True),-1,1));return un((np.sin((1-t)*w)*a+np.sin(t*w)*b)/np.maximum(np.sin(w),1e-6))
+Z=np.zeros_like(S_)
+for k_ in range(88):
+    w=np.arccos(np.clip((A0[k_]*A1[k_]).sum(),-1,1));aa_=np.arccos(np.clip((gn[:,k_]*A0[k_]).sum(-1),-1,1));bb_=np.arccos(np.clip((gn[:,k_]*A1[k_]).sum(-1),-1,1));f_=aa_/(aa_+bb_+1e-9)
+    L_=ar[-1,k_];x=np.linspace(-.08,L_+.08,1200);y=np.interp(x,md_[:,k_],f_);y=np.maximum.accumulate(y);y[x<.0]=y[x<md_[0,k_]+1e-9].min() if (x<md_[0,k_]).any() else 0
+    ker=np.exp(-.5*((x-x.mean())/SG)**2);y=np.convolve(y-y[0],ker/ker.sum(),'same')+y[0];y=np.where(x>L_+.03,1,y);zq=np.interp(ar[:,k_],x,y);zq=(zq-zq[0])/(zq[-1]-zq[0]);Z[:,k_]=zq[:,None]
+Zq=Z[...,0]
+for _ in range(6):Zq=.5*Zq+.25*(np.roll(Zq,1,1)+np.roll(Zq,-1,1))
+Zq=np.clip(Zq,0,1);assert (np.diff(Zq,axis=0)>-1e-6).all();Z=slr(A0[None],A1[None],Zq[...,None]);tb=s_(0,4,np.arange(len(S_)))[:,None,None];Z[:o_]=un(Z[:o_]*tb[:o_]+CN2[1:ND+2][::-1]*(1-tb[:o_]))
 Z=un(Z+Z[:,(-np.arange(88))%88]*MR);NX=Z[o_:-1];CN2[1:ND+2]=Z[:o_][::-1];CN2[0]=NX[0];BN2[RW[:-1]]=CN2[:-1]
 ep=np.where(c>=2)[0];ep=ep[(c[ep]!=c[6146])];ei=I[~np.isin(c[I[:,0]],[0,c[6146]])];me=-np.ones(len(P),int);me[ep]=np.arange(len(ep))+len(Pn)
 # 무게: 목 끝 0 → 머리 밑면에 닿는 줄 1
