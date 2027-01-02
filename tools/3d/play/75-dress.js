@@ -75,7 +75,7 @@ const czActDraw=()=>{if(!CZ||CZ.pet)return;const c=$('coord');if(!c)return;let a
 const czFace=p=>{/* 화면 쪽을 본다(돌리기 단추로 더 돌린다) */if(CZ&&CZ.t3){CZ.hd=Math.atan2(Math.cos(T3.a),Math.sin(T3.a))+(CZ.pet?0:CZ.r);p.mv=0;need=true;return;}p.hd=Math.atan2(Math.cos(V.a),Math.sin(V.a))+(CZ?CZ.r:0);p.mv=0;need=true;};
 /* 캐릭터 정보 창(v274): 이름 바꾸기 · 지금 하는 일 · 관계(누르면 그 주민으로) · 캐릭터 수정으로 */
 const PII='<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>';let PI=null;
-const piState=p=>p===CTL?'조작 중':p.sit>=0?'쉬는 중':p.fol&&p.fol.p?josa(p.fol.p.nm,'과','와')+' 걷는 중':p.dl==='home'?'집에 있음':p.dl==='work'||p.dl==='post'?'일하는 중':p.dl==='go'?(p.dgo==='home'?'퇴근하는 중':'출근하는 중'):p.hid?'집에 있음':'산책 중';
+const piState=p=>p===CTL?'조작 중':p.sit>=0?'쉬는 중':p.fol&&p.fol.p?josa(p.fol.p.nm,'과','와')+' 걷는 중':p.dl==='home'?'집에 있음':p.dl==='work'||p.dl==='post'?'일하는 중':p.dl==='go'?(p.dgo==='home'?'퇴근하는 중':'출근하는 중'):p.hid?'집에 있음':FOLK.say(p)||'산책 중';
 const piClose=()=>{if(!PI)return;clearInterval(PI.iv);PI=null;const c=$('pinfo');if(c)c.remove();};
 const piOpen=p=>{if(!p)return;if(CZ)czClose();if(PI)clearInterval(PI.iv);PI={p,iv:setInterval(()=>{if(PI&&!PI.ed)piDraw();},2500)};piDraw();};
 const piDraw=()=>{if(!PI)return;const p=PI.p;if(!PPL||PPL.P.indexOf(p)<0){piClose();return;}let c=$('pinfo');if(!c){c=document.createElement('div');c.id='pinfo';c.setAttribute('role','dialog');c.setAttribute('aria-label','캐릭터 정보');const cd=document.createElement('div');cd.className='ofcard glass';c.appendChild(cd);document.body.appendChild(c);}
