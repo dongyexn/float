@@ -28,9 +28,32 @@ def ncurve(f,yF,yS,yB,p=2.,gap=0.):   # 앞에서 보아 둥근 U: 옆 끝(x=xS)
     return np.stack([r*np.sin(PHN),y,ZC+r*np.cos(PHN)],1)
 NKP={'knit':((.5965,.6270,.6135),(.6170,.6455,.6370),.0044),'sweat':((.5985,.6275,.6150),(.6165,.6440,.6360),.0032),'pola':((.6000,.6275,.6160),(.6430,.6600,.6570),.0062),'tee':((.6020,.6285,.6170),(.6155,.6425,.6345),.0024),'tank':((.5880,.6240,.6090),(.5985,.6345,.6205),.0020)}
 _NKC={}
+# 2027-01-02 시보리를 고르게: 살 위에 윗선 T를 먼저 긋고(앞은 둥근 U, 옆에서 꺾이지 않고 뒤까지 평평) 거기서 옷 겉면을 따라 어디서나 같은 폭(NKW)만큼 내려 아랫선 O를 긋는다. 예전엔 두 선을 따로 그어 옆이 뾰족하고 폭이 들쭉날쭉했다. 민소매만 옛 식
+NKW={'pola':.0400,'knit':.0240,'sweat':.0212,'tee':.0165}
+def ucurve(f,yF,yS,yB,gap=.0030,CC=.93):   # CC: 옆에서 기울기가 끝까지 서지 않게 자르는 정도
+    P=PHN;y=np.where(P<np.pi/2,yF+(yS-yF)*np.sin(P)**2,yB+(yS-yB)*np.sin(P)**2)
+    for _ in range(14):
+        r=rad(f,y,P)+gap;x=r*np.sin(P);u=np.clip(x/x[100],0,1);w=(1-np.sqrt(1-(CC*u)**2))/(1-np.sqrt(1-CC**2));y1=np.where(P<=np.pi/2,yF+(yS-yF)*w,yB+(yS-yB)*w)
+        for _ in range(60):y1[1:-1]=(y1[:-2]+2*y1[1:-1]+y1[2:])/4;y1[0]=y1[1];y1[-1]=y1[-2]
+        y=y*.5+y1*.5
+    r=rad(f,y,P)+gap
+    for _ in range(3):r[1:-1]=(r[:-2]+2*r[1:-1]+r[2:])/4
+    return np.stack([r*np.sin(P),y,ZC+r*np.cos(P)],1)
+def band(f,T,wd):   # T에서 옷 겉면을 따라 wd만큼 내려간 고리
+    ys=np.linspace(.56,.67,441);out=[]
+    for k,ph in enumerate(PHN):
+        r=rad(f,ys,np.full(len(ys),ph));P=np.stack([r*np.sin(ph),ys,ZC+r*np.cos(ph)],1);d=np.linalg.norm(P-T[k],axis=1)-wd;m=int(np.argmin(d));i=np.nonzero((d[:-1]>0)&(d[1:]<=0)&(np.arange(440)<m))[0]
+        if not len(i):out.append([np.nan]*3);continue
+        i=i[-1];t=d[i]/(d[i]-d[i+1]);out.append(P[i]+(P[i+1]-P[i])*t)
+    O=np.array(out);ok=np.isfinite(O[:,0]);assert ok.mean()>.8,ok.mean();O=np.stack([np.interp(np.arange(len(O)),np.nonzero(ok)[0],O[ok,c]) for c in range(3)],1)   # 어깨가 너무 눕는 자리는 이웃에서 잇는다
+    for _ in range(40):O[1:-1]=(O[:-2]+2*O[1:-1]+O[2:])/4
+    O[[0,-1],0]=0;return O
 def nkrings(kind,f):
     if kind in _NKC:return _NKC[kind]
-    a,b,h=NKP[kind];O=ncurve(f,*a);T=ncurve(_SK,*b,gap=.0030);d=T-O;tg=np.gradient(O,axis=0);tg[0,1:]=0;tg[-1,1:]=0;n=np.cross(d,tg);n/=np.linalg.norm(n,axis=1)[:,None];n*=np.sign((n*np.stack([np.sin(PHN),0*PHN+.5,np.cos(PHN)],1)).sum(1))[:,None]
+    a,b,h=NKP[kind]
+    if kind not in NKW:O=ncurve(f,*a);T=ncurve(_SK,*b,gap=.0030)
+    else:T=ucurve(_SK,b[0]-.001,b[2]+.0005,b[2]);O=band(f,T,NKW[kind])
+    d=T-O;tg=np.gradient(O,axis=0);tg[0,1:]=0;tg[-1,1:]=0;n=np.cross(d,tg);n/=np.linalg.norm(n,axis=1)[:,None];n*=np.sign((n*np.stack([np.sin(PHN),0*PHN+.5,np.cos(PHN)],1)).sum(1))[:,None]
     L=[O]+[O+d*s_+n*h*q for s_,q in(((.04,.62),(.16,1.),(.50,1.15),(.84,1.),(.98,.35)) if kind!='pola' else ((.03,.50),(.09,.86),(.20,1.),(.40,1.05),(.62,1.05),(.82,1.),(.93,.80),(.99,.35)))]   # 목폴라: 주름 없이 곧은 시보리 띠(2026-12-27 사용자 결정)
     e=np.stack([np.sin(PHN),0*PHN,np.cos(PHN)],1);L+=[T-e*.0030-[0,.0004,0],T-e*.0065-[0,.0045,0],T-e*.0080-[0,.0110,0]];L=np.array(L);L[:,[0,-1],0]=0;_NKC[kind]=L;return L
 def neck(nh,lv,kind,f):
