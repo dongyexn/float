@@ -12,11 +12,19 @@ let FST=0;const facSync=()=>{const n=performance.now();if(n<FST)return;FST=n+100
  for(const o of live){if(had.has(o))continue;ch=true;if(o.isObject3D){o.userData.sr=o.rotation.y;window.__ALSIT('busStop',o.position.x-.5,o.position.z-.5,o.position.y,o.rotation.y,o);}else for(const [nm,x,y,z,a,sc] of o.als)window.__ALSIT(nm,x-.5,z-.5,y,a,o,sc);}
  if(ch){for(const p of PPL.P)p.goS=-1;seatFix();SOCC.clear();for(const p of PPL.P)if(p.sit>=0)SOCC.add(p.sit);}};
 /* 내린 자리가 건물·소품에 묻히면 가장 가까운 빈자리로 */const freeNear=p=>{const ok=(x,z)=>!(bldD(x,z)<BR)&&!ctlObs({px:1e3,pz:1e3,jy:0},x,z);if(ok(p.px,p.pz))return;for(let r=.06;r<1.1;r+=.06)for(let k=0;k<16;k++){const a=k*Math.PI/8,x=p.px+Math.cos(a)*r,z=p.pz+Math.sin(a)*r;if(Math.abs(W.hT(Math.floor(x),Math.floor(z))-W.hT(p.x,p.z))<.02&&ok(x,z)){p.px=p.tx=x;p.pz=p.tz=z;p.x=Math.floor(x);p.z=Math.floor(z);return;}}};
+/* 얼음: 링크 시설의 크기(kmod ICE와 같은 값, 시설은 조금 줄여 놓인다)와, 그 자리가 얼음 위인가 */const iceOf=k=>k==='rinkS'||k==='skRinkS'?{a:3.15,b:1.70,r:1.31}:{a:4.15,b:2.69,r:1.71},iceAt=(x,z)=>{for(const b of ED.big||[]){const k=window.__SNF[b[0]];if(k!=='skRink'&&k!=='skRinkS')continue;const I=iceOf(k);let u=Math.abs(x-b[1]-b[3]/2),v=Math.abs(z-b[2]-b[4]/2);if(b[5]==='x+'||b[5]==='x-')[u,v]=[v,u];if(u>I.a||v>I.b)continue;const cu=u-I.a+I.r,cv=v-I.b+I.r;if(cu<=0||cv<=0||Math.hypot(cu,cv)<=I.r)return true;}return false;};
 const rideTick=dt=>{if(!PPL||!W)return;facSync();seatFix();for(const o of RDL.values())o.on=0;
- for(const p of PPL.P){if(!(p.sit>=0))continue;const S=SEATS[p.sit],R=S&&S[7];if(!R)continue;if(R.p!==p){R.p=p;R.t=0;R.up=0;R.bt=0;if(R.k==='seesaw')R.cl=1.2;if(R.k==='lie')emo(p,'zz',1.6);if(R.k==='slide'){p.wait=99;R.s0=0;}else if(p!==CTL)p.wait=12+Math.random()*12;}R.t+=dt;need=true;
+ for(const p of PPL.P){if(!(p.sit>=0))continue;const S=SEATS[p.sit],R=S&&S[7];if(!R)continue;if(R.p!==p){R.p=p;R.t=0;R.up=0;R.bt=0;if(R.k==='seesaw')R.cl=1.2;if(R.k==='lie')emo(p,'zz',1.6);if(R.k==='slide'||R.k==='skate'){p.wait=99;R.s0=0;}else if(p!==CTL)p.wait=12+Math.random()*12;}R.t+=dt;need=true;
   const c=Math.cos(R.a),s=Math.sin(R.a),at=(lx,lz)=>[R.x+lx*c+lz*s,R.z-lx*s+lz*c];
   if(R.k==='swing'){const o=rdOf(R,R.i),Q=window.__ALY.RIDE.swing;R.g=Q.grip;R.gy=R.h+Q.ground;R.tl=0;if(!o){R.bt=0;continue;}o.on=1;o.out=p!==CTL&&p.wait<3;R.o=o;}
   else if(R.k==='seesaw'){const o=rdOf(R),Q=window.__ALY.RIDE.seesaw;R.g=Q.grip;R.saw=1;R.gy=R.h+Q.ground;if(!o)continue;o.on|=1<<R.i;R.o=o;if(R.cl>0&&(R.cl-=dt)<=0)sawCall(p,S);}
+  else if(R.k==='skate'){/* 스케이트(2027-01-02): 들머리로 들어가 둥글게 돌다가 들머리로 나온다. 사람마다 줄(안쪽·바깥쪽)과 빠르기가 다르다 */
+   const I=iceOf(S[9]),ln=R.i%3,ax=I.a-.50-ln*.42,az=I.b-.50-ln*.34,G=I.b+.50,t=R.t;if(!R.v){R.v=.62+.11*((R.i*7)%4);R.n=2+R.i%2;R.th=0;R.s=0;R.ph0=0;}R.g=null;R.bt=0;
+   let lx,lz,h;const TI=1.5,D2=Math.PI*2*R.n,go=u=>u*u*(3-2*u),x0=S[8]?0:0;
+   if(t<TI){const u=go(t/TI);lx=0;lz=G+(az-G)*u;h=Math.PI;R.ps=.4;}
+   else if(R.th<D2){/* 타원을 같은 빠르기로 */const r=Math.hypot(ax*Math.cos(R.th),az*Math.sin(R.th)),v=R.v*Math.min(1,(t-TI)*.9+.25)*Math.min(1,.35+(D2-R.th)*1.2);R.th=Math.min(D2,R.th+v*dt/Math.max(.3,r));lx=ax*Math.sin(R.th);lz=az*Math.cos(R.th);h=Math.atan2(ax*Math.cos(R.th),-az*Math.sin(R.th));R.ps=1;R.te=t;if(!R.s0&&R.th>2){R.s0=1;emo(p,'♪',1.3);}}
+   else{const u=Math.min(1,(t-R.te)/TI),e=go(u);lx=0;lz=az+(G-az)*e;h=0;R.ps=.4;if(u>=1){R.p=null;R.v=0;const q=at(0,G);S[0]=q[0];S[1]=q[1];seatOff(p);p.px=p.tx=q[0];p.pz=p.tz=q[1];p.x=Math.floor(q[0]);p.z=Math.floor(q[1]);p.q=null;freeNear(p);p.wait=.8;R.hd=undefined;continue;}}
+   h+=R.a;let d=h-(R.hd===undefined?h:R.hd);d=Math.atan2(Math.sin(d),Math.cos(d));R.hd=(R.hd===undefined?h:R.hd)+d*Math.min(1,dt*6);R.tn=d;p.ph+=dt*4.6*(.5+R.v*.6);p.mv=0;[S[0],S[1]]=at(lx,lz);S[2]=R.h+.002;p.px=p.tx=S[0];p.pz=p.tz=S[1];S[3]=R.hd;p.hd=R.hd;}
   else if(R.k==='slide'){/* 사다리를 오르고 → 앉아서 → 미끄러지고 → 아래에서 일어선다 */const Q=window.__ALY.RIDE.slide,t=R.t,D=Q.top;let lx,y,hd=0;R.bt=0;R.g=null;
    if(t<1.25){const u=Math.min(1,t/1.0),v=Math.max(0,(t-1.0)/.25);lx=-.50+.09*u+.15*v;y=.02+(D-.02)*u;R.up=1;p.ph+=dt*9;p.mv=.7;}
    else if(t<1.9){const u=n1s(1.25,1.6,t);lx=-.26+.14*u;R.up=t<1.38?2:0;p.mv=0;y=R.up?D:D+.004;}
@@ -26,7 +34,7 @@ const rideTick=dt=>{if(!PPL||!W)return;facSync();seatFix();for(const o of RDL.va
  /* 움직이는 부분 */for(const [k,o] of RDL){if(!o.G||!o.G.parent){RDL.delete(k);continue;}const Q=window.__ALY.RIDE[o.k];
   if(o.k==='swing'){const T=o.on&&!o.out?.42:0;o.A+=(T-o.A)*(1-Math.exp(-dt*(T?.55:.9)));if(!o.on&&o.A<.004)o.A=0;o.ph+=dt*2.95;o.th=o.A*Math.sin(o.ph);o.G.quaternion.copy(o.G.userData.q0).multiply(_rq.setFromAxisAngle(_RX,-o.th));if(o.A)need=true;}
   else{let T=-Q.rest;o.t+=dt;if(o.on===3)T=Q.max*Math.max(-1,Math.min(1,1.3*Math.sin(o.t*2.5)));else if(o.on){const s=o.on===1?-1:1;/* 혼자면 발로 땅을 차 조금씩 뜬다 */T=-s*(Q.max-.17*Math.pow(Math.max(0,Math.sin(o.t*3.1)),1.5));}else T=o.al>0?Q.max:-Q.max;const a0=o.al;o.al+=(T-o.al)*(1-Math.exp(-dt*(o.on?11:5)));if(Math.abs(o.al-a0)>1e-4)need=true;o.G.quaternion.copy(o.G.userData.q0).multiply(_rq.setFromAxisAngle(_RZ,o.al+Q.rest));}}
- for(const p of PPL.P){if(!(p.sit>=0))continue;const S=SEATS[p.sit],R=S&&S[7],o=R&&R.o;if(!o||R.k==='slide')continue;const c=Math.cos(R.a),s=Math.sin(R.a);
+ for(const p of PPL.P){if(!(p.sit>=0))continue;const S=SEATS[p.sit],R=S&&S[7],o=R&&R.o;if(!o||R.k==='slide'||R.k==='skate')continue;const c=Math.cos(R.a),s=Math.sin(R.a);
   if(R.k==='swing'){const L=-window.__ALY.RIDE.swing.seat[1]-.002,f=Math.sin(o.th)*L;S[0]=o.P[0]+s*f;S[1]=o.P[2]+c*f;S[2]=o.P[1]-Math.cos(o.th)*L;R.bt=-o.th;R.pm=o.A>.05?Math.cos(o.ph)*o.A:0;}
   else{const Q=window.__ALY.RIDE.seesaw,k=R.i?1:-1,ca=Math.cos(o.al),sa=Math.sin(o.al),lx=k*Q.seat[0]*ca-Q.seat[1]*sa,ly=k*Q.seat[0]*sa+Q.seat[1]*ca;S[0]=o.P[0]+lx*c;S[1]=o.P[2]-lx*s;S[2]=o.P[1]+ly;R.tl=-k*o.al;}
   p.px=p.tx=S[0];p.pz=p.tz=S[1];p.hd=S[3];}};
